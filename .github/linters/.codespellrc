@@ -1,0 +1,5 @@
+[codespell]
+check-hidden =
+skip = package-lock.json,*/package-lock.json,*/go.mod,*/go.sum,*.log,.git
+# NotIn is an operator of Kubernetes label selectors; AKS is Azure Kubernetes Service.
+ignore-words-list = notin,aks

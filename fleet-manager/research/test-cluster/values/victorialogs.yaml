@@ -1,0 +1,15 @@
+# qubership-victorialogs chart 0.1.0 (appVersion 1.51.0), same logging repo tag v14.33.0.
+# Chart ingress is backed by VMAuth and requires a user secret. That secret would be a
+# credential in this file, so ingress stays off here. install-logging.sh applies a
+# classic Ingress (ingressClassName: istio) straight to the VictoriaLogs Service.
+victorialogs:
+  retentionPeriod: "7d"
+  storage:
+    storageClassName: standard
+    size: 2Gi
+  ingress:
+    install: false
+  dashboard:
+    install: false
+  serviceMonitor:
+    install: true

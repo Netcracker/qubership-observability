@@ -1,0 +1,259 @@
+START 2026-11-30T12:39:52Z
+
+[1;34m▶ Checking prerequisites[0m
+[1;32m  ✓ kind, kubectl, helm, docker — all found[0m
+
+[1;34m▶ Downloading istioctl 1.23.3 (one-time, cached to .cache/)[0m
+
+Downloading istio-1.23.3 from https://github.com/istio/istio/releases/download/1.23.3/istio-1.23.3-osx-arm64.tar.gz ...
+
+Istio 1.23.3 download complete!
+
+The Istio release archive has been downloaded to the istio-1.23.3 directory.
+
+To configure the istioctl client tool for your workstation,
+add the <workdir>/research/test-cluster/kind/istio-1.23.3/bin directory to your environment path variable with:
+	 export PATH="$PATH:<workdir>/research/test-cluster/kind/istio-1.23.3/bin"
+
+Begin the Istio pre-installation check by running:
+	 istioctl x precheck
+
+Try Istio in ambient mode
+	https://istio.io/latest/docs/ambient/getting-started/
+Try Istio in sidecar mode
+	https://istio.io/latest/docs/setup/getting-started/
+Install guides for ambient mode
+	https://istio.io/latest/docs/ambient/install/
+Install guides for sidecar mode
+	https://istio.io/latest/docs/setup/install/
+
+Need more information? Visit https://istio.io/latest/docs/
+[1;32m  ✓ istioctl 1.23.3 downloaded and cached[0m
+
+[1;34m▶ Checking DNS: *.localhost.localdomain → 127.0.0.1[0m
+[1;32m  ✓ DNS wildcard resolves (*.localhost.localdomain → 127.0.0.1)[0m
+
+[1;34m▶ Checking host storage root: /var/local-path-provisioner[0m
+[1;32m  ✓ /var/local-path-provisioner exists[0m
+[1;32m  ✓ Host ports 80/443 are free[0m
+
+[1;34m▶ Creating kind cluster 'fleet-manager'[0m
+Creating cluster "fleet-manager" ...
+ • Ensuring node image (kindest/node:v1.35.0) 🖼  ...
+ ✓ Ensuring node image (kindest/node:v1.35.0) 🖼
+ • Preparing nodes 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+Set kubectl context to "kind-fleet-manager"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-fleet-manager
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+[1;32m  ✓ Cluster created[0m
+Switched to context "kind-fleet-manager".
+
+[1;34m▶ Starting local Docker registry[0m
+[1;32m  ✓ Local registry 'kind-registry' already running (localhost:5001)[0m
+[1;32m  ✓ Registry already connected to 'kind' network[0m
+[1;32m  ✓ local-registry-hosting ConfigMap applied (kube-public/local-registry-hosting)[0m
+
+[1;34m▶ Configuring Docker Hub mirrors + local registry redirect on all kind nodes[0m
+  [fleet-manager-worker] containerd restarted
+  [fleet-manager-control-plane] containerd restarted
+  [fleet-manager-worker2] containerd restarted
+[1;32m  ✓ Registry mirrors configured[0m
+
+[1;34m▶ Configuring local-path-provisioner[0m
+deployment "local-path-provisioner" successfully rolled out
+configmap/local-path-config patched
+deployment.apps/local-path-provisioner restarted
+Waiting for deployment "local-path-provisioner" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "local-path-provisioner" rollout to finish: 1 old replicas are pending termination...
+deployment "local-path-provisioner" successfully rolled out
+storageclass.storage.k8s.io/standard patched (no change)
+[1;32m  ✓ StorageClass 'standard' set as default[0m
+[1;32m  ✓ local-path-provisioner configured (storage root: /var/local-path-provisioner)[0m
+
+[1;34m▶ Installing ServiceMonitor CRD[0m
+customresourcedefinition.apiextensions.k8s.io/servicemonitors.monitoring.coreos.com created
+
+[1;34m▶ Installing cert-manager v1.16.2[0m
+"jetstack" has been added to your repositories
+Hang tight while we grab the latest from your chart repositories...
+...Successfully got an update from the "jetstack" chart repository
+Update Complete. ⎈Happy Helming!⎈
+Release "cert-manager" does not exist. Installing it now.
+NAME: cert-manager
+LAST DEPLOYED: Mon Nov 30 15:40:28 2026
+NAMESPACE: cert-manager
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+cert-manager v1.16.2 has been deployed successfully!
+
+In order to begin issuing certificates, you will need to set up a ClusterIssuer
+or Issuer resource (for example, by creating a 'letsencrypt-staging' issuer).
+
+More information on the different types of issuers and how to configure them
+can be found in our documentation:
+
+https://cert-manager.io/docs/configuration/
+
+For information on how to configure cert-manager to automatically provision
+Certificates for Ingress resources, take a look at the `ingress-shim`
+documentation:
+
+https://cert-manager.io/docs/usage/ingress/
+[1;32m  ✓ cert-manager installed[0m
+
+[1;34m▶ Creating self-signed ClusterIssuers[0m
+deployment "cert-manager-webhook" successfully rolled out
+clusterissuer.cert-manager.io/selfsigned-issuer created
+certificate.cert-manager.io/local-ca created
+clusterissuer.cert-manager.io/local-ca-issuer created
+  Waiting for local CA certificate...
+[1;32m  ✓ ClusterIssuers ready (selfsigned-issuer, local-ca-issuer)[0m
+
+[1;34m▶ Installing Kubernetes Gateway API CRDs v1.2.1[0m
+customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/grpcroutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/referencegrants.gateway.networking.k8s.io created
+[1;32m  ✓ Gateway API CRDs installed[0m
+
+[1;34m▶ Installing Istio 1.23.3 via Helm[0m
+"istio" has been added to your repositories
+Hang tight while we grab the latest from your chart repositories...
+...Successfully got an update from the "istio" chart repository
+Update Complete. ⎈Happy Helming!⎈
+Release "istio-base" does not exist. Installing it now.
+I1130 15:41:47.592137   72215 warnings.go:107] "Warning: unrecognized format \"binary\""
+NAME: istio-base
+LAST DEPLOYED: Mon Nov 30 15:41:47 2026
+NAMESPACE: istio-system
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+Istio base successfully installed!
+
+To learn more about the release, try:
+  $ helm status istio-base -n istio-system
+  $ helm get all istio-base -n istio-system
+Release "istiod" does not exist. Installing it now.
+NAME: istiod
+LAST DEPLOYED: Mon Nov 30 15:41:48 2026
+NAMESPACE: istio-system
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+"istiod" successfully installed!
+
+To learn more about the release, try:
+  $ helm status istiod -n istio-system
+  $ helm get all istiod -n istio-system
+
+Next steps:
+  * Deploy a Gateway: https://istio.io/latest/docs/setup/additional-setup/gateway/
+  * Try out our tasks to get started on common configurations:
+    * https://istio.io/latest/docs/tasks/traffic-management
+    * https://istio.io/latest/docs/tasks/security/
+    * https://istio.io/latest/docs/tasks/policy-enforcement/
+  * Review the list of actively supported releases, CVE publications and our hardening guide:
+    * https://istio.io/latest/docs/releases/supported-releases/
+    * https://istio.io/latest/news/security/
+    * https://istio.io/latest/docs/ops/best-practices/security/
+
+For further documentation see https://istio.io website
+namespace/default labeled
+[1;32m  ✓ Istio control plane installed[0m
+ingressclass.networking.k8s.io/istio created
+[1;32m  ✓ IngressClass 'istio' registered[0m
+
+[1;34m▶ Creating wildcard TLS cert for Istio gateway (istio-system)[0m
+certificate.cert-manager.io/istio-gw-tls created
+  Waiting for istio-gw-tls secret...
+[1;32m  ✓ Wildcard TLS cert ready (secret: istio-system/istio-gw-tls)[0m
+  Waiting for GatewayClass 'istio'...
+[1;32m  ✓ GatewayClass 'istio' is available[0m
+gateway.gateway.networking.k8s.io/gateway created
+[1;32m  ✓ Gateway 'istio-system/gateway' created (HTTPS :443, HTTP :80)[0m
+role.rbac.authorization.k8s.io/gateway-istio-secret-reader created
+rolebinding.rbac.authorization.k8s.io/gateway-istio-secret-reader created
+[1;32m  ✓ gateway-istio ServiceAccount granted secrets read access (for Ingress TLS)[0m
+
+[1;34m▶ Waiting for Istio to provision gateway-istio Service in istio-system[0m
+[1;32m  ✓ Service gateway-istio found[0m
+
+[1;34m▶ Patching gateway-istio Service → NodePort 30080 (HTTP) / 30443 (HTTPS)[0m
+service/gateway-istio patched
+[1;32m  ✓ gateway-istio → NodePort 30080 (HTTP→host:80) / 30443 (HTTPS→host:443)[0m
+
+[1;34m▶ Verifying cluster components[0m
+
+  COMPONENT                                STATUS
+  ---------                                ------
+  local-path-storage/local-path-provisioner [1;32m1/1 ready[0m
+  cert-manager/cert-manager                [1;32m1/1 ready[0m
+  cert-manager/cert-manager-webhook        [1;32m1/1 ready[0m
+  istio-system/istiod                      [1;32m1/1 ready[0m
+  istio-system/gateway-istio               [1;33m0/1 ready[0m
+
+NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  119s
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Cluster 'fleet-manager' is ready
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Topology: 1 control-plane + 2 workers
+  Features: ingress=true  registry=true
+
+  Single gateway (gateway-istio in istio-system) handles all traffic on 80/443.
+
+  Kubernetes Gateway API (HTTPRoute — recommended for new apps):
+    HTTP   →  http://<name>.localhost.localdomain:80
+    HTTPS  →  https://<name>.localhost.localdomain:443
+    parentRef: istio-system/gateway  (gatewayClassName: istio)
+
+  Classic Ingress (set ingressClassName: istio):
+    HTTP   →  http://<name>.localhost.localdomain:80
+    HTTPS  →  https://<name>.localhost.localdomain:443 (add tls: + secretName: istio-gw-tls)
+
+  Istio Gateway + VirtualService (Istio native):
+    HTTP   →  http://<name>.localhost.localdomain:80
+    HTTPS  →  https://<name>.localhost.localdomain:443
+    TLS credential: istio-gw-tls  (secret in istio-system)
+
+  Local registry (push once, all nodes pull):
+    Build : ./kbuild <image>:<tag> <context_path>
+    In pod: image: localhost:5001/<image>:<tag>
+
+  Storage:
+    StorageClass : local-path (default)
+    Host path    : /var/local-path-provisioner
+
+  Re-run modes:
+    ./setup.sh                            — upgrade components in-place
+    ./setup.sh --recreate                 — delete + recreate cluster (keeps host storage)
+    ./setup.sh --recreate --clean-storage — delete + recreate cluster + wipe /var/local-path-provisioner
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+END 2026-11-30T12:42:05Z

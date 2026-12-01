@@ -1,0 +1,61 @@
+# Same release as monitoring-vm.yaml, Prometheus backend instead of VictoriaMetrics.
+# The chart's small profile requests 4Gi for Prometheus. On this kind VM that request
+# is cut so the pod can schedule next to the rest of the stack.
+global:
+  privilegedRights: true
+  profile: small
+
+grafana:
+  install: false
+commonDashboards:
+  install: false
+grafanaDashboards:
+  install: false
+
+prometheus:
+  install: true
+  # Empty remoteWrite renders as null in the chart (the CRD wants an array). The template
+  # patch in install-monitoring notes emits [] when this list is empty.
+  remoteWrite: []
+  remoteRead: []
+  secrets: []
+  externalLabels: {}
+  externalUrl: ""
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+victoriametrics:
+  vmOperator:
+    install: false
+  vmSingle:
+    install: false
+  vmAgent:
+    install: false
+  vmAlert:
+    install: false
+  vmAlertManager:
+    install: false
+  vmAuth:
+    install: false
+
+certExporter:
+  install: true
+  setupGrafanaDashboard: false
+
+kubernetesMonitors:
+  nginxIngressPodMonitor:
+    install: false
+  openshiftApiserverServiceMonitor:
+    install: false
+  openshiftApiserverOperatorServiceMonitor:
+    install: false
+  openshiftClusterVersionOperatorServiceMonitor:
+    install: false
+  openshiftStatemetricsServiceMonitor:
+    install: false
+  openshiftHAProxyServiceMonitor:
+    install: false

@@ -1,0 +1,25 @@
+# qubership-jaeger chart from git tag v0.29.0. Storage is external Cassandra, one node.
+# The chart ships no Jaeger CRD; collector and query are Deployments.
+PAAS_PLATFORM: KUBERNETES
+jaeger:
+  storage:
+    type: cassandra
+cassandraSchemaJob:
+  host: cassandra.jaeger.svc
+  port: 9042
+  datacenter: datacenter1
+  keyspace: jaeger
+  createKeyspace: true
+hotrod:
+  install: false
+integrationTests:
+  install: false
+
+# The chart's readiness-probe container reads jaeger-cassandra username and crashes when it is empty.
+# Cassandra is AllowAll, so the probe is off. Collector and query keep their own probes.
+readinessProbe:
+  install: false
+
+# Post-install hook Job. It does not gate the collector. Off so helm --wait is not stuck on it.
+statusProvisioner:
+  install: false

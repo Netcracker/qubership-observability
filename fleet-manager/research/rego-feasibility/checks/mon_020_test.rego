@@ -1,0 +1,59 @@
+package fleet.checks.mon_020_test
+
+import data.fleet.checks.mon_020
+import rego.v1
+
+fixture(name) := data.testdata["mon-020"][name].snapshot
+
+result_of(name) := r if {
+	r := mon_020.result with input as fixture(name)
+}
+
+test_vm_materialized if {
+	r := result_of("vm-materialized")
+	r.status == "ok"
+	r.value == "VictoriaMetrics"
+}
+
+test_vm_vmagent_missing if result_of("vm-vmagent-missing").value == "VMAgent missing"
+
+# The original catalog has no value for this case; see the feasibility notes.
+test_vm_vmsingle_missing if result_of("vm-vmsingle-missing").value == "VMSingle missing"
+
+# The VictoriaMetrics CRDs are not served: unsupported, so a limitation, not "missing".
+test_vm_crd_missing if {
+	r := result_of("vm-crd-missing")
+	r.status == "limitation"
+	contains(r.reason, "does not serve operator.victoriametrics.com/v1beta1/vmagents")
+}
+
+test_prometheus_materialized if result_of("prometheus-materialized").value == "Prometheus"
+
+test_prometheus_missing if result_of("prometheus-missing").status == "problem"
+
+test_no_platformmonitoring if result_of("no-platformmonitoring").status == "not_applicable"
+
+test_denied if {
+	r := result_of("denied")
+	r.status == "limitation"
+	r.reason == "access denied (HTTP 403) when listing monitoring.netcracker.com/v1/platformmonitorings"
+}
+
+test_vmagent_denied if {
+	r := result_of("vmagent-denied")
+	r.status == "limitation"
+	contains(r.reason, "HTTP 403")
+}
+
+# A null install flag is unset, and the operator installs a VictoriaMetrics component
+# whose install flag is unset; test_vm_materialized is the control with install: true.
+test_a_null_vmoperator_install_flag_requests_victoriametrics if {
+	pms := "monitoring.netcracker.com/v1/platformmonitorings"
+	patched := json.patch(fixture("vm-materialized"), [{
+		"op": "replace",
+		"path": sprintf("/kubernetes/%s/items/0/spec/victoriametrics/vmOperator/install", [replace(pms, "/", "~1")]),
+		"value": null,
+	}])
+	r := mon_020.result with input as patched
+	[r.status, r.value] == ["ok", "VictoriaMetrics"]
+}

@@ -1,0 +1,20 @@
+--- a/charts/qubership-monitoring-operator/templates/operator/platformmonitoring.yaml
++++ b/charts/qubership-monitoring-operator/templates/operator/platformmonitoring.yaml
+@@ -115,6 +115,7 @@
+     externalUrl:
+       {{- toYaml .Values.prometheus.externalUrl | nindent 6 }}
+     remoteWrite:
++      {{- if .Values.prometheus.remoteWrite }}
+       {{- range .Values.prometheus.remoteWrite }}
+       {{- if .url }}
+       - url: {{ .url }}
+@@ -187,6 +188,9 @@
+       {{- end }}
+       {{- end }}
+       {{- end }}
++      {{- else }}
++      []
++      {{- end }}
+     remoteRead:
+       {{- toYaml .Values.prometheus.remoteRead | nindent 6 }}
+     secrets:

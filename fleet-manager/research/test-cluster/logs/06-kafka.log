@@ -1,0 +1,43 @@
+START kafka 2026-11-30T12:58:07Z
+MemAvailable_kB=11489232
+namespace/kafka created
+Applying Kafka CRDs
+customresourcedefinition.apiextensions.k8s.io/kafkas.netcracker.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/kafkaservices.netcracker.com serverside-applied
+Installing kafka
+Release "kafka" does not exist. Installing it now.
+NAME: kafka
+LAST DEPLOYED: Mon Nov 30 15:58:08 2026
+NAMESPACE: kafka
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+The Kafka Service Operator has been installed. Check it status by running:
+* OpenShift:
+  oc --namespace kafka get pods -l "name=kafka-service-operator"
+* Kubernetes:
+  kubectl --namespace kafka get pods -l "name=kafka-service-operator"
+Waiting for the broker
+pod/kafka-1-789bc9fff6-bhktd condition met
+Installing kafka-service
+Release "kafka-service" does not exist. Installing it now.
+NAME: kafka-service
+LAST DEPLOYED: Mon Nov 30 15:59:59 2026
+NAMESPACE: kafka
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+The Kafka Service Operator has been installed. Check it status by running:
+* OpenShift:
+  oc --namespace kafka get pods -l "name=kafka-service-operator"
+* Kubernetes:
+  kubectl --namespace kafka get pods -l "name=kafka-service-operator"
+NAME                                      READY   STATUS    RESTARTS   AGE
+kafka-1-789bc9fff6-bhktd                  1/1     Running   0          2m51s
+kafka-monitoring-b495b65fd-zgs5k          0/1     Running   0          46s
+kafka-operator-c55dddd6d-sdl9d            1/1     Running   0          2m58s
+kafka-service-operator-854566bff7-k6q5b   1/1     Running   0          53s

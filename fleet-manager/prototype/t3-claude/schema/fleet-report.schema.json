@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/fleet-manager/fleet-report.schema.json",
+  "title": "Fleet Manager report",
+  "description": "A combined report: the check catalog and one result document per selected cluster. The collector validates its per-cluster output against #/$defs/clusterResult; the renderer validates the whole report against the root.",
+  "type": "object",
+  "required": ["schemaVersion", "report", "catalog", "clusters"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "0.2.0" },
+    "report": { "$ref": "#/$defs/reportInfo" },
+    "catalog": { "$ref": "#/$defs/catalog" },
+    "clusters": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/clusterResult" }
+    }
+  },
+  "$defs": {
+    "timestamp": { "type": "string", "format": "date-time" },
+    "nodeId": {
+      "description": "Stable dotted identifier of a tree node, for example monitoring.operators.exporters.ssl.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$"
+    },
+    "checkId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$" },
+    "status": {
+      "description": "Result status. limitation means the collector could not establish the evidence; disabled needs an explicit setting; not_evaluated means collection never reached the check.",
+      "enum": [
+        "ok",
+        "problem",
+        "limitation",
+        "disabled",
+        "recorded",
+        "not_applicable",
+        "not_evaluated"
+      ]
+    },
+
+    "reportInfo": {
+      "type": "object",
+      "required": ["generatedAt", "collectionStart", "collectionEnd"],
+      "additionalProperties": false,
+      "properties": {
+        "generatedAt": { "$ref": "#/$defs/timestamp" },
+        "collectionStart": { "$ref": "#/$defs/timestamp" },
+        "collectionEnd": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+
+    "catalog": {
+      "description": "What to check and where each check sits in the report tree. The tree is free below the fixed signal and area levels.",
+      "type": "object",
+      "required": ["schemaVersion", "catalog", "nodes", "checks"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": "0.2.0" },
+        "catalog": {
+          "type": "object",
+          "required": ["id", "date"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string" },
+            "date": { "type": "string", "format": "date" }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/node" }
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/check" }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "parent", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/nodeId" },
+        "parent": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/nodeId" }]
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "component": {
+          "description": "The node is something that is installed or not on a cluster, such as an exporter or PostgreSQL. Its cell shows presence.",
+          "type": "boolean"
+        },
+        "draft": {
+          "description": "Not in the reviewed catalog; shown with a Draft mark.",
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "description": "Level 1: the four signals.",
+          "if": { "properties": { "parent": { "type": "null" } } },
+          "then": {
+            "properties": {
+              "id": {
+                "enum": ["monitoring", "logging", "profiling", "tracing"]
+              }
+            }
+          }
+        },
+        {
+          "description": "Level 2: the fixed areas of each signal.",
+          "if": {
+            "properties": {
+              "parent": {
+                "enum": ["monitoring", "logging", "profiling", "tracing"]
+              }
+            },
+            "required": ["parent"]
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "enum": [
+                  "monitoring.operators",
+                  "monitoring.infrastructure",
+                  "logging.logging",
+                  "profiling.qubership",
+                  "profiling.ebpf",
+                  "tracing.tracing"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "id",
+        "node",
+        "title",
+        "scope",
+        "repository",
+        "setting",
+        "valueType",
+        "values",
+        "expected",
+        "evidence",
+        "rule",
+        "sources",
+        "commands",
+        "document"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/checkId" },
+        "node": {
+          "description": "The tree node the check belongs to. It sits below an area, never on a signal or an area itself.",
+          "$ref": "#/$defs/nodeId"
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "scope": { "enum": ["cluster", "service"] },
+        "presence": {
+          "description": "This check establishes whether its component node is installed.",
+          "type": "boolean"
+        },
+        "draft": { "type": "boolean" },
+        "repository": { "type": "string" },
+        "chart": { "type": "string" },
+        "setting": { "type": "string" },
+        "valueType": { "type": "string" },
+        "values": {
+          "description": "Findings the check can report, each with the status it maps to.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["value", "status"],
+            "additionalProperties": false,
+            "properties": {
+              "value": { "type": "string" },
+              "status": { "$ref": "#/$defs/status" }
+            }
+          }
+        },
+        "expected": { "type": ["string", "null"] },
+        "evidence": { "type": "string" },
+        "rule": { "type": "string" },
+        "limits": { "type": "string" },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text", "url"],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "type": "string" },
+              "url": { "type": "string", "pattern": "^https://" }
+            }
+          }
+        },
+        "commands": {
+          "description": "Read-only verification commands with <placeholders>.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "document": { "type": "string" }
+      }
+    },
+
+    "clusterResult": {
+      "description": "What the collector observed on one cluster. It refers to checks by id and carries no tree.",
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "catalog",
+        "cluster",
+        "services",
+        "tools",
+        "runs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": "0.2.0" },
+        "catalog": {
+          "description": "The catalog the results were computed with.",
+          "type": "object",
+          "required": ["id", "date"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string" },
+            "date": { "type": "string", "format": "date" }
+          }
+        },
+        "cluster": {
+          "type": "object",
+          "required": ["name", "context"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "context": { "type": "string" },
+            "platform": { "type": "string" },
+            "kubernetesVersion": { "type": "string" },
+            "nodeCount": { "type": "integer", "minimum": 0 },
+            "namespaceCount": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["namespace", "name"],
+            "additionalProperties": false,
+            "properties": {
+              "namespace": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "tools": {
+          "description": "Configured observability tools. A tool without a url carries the reason no link is built.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["tool", "signal"],
+            "additionalProperties": false,
+            "properties": {
+              "tool": { "type": "string" },
+              "signal": { "enum": ["metrics", "logs", "traces", "profiles"] },
+              "url": { "type": "string", "pattern": "^https://" },
+              "limitation": { "type": "string" }
+            },
+            "oneOf": [{ "required": ["url"] }, { "required": ["limitation"] }]
+          }
+        },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/run" }
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "id",
+        "outcome",
+        "started",
+        "observed",
+        "limitations",
+        "results"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "outcome": {
+          "enum": [
+            "completed",
+            "partial",
+            "interrupted",
+            "failed",
+            "not_started"
+          ]
+        },
+        "started": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/timestamp" }]
+        },
+        "observed": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/timestamp" }]
+        },
+        "error": { "type": "string" },
+        "resumedFrom": {
+          "description": "The run whose saved results this run kept.",
+          "type": "string"
+        },
+        "keptObservedAt": {
+          "description": "Observation time of the results kept from the earlier run.",
+          "$ref": "#/$defs/timestamp"
+        },
+        "limitations": { "type": "array", "items": { "type": "string" } },
+        "results": {
+          "description": "One result per catalog check, keyed by check id.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/checkId" },
+          "additionalProperties": { "$ref": "#/$defs/result" }
+        },
+        "workloads": {
+          "description": "Observed workload readiness, kept apart from configuration results.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["namespace", "kind", "name", "ready", "desired"],
+            "additionalProperties": false,
+            "properties": {
+              "namespace": { "type": "string" },
+              "kind": { "type": "string" },
+              "name": { "type": "string" },
+              "ready": { "type": "integer", "minimum": 0 },
+              "desired": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["status", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "value": { "type": "string" },
+        "reason": {
+          "description": "Why the result is a limitation or was not evaluated.",
+          "type": "string"
+        },
+        "services": {
+          "description": "Per-service results of a service-scoped check.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["namespace", "name", "status", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "namespace": { "type": "string" },
+              "name": { "type": "string" },
+              "status": { "$ref": "#/$defs/status" },
+              "value": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

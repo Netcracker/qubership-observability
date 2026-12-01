@@ -1,0 +1,71 @@
+START 2026-11-30T12:50:01Z
+MemAvailable_kB=15507584
+Building chart dependencies
+Hang tight while we grab the latest from your chart repositories...
+...Successfully got an update from the "jetstack" chart repository
+...Successfully got an update from the "openbao" chart repository
+...Successfully got an update from the "ingress-nginx" chart repository
+...Successfully got an update from the "opentelemetry" chart repository
+...Successfully got an update from the "external-secrets" chart repository
+...Successfully got an update from the "istio" chart repository
+...Successfully got an update from the "argo" chart repository
+...Successfully got an update from the "vm" chart repository
+...Successfully got an update from the "grafana" chart repository
+Update Complete. ⎈Happy Helming!⎈
+Saving 18 charts
+Deleting outdated charts
+Applying CRDs server-side (avoids last-applied annotation size limits)
+customresourcedefinition.apiextensions.k8s.io/platformmonitorings.monitoring.netcracker.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/alertmanagerconfigs.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/alertmanagers.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/podmonitors.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/probes.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/prometheusagents.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/prometheuses.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/prometheusrules.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/scrapeconfigs.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/servicemonitors.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/thanosrulers.monitoring.coreos.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vlagents.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vlclusters.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vlogs.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vlsingles.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmagents.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmalertmanagerconfigs.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmalertmanagers.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmalerts.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmanomalies.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmauths.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmclusters.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmdistributed.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmnodescrapes.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmpodscrapes.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmprobes.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmrules.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmscrapeconfigs.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmservicescrapes.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmsingles.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmstaticscrapes.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vmusers.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vtclusters.operator.victoriametrics.com serverside-applied
+customresourcedefinition.apiextensions.k8s.io/vtsingles.operator.victoriametrics.com serverside-applied
+Installing monitoring-operator from values/monitoring-vm.yaml
+Release "monitoring-operator" does not exist. Installing it now.
+NAME: monitoring-operator
+LAST DEPLOYED: Mon Nov 30 15:50:07 2026
+NAMESPACE: monitoring
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+qubership-monitoring-operator has been installed. Check pod statuses by running the command:
+kubectl --namespace monitoring get pods -l "app.kubernetes.io/part-of=monitoring"
+NAME                                       READY   STATUS              RESTARTS   AGE   IP           NODE                          NOMINATED NODE   READINESS GATES
+cert-exporter-8tpmn                        1/1     Running             0          29s   10.244.0.6   fleet-manager-control-plane   <none>           <none>
+cert-exporter-c6578c84d-mptqm              1/1     Running             0          29s   10.244.1.7   fleet-manager-worker2         <none>           <none>
+cert-exporter-hvdgf                        1/1     Running             0          29s   10.244.2.4   fleet-manager-worker          <none>           <none>
+cert-exporter-pb2cq                        1/1     Running             0          29s   10.244.1.9   fleet-manager-worker2         <none>           <none>
+monitoring-operator-5c86764ff8-4wkfx       1/1     Running             0          29s   10.244.1.8   fleet-manager-worker2         <none>           <none>
+victoriametrics-operator-f579b5fbd-p494s   0/1     ContainerCreating   0          2s    <none>       fleet-manager-worker2         <none>           <none>
+END 2026-11-30T12:50:36Z

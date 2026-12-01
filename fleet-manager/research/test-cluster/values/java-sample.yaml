@@ -1,0 +1,30 @@
+# Stays up as a Java process so the operator's JAVA_TOOL_OPTIONS injection has a runtime to attach to.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: java-sample
+  namespace: demo-app
+  annotations:
+    instrumentation.opentelemetry.io/inject-java: "true"
+spec:
+  containers:
+    - name: java-sample
+      image: eclipse-temurin:21-jdk-jammy
+      command: ["bash", "-c"]
+      args:
+        - |
+          cat > /tmp/Sleep.java << 'EOF'
+          public class Sleep {
+            public static void main(String[] args) throws Exception {
+              Thread.sleep(Long.MAX_VALUE);
+            }
+          }
+          EOF
+          javac /tmp/Sleep.java
+          exec java -cp /tmp Sleep
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          memory: 512Mi

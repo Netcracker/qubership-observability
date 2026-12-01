@@ -1,0 +1,13 @@
+# qubership-kafka 2.8.8. One broker. The Kafka 4 image forces KRaft, so ZooKeeper is not set.
+# Monitoring stays on. AKHQ, backup, cruise control, and mirror maker stay off.
+kafka:
+  replicas: 1
+  zookeeperConnect: ""
+  heapSize: 256
+  kraft:
+    enabled: true
+    migration: false
+  storage:
+    size: 1Gi
+    className:
+      - standard
