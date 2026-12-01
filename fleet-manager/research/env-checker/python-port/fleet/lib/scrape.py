@@ -54,10 +54,10 @@ def selection(snap, sm):
     resource = BACKEND_RESOURCE[b]
     if not snap.readable(resource):
         return unknown(snap.reason(resource))
-    namespace = pm["metadata"]["namespace"]
-    crs = snap.items_in(resource, namespace)
+    crs = mon.owned(snap, pm, resource)
     if len(crs) != 1:
-        return unknown(f"no single {resource} in namespace {namespace}")
+        meta = pm["metadata"]
+        return unknown(f"no single {resource} owned by PlatformMonitoring {meta['namespace']}/{meta['name']}")
     cr = crs[0]
     # An absent or null spec is empty, so the operator's defaults decide.
     spec = cr.get("spec")
@@ -98,6 +98,23 @@ def vm_selection(snap, agent, spec, sm):
         return {"state": "unselected", "reason": "no selectors and selectAllByDefault is false"}
     ns_state = namespace_state(snap, agent, nsel, scrape["metadata"]["namespace"])
     return combine(ns_state, label_state(sel, scrape, null_means_all=True))
+
+
+def target_namespace(monitor, ns):
+    """Whether a ServiceMonitor or PodMonitor scrapes targets in namespace ns.
+
+    It reads spec.namespaceSelector as prometheus-operator's
+    getNamespacesFromNamespaceSelector (pkg/prometheus/promcfg.go) does: any selects every
+    namespace, matchNames lists them, and an absent, null, or empty matchNames means the
+    monitor's own namespace.
+    """
+    spec = monitor.get("spec")
+    nsel = (spec.get("namespaceSelector") if isinstance(spec, dict) else None) or {}
+    if nsel.get("any") is True:
+        return True
+    if ns in (nsel.get("matchNames") or []):
+        return True
+    return not nsel.get("matchNames") and ns == monitor["metadata"]["namespace"]
 
 
 def namespace_state(snap, backend_obj, nsel, ns):

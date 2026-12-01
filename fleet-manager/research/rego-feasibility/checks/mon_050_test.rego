@@ -40,9 +40,16 @@ prometheus_reads := object.union(vm_reads, {
 
 ok(items) := {"outcome": "ok", "items": items}
 
-vmagent(spec) := {"metadata": {"namespace": "monitoring", "name": "k8s"}, "spec": spec}
+# The backend objects the operator creates: named k8s, with a controller reference to the
+# PlatformMonitoring.
+backend_metadata := {
+	"namespace": "monitoring", "name": "k8s",
+	"ownerReferences": [{"controller": true, "kind": "PlatformMonitoring", "name": "platformmonitoring"}],
+}
 
-prometheus(spec) := {"metadata": {"namespace": "monitoring", "name": "k8s"}, "spec": spec}
+vmagent(spec) := {"metadata": backend_metadata, "spec": spec}
+
+prometheus(spec) := {"metadata": backend_metadata, "spec": spec}
 
 monitor(spec) := {"metadata": {"namespace": "demo-app", "name": "demo"}, "spec": spec}
 
@@ -68,7 +75,7 @@ test_the_prometheus_snapshot_is_wired if verdict(prometheus_reads, {}) == ["ok",
 
 # D1: the operators' defaults decide for an absent or null spec and selectAllByDefault.
 test_a_vmagent_without_spec_leaves_the_monitor_unselected if {
-	verdict(vm_reads, {vmagents: ok([{"metadata": {"namespace": "monitoring", "name": "k8s"}}])}) == ["problem", "monitor unselected"]
+	verdict(vm_reads, {vmagents: ok([{"metadata": backend_metadata}])}) == ["problem", "monitor unselected"]
 }
 
 test_a_vmagent_with_null_spec_leaves_the_monitor_unselected if {
@@ -80,7 +87,7 @@ test_select_all_by_default_null_leaves_the_monitor_unselected if {
 }
 
 test_a_prometheus_without_spec_leaves_the_monitor_unselected if {
-	verdict(prometheus_reads, {prometheuses: ok([{"metadata": {"namespace": "monitoring", "name": "k8s"}}])}) == ["problem", "monitor unselected"]
+	verdict(prometheus_reads, {prometheuses: ok([{"metadata": backend_metadata}])}) == ["problem", "monitor unselected"]
 }
 
 test_a_backend_spec_that_is_not_an_object_is_a_limitation if {
@@ -162,4 +169,50 @@ test_endpointslices_without_items_give_a_limitation if {
 test_services_without_items_give_a_limitation if {
 	r := mon_050.result with input as {"kubernetes": object.union(vm_reads, {"v1/services": {"outcome": "ok", "items": null}})}
 	[r.status, r.reason] == ["limitation", "the request for v1/services failed"]
+}
+
+# D20: the backend is the object the operator created for this PlatformMonitoring, so a
+# VMAgent of another owner in the same namespace is not counted.
+test_a_vmagent_of_another_owner_is_not_the_backend if {
+	other := json.patch(vmagent({"selectAllByDefault": true}), [{"op": "replace", "path": "/metadata/ownerReferences/0/name", "value": "other"}])
+	e := entry(vm_reads, {vmagents: ok([other])})
+	[e.status, e.reason] == ["limitation", "no single operator.victoriametrics.com/v1beta1/vmagents owned by PlatformMonitoring monitoring/platformmonitoring"]
+}
+
+test_a_second_vmagent_of_another_owner_leaves_the_backend_selected if {
+	other := json.patch(vmagent({"selectAllByDefault": false}), [
+		{"op": "replace", "path": "/metadata/name", "value": "other"},
+		{"op": "replace", "path": "/metadata/ownerReferences/0/name", "value": "other"},
+	])
+	verdict(vm_reads, {vmagents: ok([vmagent({"selectAllByDefault": true}), other])}) == ["ok", "selected and structurally wired"]
+}
+
+# D21: the backend's verdict comes before target wiring, so a monitor that the backend
+# does not select and that matches no Service is unselected, not without a Service;
+# test_match_names_without_the_services_namespace_select_no_service is the control.
+monitor_in_other_namespaces := monitor({
+	"selector": {"matchLabels": {"app": "demo"}}, "endpoints": [{"port": "http"}],
+	"namespaceSelector": {"matchNames": ["other"]},
+})
+
+test_an_unselected_monitor_without_a_service_is_unselected if {
+	verdict(vm_reads, {
+		vmagents: ok([vmagent({"selectAllByDefault": false})]),
+		"monitoring.coreos.com/v1/servicemonitors": ok([monitor_in_other_namespaces]),
+	}) == ["problem", "monitor unselected"]
+}
+
+test_a_monitor_without_a_service_keeps_the_backend_limitation if {
+	e := entry(vm_reads, {
+		platformmonitorings: {"outcome": "forbidden", "items": []},
+		"monitoring.coreos.com/v1/servicemonitors": ok([monitor_in_other_namespaces]),
+	})
+	[e.status, e.reason] == ["limitation", "access denied (HTTP 403) when listing monitoring.netcracker.com/v1/platformmonitorings"]
+}
+
+test_an_unselected_monitor_without_selector_is_unselected if {
+	verdict(vm_reads, {
+		vmagents: ok([vmagent({"selectAllByDefault": false})]),
+		"monitoring.coreos.com/v1/servicemonitors": ok([monitor({"endpoints": [{"port": "http"}]})]),
+	}) == ["problem", "monitor unselected"]
 }

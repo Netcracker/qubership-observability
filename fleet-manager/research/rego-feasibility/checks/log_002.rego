@@ -18,7 +18,7 @@ nodes := "v1/nodes"
 # Fluent Bit includes its standard container input only for these runtimes.
 fluentbit_runtimes := {"containerd", "cri-o", "docker"}
 
-default result := {"status": "limitation", "value": "Unknown", "reason": "rule reached no conclusion"}
+default result := {"status": "limitation", "value": "unknown", "reason": "rule reached no conclusion"}
 
 result := k8s.limitation_for(ls) if not k8s.readable(ls)
 
@@ -33,7 +33,7 @@ result := {
 
 result := {
 	"status": "limitation",
-	"value": "Unknown",
+	"value": "unknown",
 	"reason": sprintf("%d LoggingService objects; LOG-002 reports one installation", [count(k8s.items(ls))]),
 } if {
 	k8s.readable(ls)
@@ -53,35 +53,44 @@ result := combine(states) if {
 }
 
 # Per collector: "Configured", "Not configured", or "Unknown: <reason>".
-state(svc, c) := "Not configured" if svc.spec[logging.section[c]].containerLogging == false
+state(svc, c) := "Not configured" if {
+	flag(svc, c) == false
+} else := "Unknown: containerLogging is not a boolean" if {
+	not is_boolean(flag(svc, c))
+} else := "Configured" if {
+	c == "FluentD"
+} else := runtime_state
 
-state(svc, c) := "Unknown: containerLogging is not set" if not has_flag(svc, c)
+# spec.<section>.containerLogging. The operator reads it into a Go bool, so an absent or
+# null flag is false and the collector gets no container input.
+flag(svc, c) := k8s.field(svc.spec[logging.section[c]], "containerLogging", false)
 
-state(svc, "FluentD") := "Configured" if svc.spec.fluentd.containerLogging == true
-
-state(svc, c) := fluentbit_state if {
-	c != "FluentD"
-	svc.spec.fluentbit.containerLogging == true
-	fluentbit_state := runtime_state
-}
-
-has_flag(svc, c) if is_boolean(svc.spec[logging.section[c]].containerLogging)
-
-runtime_state := "Unknown: node runtimes unreadable" if not k8s.readable(nodes)
-
-runtime_state := "Configured" if {
-	k8s.readable(nodes)
-	count(unsupported_runtimes) == 0
-}
-
-runtime_state := sprintf("Unknown: unsupported container runtime %v", [unsupported_runtimes]) if {
-	k8s.readable(nodes)
+# Every node must report a runtime in fluentbit_runtimes; a node that reports none
+# leaves the answer open.
+runtime_state := "Unknown: node runtimes unreadable" if {
+	not k8s.readable(nodes)
+} else := "Unknown: no Node object in the cluster" if {
+	count(k8s.items(nodes)) == 0
+} else := sprintf("Unknown: no container runtime reported by nodes %v", [nodes_without_runtime]) if {
+	count(nodes_without_runtime) > 0
+} else := sprintf("Unknown: unsupported container runtime %v", [unsupported_runtimes]) if {
 	count(unsupported_runtimes) > 0
+} else := "Configured"
+
+# The runtime is the part of status.nodeInfo.containerRuntimeVersion before "://".
+runtime(n) := split(n.status.nodeInfo.containerRuntimeVersion, "://")[0] if {
+	is_string(n.status.nodeInfo.containerRuntimeVersion)
+	n.status.nodeInfo.containerRuntimeVersion != ""
+}
+
+nodes_without_runtime := {n.metadata.name |
+	some n in k8s.items(nodes)
+	not runtime(n)
 }
 
 unsupported_runtimes := {rt |
 	some n in k8s.items(nodes)
-	rt := split(n.status.nodeInfo.containerRuntimeVersion, ":")[0]
+	rt := runtime(n)
 	not fluentbit_runtimes[rt]
 }
 
@@ -104,16 +113,17 @@ combine(states) := {"status": "disabled", "value": "Not configured", "evidence":
 
 combine(states) := {
 	"status": "limitation",
-	"value": "Unknown",
+	"value": "unknown",
 	"reason": concat("; ", [sprintf("%s: %s", [c, s]) | some c, s in states; startswith(s, "Unknown")]),
 	"evidence": evidence_for(logging.the_service, states),
 } if any_unknown(states)
 
-# One collector configured and another not: the catalog's single enum has no value
-# for this; report each collector, which the feasibility notes record as a gap.
+# One collector configured and another not: the value says so, and the reason names
+# each collector's state.
 combine(states) := {
 	"status": "recorded",
-	"value": concat("; ", [sprintf("%s: %s", [c, s]) | some c, s in states]),
+	"value": "Partly configured",
+	"reason": concat("; ", [sprintf("%s: %s", [c, s]) | some c, s in states]),
 	"evidence": evidence_for(logging.the_service, states),
 } if {
 	not any_unknown(states)

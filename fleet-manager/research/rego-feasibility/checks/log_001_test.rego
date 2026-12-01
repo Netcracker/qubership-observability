@@ -21,7 +21,6 @@ test_fluentbit_ha if value_of("fluentbit-ha") == "FluentBit HA"
 
 test_fluentd_and_fluentbit if value_of("fluentd-and-fluentbit") == "FluentD; FluentBit"
 
-# Not in the catalog's value list; see the feasibility notes.
 test_fluentd_and_fluentbit_ha if value_of("fluentd-and-fluentbit-ha") == "FluentD; FluentBit HA"
 
 test_no_collector_section if {

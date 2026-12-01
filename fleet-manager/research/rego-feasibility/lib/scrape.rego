@@ -2,7 +2,10 @@
 # description: |
 #   Whether the active metrics backend selects a ServiceMonitor, for MON-050 and the
 #   backend selection checks (MON-021, MON-024). The answer is an object with
-#   "state": "selected", "unselected", or "unknown", and a "reason".
+#   "state": "selected", "unselected", or "unknown", and a "reason". The backend is
+#   the object the operator created for the PlatformMonitoring (lib/monitoring.rego,
+#   owned). target_namespace tells which namespaces a ServiceMonitor or PodMonitor
+#   scrapes, for MON-050 and MON-010.
 #
 #   Prometheus selects ServiceMonitors itself. A null serviceMonitorSelector selects
 #   no monitor and an empty one selects every monitor; a null
@@ -34,9 +37,10 @@ backend := "vm" if mon.vm_requested(mon.the_installation)
 
 backend_resource := {"prometheus": prometheuses, "vm": vmagents}[backend]
 
-# The backend CR in the PlatformMonitoring namespace; undefined unless exactly one.
+# The backend CR the operator created for the PlatformMonitoring; undefined unless
+# exactly one.
 backend_cr := cr if {
-	crs := k8s.items_in(backend_resource, mon.namespace)
+	crs := mon.owned(backend_resource)
 	count(crs) == 1
 	some cr in crs
 }
@@ -55,7 +59,7 @@ selection(sm) := unknown(k8s.reason(mon.platformmonitorings)) if {
 	not backend
 } else := unknown(k8s.reason(backend_resource)) if {
 	not k8s.readable(backend_resource)
-} else := unknown(sprintf("no single %s in namespace %s", [backend_resource, mon.namespace])) if {
+} else := unknown(sprintf("no single %s owned by PlatformMonitoring %s/%s", [backend_resource, mon.namespace, mon.the_installation.metadata.name])) if {
 	not backend_cr
 } else := unknown(sprintf("%s %s/%s has a spec that is not an object", [backend_resource, backend_cr.metadata.namespace, backend_cr.metadata.name])) if {
 	not backend_spec
@@ -116,6 +120,29 @@ vm_rule(agent, scrape, sel, nsel, _) := s if {
 }
 
 all_null(null, null)
+
+# The monitor's own targets ----------------------------------------------------------
+
+# Whether a ServiceMonitor or PodMonitor scrapes targets in namespace ns. It reads
+# spec.namespaceSelector as prometheus-operator's getNamespacesFromNamespaceSelector
+# (pkg/prometheus/promcfg.go) does: any selects every namespace, matchNames lists them,
+# and an absent, null, or empty matchNames means the monitor's own namespace.
+target_namespace(monitor, _) if monitor.spec.namespaceSelector.any == true
+
+target_namespace(monitor, ns) if {
+	not monitor.spec.namespaceSelector.any == true
+	ns in match_names(monitor)
+}
+
+target_namespace(monitor, ns) if {
+	not monitor.spec.namespaceSelector.any == true
+	count(match_names(monitor)) == 0
+	ns == monitor.metadata.namespace
+}
+
+match_names(monitor) := k8s.field(monitor.spec.namespaceSelector, "matchNames", []) if {
+	is_object(monitor.spec.namespaceSelector)
+} else := []
 
 # Shared ------------------------------------------------------------------------------
 

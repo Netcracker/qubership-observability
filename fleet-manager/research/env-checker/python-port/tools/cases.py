@@ -112,6 +112,21 @@ NO_MATCH = {"matchLabels": {"no-such": "label"}}
 FIELD_VALUES = [DELETE, None, {}, [], "", False]
 
 
+# Controller references to another PlatformMonitoring, by name and by uid.
+OTHER_OWNER = [
+    {"apiVersion": "monitoring.netcracker.com/v1", "kind": "PlatformMonitoring", "name": "other", "controller": True}
+]
+OTHER_UID = [
+    {
+        "apiVersion": "monitoring.netcracker.com/v1",
+        "kind": "PlatformMonitoring",
+        "name": "platformmonitoring",
+        "uid": "another-uid",
+        "controller": True,
+    }
+]
+
+
 def mutants(fx):
     out = {}
     vm, prom = fx["captured/vm-backend"], fx["captured/prometheus-backend"]
@@ -154,6 +169,8 @@ def mutants(fx):
         (PM, every, ["spec", "victoriametrics", "vmOperator", "image"], [DELETE, None, ""]),
         (PM, every, ["spec", "prometheus", "install"], [True, None]),
         (VMA, every, ["spec"], FIELD_VALUES),
+        (VMA, every, ["metadata", "ownerReferences"], [DELETE, None, [], OTHER_OWNER, OTHER_UID]),
+        (PROM, every, ["metadata", "ownerReferences"], [DELETE, None, [], OTHER_OWNER, OTHER_UID]),
         (VMA, every, ["spec", "selectAllByDefault"], [True, False, None, "true"]),
         (VMA, every, ["spec", "serviceScrapeSelector"], [DELETE, None, {}, BAD_EXPR, NO_MATCH]),
         (VMA, every, ["spec", "serviceScrapeNamespaceSelector"], [DELETE, None, {}, BAD_EXPR, NO_MATCH]),
@@ -414,6 +431,36 @@ def mutants(fx):
             "receivers: {}\n"
             "exporters: {otlp: {}}\n"
             "service: {pipelines: {traces: {receivers: [otlp], exporters: [otlp]}}}\n"
+        ),
+        "no-pipelines": "receivers: {otlp: {}}\nexporters: {otlp: {}}\nservice: {}\n",
+        "pipeline-without-exporters": (
+            "receivers: {otlp: {}}\n"
+            "exporters: {otlp: {}}\n"
+            "service: {pipelines: {traces: {receivers: [otlp]}}}\n"
+        ),
+        "sentry-unwired": (
+            "receivers: {otlp: {}, sentryreceiver: {}}\n"
+            "exporters: {otlp: {}}\n"
+            "service: {pipelines: {traces: {receivers: [otlp], exporters: [otlp]}}}\n"
+        ),
+        "spanmetrics-unwired": (
+            "connectors: {spanmetrics: {}}\n"
+            "receivers: {otlp: {}}\n"
+            "exporters: {otlp: {}}\n"
+            "service: {pipelines: {traces: {receivers: [otlp], exporters: [otlp]}}}\n"
+        ),
+        "spanmetrics-one-side": (
+            "connectors: {spanmetrics: {}}\n"
+            "receivers: {otlp: {}}\n"
+            "exporters: {otlp: {}}\n"
+            "service: {pipelines: {traces: {receivers: [otlp], exporters: [otlp, spanmetrics]}}}\n"
+        ),
+        "both-markers": (
+            "connectors: {spanmetrics: {}}\n"
+            "receivers: {sentryreceiver: {}}\n"
+            "exporters: {otlp: {}}\n"
+            "service: {pipelines: {traces: {receivers: [sentryreceiver], exporters: [otlp, spanmetrics]}, "
+            "metrics: {receivers: [spanmetrics], exporters: [otlp]}}}\n"
         ),
         "custom": CUSTOM_YAML,
         "dangling": DANGLING_YAML,

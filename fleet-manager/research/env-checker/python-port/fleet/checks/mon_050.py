@@ -1,15 +1,24 @@
 """MON-050 ServiceMonitor wiring (port of checks/mon_050.rego).
 
-One entry per ServiceMonitor and scrape target Service, or per ServiceMonitor that
-selects no Service. The chain: the active backend selects the monitor
-(lib/scrape.py); the monitor's namespaceSelector and selector select the Service;
-every endpoint port names a Service port; an EndpointSlice of the Service has a
-ready endpoint on that port. The cluster result is the worst entry.
+The chain: the active backend selects the monitor (lib/scrape.py); the monitor's
+namespaceSelector and selector select the Service; every endpoint port names a Service
+port; an EndpointSlice of the Service has a ready endpoint on that port. The cluster
+result is the worst entry.
+
+A monitor gets one of two kinds of entries:
+
+- One entry per selected Service that has every endpoint port, with that Service's
+  name. When no selected Service has the ports, every selected Service gets an entry
+  instead, so that the result can report "named port missing" for each.
+- One entry with an empty name when the monitor selects no Service, an invalid or
+  absent selector included. It carries the backend's verdict when the backend does not
+  select the monitor or cannot be evaluated; otherwise "the monitor's selector is
+  invalid" (a limitation) or "no selected service" (a problem).
 """
 
 from fleet.lib import scrape, selectors
 from fleet.lib.fmt import rego_set
-from fleet.lib.kubernetes import defined, labels
+from fleet.lib.kubernetes import labels, ref_succeeds
 
 CHECK = "MON-050"
 SERVICEMONITORS = "monitoring.coreos.com/v1/servicemonitors"
@@ -54,41 +63,39 @@ def monitor_entries(snap, sm):
     left out, and "named port missing" is reported only when no selected Service has
     the ports.
     """
-    header = {"namespace": sm["metadata"]["namespace"], "name": "", "monitor": monitor_id(sm)}
-    if not selectors.valid(_spec(sm).get("selector")):
-        return [{**header, "status": "limitation", "value": "unknown", "reason": "the monitor's selector is invalid"}]
-    selected = selected_services(snap, sm)
+    selected = selected_services(snap, sm) if selectors.valid(_spec(sm).get("selector")) else []
     if not selected:
-        return [
-            {
-                **header,
-                "status": "problem",
-                "value": "no selected service",
-                "reason": "the monitor's namespaceSelector and selector match no Service",
-            }
-        ]
+        header = {"namespace": sm["metadata"]["namespace"], "name": "", "monitor": monitor_id(sm)}
+        return [{**header, **monitor_only_verdict(snap, sm)}]
     wired = [svc for svc in selected if not missing_ports(sm, svc)]
     return [entry(snap, sm, svc) for svc in (wired or selected)]
+
+
+def monitor_only_verdict(snap, sm):
+    """The verdict for a monitor that selects no Service, an invalid selector included.
+
+    The backend's verdict comes first, so that a monitor the backend does not select is
+    reported as unselected whatever its own selectors match.
+    """
+    backend = backend_verdict(snap, sm)
+    if backend is not None:
+        return backend
+    if not selectors.valid(_spec(sm).get("selector")):
+        return {"status": "limitation", "value": "unknown", "reason": "the monitor's selector is invalid"}
+    return {
+        "status": "problem",
+        "value": "no selected service",
+        "reason": "the monitor's namespaceSelector and selector match no Service",
+    }
 
 
 def selected_services(snap, sm):
     return [
         svc
         for svc in snap.items(SERVICES)
-        if target_namespace(sm, svc["metadata"]["namespace"]) and selectors.matches(_spec(sm)["selector"], labels(svc))
+        if scrape.target_namespace(sm, svc["metadata"]["namespace"])
+        and selectors.matches(_spec(sm)["selector"], labels(svc))
     ]
-
-
-def target_namespace(sm, ns):
-    """namespaceSelector, as prometheus-operator's getNamespacesFromNamespaceSelector
-    (pkg/prometheus/promcfg.go) reads it: any selects every namespace, matchNames lists
-    them, and an absent, null, or empty matchNames means the monitor's own namespace."""
-    nsel = _spec(sm).get("namespaceSelector") or {}
-    if nsel.get("any") is True:
-        return True
-    if ns in (nsel.get("matchNames") or []):
-        return True
-    return nsel.get("any") is not True and not nsel.get("matchNames") and ns == sm["metadata"]["namespace"]
 
 
 # --- One monitor and one Service -------------------------------------------------------
@@ -103,13 +110,21 @@ def entry(snap, sm, svc):
     }
 
 
-def verdict(snap, sm, svc):
+def backend_verdict(snap, sm):
+    """The backend's verdict on the monitor; None when the backend selects it."""
     sel = scrape.selection(snap, sm)
     if sel["state"] == "unknown":
         return {"status": "limitation", "value": "unknown", "reason": sel["reason"]}
     if sel["state"] == "unselected":
         return {"status": "problem", "value": "monitor unselected", "reason": sel["reason"]}
-    if any(not defined(ep, "port") for ep in _endpoints(sm)):
+    return None
+
+
+def verdict(snap, sm, svc):
+    backend = backend_verdict(snap, sm)
+    if backend is not None:
+        return backend
+    if any(not ref_succeeds(ep, "port") for ep in _endpoints(sm)):
         return {
             "status": "limitation",
             "value": "unknown",
@@ -143,7 +158,7 @@ def _endpoints(sm):
 
 
 def endpoint_ports(sm):
-    return {ep["port"] for ep in _endpoints(sm) if defined(ep, "port")}
+    return {ep["port"] for ep in _endpoints(sm) if ref_succeeds(ep, "port")}
 
 
 def service_port_names(svc):

@@ -1,11 +1,20 @@
 # METADATA
 # title: MON-050 ServiceMonitor wiring
 # description: |
-#   One entry per ServiceMonitor and scrape target Service, or per ServiceMonitor that
-#   selects no Service. The chain: the active backend selects the monitor
-#   (lib/scrape.rego); the monitor's namespaceSelector and selector select the
-#   Service; every endpoint port names a Service port; an EndpointSlice of the Service
-#   has a ready endpoint on that port. The cluster result is the worst entry.
+#   The chain: the active backend selects the monitor (lib/scrape.rego); the monitor's
+#   namespaceSelector and selector select the Service; every endpoint port names a
+#   Service port; an EndpointSlice of the Service has a ready endpoint on that port. The
+#   cluster result is the worst entry.
+#
+#   A monitor gets one of two kinds of entries:
+#
+#   - One entry per selected Service that has every endpoint port, with that Service's
+#     name. When no selected Service has the ports, every selected Service gets an entry
+#     instead, so that the result can report "named port missing" for each.
+#   - One entry with an empty name when the monitor selects no Service, an invalid or
+#     absent selector included. It carries the backend's verdict when the backend does
+#     not select the monitor or cannot be evaluated; otherwise "the monitor's selector
+#     is invalid" (a limitation) or "no selected service" (a problem).
 # custom:
 #   check: MON-050
 #   scope: service
@@ -65,12 +74,10 @@ entries := [e |
 # targets only from selected Services that have the named port. Such a Service is left
 # out, and "named port missing" is reported only when no selected Service has the ports.
 monitor_entries(sm) := [entry(sm, svc) | some svc in wired_services(sm)] if {
-	selectors.valid(selector(sm))
 	count(wired_services(sm)) > 0
 }
 
 monitor_entries(sm) := [entry(sm, svc) | some svc in selected_services(sm)] if {
-	selectors.valid(selector(sm))
 	count(selected_services(sm)) > 0
 	count(wired_services(sm)) == 0
 }
@@ -80,19 +87,25 @@ wired_services(sm) := [svc |
 	count(missing_ports(sm, svc)) == 0
 ]
 
-monitor_entries(sm) := [{
-	"namespace": sm.metadata.namespace, "name": "", "monitor": monitor_id(sm),
-	"status": "problem", "value": "no selected service",
-	"reason": "the monitor's namespaceSelector and selector match no Service",
-}] if {
-	selectors.valid(selector(sm))
+# A monitor that selects no Service gets one entry with an empty name. An invalid
+# selector selects no Service, because selectors.matches is undefined for it.
+monitor_entries(sm) := [object.union(
+	{"namespace": sm.metadata.namespace, "name": "", "monitor": monitor_id(sm)},
+	monitor_only_verdict(sm),
+)] if {
 	count(selected_services(sm)) == 0
 }
 
-monitor_entries(sm) := [{
-	"namespace": sm.metadata.namespace, "name": "", "monitor": monitor_id(sm),
-	"status": "limitation", "value": "unknown", "reason": "the monitor's selector is invalid",
-}] if not selectors.valid(selector(sm))
+# The backend's verdict first, so that a monitor the backend does not select is reported
+# as unselected whatever its own selectors match.
+monitor_only_verdict(sm) := v if {
+	v := backend_verdict(sm)
+} else := {"status": "limitation", "value": "unknown", "reason": "the monitor's selector is invalid"} if {
+	not selectors.valid(selector(sm))
+} else := {
+	"status": "problem", "value": "no selected service",
+	"reason": "the monitor's namespaceSelector and selector match no Service",
+}
 
 # The monitor's selector, null when the monitor has none, so that a monitor without one
 # gets an entry with a limitation rather than no entry.
@@ -102,29 +115,9 @@ selector(sm) := k8s.field(sm.spec, "selector", null) if {
 
 selected_services(sm) := [svc |
 	some svc in k8s.items(services)
-	target_namespace(sm, svc.metadata.namespace)
+	scrape.target_namespace(sm, svc.metadata.namespace)
 	selectors.matches(selector(sm), k8s.labels(svc))
 ]
-
-# namespaceSelector, as prometheus-operator's getNamespacesFromNamespaceSelector
-# (pkg/prometheus/promcfg.go) reads it: any selects every namespace, matchNames lists
-# them, and an absent, null, or empty matchNames means the monitor's own namespace.
-target_namespace(sm, _) if sm.spec.namespaceSelector.any == true
-
-target_namespace(sm, ns) if {
-	not sm.spec.namespaceSelector.any == true
-	ns in match_names(sm)
-}
-
-target_namespace(sm, ns) if {
-	not sm.spec.namespaceSelector.any == true
-	count(match_names(sm)) == 0
-	ns == sm.metadata.namespace
-}
-
-match_names(sm) := k8s.field(sm.spec.namespaceSelector, "matchNames", []) if {
-	is_object(sm.spec.namespaceSelector)
-} else := []
 
 # --- One monitor and one Service -------------------------------------------------------
 
@@ -133,12 +126,8 @@ entry(sm, svc) := object.union(
 	verdict(sm, svc),
 )
 
-verdict(sm, svc) := {"status": "limitation", "value": "unknown", "reason": sel.reason} if {
-	sel := scrape.selection(sm)
-	sel.state == "unknown"
-} else := {"status": "problem", "value": "monitor unselected", "reason": sel.reason} if {
-	sel := scrape.selection(sm)
-	sel.state == "unselected"
+verdict(sm, svc) := v if {
+	v := backend_verdict(sm)
 } else := {"status": "limitation", "value": "unknown", "reason": "an endpoint uses targetPort, which this rule does not evaluate"} if {
 	some ep in sm.spec.endpoints
 	not ep.port
@@ -149,6 +138,15 @@ verdict(sm, svc) := {"status": "limitation", "value": "unknown", "reason": sel.r
 } else := {"status": "problem", "value": "no ready endpoint", "reason": sprintf("no ready endpoint on ports %v", [not_ready_ports(sm, svc)])} if {
 	count(not_ready_ports(sm, svc)) > 0
 } else := {"status": "ok", "value": ok_value}
+
+# The backend's verdict on the monitor; undefined when the backend selects it.
+backend_verdict(sm) := {"status": "limitation", "value": "unknown", "reason": sel.reason} if {
+	sel := scrape.selection(sm)
+	sel.state == "unknown"
+} else := {"status": "problem", "value": "monitor unselected", "reason": sel.reason} if {
+	sel := scrape.selection(sm)
+	sel.state == "unselected"
+}
 
 endpoint_ports(sm) := {ep.port | some ep in sm.spec.endpoints; ep.port}
 

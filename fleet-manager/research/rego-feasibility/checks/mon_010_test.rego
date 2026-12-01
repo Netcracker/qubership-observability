@@ -55,3 +55,47 @@ test_null_match_expressions_is_read_as_absent if {
 	r := mon_010.result with input as patched
 	[r.status, r.value] == ["ok", "present"]
 }
+
+podmonitor_spec := sprintf("/kubernetes/%s/items/0/spec", [replace("monitoring.coreos.com/v1/podmonitors", "/", "~1")])
+
+# The present fixture with spec.<key> of the operator's PodMonitor set to a value.
+with_podmonitor(key, value) := json.patch(fixture("present"), [{
+	"op": "add",
+	"path": sprintf("%s/%s", [podmonitor_spec, key]),
+	"value": value,
+}])
+
+# D18: prometheus-operator getNamespacesFromNamespaceSelector (pkg/prometheus/promcfg.go)
+# scrapes only the namespaces a non-empty matchNames lists.
+test_match_names_without_the_operator_namespace_is_a_mismatch if {
+	r := mon_010.result with input as with_podmonitor("namespaceSelector", {"matchNames": ["other"]})
+	[r.status, r.value, r.reason] == ["problem", "selector mismatch", "spec.namespaceSelector does not select namespace monitoring"]
+}
+
+test_match_names_with_the_operator_namespace_is_present if {
+	r := mon_010.result with input as with_podmonitor("namespaceSelector", {"matchNames": ["other", "monitoring"]})
+	[r.status, r.value] == ["ok", "present"]
+}
+
+# D19: an endpoint without port selects the container port by portNumber, or by the
+# deprecated targetPort; the operator's container exposes 8080 only.
+test_a_port_number_the_pod_does_not_expose_is_a_mismatch if {
+	r := mon_010.result with input as with_podmonitor("podMetricsEndpoints", [{"portNumber": 9090}])
+	[r.status, r.value, r.reason] == ["problem", "selector mismatch", "endpoint ports {9090} are not container ports of Deployment monitoring-operator"]
+}
+
+test_a_port_number_the_pod_exposes_is_present if {
+	r := mon_010.result with input as with_podmonitor("podMetricsEndpoints", [{"portNumber": 8080}])
+	[r.status, r.value] == ["ok", "present"]
+}
+
+test_a_numeric_target_port_the_pod_does_not_expose_is_a_mismatch if {
+	r := mon_010.result with input as with_podmonitor("podMetricsEndpoints", [{"targetPort": 9090}])
+	[r.status, r.value, r.reason] == ["problem", "selector mismatch", "endpoint ports {9090} are not container ports of Deployment monitoring-operator"]
+}
+
+# A non-empty port wins over portNumber, as in generatePodMonitorConfig.
+test_a_port_name_takes_precedence_over_the_port_number if {
+	r := mon_010.result with input as with_podmonitor("podMetricsEndpoints", [{"port": "http", "portNumber": 9090}])
+	[r.status, r.value] == ["ok", "present"]
+}

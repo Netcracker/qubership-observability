@@ -48,13 +48,17 @@ class CapturedTest(unittest.TestCase):
         self.assertEqual(captured(log_001, "no-crd")["status"], "limitation")
 
     # The demo monitors: plain, matchExpressions from another namespace, and a wrong port.
+    # Each backend and monitor is a subtest, so one run reports every failing pair.
     def test_mon_050_demo_monitors(self):
-        self.assertEqual(mon_050_entries("vm-backend", "demo-app/demo")[0]["status"], "ok")
-        self.assertEqual(mon_050_entries("vm-backend", "demo-app-other/demo-by-expression")[0]["status"], "ok")
-        self.assertEqual(mon_050_entries("vm-backend", "demo-app/demo-missing-port")[0]["value"], "named port missing")
-        self.assertEqual(
-            mon_050_entries("prometheus-backend", "demo-app/demo-missing-port")[0]["value"], "named port missing"
-        )
+        cases = [
+            ("vm-backend", "demo-app/demo", "status", "ok"),
+            ("vm-backend", "demo-app-other/demo-by-expression", "status", "ok"),
+            ("vm-backend", "demo-app/demo-missing-port", "value", "named port missing"),
+            ("prometheus-backend", "demo-app/demo-missing-port", "value", "named port missing"),
+        ]
+        for variant, monitor, field, expected in cases:
+            with self.subTest(variant=variant, monitor=monitor):
+                self.assertEqual([e[field] for e in mon_050_entries(variant, monitor)], [expected])
 
     # The Kafka JMX monitor selects three broker Services and only kafka-1 has its port; the
     # other two are not scrape targets, so they get no entry and no problem.

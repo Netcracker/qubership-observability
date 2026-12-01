@@ -57,3 +57,38 @@ test_a_null_vmoperator_install_flag_requests_victoriametrics if {
 	r := mon_020.result with input as patched
 	[r.status, r.value] == ["ok", "VictoriaMetrics"]
 }
+
+pm_spec := sprintf("/kubernetes/%s/items/0/spec", [replace("monitoring.netcracker.com/v1/platformmonitorings", "/", "~1")])
+
+vmagent_owners := sprintf("/kubernetes/%s/items/0/metadata/ownerReferences", [replace("operator.victoriametrics.com/v1beta1/vmagents", "/", "~1")])
+
+# D20: the operator sets a controller reference to the PlatformMonitoring on the VMAgent
+# it creates (controllers/utils/common.go, CreateResource), so a VMAgent owned by another
+# object is not this installation's; test_vm_materialized is the control.
+test_a_vmagent_of_another_owner_is_missing if {
+	patched := json.patch(fixture("vm-materialized"), [{
+		"op": "replace",
+		"path": vmagent_owners,
+		"value": [{"controller": true, "kind": "PlatformMonitoring", "name": "other"}],
+	}])
+	r := mon_020.result with input as patched
+	[r.status, r.value] == ["problem", "VMAgent missing"]
+}
+
+test_a_vmagent_without_owner_is_missing if {
+	patched := json.patch(fixture("vm-materialized"), [{"op": "remove", "path": vmagent_owners}])
+	r := mon_020.result with input as patched
+	[r.status, r.value] == ["problem", "VMAgent missing"]
+}
+
+# VmOperator.IsInstall needs an image, and a null image is unset, so the installation
+# requests no VictoriaMetrics; the fixture does not request Prometheus either.
+test_a_null_vmoperator_image_requests_no_backend if {
+	patched := json.patch(fixture("vm-materialized"), [{
+		"op": "replace",
+		"path": sprintf("%s/victoriametrics/vmOperator/image", [pm_spec]),
+		"value": null,
+	}])
+	r := mon_020.result with input as patched
+	[r.status, r.value] == ["problem", "no backend requested"]
+}

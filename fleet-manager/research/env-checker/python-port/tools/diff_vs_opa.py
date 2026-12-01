@@ -1,7 +1,12 @@
 """Evaluate the Rego rules (opa eval) and the Python port over every case of
-tools/cases.py and print every field that differs.
+tools/cases.py and compare the results.
 
     python3 -m tools.diff_vs_opa [substring-filter]
+
+out/diff.json holds every difference in full: the case and check, the path of the
+field, and both values. out/results.json holds both versions' results. The console
+output is a preview: for each mismatched result, its first four differences with each
+value cut to 160 characters, then a line with the case and mismatch counts.
 """
 
 import json

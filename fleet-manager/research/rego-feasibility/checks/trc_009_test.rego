@@ -122,3 +122,54 @@ test_deployments_without_items_give_a_limitation if {
 	r := trc_009.result with input as {"kubernetes": {"apps/v1/deployments": {"outcome": "ok"}}}
 	[r.status, r.reason] == ["limitation", "the request for apps/v1/deployments failed"]
 }
+
+# D22: the collector refuses to start without a pipeline, and a pipeline needs a receiver
+# and an exporter, so such a configuration is reported rather than given a mode.
+test_a_configuration_without_pipelines_has_no_pipeline if {
+	r := with_yaml("receivers: {otlp: {}}\nexporters: {otlp: {}}\nservice: {}\n")
+	[r.status, r.value, r.reason] == ["problem", "no pipeline", "service.pipelines has no pipeline with a receiver and an exporter"]
+}
+
+test_a_pipeline_without_exporters_is_no_pipeline if {
+	r := with_yaml("receivers: {otlp: {}}\nexporters: {otlp: {}}\nservice: {pipelines: {traces: {receivers: [otlp]}}}\n")
+	[r.status, r.value] == ["problem", "no pipeline"]
+}
+
+# A mode marker counts only when a pipeline uses it; declared alone, it changes nothing.
+test_an_unwired_sentryreceiver_is_custom if {
+	r := with_yaml("receivers: {otlp: {}, sentryreceiver: {}}\nexporters: {otlp: {}}\nservice: {pipelines: {traces: {receivers: [otlp], exporters: [otlp]}}}\n")
+	[r.status, r.value] == ["recorded", "custom"]
+}
+
+test_a_wired_sentryreceiver_is_sentry_envelopes if {
+	r := with_yaml("receivers: {sentryreceiver: {}}\nexporters: {otlp: {}}\nservice: {pipelines: {traces: {receivers: [sentryreceiver], exporters: [otlp]}}}\n")
+	[r.status, r.value] == ["ok", "Sentry envelopes"]
+}
+
+test_an_unwired_spanmetrics_connector_is_custom if {
+	r := with_yaml("receivers: {otlp: {}}\nexporters: {otlp: {}}\nconnectors: {spanmetrics: {}}\nservice: {pipelines: {traces: {receivers: [otlp], exporters: [otlp]}}}\n")
+	[r.status, r.value] == ["recorded", "custom"]
+}
+
+# A connector joins two pipelines: one exports to it, another receives from it.
+test_a_spanmetrics_connector_on_one_side_only_is_custom if {
+	r := with_yaml("receivers: {otlp: {}}\nexporters: {otlp: {}}\nconnectors: {spanmetrics: {}}\nservice: {pipelines: {traces: {receivers: [otlp], exporters: [otlp, spanmetrics]}}}\n")
+	[r.status, r.value] == ["recorded", "custom"]
+}
+
+test_a_wired_spanmetrics_connector_is_span_metrics if {
+	r := with_yaml(concat("", [
+		"receivers: {otlp: {}}\nexporters: {otlp: {}}\nconnectors: {spanmetrics: {}}\n",
+		"service: {pipelines: {traces: {receivers: [otlp], exporters: [otlp, spanmetrics]}, metrics: {receivers: [spanmetrics], exporters: [otlp]}}}\n",
+	]))
+	[r.status, r.value] == ["ok", "span metrics"]
+}
+
+# The Sentry marker is checked first, so a configuration with both wired is Sentry envelopes.
+test_both_markers_wired_are_sentry_envelopes if {
+	r := with_yaml(concat("", [
+		"receivers: {sentryreceiver: {}}\nexporters: {otlp: {}}\nconnectors: {spanmetrics: {}}\n",
+		"service: {pipelines: {traces: {receivers: [sentryreceiver], exporters: [otlp, spanmetrics]}, metrics: {receivers: [spanmetrics], exporters: [otlp]}}}\n",
+	]))
+	[r.status, r.value] == ["ok", "Sentry envelopes"]
+}

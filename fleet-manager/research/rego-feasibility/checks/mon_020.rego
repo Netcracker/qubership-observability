@@ -61,34 +61,45 @@ result := {
 	not mon.prometheus_requested(pm)
 }
 
-# A CR of the backend kind in the PlatformMonitoring namespace, read completely.
-materialized(resource) if count(k8s.items_in(resource, mon.namespace)) > 0
+# A CR of the backend kind that the operator created for the PlatformMonitoring, read
+# completely. A CR of that kind owned by another object does not count.
+materialized(resource) if count(mon.owned(resource)) > 0
 
-missing(resource) if {
-	k8s.readable(resource)
-	count(k8s.items_in(resource, mon.namespace)) == 0
-}
+missing(resource) if count(mon.owned(resource)) == 0
 
 vm_requested_fact := k8s.evidence(
 	pms, mon.the_installation, "spec.victoriametrics.vmOperator.image",
 	mon.the_installation.spec.victoriametrics.vmOperator.image,
 )
 
-# One fact per backend object: the object that exists, or a complete read that found none.
-backend_facts(resource, _) := [k8s.evidence(resource, o, "", "exists") |
-	some o in k8s.items_in(resource, mon.namespace)
+# One fact per backend object: the object the installation owns, the objects of that kind
+# that another object owns, or a complete read that found none.
+backend_facts(resource) := [k8s.evidence(resource, o, "", "exists") |
+	some o in mon.owned(resource)
 ] if materialized(resource)
 
-backend_facts(resource, _) := [k8s.absent(resource, mon.namespace)] if missing(resource)
+backend_facts(resource) := [k8s.evidence(resource, o, "metadata.ownerReferences", not_owned_value) |
+	some o in k8s.items_in(resource, mon.namespace)
+] if {
+	missing(resource)
+	count(k8s.items_in(resource, mon.namespace)) > 0
+}
 
-vm_evidence := array.concat(array.concat([vm_requested_fact], backend_facts(vmagents, "VMAgent")), backend_facts(vmsingles, "VMSingle"))
+backend_facts(resource) := [k8s.absent(resource, mon.namespace)] if {
+	missing(resource)
+	count(k8s.items_in(resource, mon.namespace)) == 0
+}
+
+not_owned_value := sprintf("no controller reference to PlatformMonitoring %s", [mon.the_installation.metadata.name])
+
+vm_evidence := array.concat(array.concat([vm_requested_fact], backend_facts(vmagents)), backend_facts(vmsingles))
 
 vm_result := {"status": "ok", "value": "VictoriaMetrics", "evidence": vm_evidence} if {
 	materialized(vmagents)
 	materialized(vmsingles)
 }
 
-vm_result := {"status": "problem", "value": "VMAgent missing", "evidence": array.concat([vm_requested_fact], backend_facts(vmagents, "VMAgent"))} if missing(vmagents)
+vm_result := {"status": "problem", "value": "VMAgent missing", "evidence": array.concat([vm_requested_fact], backend_facts(vmagents))} if missing(vmagents)
 
 vm_result := {"status": "problem", "value": "VMSingle missing", "evidence": vm_evidence} if {
 	materialized(vmagents)
@@ -105,7 +116,7 @@ vm_result := k8s.limitation_for(vmsingles) if {
 
 prometheus_evidence := array.concat(
 	[k8s.evidence(pms, mon.the_installation, "spec.prometheus.install", true)],
-	backend_facts(prometheuses, "Prometheus"),
+	backend_facts(prometheuses),
 )
 
 prometheus_result := {"status": "ok", "value": "Prometheus", "evidence": prometheus_evidence} if materialized(prometheuses)

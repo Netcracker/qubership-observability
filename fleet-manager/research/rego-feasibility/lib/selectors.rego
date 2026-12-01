@@ -1,12 +1,16 @@
 # METADATA
 # description: |
-#   Kubernetes label selector semantics (metav1.LabelSelector): matchLabels and
-#   matchExpressions are ANDed, and an empty selector selects everything. A
-#   selector that is not an object (null included), or one with an unknown operator,
-#   or with In/NotIn and no values, is invalid:
-#   selects() is then undefined and valid() is false, so a rule reports a limitation
-#   rather than guessing. A null matchLabels, matchExpressions, or values is read as
-#   absent, as the API server does.
+#   Kubernetes label selector semantics (metav1.LabelSelector) for a selector object:
+#   matchLabels and matchExpressions are ANDed, and an empty selector selects
+#   everything. A selector with an unknown operator, or with In/NotIn and no values, is
+#   invalid: selects() is then undefined and valid() is false, so a rule reports a
+#   limitation rather than guessing. Inside the object, a null matchLabels,
+#   matchExpressions, or values is read as absent, as the API server does.
+#
+#   valid() is false for anything that is not an object, null included. What a null or
+#   absent selector field means is decided by the rule that reads the field: in
+#   lib/scrape.rego a null serviceMonitorSelector selects nothing, and with a null
+#   serviceScrapeSelector selectAllByDefault decides.
 package fleet.lib.selectors
 
 import data.fleet.lib.kubernetes as k8s

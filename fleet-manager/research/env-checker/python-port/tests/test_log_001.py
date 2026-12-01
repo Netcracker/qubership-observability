@@ -25,7 +25,6 @@ class Log001Test(unittest.TestCase):
     def test_fluentd_and_fluentbit(self):
         self.assertEqual(value_of("fluentd-and-fluentbit"), "FluentD; FluentBit")
 
-    # Not in the catalog's value list; see the feasibility notes.
     def test_fluentd_and_fluentbit_ha(self):
         self.assertEqual(value_of("fluentd-and-fluentbit-ha"), "FluentD; FluentBit HA")
 

@@ -42,6 +42,10 @@ Findings 1 to 10 come from fixtures rendered from the charts; 11 to 15 from the 
    The design's rule that the evaluator rejects a value the catalog does not list would turn each into a limitation.
    Either the catalog lists value patterns, or a value becomes structured (a list of collectors, a per-collector state)
    and the catalog lists its parts.
+
+   Later the descriptions in `checks/` listed each of these as a fixed value, LOG-002 reports one collector configured
+   and another not as `Partly configured`, and `tests/test_described_values.py` checks every value the rules return on
+   the fixtures against the descriptions ([T001](../../../docs/tasks/T001-rego-feasibility.md), D23).
 5. **Some catalog values cannot be reached from the cluster.** MON-010's `intentionally absent` depends on the Helm
    value `monitoringOperator.podMonitor.install`, which leaves no trace in any object; an absent PodMonitor can only be
    reported as `missing`.

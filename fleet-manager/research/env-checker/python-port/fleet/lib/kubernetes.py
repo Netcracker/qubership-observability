@@ -77,8 +77,12 @@ def evidence(resource, obj, field, value):
     }
 
 
-def defined(obj, key):
-    """Whether the Rego reference obj.key succeeds: the key is there and not false."""
+def ref_succeeds(obj, key):
+    """Whether obj.key, written alone as a Rego expression, succeeds.
+
+    The expression fails when the key is absent and also when its value is false, so
+    this is not a test of presence: a key set to false gives False.
+    """
     return isinstance(obj, dict) and key in obj and obj[key] is not False
 
 

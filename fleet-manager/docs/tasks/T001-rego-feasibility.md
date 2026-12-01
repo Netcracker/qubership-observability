@@ -157,9 +157,22 @@ field, and running `tools/evaluate.sh` on that file.
 | D13 | TRC-009 | A component key or a pipeline reference is a number in YAML | The reason prints `%!s(int64=1)` | The number is printed as written | Rare |
 | D14 | MON-020, MON-050 | `install: null` or `image: null` on a VictoriaMetrics component of the `PlatformMonitoring` | `install: null` counts as not installed, `image: null` as set | `null` is unset: the component is installed unless `install` is `false`, and an image must be set | Unlikely, for the reason in D4 |
 | D15 | MON-010 | `matchExpressions: null` in the PodMonitor selector | A limitation, "uses matchExpressions" | `null` is absent, and the `matchLabels` selector is evaluated | Unlikely, for the reason in D4 |
+| D16 | LOG-002 | Fluent Bit installed with `containerLogging: true`, and no node in the snapshot, or a node without `status.nodeInfo.containerRuntimeVersion` | `ok`, `Configured`: such a node is skipped | A limitation that names the nodes without a runtime | Unlikely: the kubelet reports the runtime |
+| D17 | LOG-002 | An installed collector with `containerLogging` absent or `null` | A limitation, "containerLogging is not set" | `Not configured`: the operator reads the flag into a Go `bool`, so the collector gets no container input | Possible: the chart renders an unset value as `null` |
+| D18 | MON-010 | The PodMonitor's `namespaceSelector.matchNames` lists namespaces without the operator's | `ok`, `present` | `problem`, `selector mismatch`: prometheus-operator's `getNamespacesFromNamespaceSelector` scrapes only the listed namespaces | Possible |
+| D19 | MON-010 | An endpoint selects its port by `portNumber` or a numeric `targetPort` that the operator's pod does not expose | `ok`, `present`: only `port` names were compared | `problem`, `selector mismatch`; the port is the first of `port`, `portNumber`, and `targetPort` that is set, as in `generatePodMonitorConfig` | Possible |
+| D20 | MON-020, MON-050 | A `VMAgent`, `VMSingle`, or `Prometheus` in the `PlatformMonitoring` namespace that the installation does not own | Counted as the installation's backend | Only an object with a controller reference to the `PlatformMonitoring` counts, as `CreateResource` in `controllers/utils/common.go` sets it | Possible: another tool's object in the same namespace |
+| D21 | MON-050 | A monitor that the backend does not select, or whose selection cannot be evaluated, and that selects no Service | `problem`, `no selected service` | The backend's verdict: `monitor unselected`, or the limitation that names its cause | Possible |
+| D22 | TRC-009 | No pipeline with a receiver and an exporter, or a mode marker (`sentryreceiver`, the `spanmetrics` connector) that no pipeline uses | A mode: `Sentry envelopes`, `span metrics`, or `custom` | `problem`, `no pipeline`, because the collector does not start without one; a marker counts only when a pipeline uses it | Possible: a hand-written `CONFIG_MAP` |
+| D23 | LOG-001, LOG-002 | Both collectors with the aggregator; one collector configured and another not; a denied read in LOG-002 | `FluentD; FluentBit HA`, unlisted; a value built from each collector's state; `unknown` beside the listed `Unknown` | Every value listed in the description, tested against the generated catalog entries | Yes: fixtures have each |
 
 D11 and D12 were found by reading the rule; the Python port has the same behavior, so the comparison did not show them.
-D14 and D15 were found by a review of these fixes: they are D8 and D4 in libraries the first pass did not reach.
+D14 and D15 were found by a review of these fixes: they are D8 and D4 in libraries the first pass did not reach. D16 to
+D23 were found by the review of [pull request #384](https://github.com/Netcracker/qubership-observability/pull/384) and
+checked against the operators' source: `api/v1/loggingservice_types.go` and
+`internal/controllers/loggingservice_controller.go` of qubership-logging-operator, `controllers/utils/common.go` of
+qubership-monitoring-operator, `pkg/prometheus/promcfg.go` of prometheus-operator, and
+`templates/metrics_collector_config.yaml` of the OpenTelemetry collector chart.
 
 ### Fixed when
 
@@ -171,7 +184,8 @@ D14 and D15 were found by a review of these fixes: they are D8 and D4 in librari
 ### Fixed
 
 The defects were fixed on December 1, 2026. Each has a test in `research/rego-feasibility/` that failed on the rules
-before the fix and passes after it:
+before the fix and passes after it. A test marked as a control passed before the fix too; it shows that the fixed rule
+still gives the expected value next to the failing case.
 
 - D1: `checks/mon_050_test.rego`: `test_a_vmagent_without_spec_leaves_the_monitor_unselected`,
   `test_a_vmagent_with_null_spec_leaves_the_monitor_unselected`,
@@ -204,8 +218,33 @@ before the fix and passes after it:
   `test_two_containers_with_a_config_argument_are_a_limitation`
 - D12: `checks/trc_009_test.rego`: `test_a_path_that_items_do_not_list_is_missing`
 - D13: `checks/trc_009_test.rego`: `test_a_numeric_reference_is_printed_as_written`
-- D14: `checks/mon_020_test.rego`: `test_a_null_vmoperator_install_flag_requests_victoriametrics`
+- D14: `checks/mon_020_test.rego`: `test_a_null_vmoperator_install_flag_requests_victoriametrics`, and
+  `test_a_null_vmoperator_image_requests_no_backend`, added later for the image half; it passes on the fixed rules and
+  fails when `lib/monitoring.rego` reads a `null` image as set
 - D15: `checks/mon_010_test.rego`: `test_null_match_expressions_is_read_as_absent`
+- D16: `checks/log_002_test.rego`: `test_a_node_without_a_runtime_is_a_limitation`, `test_no_node_is_a_limitation`
+- D17: `checks/log_002_test.rego`: `test_an_absent_container_logging_flag_is_not_configured`,
+  `test_a_null_container_logging_flag_is_not_configured`,
+  `test_a_container_logging_flag_that_is_not_a_boolean_is_a_limitation`
+- D18: `checks/mon_010_test.rego`: `test_match_names_without_the_operator_namespace_is_a_mismatch`; control:
+  `test_match_names_with_the_operator_namespace_is_present`
+- D19: `checks/mon_010_test.rego`: `test_a_port_number_the_pod_does_not_expose_is_a_mismatch`,
+  `test_a_numeric_target_port_the_pod_does_not_expose_is_a_mismatch`; controls:
+  `test_a_port_number_the_pod_exposes_is_present`, `test_a_port_name_takes_precedence_over_the_port_number`
+- D20: `checks/mon_020_test.rego`: `test_a_vmagent_of_another_owner_is_missing`,
+  `test_a_vmagent_without_owner_is_missing`; `checks/mon_050_test.rego`:
+  `test_a_vmagent_of_another_owner_is_not_the_backend`,
+  `test_a_second_vmagent_of_another_owner_leaves_the_backend_selected`
+- D21: `checks/mon_050_test.rego`: `test_an_unselected_monitor_without_a_service_is_unselected`,
+  `test_a_monitor_without_a_service_keeps_the_backend_limitation`,
+  `test_an_unselected_monitor_without_selector_is_unselected`
+- D22: `checks/trc_009_test.rego`: `test_a_configuration_without_pipelines_has_no_pipeline`,
+  `test_a_pipeline_without_exporters_is_no_pipeline`, `test_an_unwired_sentryreceiver_is_custom`,
+  `test_an_unwired_spanmetrics_connector_is_custom`, `test_a_spanmetrics_connector_on_one_side_only_is_custom`;
+  controls: `test_a_wired_sentryreceiver_is_sentry_envelopes`, `test_a_wired_spanmetrics_connector_is_span_metrics`,
+  `test_both_markers_wired_are_sentry_envelopes`
+- D23: `tests/test_described_values.py`: `test_every_returned_value_and_status_is_described`;
+  `checks/log_002_test.rego`: `test_mixed_is_partly_configured`
 
 Where the defect table left the outcome open, the fixes decide as follows. A backend `spec` that is absent or `null` is
 empty, so the operator's defaults leave the monitor unselected; a `spec` that is not an object, or a
@@ -216,6 +255,16 @@ a `--config` argument give a limitation rather than a conflict error (D11).
 MON-020 names the denied `PlatformMonitoring` read correctly; `test_denied` in `checks/mon_020_test.rego` now asserts
 the reason, so that it stays correct.
 
-`opa test --ignore api .` passes 113 tests. The Python port was changed the same way where it shared a defect (D5, D11,
-D12, D14) and where the Rego rules now decide differently (D1, D6, D7, a pipeline written as a bare key). Its 39 tests
-pass, and `python3 -m tools.diff_vs_opa` finds 0 mismatches over the 625 snapshots.
+D16 to D23 decide as follows. LOG-002 reports one collector configured and another not as `Partly configured`, with each
+collector's state in the reason, and uses the shared `unknown` for every limitation (D23). The backend objects of an
+installation are those `lib/monitoring.rego` finds with `owned`, and MON-020 and MON-050 both read them (D20). MON-050
+gives a monitor that selects no Service the backend's verdict before its own (D21). TRC-009 checks the mode markers in
+a fixed order, `sentryreceiver` first, so a configuration with both wired is `Sentry envelopes` (D22).
+
+The property tests in `lib/property_test.rego` now require a limitation from every check on each snapshot where no read
+succeeded. Before, a check that returned no result passed them, because they failed only on a definite status.
+
+`opa test --ignore api .` passes 142 tests, and `python3 -m unittest discover -s tests` in the same folder passes. The
+Python port was changed the same way where it shared a defect (D5, D11, D12, D14) and where the Rego rules now decide
+differently (D1, D6, D7, D20, D21, D22, a pipeline written as a bare key); it has no port of LOG-002, MON-010, or
+MON-020. Its 38 tests pass, and `python3 -m tools.diff_vs_opa` finds 0 mismatches over the 646 snapshots.

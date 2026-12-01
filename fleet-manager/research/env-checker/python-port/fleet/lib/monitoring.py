@@ -1,5 +1,8 @@
 """Facts about the Qubership monitoring installation (port of lib/monitoring.rego).
 
+The PlatformMonitoring object, which backend it requests, and the objects the operator
+created for it.
+
 The predicates copy PlatformMonitoring IsInstall() and its in-memory defaulting
 from qubership-monitoring-operator api/v1/platformmonitoring_types.go.
 """
@@ -13,6 +16,30 @@ def the_installation(snap):
         return None
     items = snap.items(PLATFORMMONITORINGS)
     return items[0] if len(items) == 1 else None
+
+
+def owned(snap, pm, resource):
+    """The objects of a kind that the operator created for the installation.
+
+    They are in its namespace and carry a controller reference to the PlatformMonitoring,
+    as CreateResource in controllers/utils/common.go sets it. A reference that carries a
+    uid must carry the installation's.
+    """
+    namespace = pm["metadata"]["namespace"]
+    return [o for o in snap.items_in(resource, namespace) if _owned_by(o, pm)]
+
+
+def _owned_by(obj, pm):
+    uid = pm["metadata"].get("uid") or ""
+    for ref in obj["metadata"].get("ownerReferences") or []:
+        if (
+            ref.get("controller") is True
+            and ref.get("kind") == "PlatformMonitoring"
+            and ref.get("name") == pm["metadata"]["name"]
+            and (uid if ref.get("uid") is None else ref["uid"]) == uid
+        ):
+            return True
+    return False
 
 
 def _spec(pm):

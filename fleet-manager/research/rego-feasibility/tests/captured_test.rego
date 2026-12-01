@@ -38,11 +38,19 @@ mon_050_entry(variant, monitor) := e if {
 	e.monitor == monitor
 }
 
-# The demo monitors: plain, matchExpressions from another namespace, and a wrong port.
-test_mon_050_demo_monitors if {
-	mon_050_entry("vm-backend", "demo-app/demo").status == "ok"
+# The demo monitors: plain, matchExpressions from another namespace, and a wrong port,
+# one test per backend and monitor.
+test_mon_050_plain_monitor_is_wired if mon_050_entry("vm-backend", "demo-app/demo").status == "ok"
+
+test_mon_050_expression_monitor_from_another_namespace_is_wired if {
 	mon_050_entry("vm-backend", "demo-app-other/demo-by-expression").status == "ok"
+}
+
+test_mon_050_wrong_port_on_victoriametrics if {
 	mon_050_entry("vm-backend", "demo-app/demo-missing-port").value == "named port missing"
+}
+
+test_mon_050_wrong_port_on_prometheus if {
 	mon_050_entry("prometheus-backend", "demo-app/demo-missing-port").value == "named port missing"
 }
 

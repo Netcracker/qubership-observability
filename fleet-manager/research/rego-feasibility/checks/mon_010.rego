@@ -12,6 +12,7 @@ package fleet.checks.mon_010
 
 import data.fleet.lib.kubernetes as k8s
 import data.fleet.lib.monitoring as mon
+import data.fleet.lib.scrape
 import rego.v1
 
 pms := mon.platformmonitorings
@@ -83,47 +84,62 @@ from_podmonitor(d) := r if {
 	r := judge(d, pm)
 }
 
-judge(_, pm) := {
+# The steps in order; the first that fails decides.
+judge(d, pm) := {
+	"status": "problem",
+	"value": "selector mismatch",
+	"reason": sprintf("spec.namespaceSelector does not select namespace %s", [mon.namespace]),
+	"evidence": [k8s.evidence(podmonitors, pm, "spec.namespaceSelector", pm.spec.namespaceSelector)],
+} if {
+	not scrape.target_namespace(pm, d.metadata.namespace)
+} else := {
 	"status": "limitation",
 	"value": "unknown",
 	"reason": "the PodMonitor selector uses matchExpressions, which this rule does not evaluate",
 	"evidence": [k8s.evidence(podmonitors, pm, "spec.selector", pm.spec.selector)],
-} if not k8s.match_labels_only(pm.spec.selector)
-
-judge(d, pm) := {
+} if {
+	not k8s.match_labels_only(pm.spec.selector)
+} else := {
 	"status": "problem",
 	"value": "selector mismatch",
 	"reason": sprintf("spec.selector %v does not select the pod labels of Deployment %s", [pm.spec.selector, d.metadata.name]),
 	"evidence": [k8s.evidence(podmonitors, pm, "spec.selector", pm.spec.selector)],
 } if {
-	k8s.match_labels_only(pm.spec.selector)
 	not k8s.match_labels_selects(pm.spec.selector, d.spec.template.metadata.labels)
-}
-
-judge(d, pm) := {
+} else := {
 	"status": "problem",
 	"value": "selector mismatch",
 	"reason": sprintf("endpoint ports %v are not container ports of Deployment %s", [missing_ports(d, pm), d.metadata.name]),
-	"evidence": [k8s.evidence(podmonitors, pm, "spec.podMetricsEndpoints[].port", endpoint_ports(pm))],
+	"evidence": [k8s.evidence(podmonitors, pm, "spec.podMetricsEndpoints[].port, portNumber, targetPort", endpoint_ports(pm))],
 } if {
-	k8s.match_labels_selects(pm.spec.selector, d.spec.template.metadata.labels)
 	count(missing_ports(d, pm)) > 0
-}
-
-judge(d, pm) := {
+} else := {
 	"status": "ok",
 	"value": "present",
 	"evidence": [
 		k8s.evidence(podmonitors, pm, "spec.selector", pm.spec.selector),
-		k8s.evidence(podmonitors, pm, "spec.podMetricsEndpoints[].port", endpoint_ports(pm)),
+		k8s.evidence(podmonitors, pm, "spec.podMetricsEndpoints[].port, portNumber, targetPort", endpoint_ports(pm)),
 	],
-} if {
-	k8s.match_labels_selects(pm.spec.selector, d.spec.template.metadata.labels)
-	count(missing_ports(d, pm)) == 0
 }
 
-endpoint_ports(pm) := {e.port | some e in pm.spec.podMetricsEndpoints}
+# The container port an endpoint scrapes, by the first of these that is set, as
+# prometheus-operator's generatePodMonitorConfig (pkg/prometheus/promcfg.go) reads them:
+# port (a name), portNumber, and the deprecated targetPort (a name or a number). An
+# endpoint with none of them scrapes every container port and is left out.
+endpoint_port(e) := e.port if {
+	k8s.field(e, "port", "") != ""
+} else := e.portNumber if {
+	k8s.field(e, "portNumber", 0) != 0
+} else := e.targetPort if {
+	not k8s.field(e, "targetPort", 0) in {0, ""}
+}
 
-container_ports(d) := {p.name | some c in d.spec.template.spec.containers; some p in c.ports}
+endpoint_ports(pm) := {p | some e in pm.spec.podMetricsEndpoints; p := endpoint_port(e)}
+
+# Named ports match by name, numbers by containerPort.
+container_ports(d) := {p.name | some c in d.spec.template.spec.containers; some p in c.ports; p.name} | {p.containerPort |
+	some c in d.spec.template.spec.containers
+	some p in c.ports
+}
 
 missing_ports(d, pm) := endpoint_ports(pm) - container_ports(d)

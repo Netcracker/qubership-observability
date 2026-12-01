@@ -3,7 +3,8 @@
 Follows the Qubership OpenTelemetry collector's --config argument to the volume
 mount, the ConfigMap, and the key that hold its configuration, parses the YAML,
 resolves every pipeline reference, and names the installation mode by the
-components that mode generates.
+component that mode generates, once a pipeline uses it (see mode). A configuration with
+no pipeline that has a receiver and an exporter is "no pipeline".
 """
 
 import json
@@ -185,6 +186,14 @@ def judge(d, path, name, key, cfg):
     dangling_refs = dangling(cfg)
     if dangling_refs:
         return limitation(f"pipelines reference undeclared components: {rego_set(dangling_refs)}")
+    # The collector refuses to start without a pipeline that has a receiver and an exporter.
+    if not usable_pipelines(cfg):
+        return {
+            "status": "problem",
+            "value": "no pipeline",
+            "reason": "service.pipelines has no pipeline with a receiver and an exporter",
+            "evidence": evidence(d, path, name, key, cfg),
+        }
     m = mode(cfg)
     return {"status": STATUS_OF[m], "value": m, "evidence": evidence(d, path, name, key, cfg)}
 
@@ -207,6 +216,26 @@ def _pipelines(cfg):
     return pipelines if isinstance(pipelines, dict) else {}
 
 
+def _refs(pipe, kind):
+    """A pipeline's references of one kind; a null or absent list is empty."""
+    refs = pipe.get(kind) if isinstance(pipe, dict) else None
+    return refs if refs is not None else []
+
+
+def usable_pipelines(cfg):
+    """The pipelines with at least one receiver and one exporter."""
+    return {
+        p: pipe
+        for p, pipe in _pipelines(cfg).items()
+        if len(_refs(pipe, "receivers")) > 0 and len(_refs(pipe, "exporters")) > 0
+    }
+
+
+def used(cfg, kind):
+    """The components that usable pipelines reference as receivers or as exporters."""
+    return {ref for pipe in usable_pipelines(cfg).values() for ref in pipe[kind]}
+
+
 def dangling(cfg):
     out = set()
     for p, pipe in _pipelines(cfg).items():
@@ -220,14 +249,29 @@ def dangling(cfg):
 
 
 def mode(cfg):
-    """The chart generates a spanmetrics connector in SPAN_METRICS_PROCESSOR mode and a
-    sentryreceiver in SENTRY_ENVELOPES_PROCESSING mode; a CONFIG_MAP replaces the whole
-    file, so a configuration with neither is custom."""
-    receivers = cfg.get("receivers")
-    if isinstance(receivers, dict) and "sentryreceiver" in receivers:
+    """The installation mode, by the marker component that mode generates.
+
+    The markers come from templates/metrics_collector_config.yaml of the collector's
+    chart and are checked in this order:
+
+    1. "Sentry envelopes": receivers has the key sentryreceiver, and a usable pipeline
+       lists sentryreceiver in its receivers (SENTRY_ENVELOPES_PROCESSING mode).
+    2. "span metrics": connectors has the key spanmetrics, a usable pipeline lists it in
+       its exporters, and a usable pipeline lists it in its receivers
+       (SPAN_METRICS_PROCESSOR mode).
+    3. "custom": neither marker is wired; a CONFIG_MAP replaces the whole file.
+
+    The chart never writes both markers, so a configuration with both wired is a custom
+    one, and the first step reports it as Sentry envelopes. The keys are matched exactly:
+    a named instance such as spanmetrics/extra is not a marker.
+    """
+    if "sentryreceiver" in _keys(cfg, "receivers") and "sentryreceiver" in used(cfg, "receivers"):
         return "Sentry envelopes"
-    connectors = cfg.get("connectors")
-    if isinstance(connectors, dict) and "spanmetrics" in connectors:
+    if (
+        "spanmetrics" in _keys(cfg, "connectors")
+        and "spanmetrics" in used(cfg, "exporters")
+        and "spanmetrics" in used(cfg, "receivers")
+    ):
         return "span metrics"
     return "custom"
 

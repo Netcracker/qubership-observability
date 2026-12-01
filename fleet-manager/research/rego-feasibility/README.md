@@ -10,10 +10,11 @@ describes the material and the interim findings.
 | --- | --- |
 | `lib/kubernetes.rego` | Reads of the Kubernetes part of the snapshot, read outcomes, `limitation_for`, evidence entries, fields read with `null` as absent, `matchLabels` selectors |
 | `lib/selectors.rego` | Full Kubernetes label selectors: `matchLabels` and `matchExpressions` with `In`, `NotIn`, `Exists`, `DoesNotExist` |
-| `lib/logging.rego`, `lib/monitoring.rego` | Facts several checks share: the installed collectors, the one `PlatformMonitoring`, the requested backend |
-| `lib/property_test.rego` | Runs every check over snapshots where every read is forbidden, unsupported, or failed, or is `ok` without `items`; fails on a definite status |
+| `lib/logging.rego`, `lib/monitoring.rego` | Facts several checks share: the installed collectors, the one `PlatformMonitoring`, the requested backend, the objects the operator created for it |
+| `lib/property_test.rego` | Runs every check over snapshots where every read is forbidden, unsupported, or failed, or is `ok` without `items`; fails on any result other than a limitation, no result included |
 | `checks/<check>.rego`, `checks/<check>_test.rego` | One rule per check, and its tests |
 | `tests/captured_test.rego` | The MVP checks over snapshots of the real test cluster |
+| `tests/test_described_values.py` | Builds the catalog entries from the check descriptions and fails on a value or status a rule returns on a fixture that its description does not list |
 | `testdata/<check>/<case>/data.json` | Snapshots built from rendered charts, loaded as `data.testdata["<check>"]["<case>"].snapshot` |
 | `testdata/captured/<variant>/data.json` | Snapshots built from the real API responses, trimmed to the reads the rules declare |
 | `api/<variant>/` | Raw API responses from the test cluster ([T002](../../docs/tasks/T002-test-cluster.md)): `vm-backend`, `prometheus-backend`, `denied`, `no-crd`. Not in the repository: 27 MB, most of it CRD definitions and objects no rule reads |
@@ -34,6 +35,13 @@ opa test --ignore api .
 
 OPA v1.23.0 runs them. `opa test` takes the folder as its root, so the fixtures load under `data.testdata`; `--ignore
 api` keeps the raw responses out of `data`.
+
+To check that every value the described checks return on the fixtures is listed in their descriptions, with PyYAML
+installed and `opa` on the `PATH`:
+
+```bash
+python3 -m unittest discover -s tests
+```
 
 To rebuild the captured snapshots from a capture of the test cluster and see every check's result on one of them:
 
@@ -80,13 +88,13 @@ An `ok` read always carries `items` as an array; `lib/kubernetes.rego` treats an
 | Check | Rule, lines of code | Tests | Fixtures |
 | --- | --- | --- | --- |
 | LOG-001 Installed collectors | 49 | 13 | 10 |
-| LOG-002 Standard container log input | 85 | 9 | 9 |
-| MON-020 Requested and materialized backend | 74 | 9 | 9 |
-| MON-010 Monitoring operator self-monitor | 92 | 9 | 9 |
-| Shared libraries | 97 | 6 property tests, 4 on read outcomes | all |
+| LOG-002 Standard container log input | 93 | 14 | 9 |
+| MON-020 Requested and materialized backend | 81 | 13 | 9 |
+| MON-010 Monitoring operator self-monitor | 104 | 16 | 9 |
+| Shared libraries | 109 | 5 property tests, 4 on read outcomes | all |
 | Label selector helper | 49 | 17 | none |
-| MON-050 ServiceMonitor wiring | 124, plus 106 in `lib/scrape.rego` | 20 on a snapshot built-in the tests, 3 on real snapshots | captured only |
-| TRC-009 Active configuration and pipelines | 124 | 14 on a snapshot built-in the tests, 3 on real snapshots | captured only, two patched in tests |
+| MON-050 ServiceMonitor wiring | 114, plus 119 in `lib/scrape.rego` | 25 on a snapshot built-in the tests, 6 on real snapshots | captured only |
+| TRC-009 Active configuration and pipelines | 148 | 22 on a snapshot built-in the tests, 3 on real snapshots | captured only, two patched in tests |
 
 Lines of code exclude comments and empty lines.
 

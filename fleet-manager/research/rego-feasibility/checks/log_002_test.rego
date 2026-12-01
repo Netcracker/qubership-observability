@@ -34,12 +34,58 @@ test_fluentbit_nodes_denied if {
 	contains(r.reason, "node runtimes unreadable")
 }
 
-test_mixed_is_reported_per_collector if {
+# The value is one the description lists; the reason names each collector's state.
+test_mixed_is_partly_configured if {
 	r := result_of("mixed")
-	r.status == "recorded"
-	r.value == "FluentBit: Not configured; FluentD: Configured"
+	[r.status, r.value, r.reason] == ["recorded", "Partly configured", "FluentBit: Not configured; FluentD: Configured"]
 }
 
 test_no_collector if result_of("no-collector").status == "not_applicable"
 
 test_denied if result_of("denied").status == "limitation"
+
+loggingservice_spec := "/kubernetes/logging.netcracker.com~1v1~1loggingservices/items/0/spec"
+
+# The fixture with v1/nodes holding these items.
+with_nodes(name, nodes) := json.patch(fixture(name), [{"op": "replace", "path": "/kubernetes/v1~1nodes/items", "value": nodes}])
+
+# The fixture with spec.<section>.containerLogging set to a value, or removed for "absent".
+with_container_logging(name, section, "absent") := json.patch(fixture(name), [{
+	"op": "remove",
+	"path": sprintf("%s/%s/containerLogging", [loggingservice_spec, section]),
+}])
+
+with_container_logging(name, section, value) := json.patch(fixture(name), [{
+	"op": "replace",
+	"path": sprintf("%s/%s/containerLogging", [loggingservice_spec, section]),
+	"value": value,
+}]) if value != "absent"
+
+# D16: Fluent Bit includes its container input only for the runtimes it knows, so a node
+# that reports no runtime leaves the answer open; test_fluentbit_on is the control.
+test_a_node_without_a_runtime_is_a_limitation if {
+	r := log_002.result with input as with_nodes("fluentbit-on", [{"metadata": {"name": "worker-1"}, "status": {"nodeInfo": {}}}])
+	[r.status, r.value, r.reason] == ["limitation", "unknown", `FluentBit: Unknown: no container runtime reported by nodes {"worker-1"}`]
+}
+
+test_no_node_is_a_limitation if {
+	r := log_002.result with input as with_nodes("fluentbit-on", [])
+	[r.status, r.value, r.reason] == ["limitation", "unknown", "FluentBit: Unknown: no Node object in the cluster"]
+}
+
+# D17: the operator's containerLogging is a Go bool, so an absent flag is false and the
+# collector gets no container input; test_fluentd_on is the control.
+test_an_absent_container_logging_flag_is_not_configured if {
+	r := log_002.result with input as with_container_logging("fluentd-on", "fluentd", "absent")
+	[r.status, r.value] == ["disabled", "Not configured"]
+}
+
+test_a_null_container_logging_flag_is_not_configured if {
+	r := log_002.result with input as with_container_logging("fluentbit-on", "fluentbit", null)
+	[r.status, r.value] == ["disabled", "Not configured"]
+}
+
+test_a_container_logging_flag_that_is_not_a_boolean_is_a_limitation if {
+	r := log_002.result with input as with_container_logging("fluentd-on", "fluentd", "yes")
+	[r.status, r.value, r.reason] == ["limitation", "unknown", "FluentD: Unknown: containerLogging is not a boolean"]
+}

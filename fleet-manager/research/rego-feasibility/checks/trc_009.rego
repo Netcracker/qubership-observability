@@ -4,7 +4,8 @@
 #   Follows the Qubership OpenTelemetry collector's --config argument to the volume
 #   mount, the ConfigMap, and the key that hold its configuration, parses the YAML,
 #   resolves every pipeline reference, and names the installation mode by the
-#   components that mode generates.
+#   component that mode generates, once a pipeline uses it (see mode). A configuration
+#   with no pipeline that has a receiver and an exporter is "no pipeline".
 # custom:
 #   check: TRC-009
 #   component: qubership-open-telemetry-collector
@@ -143,12 +144,41 @@ judge(_, _, _, _, cfg) := {"status": "limitation", "value": "unknown", "reason":
 	count(dangling(cfg)) > 0
 }
 
+# The collector refuses to start without a pipeline that has a receiver and an exporter.
+judge(d, path, name, key, cfg) := {
+	"status": "problem", "value": "no pipeline",
+	"reason": "service.pipelines has no pipeline with a receiver and an exporter",
+	"evidence": evidence(d, path, name, key, cfg),
+} if {
+	count(dangling(cfg)) == 0
+	count(usable_pipelines(cfg)) == 0
+}
+
 judge(d, path, name, key, cfg) := {"status": status_of[m], "value": m, "evidence": evidence(d, path, name, key, cfg)} if {
 	count(dangling(cfg)) == 0
+	count(usable_pipelines(cfg)) > 0
 	m := mode(cfg)
 }
 
 status_of := {"span metrics": "ok", "Sentry envelopes": "ok", "custom": "recorded"}
+
+# service.pipelines; empty when it is absent, null, or not an object.
+pipelines(cfg) := cfg.service.pipelines if {
+	is_object(cfg.service.pipelines)
+} else := {}
+
+# The pipelines with at least one receiver and one exporter.
+usable_pipelines(cfg) := {p: pipe |
+	some p, pipe in pipelines(cfg)
+	count(k8s.field(pipe, "receivers", [])) > 0
+	count(k8s.field(pipe, "exporters", [])) > 0
+}
+
+# The components that usable pipelines reference as receivers or as exporters.
+used(cfg, kind) := {ref |
+	some pipe in usable_pipelines(cfg)
+	some ref in pipe[kind]
+}
 
 # A pipeline's receivers and exporters may be connectors; its processors may not. A
 # section written as a bare key, such as "connectors:", is null and declares nothing.
@@ -162,19 +192,33 @@ section(cfg, name) := object.keys(k8s.field(cfg, name, {}))
 
 # A reference is printed with %v, so a number in YAML reads as written.
 dangling(cfg) := {sprintf("%s.%s: %v", [p, kind, ref]) |
-	some p, pipe in cfg.service.pipelines
+	some p, pipe in pipelines(cfg)
 	some kind in ["receivers", "processors", "exporters"]
 	some ref in k8s.field(pipe, kind, [])
 	not ref in declared(cfg, kind)
 }
 
-# The chart generates a spanmetrics connector in SPAN_METRICS_PROCESSOR mode and a
-# sentryreceiver in SENTRY_ENVELOPES_PROCESSING mode; a CONFIG_MAP replaces the whole
-# file, so a configuration with neither is custom.
+# The installation mode, by the marker component that mode generates
+# (templates/metrics_collector_config.yaml of the collector's chart), checked in this
+# order:
+#
+#   1. "Sentry envelopes": receivers has the key sentryreceiver, and a usable pipeline
+#      lists sentryreceiver in its receivers (SENTRY_ENVELOPES_PROCESSING mode).
+#   2. "span metrics": connectors has the key spanmetrics, a usable pipeline lists it in
+#      its exporters, and a usable pipeline lists it in its receivers
+#      (SPAN_METRICS_PROCESSOR mode).
+#   3. "custom": neither marker is wired; a CONFIG_MAP replaces the whole file.
+#
+# The chart never writes both markers, so a configuration with both wired is a custom
+# one, and the first step reports it as Sentry envelopes. The keys are matched exactly:
+# a named instance such as spanmetrics/extra is not a marker.
 mode(cfg) := "Sentry envelopes" if {
-	cfg.receivers.sentryreceiver
+	"sentryreceiver" in section(cfg, "receivers")
+	"sentryreceiver" in used(cfg, "receivers")
 } else := "span metrics" if {
-	cfg.connectors.spanmetrics
+	"spanmetrics" in section(cfg, "connectors")
+	"spanmetrics" in used(cfg, "exporters")
+	"spanmetrics" in used(cfg, "receivers")
 } else := "custom"
 
 pipeline_text(pipe) := concat(" -> ", [refs_text(pipe, "receivers"), refs_text(pipe, "processors"), refs_text(pipe, "exporters")])
@@ -187,6 +231,6 @@ evidence(d, path, name, key, cfg) := array.concat(
 		{"resource": configmaps, "namespace": d.metadata.namespace, "name": name, "field": sprintf("data[%q]", [key]), "value": "parsed"},
 	],
 	[{"resource": configmaps, "namespace": d.metadata.namespace, "name": name, "field": sprintf("service.pipelines.%s", [p]), "value": pipeline_text(pipe)} |
-		some p, pipe in cfg.service.pipelines
+		some p, pipe in pipelines(cfg)
 	],
 )

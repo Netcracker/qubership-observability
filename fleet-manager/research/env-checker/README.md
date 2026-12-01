@@ -195,6 +195,8 @@ On the 46 snapshots from the repository, the two versions agree on every field. 
   [T001](../../docs/tasks/T001-rego-feasibility.md#defects-found-after-the-result), which also records their fixes;
   after the fixes, both versions agree on all 625 snapshots. The worst: MON-050 returned `ok` when the backend object
   had no `spec`, and a ServiceMonitor without a selector disappeared from the result.
+- A review of the pull request found D16 to D23. Their fixes added 21 snapshots to `tools/cases.py`, and the two
+  versions agree on all 646.
 
 ### What each language gives
 
