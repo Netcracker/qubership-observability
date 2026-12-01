@@ -87,7 +87,7 @@ services:
         condition: service_healthy
 
   qubership-api-linter-service:
-    image: ghcr.io/netcracker/qubership-api-linter-service:dev@sha256:152572175cd67cef7bae2e3f4ad682af205fe67456586c668b8017a673b9c4fe
+    image: ghcr.io/netcracker/qubership-api-linter-service:dev@sha256:03d39c8bfa2ee431b5b0a9e336a34e086a050db87081e5a1db3ac00216e822c4
     container_name: qubership-api-linter-service
     ports:
     - "8091:8080"
