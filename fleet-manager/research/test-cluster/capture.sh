@@ -13,7 +13,7 @@ AS_USER="${2:-}"
 KCTX="${KCTX:-kind-fleet-manager}"
 mkdir -p "$OUT"
 
-# Namespaces that hold the components this lab installed, including the kind-mac ingress stack.
+# Namespaces that hold the components this lab installed, including the ingress stack of the cluster setup.
 CONFIGMAP_NS=(
     cert-manager istio-system local-path-storage
     monitoring logging jaeger kafka
@@ -120,6 +120,9 @@ PY
         jq 'def stripm:
             if type == "object" then
                 (if (.metadata | type) == "object" then .metadata |= del(.managedFields) else . end)
+                | (if (.metadata.annotations | type) == "object"
+                    then .metadata.annotations |= with_entries(select(.key | contains("last-applied") | not))
+                    else . end)
                 | (if (.items | type) == "array" then .items |= map(stripm) else . end)
             else . end;
         stripm' "$tmp" >"$dest"

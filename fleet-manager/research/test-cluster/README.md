@@ -17,7 +17,7 @@ Recorded on 2026-11-30.
 | kubectl | v1.36.1 |
 | Helm | v4.1.4 |
 | kind node image | `kindest/node:v1.35.0` |
-| kind-mac | `main` at `f095d945aeae64929e815ffb45d7d6d13b5a84dd` |
+| Cluster setup scripts | [kind-mac](https://github.com/denifilatoff/kind-mac) at `f095d945aeae64929e815ffb45d7d6d13b5a84dd` |
 
 Qubership Git tags, the commit each tag peels to, and the chart that was installed:
 
@@ -31,7 +31,7 @@ Qubership Git tags, the commit each tag peels to, and the chart that was install
 | qubership-kafka | 2.8.8 | `36c48cd2cc6bb63becfc0bf1ed6ade3e49b8c497` | kafka 2.8.8 and kafka-service 2.8.8, under `operator/charts/helm/` |
 | open-telemetry-operator | chart 0.129.3 | upstream chart, not a Qubership repository | appVersion 0.162.0 |
 
-kind-mac also installs cert-manager `v1.16.2`, Istio `1.23.3`, Gateway API `v1.2.1`.
+The cluster setup also installs cert-manager `v1.16.2`, Istio `1.23.3`, Gateway API `v1.2.1`.
 
 ## 1. Prerequisites
 
@@ -50,7 +50,7 @@ brew install kind kubectl helm docker gettext jq
 
 `gettext` provides `envsubst`, which `setup.sh` needs.
 
-One-time host setup from the kind-mac `README.md`, if it is not already done:
+One-time host setup, if it is not already done:
 
 - dnsmasq plus `/etc/resolver/localhost.localdomain`, so `*.localhost.localdomain` resolves to `127.0.0.1`.
   Check with `dscacheutil -q host -a name test.localhost.localdomain`.
@@ -64,23 +64,24 @@ reuses it and must not delete it.
 
 ## 2. kind cluster
 
-`$LAB` below is the lab directory: kind-mac is cloned into it, next to this module's `research/` folder.
+`$LAB` below is the lab directory: the setup scripts are cloned into it, next to this module's `research/` folder.
 
 ```bash
-git clone --branch main https://github.com/denifilatoff/kind-mac \
-  $LAB/kind-mac
-git -C $LAB/kind-mac checkout f095d945aeae64929e815ffb45d7d6d13b5a84dd
+git clone https://github.com/denifilatoff/kind-mac $LAB/cluster-setup
+git -C $LAB/cluster-setup checkout 8688648264bef151ef1dbcf505b08939b7b1689f
 ```
 
-`f095d945` is the `main` commit that added `ENV_FILE`. The same tree was first committed as
-`5dafa90caa44d46c11339ad8bf776c869411755b` on `feat/env-file` before that branch was deleted.
+Commit `86886482` binds the gateway's host ports to `127.0.0.1` (`ISTIO_LISTEN_ADDRESS`), so the services behind the
+gateway, VictoriaLogs among them, are not reachable from other machines. The run this page records used the earlier
+commit `f095d945`, which published the ports on every interface.
 
-Create `research/test-cluster/fleet-manager.env` from the clone's `.env.example` and change
-only two lines:
+`research/test-cluster/cluster-settings.sh` is the env file for this cluster, made from the clone's `.env.example`.
+It differs in three settings. The empty `MIRRORS` list keeps image tags resolved by Docker Hub rather than by a mirror.
 
 ```bash
 CLUSTER_NAME="fleet-manager"
 STORAGE_ROOT="/var/local-path-provisioner/fleet-manager"
+MIRRORS=()
 ```
 
 `STORAGE_ROOT` is its own directory because `./setup.sh --recreate --clean-storage` deletes
@@ -89,12 +90,12 @@ everything under it. Another kind cluster on the same machine keeps its own `STO
 ```bash
 mkdir -p /var/local-path-provisioner/fleet-manager
 chmod 777 /var/local-path-provisioner/fleet-manager
-cd $LAB/kind-mac
-ENV_FILE=$LAB/research/test-cluster/fleet-manager.env ./setup.sh
+cd $LAB/cluster-setup
+ENV_FILE=$LAB/research/test-cluster/cluster-settings.sh ./setup.sh
 ```
 
 What that does: 1 control-plane + 2 workers (`SINGLE_NODE=false`), Istio ingress on host
-80/443 (`ingressClassName: istio`, so VictoriaLogs uses it instead of ingress-nginx),
+`127.0.0.1` ports 80/443 (`ingressClassName: istio`, so VictoriaLogs uses it instead of ingress-nginx),
 cert-manager `v1.16.2` (reused later by the OpenTelemetry Operator), Gateway API, a
 ServiceMonitor CRD, local-path storage, and the existing `kind-registry` on `localhost:5001`.
 
@@ -104,12 +105,13 @@ Verify:
 kubectl --context kind-fleet-manager get nodes
 kubectl --context kind-fleet-manager -n istio-system get pods,svc gateway-istio
 kubectl --context kind-fleet-manager -n local-path-storage get cm local-path-config -o jsonpath='{.data.config\.json}'; echo
+lsof -nP -iTCP:80 -iTCP:443 -sTCP:LISTEN
 ```
 
 Expect three Ready nodes and `gateway-istio` Ready. The provisioner path must be
-`/var/local-path-provisioner/fleet-manager`.
+`/var/local-path-provisioner/fleet-manager`. `lsof` must show ports 80 and 443 on `127.0.0.1` only, not on `*`.
 
-This particular cluster was created a few minutes earlier from a copy of kind-mac
+This particular cluster was created a few minutes earlier from a copy of the setup scripts at
 `2ddc3095159b35f9bdc427c2866ec500a08c43f6` (before `ENV_FILE` existed), with the default
 storage root. The copy under `research/test-cluster/kind/` was then deleted. A second
 `ENV_FILE=... ./setup.sh` (no `--recreate`) reused the cluster, moved the provisioner onto
@@ -157,6 +159,10 @@ cd $LAB/research/test-cluster
 ./install-monitoring.sh values/monitoring-vm.yaml
 ```
 
+The script first writes the ConfigMap `kube-system/fleet-manager-lab`, which marks the cluster as this lab's for
+`teardown.sh`. Every script passes the context in `KCTX` (default `kind-fleet-manager`) to both `kubectl` and `helm`,
+and none of them changes the current context.
+
 `values/monitoring-vm.yaml` is the smallest profile the chart defines (`global.profile: small`).
 Deviations from the guide's default install:
 
@@ -171,7 +177,7 @@ Deviations from the guide's default install:
   The small profile still requests 300m CPU / 1000Mi for vmSingle and limits it at 1500Mi.
 - CRDs are applied with `kubectl apply --server-side --force-conflicts` before Helm,
   including `charts/victoriametrics-operator/crds/`. Helm's client-side apply hits the
-  annotation size limit on these CRDs. The ServiceMonitor CRD from kind-mac is updated
+  annotation size limit on these CRDs. The ServiceMonitor CRD from the cluster setup is updated
   in place by that apply.
 
 Verify (`docs/installation/post-deploy-checks.md`):
@@ -355,7 +361,7 @@ Run this while the monitoring release is still on VictoriaMetrics. This run did.
 ## 10. Prometheus backend, then recapture
 
 ```bash
-helm upgrade monitoring-operator \
+helm --kube-context kind-fleet-manager upgrade monitoring-operator \
   src/qubership-monitoring-operator/charts/qubership-monitoring-operator \
   --namespace monitoring \
   --values values/monitoring-prometheus.yaml \
@@ -421,8 +427,11 @@ Only `fleet-manager` should remain. `kind get clusters` after this run printed `
 
 ## 13. Tear down
 
-`teardown.sh` deletes kind cluster `fleet-manager` and nothing else. It does not delete
-`kind-registry`, Docker, or host storage.
+`teardown.sh` deletes kind cluster `fleet-manager` and nothing else, and only when its context has the ConfigMap
+`kube-system/fleet-manager-lab` that `install-monitoring.sh` writes. Without it, the script exits with an error and
+deletes nothing. It does not delete `kind-registry`, Docker, or host storage. A cluster set up before the marker
+existed has no ConfigMap: check with `kind get clusters` that `fleet-manager` is this lab's cluster, then run
+`kind delete cluster --name fleet-manager` yourself.
 
 ```bash
 ./teardown.sh
@@ -483,9 +492,9 @@ The three `fleet-manager` node containers report about 951–954 MB virtual each
   `istiod-default-validator` webhook `failurePolicy`. The first install succeeds.
   `helm status istio-base -n istio-system` stays `failed`. `istiod` and `gateway-istio`
   keep running. Do not roll that release back; the rollback hits the same conflict.
-- kind-mac `setup.sh` sources the env file after its defaults, and a variable exported
+- `setup.sh` sources the env file after its defaults, and a variable exported
   in the environment overrides the file. The old checkout did the opposite. Use the
-  `f095d945` checkout and put settings in `fleet-manager.env`, not in the shell, except
+  checkout from section 2 and put settings in `cluster-settings.sh`, not in the shell, except
   for `ENV_FILE` itself.
 - Re-running `setup.sh` restarts containerd on every node while it rewrites registry
   mirrors. Do that before workloads exist.

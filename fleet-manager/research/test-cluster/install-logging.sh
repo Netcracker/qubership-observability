@@ -20,14 +20,14 @@ kubectl --context "${KCTX}" apply --server-side --force-conflicts \
     -f "${LAB}/src/qubership-monitoring-operator/charts/qubership-monitoring-operator/charts/grafana-operator/crds/integreatly.org_grafanadashboards.yaml"
 
 echo "Installing victorialogs"
-helm upgrade --install victorialogs "${SRC}/charts/qubership-victorialogs" \
+helm --kube-context "${KCTX}" upgrade --install victorialogs "${SRC}/charts/qubership-victorialogs" \
     --namespace "${NS}" --create-namespace \
     --values "${LAB}/values/victorialogs.yaml" \
     --wait --timeout 8m
 kubectl --context "${KCTX}" apply -f "${LAB}/values/victorialogs-ingress.yaml"
 
 echo "Installing logging-service"
-helm upgrade --install logging-service "${SRC}/charts/qubership-logging-operator" \
+helm --kube-context "${KCTX}" upgrade --install logging-service "${SRC}/charts/qubership-logging-operator" \
     --namespace "${NS}" \
     --values "${LAB}/values/logging.yaml" \
     --skip-crds \

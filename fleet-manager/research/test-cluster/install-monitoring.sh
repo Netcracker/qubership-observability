@@ -20,7 +20,11 @@ if [[ "${avail}" -lt 2097152 ]]; then
     exit 2
 fi
 
-kubectl --context "${KCTX}" config use-context "${KCTX}" >/dev/null
+# Mark the cluster as this lab's, so that teardown.sh deletes only a cluster the lab set up.
+kubectl --context "${KCTX}" -n kube-system create configmap fleet-manager-lab \
+    --from-literal=created-by=fleet-manager/research/test-cluster --dry-run=client -o yaml |
+    kubectl --context "${KCTX}" apply -f -
+
 echo "Building chart dependencies"
 helm dependency build "${CHART}"
 
@@ -30,7 +34,7 @@ kubectl --context "${KCTX}" apply --server-side --force-conflicts -f "${CHART}/c
 kubectl --context "${KCTX}" apply --server-side --force-conflicts -f "${CHART}/charts/victoriametrics-operator/crds/"
 
 echo "Installing ${REL} from ${VALUES}"
-helm upgrade --install "${REL}" "${CHART}" \
+helm --kube-context "${KCTX}" upgrade --install "${REL}" "${CHART}" \
     --namespace "${NS}" \
     --create-namespace \
     --values "${LAB}/${VALUES}" \

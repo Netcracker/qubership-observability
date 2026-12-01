@@ -15,7 +15,7 @@ echo "Applying Kafka CRDs"
 kubectl --context "${KCTX}" apply --server-side --force-conflicts -f "${SRC}/kafka/crds/crd.yaml"
 kubectl --context "${KCTX}" apply --server-side --force-conflicts -f "${SRC}/kafka-service/crds/crd.yaml"
 echo "Installing kafka"
-helm upgrade --install kafka "${SRC}/kafka" \
+helm --kube-context "${KCTX}" upgrade --install kafka "${SRC}/kafka" \
     --namespace kafka \
     --values "${LAB}/values/kafka.yaml" \
     --skip-crds \
@@ -23,7 +23,7 @@ helm upgrade --install kafka "${SRC}/kafka" \
 echo "Waiting for the broker"
 kubectl --context "${KCTX}" -n kafka wait --for=condition=ready pod -l component=kafka --timeout=10m
 echo "Installing kafka-service"
-helm upgrade --install kafka-service "${SRC}/kafka-service" \
+helm --kube-context "${KCTX}" upgrade --install kafka-service "${SRC}/kafka-service" \
     --namespace kafka \
     --values "${LAB}/values/kafka-service.yaml" \
     --skip-crds \

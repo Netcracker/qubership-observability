@@ -10,6 +10,10 @@ not declare finds it missing in a trimmed snapshot, and its tests fail.
 Usage:
   trim_snapshot.py <rules-dir> <data.json>...
 
+Every item also loses the annotations whose key contains `last-applied`, such as
+`kubectl.kubernetes.io/last-applied-configuration`: they copy a whole earlier version of
+the object, which may hold values no rule reads, credentials included.
+
 Each data.json is rewritten in place. It is either a snapshot or a test fixture that
 holds one under the "snapshot" key. The declared resources are read with
 `opa inspect -a`, so OPA must be on the PATH.
@@ -49,6 +53,15 @@ def anchor_namespaces(reads, anchor):
     }
 
 
+def strip_last_applied(entry):
+    """Drop every annotation whose key contains `last-applied` from the items of one read."""
+    for item in entry.get("items") or []:
+        annotations = (item.get("metadata") or {}).get("annotations")
+        if isinstance(annotations, dict):
+            for key in [k for k in annotations if "last-applied" in k]:
+                del annotations[key]
+
+
 def trim(reads, needs):
     trimmed = {}
     for resource, anchors in needs.items():
@@ -60,6 +73,7 @@ def trim(reads, needs):
             entry["items"] = [i for i in entry["items"] if i["metadata"].get("namespace") in namespaces]
             if "namespaces" in entry:
                 entry["namespaces"] = {n: o for n, o in entry["namespaces"].items() if n in namespaces}
+        strip_last_applied(entry)
         trimmed[resource] = entry
     return trimmed
 

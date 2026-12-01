@@ -13,7 +13,7 @@ kubectl --context "${KCTX}" create namespace jaeger --dry-run=client -o yaml | k
 # which baseline rejects, so this namespace is left unlabeled.
 kubectl --context "${KCTX}" apply -f "${LAB}/values/cassandra.yaml"
 kubectl --context "${KCTX}" -n jaeger rollout status statefulset/cassandra --timeout=8m
-helm upgrade --install jaeger "${LAB}/src/qubership-jaeger/charts/qubership-jaeger" \
+helm --kube-context "${KCTX}" upgrade --install jaeger "${LAB}/src/qubership-jaeger/charts/qubership-jaeger" \
     --namespace jaeger \
     --values "${LAB}/values/jaeger.yaml" \
     --wait --timeout 10m

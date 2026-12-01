@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2034  # Sourced by the cluster setup's setup.sh; the variables are read there.
 # ─── kind cluster — reusable configuration ────────────────────────────────────
 # Edit this file to customise your local cluster.
 #
@@ -13,27 +14,27 @@
 
 # ── Cluster ───────────────────────────────────────────────────────────────────
 CLUSTER_NAME="fleet-manager"
-K8S_VERSION="v1.35.0"      # Browse tags: https://hub.docker.com/r/kindest/node/tags
-SINGLE_NODE=false          # true → control-plane only (no workers); false → 1 control-plane + 2 workers
+K8S_VERSION="v1.35.0" # Browse tags: https://hub.docker.com/r/kindest/node/tags
+SINGLE_NODE=false     # true → control-plane only (no workers); false → 1 control-plane + 2 workers
 
 # ── Optional feature toggles ──────────────────────────────────────────────────
 # Set to "false" to skip the corresponding block. Persistent storage and the
 # kind cluster itself are always created.
-ENABLE_INGRESS=true   # cert-manager + Gateway API + Istio + IngressClass + wildcard TLS + ServiceMonitor CRD + DNS check
-ENABLE_REGISTRY=true  # local kind-registry container + KEP-1755 ConfigMap + Docker Hub mirrors + containerd no-proxy
+ENABLE_INGRESS=true  # cert-manager + Gateway API + Istio + IngressClass + wildcard TLS + ServiceMonitor CRD + DNS check
+ENABLE_REGISTRY=true # local kind-registry container + KEP-1755 ConfigMap + Docker Hub mirrors + containerd no-proxy
 
 # ── Host ports ────────────────────────────────────────────────────────────────
 # A single Istio gateway (gateway-istio in istio-system) handles HTTPRoute,
 # classic Ingress (ingressClassName: istio), and Istio Gateway+VirtualService.
 # Change these if the defaults conflict with something already running on your Mac.
-ISTIO_HTTP_PORT=80          # Istio gateway — HTTP  (host side)
-ISTIO_HTTPS_PORT=443        # Istio gateway — HTTPS (host side)
-ISTIO_NODEPORT_HTTP=30080   # Istio NodePort inside cluster (must match kind extraPortMappings)
-ISTIO_NODEPORT_HTTPS=30443  # Istio NodePort inside cluster (must match kind extraPortMappings)
+ISTIO_HTTP_PORT=80         # Istio gateway — HTTP  (host side)
+ISTIO_HTTPS_PORT=443       # Istio gateway — HTTPS (host side)
+ISTIO_NODEPORT_HTTP=30080  # Istio NodePort inside cluster (must match kind extraPortMappings)
+ISTIO_NODEPORT_HTTPS=30443 # Istio NodePort inside cluster (must match kind extraPortMappings)
 
 # ── Local Docker registry ─────────────────────────────────────────────────────
 LOCAL_REGISTRY_NAME="kind-registry"
-LOCAL_REGISTRY_PORT=5001    # push: localhost:5001/<img>  pull in pods: localhost:5001/<img>
+LOCAL_REGISTRY_PORT=5001 # push: localhost:5001/<img>  pull in pods: localhost:5001/<img>
 
 # ── Component versions ────────────────────────────────────────────────────────
 ISTIO_VERSION="1.23.3"
@@ -46,9 +47,7 @@ CERT_MANAGER_VERSION="v1.16.2"
 STORAGE_ROOT="/var/local-path-provisioner/fleet-manager"
 
 # ── Docker Hub pull-through mirrors (applied to all kind nodes) ───────────────
-# Remove entries that are slow/unreachable from your location.
-MIRRORS=(
-  "https://dockerhub.timeweb.cloud"
-  "https://dockerhub1.beget.com"
-  "https://mirror.gcr.io"
-)
+# Empty by default: setup.sh gives each mirror the "resolve" capability, so a
+# mirror would decide which image digest a tag means. Add a mirror you trust
+# only where Docker Hub is unreachable, for example "https://mirror.gcr.io".
+MIRRORS=()

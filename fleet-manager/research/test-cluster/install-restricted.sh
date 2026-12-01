@@ -2,9 +2,9 @@
 # Service account that can get/list the captured API, except pods, servicemonitors, and loggingservices.
 set -euo pipefail
 KCTX="${KCTX:-kind-fleet-manager}"
-python3 - <<'PY' | kubectl --context "$KCTX" apply -f -
-import json, subprocess
-crd = json.loads(subprocess.check_output(["kubectl","--context","kind-fleet-manager","get","crd","-o","json"]))
+KCTX="$KCTX" python3 - <<'PY' | kubectl --context "$KCTX" apply -f -
+import json, os, subprocess
+crd = json.loads(subprocess.check_output(["kubectl", "--context", os.environ["KCTX"], "get", "crd", "-o", "json"]))
 skip = {("","pods"), ("monitoring.coreos.com","servicemonitors"), ("logging.netcracker.com","loggingservices")}
 groups = {}
 fixed = [

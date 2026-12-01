@@ -14,7 +14,7 @@ fi
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts --force-update
 helm repo update open-telemetry
 echo "Installing OpenTelemetry Operator ${OTEL_OPERATOR_CHART_VERSION}"
-helm upgrade --install opentelemetry-operator open-telemetry/opentelemetry-operator \
+helm --kube-context "${KCTX}" upgrade --install opentelemetry-operator open-telemetry/opentelemetry-operator \
     --version "${OTEL_OPERATOR_CHART_VERSION}" \
     --namespace opentelemetry-operator-system \
     --create-namespace \
@@ -23,7 +23,7 @@ helm upgrade --install opentelemetry-operator open-telemetry/opentelemetry-opera
 kubectl --context "${KCTX}" create namespace otel --dry-run=client -o yaml | kubectl --context "${KCTX}" apply -f -
 echo "Installing qubership-open-telemetry-collector"
 python3 "$LAB/patch-otel-image.py"
-if ! helm upgrade --install otel-collector \
+if ! helm --kube-context "${KCTX}" upgrade --install otel-collector \
     "${LAB}/src/qubership-open-telemetry-collector/charts/open-telemetry-collector" \
     --namespace otel \
     --values "${LAB}/values/otel-collector.yaml" \
