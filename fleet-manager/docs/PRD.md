@@ -16,11 +16,16 @@ a static HTML report. Users find signal states, collection evidence, limitations
 tools in that report.
 Full configuration browsing, telemetry data views, and centralized control follow in later phases.
 
+Phase 1 has two milestones. The **MVP** reports on one cluster per run with two Monitoring and two Logging checks,
+because that is what users need first: a report on the cluster they are investigating. The **Fleet** milestone adds
+many clusters in one report, interrupted and resumed runs, the other signals, and links to observability tools. Each
+acceptance criterion below that the MVP does not cover is marked *Fleet*.
+
 ### Success criteria
 
 | Dimension | Measurement | Target |
 | --- | --- | --- |
-| Report generation time | Elapsed time from starting collection to a usable HTML report | Single-digit minutes per cluster; tens of minutes for a large fleet of servers. The validation scenario covers several hundred clusters. Workload, percentile, and pass threshold: TBD. |
+| Report generation time | Elapsed time from starting collection to a usable HTML report | MVP: single-digit minutes per cluster. *Fleet*: tens of minutes for a large fleet; the validation scenario covers several hundred clusters. Workload, percentile, and pass threshold: TBD. |
 | Coverage | Selected targets and supported signal checks represented in the report / selected targets and expected checks | Target and supported installation matrix: TBD. Failed and unsupported checks remain visible. |
 
 ## 2. User Experience & Functionality
@@ -53,12 +58,12 @@ Acceptance criteria:
 - All user-facing text, including reports and executable messages, is in English.
 - To build the report, the collector returns versioned JSON per cluster for a compatible HTML renderer. Schema details are TBD.
 - Each selected cluster appears in the report with the collection outcome and observation time, including failures.
-- A failed cluster does not remove other clusters' results from the report or appear successfully collected.
-- After an interruption, the user can open an interim report covering every selected cluster. It shows saved outcomes
-  and distinguishes clusters where collection was interrupted from those where it never started.
-- The user can resume the same run. Collection continues for unfinished clusters, preserves completed results and their
-  observation times, and lists each selected cluster once.
-- Report generation time is measured against the timing targets using the fleet profile described in section 4.
+- *Fleet*: A failed cluster does not remove other clusters' results from the report or appear successfully collected.
+- *Fleet*: After an interruption, the user can open an interim report covering every selected cluster. It shows saved
+  outcomes and distinguishes clusters where collection was interrupted from those where it never started.
+- *Fleet*: The user can resume the same run. Collection continues for unfinished clusters, preserves completed results
+  and their observation times, and lists each selected cluster once.
+- *Fleet*: Report generation time is measured against the timing targets using the fleet profile described in section 4.
 
 ### US-2: Find a signal's state in the report
 
@@ -67,7 +72,7 @@ so that I can decide where to continue investigating missing data.
 
 Acceptance criteria:
 
-- The report lets the user find Monitoring, Logging, Tracing, and Profiling states for the selected cluster and supported installation variant.
+- The report lets the user find Monitoring and Logging states for the selected cluster and supported installation variant; *Fleet*: Tracing and Profiling states too.
 - For each result, the report shows its check ID, value, Kubernetes resource and field, observation time, and verification details from the check catalog.
 - The report separates configuration evidence from observed workload conditions and proof of signal delivery.
 - The report displays missing permissions, unsupported versions, failed requests, and inconclusive evidence as collection limitations, rather than disabled or healthy states.
@@ -77,6 +82,8 @@ Acceptance criteria:
 
 As a platform engineer, I want to compare signal states across selected installations in the generated report
 so that I can find differences without checking each tool separately.
+
+This story belongs to the *Fleet* milestone as a whole.
 
 Acceptance criteria:
 
@@ -93,6 +100,8 @@ Acceptance criteria:
 
 As an application engineer, I want to find a VictoriaLogs link for the selected service in the report
 so that I can continue investigating its logs with the relevant filters already populated.
+
+This story belongs to the *Fleet* milestone as a whole.
 
 Acceptance criteria:
 
@@ -151,7 +160,8 @@ Each criterion specifies:
 Each result in the report opens verification details: what was checked, the observed value, the relevant resource and
 field, the rule used, the original source link, and a command populated with that cluster's resource context.
 Enumerated values describe findings; a dropdown used to filter them does not change cluster settings.
-Missing access, an unidentified version, and inconclusive evidence remain visible as limitations.
+Missing access, inconclusive evidence, and an unidentified version where the check depends on it remain visible as
+limitations.
 
 These are configuration checks for the first MVP. Kubernetes workload conditions appear separately from the configuration
 results. The catalog does not establish that telemetry reaches a backend. Alloy/Beyla entries identify external reference
@@ -213,7 +223,7 @@ Cases cover each signal, explicit enable/disable settings, conflicting evidence,
 variants, denied access, failed requests, and partial fleet failure. Check generated HTML for credential disclosure.
 Navigation checks cover context filters, configured tool endpoints, unsupported mappings, and credential-free URLs.
 
-Run a validation scenario with several hundred clusters. Record namespace and resource counts per cluster, API latency, permissions
+For the *Fleet* milestone, run a validation scenario with several hundred clusters. Record namespace and resource counts per cluster, API latency, permissions
 and concurrency. Measure collection time, HTML generation time and time to open a usable fleet summary separately.
 Interrupt collection after some results are saved. Verify the interim report accounts for every target, then resume
 and verify that saved results are preserved and each cluster appears once. Compare the fleet summary for a selected
@@ -227,7 +237,8 @@ pass thresholds before using timing results as release criteria.
 
 | Phase | Outcome | Decisions before delivery |
 | --- | --- | --- |
-| Phase 1 / MVP | External collection through Kubernetes API; static HTML status report with context links to observability tools | Supported installations, state rules, RBAC, target selection, tool endpoints and context mappings, and performance profile |
+| Phase 1 / MVP | One cluster per run, collected from outside through the Kubernetes API; two Monitoring and two Logging checks; static HTML report | Supported installations, state rules, and RBAC |
+| Phase 1 / Fleet | Many clusters in one report with a fleet summary; interrupted and resumed runs; Tracing and Profiling checks; context links to observability tools | Target selection, tool endpoints and context mappings, and performance profile |
 | Phase 2 / v1.1 | Detailed configuration, data presence and counts in the report; tool APIs may be needed | API access, count definitions and time windows, field redaction, and credentials |
 | Phase 3 / v2.0 | Centralized control across installations | Ownership, authorization, conflicts, change review, and recovery from failed changes |
 

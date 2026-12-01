@@ -377,39 +377,6 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .bar {
-        display: flex;
-        width: 54px;
-        height: 8px;
-        border-radius: 2px;
-        overflow: hidden;
-        background: var(--line2);
-      }
-      .bar span {
-        display: block;
-        height: 100%;
-      }
-      .bar .ok {
-        background: var(--ok);
-      }
-      .bar .prob {
-        background: var(--prob);
-      }
-      .bar .lim {
-        background: var(--lim);
-      }
-      .bar .off {
-        background: var(--off);
-      }
-      .bar .na {
-        background: var(--line);
-      }
-      .bar .info {
-        background: var(--info);
-      }
-      .bar .none {
-        background: var(--none);
-      }
       .tnode > .tkids {
         display: none;
       }
@@ -9064,16 +9031,6 @@
       function navCounts(o) {
         // clusters with a problem or a limitation for this check
         return `<span class="cnts" title="Clusters: ${o.prob} problem, ${o.lim} limitation, ${o.none} not evaluated">${o.prob ? `<span class="st prob"><i>✕</i>${o.prob}</span>` : ""}${o.lim ? `<span class="st lim"><i>?</i>${o.lim}</span>` : ""}</span>`;
-      }
-      function barHtml(bs, total) {
-        return `<span class="bar" title="${ORDER.filter((s) => bs[s])
-          .map((s) => bs[s] + " " + STATUS[s].label.toLowerCase())
-          .join(", ")}">${ORDER.filter((s) => bs[s])
-          .map(
-            (s) =>
-              `<span class="${s}" style="width:${(bs[s] / total) * 100}%"></span>`,
-          )
-          .join("")}</span>`;
       }
       function countsHtml(o, compact) {
         const parts = [];

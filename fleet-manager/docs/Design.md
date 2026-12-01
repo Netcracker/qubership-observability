@@ -21,8 +21,8 @@ or flag arrives; everything marked MVP is built first, and nothing later changes
 | `rbac` | Print the Kubernetes objects that grant the read access the built-in rules need | MVP |
 | `checks list` | List the embedded checks: ID, report row, resources read | MVP |
 | `version` | Print the binary, schema, and catalog versions | MVP |
-| `fleet run` | Run `collect` for every target in a targets file, as child processes, N at a time | Fleet step |
-| `fleet status` | Summarize a run directory: done, failed, interrupted, not started | Fleet step |
+| `fleet run` | Run `collect` for every target in a targets file, as child processes, N at a time | Fleet |
+| `fleet status` | Summarize a run directory: done, failed, interrupted, not started | Fleet |
 | `validate` | Check result files against the schema without rendering | When needed |
 
 Global flags, accepted by every command:
@@ -54,8 +54,8 @@ fleet-manager collect --server https://api.prod:6443 --token-file ./token \
 | `--qps`, `--burst` | `20`, `40` | Request rate limit towards the API server | MVP |
 | `--dump-snapshot` | off | Also write the collected snapshot to this file, for fixtures and rule debugging | MVP |
 | `--from-snapshot` | off | Evaluate the rules over a saved snapshot instead of a cluster; no cluster access | MVP |
-| `--run-id` | generated | Identifier of the run this result belongs to; set by `fleet run` | Fleet step |
-| `--tools` | off | YAML file with tool endpoints for this cluster, used where they cannot be discovered (US-4) | Tool links |
+| `--run-id` | generated | Identifier of the run this result belongs to; set by `fleet run` | Fleet |
+| `--tools` | off | YAML file with tool endpoints for this cluster, used where they cannot be discovered (US-4) | Fleet |
 | `--rules-dir` | off | Directory with rules and catalog entries layered over the embedded ones | Rule overrides |
 | `--source-credentials` | off | File with credentials for tool data APIs such as Prometheus or VictoriaLogs | Phase 2 |
 
@@ -83,7 +83,7 @@ fleet-manager render runs/2026-12-01/ --targets fleet.yaml -o fleet.html
 | --- | --- | --- | --- |
 | positional | required | Result files or directories that contain them | MVP |
 | `-o`, `--output` | `report.html` | HTML file | MVP |
-| `--targets` | off | Targets file; a target without a result is shown as `not_started` (US-1 interim report) | Fleet step |
+| `--targets` | off | Targets file; a target that started and has no result is shown as `interrupted`, a target that never started as `not_started` (US-1 interim report) | Fleet |
 | `--json` | off | Also write the combined report document, for other tools | When needed |
 
 Several results for one cluster, such as a run and its resume, are grouped under that cluster. The newest run that
@@ -109,7 +109,7 @@ a token `Secret` for central collection.
 
 ```bash
 fleet-manager fleet run --targets fleet.yaml --parallel 20 --output-dir runs/2026-12-01
-fleet-manager fleet run --resume runs/2026-12-01            # only targets without a result
+fleet-manager fleet run --resume runs/2026-12-01            # targets with no result or an interrupted one
 fleet-manager fleet run --resume runs/2026-12-01 --retry failed
 fleet-manager fleet status runs/2026-12-01
 fleet-manager render runs/2026-12-01 --targets fleet.yaml -o fleet.html
@@ -120,9 +120,9 @@ fleet-manager render runs/2026-12-01 --targets fleet.yaml -o fleet.html
 | `--targets` | required for a new run | Targets file, copied into the run directory as the run manifest |
 | `--output-dir` | required for a new run | Run directory: manifest, one result per target, one log per target |
 | `--parallel` | `10` | Clusters collected at the same time |
-| `--resume` | off | Continue the run in this directory: skip targets with a result, run the others |
+| `--resume` | off | Continue the run in this directory: run every target that has no result or a result with outcome `interrupted`, and skip the others |
 | `--retry` | off | With `--resume`, also rerun targets whose result has outcome `failed` or `partial` |
-| `--cluster-timeout` | `10m` | Passed to each `collect` as `--timeout`; the child is killed after a grace period and marked `interrupted` |
+| `--cluster-timeout` | `10m` | Passed to each `collect` as `--timeout`. A child still running 60 s after that timeout is killed and marked `interrupted` |
 
 A targets filenames each cluster and how to reach it. The connection fields are the same as the `collect` flags:
 
@@ -147,7 +147,9 @@ properties, and none of them changes when the orchestrator does:
 - **Atomic output.** `collect` writes to a temporary file and renames it, so a killed process leaves no half-written
   result, and "the file exists" means "the cluster is done".
 - **No interaction.** It never prompts. Diagnostics go to stderr, the result only to the output.
-- **Bounded run.** `--timeout` limits the run and still writes what was collected, with outcome `partial`.
+- **Bounded run.** `--timeout` limits the reads. When it expires, `collect` stops reading and has 30 s to evaluate the
+  rules and write what it collected, with outcome `partial`. An orchestrator waits at least that long before it kills
+  the process.
 - **Run identity.** `--run-id` ties a result to its run, so `render` can group a run and its resume.
 
 ### Interrupted runs
@@ -155,7 +157,9 @@ properties, and none of them changes when the orchestrator does:
 The PRD asks that an interrupted run still report every selected cluster and tell "interrupted" from "never started"
 (US-1). The schema already has these outcomes (`run.outcome`: `interrupted`, `not_started`). `fleet run` records in the
 run manifest when each target started. When a child is killed, `fleet run` writes a stub result with outcome
-`interrupted`. `render --targets` shows a target with no result at all as `not_started`.
+`interrupted`. If `fleet run` itself stops before it writes the stub, the manifest still shows that the target started.
+`render --targets` shows a target that started and has no result as `interrupted`, and a target that never started as
+`not_started`. `--resume` reruns both, and every target whose result has outcome `interrupted`.
 
 ### PRD scenarios and the commands that serve them
 
@@ -164,12 +168,12 @@ run manifest when each target started. When a child is killed, `fleet run` write
 | US-1: report for one cluster from a context, kubeconfig, or token | `collect`, `render` | MVP |
 | US-1: automatic discovery with no namespaces or names from the user | `collect` (anchors, [section 3](#3-collector)) | MVP |
 | US-1: missing permissions explained, partial results kept | `collect` read outcomes, `rbac` | MVP |
-| US-1: a failed cluster does not hide others | One process per cluster; `fleet run` | Fleet step |
-| US-1: interim report after an interruption; interrupted and not started told apart | `fleet run` manifest, `render --targets` | Fleet step |
-| US-1: resume the same run, each cluster listed once | `fleet run --resume`, `render` grouping | Fleet step |
+| US-1: a failed cluster does not hide others | One process per cluster; `fleet run` | Fleet |
+| US-1: interim report after an interruption; interrupted and not started told apart | `fleet run` manifest, `render --targets` | Fleet |
+| US-1: resume the same run, each cluster listed once | `fleet run --resume`, `render` grouping | Fleet |
 | US-2: signal states, evidence, limitations, observation time | `collect` result, `render` | MVP |
-| US-3: compare clusters, fleet summary, collection interval | `render` over many results | Fleet step |
-| US-4: VictoriaLogs and other tool links with context filters | `collect` tool discovery, `collect --tools` | Tool links |
+| US-3: compare clusters, fleet summary, collection interval | `render` over many results | Fleet |
+| US-4: VictoriaLogs and other tool links with context filters | `collect` tool discovery, `collect --tools` | Fleet |
 | Phase 2: data presence and counts from tool APIs | `collect --source-credentials`, new source adapters | Phase 2 |
 | Later: collector inside a cluster, periodic runs | `collect` in-cluster mode in a Job or CronJob | After MVP |
 | Later: VMs | A separate target type and command; not designed yet | TBD |
@@ -198,6 +202,9 @@ Not supported: basic authentication with a username and password (removed from K
 `azure` auth providers (removed from `client-go`; their exec plugins replace them).
 
 An exec plugin runs as a separate program that the kubeconfig names, and it has to be installed where `collect` runs.
+`collect` never reads standard input (ADR-0003), so it runs a plugin as non-interactive. A plugin that needs a sign-in
+on the terminal (`interactiveMode: Always`, or an expired cached sign-in) fails, and `collect` exits with an error that
+names the plugin; the user signs in once with `kubectl`, and the plugin then answers from its cache.
 Plugins that open a browser work only for a person. For a CI job or a Kubernetes Job, use a service account token or a
 non-interactive plugin mode.
 
@@ -217,8 +224,10 @@ question on credential storage.
 
 ### What `collect` does with credentials
 
-- Credentials stay in the connection layer. The snapshot, the result, the HTML, and the logs contain the cluster name,
-  the context name, and the API server URL, never a token, a certificate, a key, or kubeconfig contents.
+- Connection credentials stay in the connection layer. The snapshot, the result, the HTML, and the logs contain the
+  cluster name, the context name, and the API server URL, never a token, a certificate, a key, or kubeconfig contents.
+  Credentials that the cluster stores in its own objects are another matter: section 3 says how the snapshot handles
+  them.
 - A failed authentication or authorization is reported with the identity's name where the API server returns it, so
   the user knows which account lacks access.
 - `collect` reads only through `get` and `list` and never writes to the cluster. The `ClusterRole` from `rbac` grants
@@ -257,8 +266,8 @@ keep "absent" apart from "could not see", which the PRD and the catalog require:
 | --- | --- | --- |
 | `ok` | A complete, successful list of the declared scope | Absence of an object is a finding |
 | `forbidden` | HTTP 403 | Limitation: missing permission |
-| `unsupported` | The API group or version is not served (from discovery) | Limitation: component or CRD not installed or unsupported version |
-| `failed` | Timeout, 5xx, or an interrupted pagination | Limitation: failed request |
+| `unsupported` | Discovery succeeded, and the API group or version is not served, or the served version does not list the resource | Limitation: component or CRD not installed or unsupported version |
+| `failed` | Timeout, 5xx, an interrupted pagination, or failed discovery | Limitation: failed request |
 
 A read with outcome `ok` always carries `items` as an array, empty when the list is empty. The rule library treats an
 `ok` read without an `items` array as a failed read, so checks give a limitation.
@@ -281,7 +290,10 @@ The collector:
 
 ConfigMaps and custom resources can hold credentials: a collector configuration with exporter headers, a custom log
 output with a password. So a rule's evidence carries field paths and values derived from them (a list of pipelines,
-"set" or "empty"), never the raw text of a configuration, and a dumped snapshot is handled as sensitive.
+"set" or "empty"), never the raw text of a configuration. The snapshot keeps the objects as the API returned them, so a
+snapshot written with `--dump-snapshot` is handled as sensitive. A test fixture made from one keeps only the reads the
+rules declare, and drops every annotation whose key contains `last-applied`, which copies a whole earlier version of
+the object.
 
 ## 4. Rules
 
@@ -315,18 +327,22 @@ result := limitation_for("logging.netcracker.com/v1/loggingservices") if {
 ```
 
 The rule returns one object per cluster (or one per service for a service-scoped check) with `status`, `value`, an
-optional `reason`, and the evidence it used. The evaluator enforces the limitation rules in Go, so a mistake in Rego
+optional `reason`, the evidence it used, and `reads`: the declared resources its conclusion rests on. The evaluator enforces the limitation rules in Go, so a mistake in Rego
 cannot turn missing data into a healthy result:
 
 - An undefined result, an evaluation error, or a timeout becomes `limitation` with the reason.
 - A `value` that the catalog does not list for this check, or a `status` that does not match the catalog's mapping for
   that value, fails the check as `limitation` and is logged as a rule defect.
+- Where any resource in a result's `reads` has an outcome other than `ok`, the evaluator turns a result with any status
+  other than `limitation` into `limitation` with that read's reason, so a rule that skipped an unreadable input it
+  needed cannot give a definite answer.
 - A shared library `data.fleet.lib` gives rules the outcome of each read and a `limitation_for` helper, so a rule states
   the readable case and inherits the rest.
 - OPA runs with network and time built-ins disabled (`http.send`, `net.*`, `time.now_ns`), so rules stay deterministic.
 
-A test that every rule inherits runs each rule against a snapshot where every read is `forbidden`, and then against one
-where every API is `unsupported`. It fails if any rule returns `ok`, `problem`, or `disabled`. This is the property the
+A test that every rule inherits runs each rule against a snapshot where every read is `forbidden`, then `unsupported`,
+then `failed`, and then `ok` with no `items`. It fails if any rule returns a status other than `limitation`, or returns
+no result at all. This is the property the
 Opus assessment recommends, and it is what makes OPA's "undefined is not false" safe.
 
 The check catalog is the `catalog` part of the prototype schema. The build makes it from the check descriptions
@@ -401,7 +417,9 @@ Rules for the text:
   together, such as `Prometheus requested; Prometheus CR materialized`, repeats its evidence.
 - **Commands are read-only `kubectl`** with fully qualified resource names (`loggingservices.logging.netcracker.com`).
   `-o jsonpath` prints only the fields the step needs, one per line. The report fills `<context>`, `<namespace>`, and
-  `<name>` from the cluster and the result's evidence; other placeholders stay for the reader.
+  `<name>` from the cluster and the result's evidence; other placeholders stay for the reader. Each filled value is
+  quoted as one POSIX shell word, in single quotes with a single quote inside written as `'\''`, so a value with
+  spaces or shell characters is pasted as one literal argument.
 - **Text fields are Markdown**: paragraphs, lists, inline code, bold, and links. No raw HTML, images, or tables. The
   report renders them with a sanitizer bundled into the page, because the report opens offline.
 
@@ -430,7 +448,9 @@ no place for either. Schema `0.3.0` adds an optional `evidence` list to a result
 }
 ```
 
-The renderer fills the command placeholders from the first evidence entry and shows the list in the check details.
+The renderer carries every result's `evidence`, and the `monitor` of a service entry, into the report document. It
+fills a step's command placeholders from the evidence entry of the object that step reads and shows the list in the
+check details. It never uses the prototype's sample names: a placeholder with no evidence entry stays for the reader.
 
 ## 6. Renderer
 
@@ -441,7 +461,13 @@ The HTML is the prototype's template, embedded in the binary. The prototype buil
 generator (`buildFleet`) and then converts it into the report document. The MVP version drops the generator and reads
 the document from a `<script type="application/json">` block that `render` fills. Everything after that point in the
 prototype stays as it is. The file opens from disk with no network access, and all collected text reaches the page
-through that JSON block, never as HTML.
+through that JSON block, never as HTML. `render` escapes `<`, `>`, `&`, U+2028, and U+2029 in the block, and view code
+puts collected strings, run IDs included, into the page with `textContent` and `setAttribute` or through the
+template's escaping helper, never by building markup from them.
+
+A result made with an older catalog can lack checks that the embedded catalog has. Before the view reads the document,
+`render` gives every such check the status `not_evaluated`, and lists a check ID the catalog does not know among the
+run's limitations.
 
 The single-cluster and fleet reports are the same file: the prototype already switches its layout by the number of
 clusters.
@@ -453,13 +479,14 @@ needs no label-selector or config-file parsing, and already exists in the catalo
 
 | Check | Report row | Reads | Values (status) |
 | --- | --- | --- | --- |
-| MON-020 | Monitoring / Operators and exporters / Metrics backend: Requested and materialized backend | `PlatformMonitoring` spec; `Prometheus`, `VMAgent`, `VMSingle` CRs in its namespace | VM requested; VMAgent and VMSingle CRs materialized (`ok`); Prometheus requested; Prometheus CR materialized (`ok`); VM requested; VMAgent CR missing (`problem`); unknown (`limitation`) |
-| MON-010 | Monitoring / Operators and exporters / Monitoring operator: Self-monitor | The operator `Deployment` and the `monitoring-operator` `PodMonitor` in the `PlatformMonitoring` namespace | present (`ok`); intentionally absent (`disabled`); missing (`problem`); selector mismatch (`problem`); unknown (`limitation`) |
-| LOG-001 | Logging / Collectors: Installed collectors | `LoggingService` spec install flags; collector `DaemonSet` and `StatefulSet` | FluentD, FluentBit, FluentBit HA, FluentD; FluentBit (`ok`); none (`problem`); unknown (`limitation`) |
-| LOG-002 | Logging / Inputs: Standard container log input | `LoggingService` `containerLogging` flags of the installed collectors; container runtime from `Node.status.nodeInfo` | Configured (`ok`); Not configured (`disabled`); Unknown (`limitation`) |
+| MON-020 | Monitoring / Operators and exporters / Metrics backend: Requested and materialized backend | `PlatformMonitoring` spec; `Prometheus`, `VMAgent`, `VMSingle` CRs in its namespace | VictoriaMetrics, Prometheus (`ok`); VMAgent missing, VMSingle missing, Prometheus missing, no backend requested (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
+| MON-010 | Monitoring / Operators and exporters / Monitoring operator: Self-monitor | The operator `Deployment` and the `monitoring-operator` `PodMonitor` in the `PlatformMonitoring` namespace | present (`ok`); missing, selector mismatch (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
+| LOG-001 | Logging / Collectors: Installed collectors | `LoggingService` spec install flags; collector `DaemonSet` and `StatefulSet` | FluentD, FluentBit, FluentBit HA, FluentD; FluentBit, FluentD; FluentBit HA (`ok`); none (`problem`); unknown (`limitation`) |
+| LOG-002 | Logging / Inputs: Standard container log input | `LoggingService` `containerLogging` flags of the installed collectors; container runtime from `Node.status.nodeInfo` | Configured (`ok`); Not configured (`disabled`); Partly configured (`recorded`); unknown (`limitation`); not applicable (`not_applicable`) |
 
-MON-010 compares only `matchLabels` of the PodMonitor selector with the Deployment's Pod template labels. A selector
-that uses `matchExpressions` gives `unknown` until the shared selector helper exists.
+MON-010 compares only `matchLabels` of the PodMonitor selector with the Deployment's Pod template labels, checks that
+the PodMonitor's `namespaceSelector` selects the operator's namespace, and finds each endpoint's port by name, number,
+or `targetPort` among the container ports. A selector that uses `matchExpressions` gives `unknown`.
 
 LOG-002 in the MVP reads the `LoggingService` flag and the node container runtime. The catalog also asks to confirm the
 input in the mounted collector configuration; that needs LOG-008 and is recorded as a limit of the MVP rule.
@@ -499,11 +526,11 @@ Neither needs a running cluster.
 | What | Tool | What it proves |
 | --- | --- | --- |
 | Each rule | `opa test rules/` | Every value of the check, from snapshot inputs, including denied and unsupported reads |
-| All rules together | Go test over the rule pack | No rule returns `ok`, `problem`, or `disabled` when every read is denied, unsupported, or failed, or when every read is `ok` without `items` |
+| All rules together | Go test over the rule pack | No rule returns a status other than `limitation`, or no result, when every read is denied, unsupported, or failed, or when every read is `ok` without `items`; for each check, a snapshot where one read its conclusion needs is denied gives `limitation` |
 | Rule pack | Go test | Every check has a description and a rule, and every value a rule returns is in its description |
 | Collector failures | Go test with a substituted HTTP transport | A 5xx, a timeout, a dropped connection, and a list cut off in the middle of its pages become the right read outcomes, and the reads that succeeded are kept |
 | Empty lists | Go test with a substituted HTTP transport | A list with no items is written to the snapshot as `items: []`, not `null` or a missing field (section 3) |
-| Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text |
+| Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text, in a run ID too; a result without some catalog checks renders them as `not_evaluated` |
 | Credentials | Go test | A planted token, certificate, and `user:pass@` URL appear in no result, snapshot, HTML, or log |
 
 A failure envtest cannot produce (a 5xx, a timeout, a dropped connection, a list cut off before its last page) is tested

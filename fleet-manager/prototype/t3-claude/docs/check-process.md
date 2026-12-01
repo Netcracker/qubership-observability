@@ -40,7 +40,9 @@ mark and are counted separately from the reviewed catalog.
 1. The user selects the clusters and supplies access to each of them. Collection only reads; it changes nothing in a
    cluster.
 2. For each cluster, Fleet Manager identifies which observability components are installed and which versions they
-   run. Rules apply only to versions they were written for.
+   run. A rule written without version bounds applies to every version. Where a check has variants for different
+   component versions, the version chooses the variant, and a version that cannot be identified makes the check a
+   limitation ([ADR-0005](../../../docs/adr/0005-rule-variants-by-component-version.md)).
 3. For each check in the catalog, Fleet Manager reads the resources the check names, applies the check's rule, and
    records the finding and its status. A check that covers services records one result per service.
 4. Where it cannot reach a conclusion, it records a limitation with the reason: missing access, an unidentified

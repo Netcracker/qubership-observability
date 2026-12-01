@@ -154,12 +154,14 @@ one rule cannot turn missing access into a false state. How it is enforced and t
 - Connection input is whatever `kubectl` accepts: a kubeconfig, a context, a token, a client certificate, an exec
   plugin, or the Pod's service account. The [low-level design](Design.md#2-cluster-access) lists them and the
   recommended input per environment.
-- Credentials stay in the Target block. Snapshots, results, reports, and logs contain cluster and context names and
-  the API server address, never tokens, certificates, keys, or kubeconfig contents.
+- Connection credentials stay in the Target block. Snapshots, results, reports, and logs contain cluster and context
+  names and the API server address, never tokens, certificates, keys, or kubeconfig contents.
 - Secret contents are never read: Secrets are read as metadata only. A rule that depends on a Secret reports its
   reference and a limitation.
-- ConfigMaps and custom resources can hold credentials too, so evidence carries field paths and derived values, never
-  the raw text of a configuration, and a dumped snapshot is handled as sensitive.
+- ConfigMaps and custom resources can hold credentials of their own. Evidence carries field paths and derived values,
+  never the raw text of a configuration. The snapshot keeps objects as the API returned them, so a dumped snapshot is
+  handled as sensitive, and a test fixture made from one is trimmed first
+  ([low-level design, section 3](Design.md#3-collector)).
 - Collected text reaches the HTML only as JSON data, never as markup. The report opens with no network access.
 
 ## 5. Building blocks
