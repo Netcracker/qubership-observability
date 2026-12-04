@@ -1,0 +1,16 @@
+START prometheus 2026-11-30T13:06:18Z
+level=WARN msg="upgrade failed" name=monitoring-operator error="PlatformMonitoring.monitoring.netcracker.com \"platformmonitoring\" is invalid: spec.prometheus.remoteWrite: Invalid value: \"null\": spec.prometheus.remoteWrite in body must be of type array: \"null\""
+Error: UPGRADE FAILED: PlatformMonitoring.monitoring.netcracker.com "platformmonitoring" is invalid: spec.prometheus.remoteWrite: Invalid value: "null": spec.prometheus.remoteWrite in body must be of type array: "null"
+RETRY 2026-11-30T13:07:24Z
+Release "monitoring-operator" has been upgraded. Happy Helming!
+NAME: monitoring-operator
+LAST DEPLOYED: Mon Nov 30 16:07:25 2026
+NAMESPACE: monitoring
+STATUS: deployed
+REVISION: 3
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+qubership-monitoring-operator has been installed. Check pod statuses by running the command:
+kubectl --namespace monitoring get pods -l "app.kubernetes.io/part-of=monitoring"
+END 2026-11-30T13:07:26Z

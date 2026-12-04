@@ -1,0 +1,10 @@
+START 2026-11-30T12:54:43Z
+MemAvailable_kB=14156392
+namespace/jaeger created
+service/cassandra created
+statefulset.apps/cassandra created
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+Release "jaeger" does not exist. Installing it now.
+Release jaeger has been cancelled.
+Error: context canceled

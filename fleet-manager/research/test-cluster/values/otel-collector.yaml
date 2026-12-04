@@ -1,0 +1,10 @@
+# qubership-open-telemetry-collector chart 0.0.2, git tag v1.4.0.
+# Published images for this repo are linux/amd64 only. This Mac is arm64.
+# The install is attempted anyway; install-otel.sh records an exec-format failure if the node cannot run it.
+imageRepository: ghcr.io/netcracker/qubership-open-telemetry-collector
+imageTag: v1.4.0
+PAAS_PLATFORM: KUBERNETES
+JAEGER_COLLECTOR_HOST: jaeger-collector.jaeger.svc
+JAEGER_COLLECTOR_OTLP_PORT: "4317"
+MONITORING_ENABLED: true
+OTEC_LOG_FORMAT: text

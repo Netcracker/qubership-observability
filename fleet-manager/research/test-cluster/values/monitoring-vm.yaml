@@ -1,0 +1,56 @@
+# Qubership monitoring-operator v0.88.1 (chart 1.5.0) on kind.
+# Smallest profile the chart defines. Grafana is off (the guide allows this when it is heavy).
+# The chart has no sslExporter key; the TLS certificate exporter is certExporter.
+global:
+  privilegedRights: true
+  profile: small
+
+grafana:
+  install: false
+
+commonDashboards:
+  install: false
+
+grafanaDashboards:
+  install: false
+
+prometheus:
+  install: false
+
+victoriametrics:
+  vmOperator:
+    install: true
+  vmAgent:
+    install: true
+  vmSingle:
+    install: true
+    retentionPeriod: "1d"
+    storage:
+      storageClassName: standard
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 2Gi
+  vmCluster:
+    install: false
+
+certExporter:
+  install: true
+  # Grafana is not installed, and this chart renders a GrafanaDashboard when the flag is left on.
+  setupGrafanaDashboard: false
+
+# These targets are not present on kind.
+kubernetesMonitors:
+  nginxIngressPodMonitor:
+    install: false
+  openshiftApiserverServiceMonitor:
+    install: false
+  openshiftApiserverOperatorServiceMonitor:
+    install: false
+  openshiftClusterVersionOperatorServiceMonitor:
+    install: false
+  openshiftStatemetricsServiceMonitor:
+    install: false
+  openshiftHAProxyServiceMonitor:
+    install: false

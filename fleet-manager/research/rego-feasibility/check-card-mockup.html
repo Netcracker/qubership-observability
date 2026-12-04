@@ -1,0 +1,470 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Check card mockup</title>
+    <style>
+      body {
+        font-family: var(--font-sans, system-ui, sans-serif);
+        color: var(--foreground, #1f2328);
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+      .card {
+        border: 1px solid var(--border, #d0d7de);
+        border-radius: var(--radius, 8px);
+        margin: 0 0 18px;
+        overflow: hidden;
+        background: var(--card, transparent);
+      }
+      .head {
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border, #d0d7de);
+        flex-wrap: wrap;
+      }
+      .id {
+        font-family: var(--font-mono, monospace);
+        color: var(--muted-foreground, #656d76);
+        font-size: 12px;
+      }
+      .title {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .path {
+        color: var(--muted-foreground, #656d76);
+        font-size: 12px;
+      }
+      .chip {
+        margin-left: auto;
+        font-size: 12px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border, #d0d7de);
+      }
+      .ok {
+        color: var(--success, #1a7f37);
+        border-color: var(--success, #1a7f37);
+      }
+      .problem {
+        color: var(--destructive, #cf222e);
+        border-color: var(--destructive, #cf222e);
+      }
+      .limitation {
+        color: var(--warning, #9a6700);
+        border-color: var(--warning, #9a6700);
+      }
+      .body {
+        padding: 4px 16px 14px;
+      }
+      h4 {
+        margin: 14px 0 6px;
+        font-size: 11.5px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted-foreground, #656d76);
+      }
+      .summary {
+        font-size: 14px;
+        margin: 10px 0 4px;
+      }
+      .here {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .box {
+        border: 1px solid var(--border, #d0d7de);
+        border-radius: var(--radius, 8px);
+        padding: 8px 12px;
+      }
+      .big {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 12.5px;
+      }
+      td,
+      th {
+        border-top: 1px solid var(--border, #d0d7de);
+        padding: 4px 6px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted-foreground, #656d76);
+        font-weight: 500;
+      }
+      code {
+        font-family: var(--font-mono, monospace);
+        font-size: 12px;
+        background: var(--muted, #eaeef2);
+        padding: 0 3px;
+        border-radius: 3px;
+      }
+      pre {
+        font-family: var(--font-mono, monospace);
+        font-size: 12px;
+        background: var(--code-background, #f6f8fa);
+        border: 1px solid var(--border, #d0d7de);
+        border-radius: var(--radius, 8px);
+        padding: 8px 10px;
+        overflow-x: auto;
+        white-space: pre;
+        margin: 6px 0;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+      }
+      ol.steps {
+        padding-left: 0;
+        list-style: none;
+        margin: 0;
+      }
+      ol.steps > li {
+        border: 1px solid var(--border, #d0d7de);
+        border-radius: var(--radius, 8px);
+        padding: 8px 12px;
+        margin: 0 0 8px;
+      }
+      .stitle {
+        font-weight: 600;
+      }
+      .md p {
+        margin: 4px 0;
+      }
+      .md ol,
+      .md ul {
+        margin: 4px 0;
+        padding-left: 20px;
+      }
+      details summary {
+        cursor: pointer;
+        color: var(--muted-foreground, #656d76);
+      }
+      .st {
+        font-size: 11.5px;
+        white-space: nowrap;
+        border: none;
+        margin-top: 2px;
+      }
+      .here-label {
+        margin-top: 6px;
+        font-weight: 600;
+        font-size: 12px;
+      }
+      table.results td:first-child {
+        width: 28%;
+      }
+      table.results td:nth-child(2) {
+        width: 34%;
+      }
+      ul.facts {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+      ul.facts li {
+        margin: 2px 0;
+      }
+      .means {
+        color: var(--muted-foreground, #656d76);
+      }
+      tr.current td {
+        background: var(--muted, #eaeef2);
+      }
+      tr.current td:first-child {
+        box-shadow: inset 3px 0 0 var(--primary, #0969da);
+      }
+      @media (max-width: 560px) {
+        .here {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script id="cards" type="application/json">
+      [
+        {
+          "check": {
+            "id": "LOG-001",
+            "title": "Installed collectors",
+            "node": "logging.logging.collectors",
+            "scope": "cluster",
+            "values": [
+              {
+                "value": "FluentD",
+                "status": "ok",
+                "when": "Step 2, line 1 only.",
+                "meaning": "FluentD runs on every node and collects the logs."
+              },
+              {
+                "value": "FluentBit",
+                "status": "ok",
+                "when": "Step 2, line 2 only, and line 3 is not `true`.",
+                "meaning": "Fluent Bit runs on every node and sends the logs straight to the destinations."
+              },
+              {
+                "value": "FluentBit HA",
+                "status": "ok",
+                "when": "Step 2, line 2, and line 3 is `true`.",
+                "meaning": "Fluent Bit runs on every node as a forwarder, and a separate Fluent Bit aggregator sends the logs on."
+              },
+              {
+                "value": "FluentD; FluentBit",
+                "status": "ok",
+                "when": "Step 2, lines 1 and 2.",
+                "meaning": "Both collectors run; each reads the inputs its own settings enable."
+              },
+              {
+                "value": "none",
+                "status": "problem",
+                "when": "Step 1 shows no rows, or step 2 shows empty lines 1 and 2.",
+                "meaning": "No collector is installed through Qubership logging, so container logs do not leave the cluster this way."
+              },
+              {
+                "value": "unknown",
+                "status": "limitation",
+                "when": "Step 1 shows several rows, is denied, or says the resource type does not exist.",
+                "meaning": "The check cannot tell which collectors run. The reason names the cause."
+              }
+            ],
+            "sources": [
+              {
+                "text": "qubership-logging-operator, chart values fluentd.install, fluentbit.install, fluentbit.aggregator.install",
+                "url": "https://github.com/Netcracker/qubership-logging-operator/blob/main/charts/qubership-logging-operator/values.yaml"
+              },
+              {
+                "text": "LoggingService template, collector sections",
+                "url": "https://github.com/Netcracker/qubership-logging-operator/blob/main/charts/qubership-logging-operator/templates/operator/loggingservice.observability.netcracker.com.yaml"
+              }
+            ],
+            "summary": "Which log collectors the Qubership logging operator runs in the cluster: FluentD, Fluent Bit, or Fluent Bit in HA mode\n(a forwarder on every node and a separate aggregator). Without a collector, container logs do not leave the cluster,\nwhatever the destinations are set to.",
+            "steps": [
+              {
+                "title": "Find the LoggingService",
+                "command": "kubectl --context <context> get loggingservices.logging.netcracker.com -A",
+                "shows": "One row per LoggingService; its namespace and name are the `<namespace>` and `<name>` below."
+              },
+              {
+                "title": "See which collector sections it has",
+                "command": "kubectl --context <context> -n <namespace> get loggingservices.logging.netcracker.com <name> \\\n  -o jsonpath='{.spec.fluentd.dockerImage}{\"\\n\"}{.spec.fluentbit.dockerImage}{\"\\n\"}{.spec.fluentbit.aggregator.install}{\"\\n\"}'",
+                "shows": "Line 1 is the FluentD image, line 2 the Fluent Bit image, line 3 the HA flag. The chart writes a collector's section\nonly when the collector is installed, so an empty line means that collector is not installed."
+              }
+            ],
+            "limits": "The check reads what the `LoggingService` declares. It does not check that the collector DaemonSets are running or\nthat logs reach a destination.",
+            "rule": {
+              "file": "log_001.rego",
+              "source": "# METADATA\n# title: LOG-001 Installed collectors\n# custom:\n#   check: LOG-001\n#   needs:\n#     - resource: logging.netcracker.com/v1/loggingservices\npackage fleet.checks.log_001\n\nimport data.fleet.lib.kubernetes as k8s\nimport data.fleet.lib.logging\nimport rego.v1\n\nls := \"logging.netcracker.com/v1/loggingservices\"\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(ls) if not k8s.readable(ls)\n\n# No LoggingService anywhere: the Qubership logging operator manages no collector.\nresult := {\n\t\"status\": \"problem\",\n\t\"value\": \"none\",\n\t\"reason\": \"no LoggingService object in the cluster\",\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) == 0\n}\n\n# Several LoggingService objects: the catalog defines no value per installation.\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d LoggingService objects; LOG-001 reports one installation\", [count(k8s.items(ls))]),\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) > 1\n}\n\nresult := r if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) == 1\n\tsome svc in k8s.items(ls)\n\tr := one(svc)\n}\n\none(svc) := {\n\t\"status\": \"problem\",\n\t\"value\": \"none\",\n\t\"reason\": \"the LoggingService has neither a fluentd nor a fluentbit section\",\n\t\"evidence\": [k8s.evidence(ls, svc, \"spec.fluentd, spec.fluentbit\", \"absent\")],\n} if count(logging.collectors(svc)) == 0\n\none(svc) := {\n\t\"status\": \"ok\",\n\t\"value\": concat(\"; \", cs),\n\t\"evidence\": [k8s.evidence(ls, svc, field_of[c], value_of[c]) | some c in cs],\n} if {\n\tcs := logging.collectors(svc)\n\tcount(cs) > 0\n}\n\nvalue_of := {\"FluentD\": \"present\", \"FluentBit\": \"present\", \"FluentBit HA\": true}\n\nfield_of := {\n\t\"FluentD\": \"spec.fluentd\",\n\t\"FluentBit\": \"spec.fluentbit\",\n\t\"FluentBit HA\": \"spec.fluentbit.aggregator.install\",\n}\n"
+            }
+          },
+          "result": {
+            "evidence": [
+              {
+                "field": "spec.fluentd",
+                "name": "logging",
+                "namespace": "logging",
+                "resource": "logging.netcracker.com/v1/loggingservices",
+                "value": "present"
+              },
+              {
+                "field": "spec.fluentbit",
+                "name": "logging",
+                "namespace": "logging",
+                "resource": "logging.netcracker.com/v1/loggingservices",
+                "value": "present"
+              }
+            ],
+            "status": "ok",
+            "value": "FluentD; FluentBit"
+          },
+          "context": "kind-fleet-manager"
+        },
+        {
+          "check": {
+            "id": "MON-020",
+            "title": "Requested and materialized backend",
+            "node": "monitoring.operators.metrics-backend",
+            "scope": "cluster",
+            "values": [
+              {
+                "value": "VictoriaMetrics",
+                "status": "ok",
+                "when": "Step 2 asks for VictoriaMetrics, and step 3 shows a `vmagent` and a `vmsingle`.",
+                "meaning": "The agent that scrapes and the storage are created."
+              },
+              {
+                "value": "Prometheus",
+                "status": "ok",
+                "when": "Step 2 asks for Prometheus, and step 4 shows a row.",
+                "meaning": "Prometheus is created."
+              },
+              {
+                "value": "VMAgent missing",
+                "status": "problem",
+                "when": "Step 2 asks for VictoriaMetrics, and step 3 shows no `vmagent`.",
+                "meaning": "Nothing scrapes metrics."
+              },
+              {
+                "value": "VMSingle missing",
+                "status": "problem",
+                "when": "Step 2 asks for VictoriaMetrics, and step 3 shows no `vmsingle`.",
+                "meaning": "Nothing stores the metrics."
+              },
+              {
+                "value": "Prometheus missing",
+                "status": "problem",
+                "when": "Step 2 asks for Prometheus, and step 4 shows no rows.",
+                "meaning": "The operator did not create Prometheus, so nothing scrapes metrics."
+              },
+              {
+                "value": "no backend requested",
+                "status": "problem",
+                "when": "Step 2 asks for neither.",
+                "meaning": "The installation runs no metrics backend."
+              },
+              {
+                "value": "unknown",
+                "status": "limitation",
+                "when": "Step 1 shows several rows, a step is denied, or step 3 says the resource type does not exist.",
+                "meaning": "The check cannot tell whether the backend exists. The reason names the cause."
+              },
+              {
+                "value": "not applicable",
+                "status": "not_applicable",
+                "when": "Step 1 shows no rows.",
+                "meaning": "The Qubership monitoring operator is not installed."
+              }
+            ],
+            "sources": [
+              {
+                "text": "qubership-monitoring-operator, IsInstall() of Prometheus and the VictoriaMetrics components",
+                "url": "https://github.com/Netcracker/qubership-monitoring-operator/blob/main/api/v1/platformmonitoring_types.go"
+              }
+            ],
+            "summary": "Which metrics backend the monitoring installation asks for, VictoriaMetrics or Prometheus, and whether the operator\ncreated it. If the backend objects are missing, no metrics are scraped or stored, even though the operator runs.",
+            "steps": [
+              {
+                "title": "Find the PlatformMonitoring",
+                "command": "kubectl --context <context> get platformmonitorings.monitoring.netcracker.com -A",
+                "shows": "One row per installation; its namespace and name are the `<namespace>` and `<name>` below."
+              },
+              {
+                "title": "See which backend it asks for",
+                "command": "kubectl --context <context> -n <namespace> get platformmonitorings.monitoring.netcracker.com <name> \\\n  -o jsonpath='{.spec.victoriametrics.vmOperator.install}{\" \"}{.spec.victoriametrics.vmOperator.image}{\"\\n\"}{.spec.prometheus.install}{\"\\n\"}'",
+                "shows": "Line 1 with an image and without `false` asks for VictoriaMetrics. Otherwise line 2 `true` asks for Prometheus. When\nboth are asked for, the operator keeps VictoriaMetrics and turns Prometheus off."
+              },
+              {
+                "title": "VictoriaMetrics: find the agent and the storage",
+                "command": "kubectl --context <context> -n <namespace> get vmagents.operator.victoriametrics.com,vmsingles.operator.victoriametrics.com",
+                "shows": "One row per `vmagent` and `vmsingle`."
+              },
+              {
+                "title": "Prometheus: find the Prometheus object",
+                "command": "kubectl --context <context> -n <namespace> get prometheuses.monitoring.coreos.com",
+                "shows": "One row per Prometheus."
+              }
+            ],
+            "limits": "The check shows that the backend objects exist, not that their pods are ready or that metrics arrive. A backend left\nrunning after a switch, such as a VMAgent after moving to Prometheus, is not reported.",
+            "rule": {
+              "file": "mon_020.rego",
+              "source": "# METADATA\n# title: MON-020 Requested and materialized backend\n# custom:\n#   check: MON-020\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmagents\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmsingles\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/prometheuses\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\npackage fleet.checks.mon_020\n\nimport data.fleet.lib.kubernetes as k8s\nimport data.fleet.lib.monitoring as mon\nimport rego.v1\n\npms := mon.platformmonitorings\n\nvmagents := \"operator.victoriametrics.com/v1beta1/vmagents\"\n\nvmsingles := \"operator.victoriametrics.com/v1beta1/vmsingles\"\n\nprometheuses := \"monitoring.coreos.com/v1/prometheuses\"\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(pms) if not k8s.readable(pms)\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no PlatformMonitoring object in the cluster\",\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) == 0\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d PlatformMonitoring objects; MON-020 reports one installation\", [count(k8s.items(pms))]),\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) > 1\n}\n\nresult := vm_result if mon.vm_requested(mon.the_installation)\n\nresult := prometheus_result if mon.prometheus_requested(mon.the_installation)\n\nresult := {\n\t\"status\": \"problem\",\n\t\"value\": \"no backend requested\",\n\t\"reason\": \"PlatformMonitoring requests neither Prometheus nor the VictoriaMetrics operator\",\n\t\"evidence\": [k8s.evidence(pms, mon.the_installation, \"spec.prometheus.install, spec.victoriametrics.vmOperator\", \"not requested\")],\n} if {\n\tpm := mon.the_installation\n\tnot mon.vm_requested(pm)\n\tnot mon.prometheus_requested(pm)\n}\n\n# A CR of the backend kind in the PlatformMonitoring namespace, read completely.\nmaterialized(resource) if count(k8s.items_in(resource, mon.namespace)) > 0\n\nmissing(resource) if {\n\tk8s.readable(resource)\n\tcount(k8s.items_in(resource, mon.namespace)) == 0\n}\n\nvm_requested_fact := k8s.evidence(\n\tpms, mon.the_installation, \"spec.victoriametrics.vmOperator.image\",\n\tmon.the_installation.spec.victoriametrics.vmOperator.image,\n)\n\n# One fact per backend object: the object that exists, or a complete read that found none.\nbackend_facts(resource, _) := [k8s.evidence(resource, o, \"\", \"exists\") |\n\tsome o in k8s.items_in(resource, mon.namespace)\n] if materialized(resource)\n\nbackend_facts(resource, _) := [k8s.absent(resource, mon.namespace)] if missing(resource)\n\nvm_evidence := array.concat(array.concat([vm_requested_fact], backend_facts(vmagents, \"VMAgent\")), backend_facts(vmsingles, \"VMSingle\"))\n\nvm_result := {\"status\": \"ok\", \"value\": \"VictoriaMetrics\", \"evidence\": vm_evidence} if {\n\tmaterialized(vmagents)\n\tmaterialized(vmsingles)\n}\n\nvm_result := {\"status\": \"problem\", \"value\": \"VMAgent missing\", \"evidence\": array.concat([vm_requested_fact], backend_facts(vmagents, \"VMAgent\"))} if missing(vmagents)\n\nvm_result := {\"status\": \"problem\", \"value\": \"VMSingle missing\", \"evidence\": vm_evidence} if {\n\tmaterialized(vmagents)\n\tmissing(vmsingles)\n}\n\nvm_result := k8s.limitation_for(vmagents) if not k8s.readable(vmagents)\n\nvm_result := k8s.limitation_for(vmsingles) if {\n\tk8s.readable(vmagents)\n\tnot missing(vmagents)\n\tnot k8s.readable(vmsingles)\n}\n\nprometheus_evidence := array.concat(\n\t[k8s.evidence(pms, mon.the_installation, \"spec.prometheus.install\", true)],\n\tbackend_facts(prometheuses, \"Prometheus\"),\n)\n\nprometheus_result := {\"status\": \"ok\", \"value\": \"Prometheus\", \"evidence\": prometheus_evidence} if materialized(prometheuses)\n\nprometheus_result := {\"status\": \"problem\", \"value\": \"Prometheus missing\", \"evidence\": prometheus_evidence} if missing(prometheuses)\n\nprometheus_result := k8s.limitation_for(prometheuses) if not k8s.readable(prometheuses)\n"
+            }
+          },
+          "result": {
+            "evidence": [
+              {
+                "field": "spec.prometheus.install",
+                "name": "platformmonitoring",
+                "namespace": "monitoring",
+                "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+                "value": true
+              },
+              {
+                "field": "",
+                "name": "k8s",
+                "namespace": "monitoring",
+                "resource": "monitoring.coreos.com/v1/prometheuses",
+                "value": "exists"
+              }
+            ],
+            "status": "ok",
+            "value": "Prometheus"
+          },
+          "context": "kind-fleet-manager"
+        }
+      ]
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script>
+      const cards = JSON.parse(document.getElementById("cards").textContent);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const md = (s) => marked.parse(String(s || ""));
+      const label = {
+        ok: "As expected",
+        problem: "Problem",
+        limitation: "Limitation",
+        disabled: "Disabled",
+        recorded: "Recorded",
+        not_applicable: "Not applicable",
+      };
+      function fill(cmd, ctx, ev) {
+        const e = (ev || [])[0] || {};
+        return cmd
+          .replaceAll("<context>", ctx)
+          .replaceAll("<namespace>", e.namespace || "<namespace>")
+          .replaceAll("<name>", e.name || "<name>");
+      }
+      document.getElementById("root").innerHTML = cards
+        .map(({ check: c, result: r, context, cluster }) => {
+          const KIND = {
+            platformmonitorings: "PlatformMonitoring",
+            prometheuses: "Prometheus",
+            vmagents: "VMAgent",
+            vmsingles: "VMSingle",
+            loggingservices: "LoggingService",
+            nodes: "Node",
+            deployments: "Deployment",
+            podmonitors: "PodMonitor",
+          };
+          const kind = (res) => {
+            const p = res.split("/").pop();
+            return KIND[p] || p;
+          };
+          const obj = (e) =>
+            e.name
+              ? `${kind(e.resource)} <code>${esc(e.namespace)}/${esc(e.name)}</code>`
+              : `No ${kind(e.resource)} in <code>${esc(e.namespace)}</code>`;
+          const fact = (e) =>
+            `<li>${obj(e)}${e.field ? `: <code>${esc(e.field)}</code> = <code>${esc(e.value)}</code>` : e.name ? " exists" : ""}</li>`;
+          const ev = (r.evidence || []).map(fact).join("");
+          return `<div class="card"><div class="head"><span class="id">${c.id}</span><span class="title">${esc(c.title)}</span><span class="path">${esc(c.node)}</span><span class="chip ${r.status}">${label[r.status] || r.status}</span></div><div class="body">
+ <h4>What it checks</h4><div class="summary md">${md(c.summary)}</div>
+ <h4>How to check it</h4><ol class="steps">${c.steps.map((s, i) => `<li><div class="stitle">${i + 1}. ${esc(s.title)}</div><pre><code>${esc(fill(s.command, context, r.evidence))}</code></pre><div class="md">${md(s.shows)}</div></li>`).join("")}</ol>
+ <h4>Result</h4><table class="results"><tr><th>Value</th><th>When</th><th>What it means</th></tr>${c.values
+   .map((v) => {
+     const cur = v.value === r.value;
+     return `<tr class="${cur ? "current" : ""}"><td><code>${esc(v.value)}</code><div class="st ${v.status}">${label[v.status] || v.status}</div></td><td class="md">${md(v.when)}</td><td class="md">${md(v.meaning)}${cur && ev ? `<div class="here-label">In this cluster:</div><ul class="facts">${ev}</ul>` : ""}${cur && r.reason ? `<div class="here-label">${esc(r.reason)}</div>` : ""}</td></tr>`;
+   })
+   .join("")}</table>
+ <h4>Limits</h4><div class="md">${md(c.limits)}</div>
+ <h4>Automation</h4><details><summary>Rego rule <code>${esc(c.rule.file)}</code>, ${c.rule.source.split("\n").length} lines</summary><pre><code>${esc(c.rule.source)}</code></pre></details>
+ </div></div>`;
+        })
+        .join("");
+    </script>
+  </body>
+</html>
