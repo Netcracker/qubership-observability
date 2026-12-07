@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Planned |
+| Status | In progress |
 | Starts | Ready: T002's recordings, CRD definitions included, are captured; the scenarios commit only the parts the rules read |
 
 ## Task
@@ -62,4 +62,91 @@ prototype into the report template.
 
 ## Result
 
-Not started.
+In progress: step 1 is done.
+
+### Step 1: envtest probe
+
+The probe is [research/envtest-probe/](../../research/envtest-probe/main.go). It starts envtest with the recorded CRDs
+and creates every object of a snapshot, namespaces first. Where a recorded object has a status and its resource has a
+`status` subresource, the probe writes the status right after creating the object. The namespaces envtest creates
+itself (`default`, `kube-system`, `kube-public`, `kube-node-lease`) get the recorded labels and annotations written over
+theirs. The probe then lists every resource of the snapshot cluster-wide and matches the listed items with the recorded
+ones by namespace and name, in any order. The comparison leaves out `apiVersion`, `kind`, and the metadata fields the
+API server sets: `uid`, `resourceVersion`, `creationTimestamp`, `generation`, `managedFields`, `selfLink`, and
+`deletionTimestamp`. A key that one side lacks differs from the same key set to `null` on the other, and numbers are
+compared as written.
+
+The raw capture of T002 is not in the repository. The probe used the copy kept on the machine where T002 ran (archive
+SHA-256 `850e4765facc398d79374ba1d6244c20140f16da4d3199f1cdcc58eb6466cc6a`); its CRDs are the 67 definitions in
+`api/crds/customresourcedefinitions.json`.
+
+It ran on two inputs, with Kubernetes 1.35.0 from `setup-envtest`, the version of the T002 cluster:
+
+| Input | Reads | Objects | CRDs |
+| --- | --- | --- | --- |
+| Full: `capture_to_snapshot.py api/vm-backend`, untrimmed | 78 | 339 | all 67 |
+| Scenario-sized: `testdata/captured/vm-backend`, trimmed by `tools/trim_snapshot.py` | 14 | 161 | the 8 that serve those reads |
+
+The scenario-sized input has the reads of the four research rules, which include `ServiceMonitor` and `VMServiceScrape`
+for MON-050 and TRC-009, but not all ten resources of the MVP `ClusterRole` in [Design](../Design.md) section 7: it has
+no `DaemonSet` and no `StatefulSet` read. It has no Secrets either.
+
+**Time and memory.** On a VM with 4 vCPUs and 15 GiB, six runs or more of each input with the service range of the
+recorded cluster; the list times are from the last three, which time the list calls alone, as the client observes
+them:
+
+| Input | Start | Load | First list of every read | Second list | kube-apiserver RSS | etcd RSS |
+| --- | --- | --- | --- | --- | --- | --- |
+| Scenario-sized | 5.8–15.2 s | 1.4–4.6 s | 1.2–1.4 s | 0.11–0.13 s | 466–531 MiB, peak 602 MiB | 79–87 MiB, peak 102 MiB |
+| Full | 11.0–28.3 s | 4.8–7.1 s | 30–40 s | 0.3–0.6 s | 895–983 MiB, peak 1114 MiB | 132–140 MiB, peak 146 MiB |
+
+On a host with 12 CPUs, the scenario-sized input started in 7.0–7.6 s with 443–478 MiB for kube-apiserver, and the full
+input in 12.8 s with 895 MiB. The start includes installing the CRDs and waiting until they are served. The client is
+not the limit: envtest gives it 1000 requests per second with a burst of 2000.
+
+Almost all of the first-list time goes to custom resources the snapshot has no objects of. In the full input, 27 to 37
+such lists took 0.5–1.4 s each; every other list, of a built-in or a custom resource, took under 0.2 s, and the same
+lists a second time took milliseconds. In the scenario-sized input, the one slow list is the empty `prometheuses`, at
+1.1–1.2 s. Why an empty custom resource is slow on its first list is a guess: the API server may prepare a resource's
+storage on its first use, which a create pays for during the load.
+
+ADR-0004 estimated 3–10 s to start and 200–300 MB. A scenario with the CRDs of its reads takes 6–15 s to start and
+about 0.6 GiB for kube-apiserver and etcd together; with all 67 CRDs of the test cluster, the memory doubles.
+
+**Objects that do not load, and why.**
+
+- envtest creates its own `default/kubernetes` Service and EndpointSlice, so the recorded ones fail: the Service because
+  `10.96.0.1` is already allocated, the EndpointSlice as `AlreadyExists`. The listed ones have envtest's address and
+  port, and differ from the recorded ones in `spec.ports[0].targetPort`, `endpoints[0].addresses[0]`, and
+  `ports[0].port`.
+- With envtest's default service range, 28 of the 37 Service creates fail as well: their `spec.clusterIPs` from the
+  kind cluster (`10.96.0.0/16`) are outside the range, `failed to allocate IP ...: the provided network does not match
+  the current range`. The list then misses 27 recorded Services, since envtest supplies `default/kubernetes`. With
+  `--service-cluster-ip-range=10.96.0.0/16`, 36 of 37 load, and only `default/kubernetes` fails.
+- The 43 Secrets of the full input are recorded as `PartialObjectMetadata`, because the collector reads them as metadata
+  only, and the API server rejects that kind on create. The probe creates each as a `Secret` with the recorded metadata
+  and no data; its `type` becomes `Opaque`, which the recording does not have, so all 43 differ in `type`.
+
+Every other object loads: 337 of 339 in the full input, 195 of them with a status, and 159 of 161 in the scenario-sized
+input, 104 with a status.
+
+**Do the responses match the recording.** Apart from the objects above, the differences depend on the input.
+
+- Full input: every listed object equals the recorded one except `spec.taints` of the three Nodes, which the API server
+  sets when a Node is created. Of the resources in the MVP `ClusterRole`, `prometheuses` is empty on both sides, so the
+  comparison says nothing about Prometheus objects.
+- Scenario-sized input: the same Node taints, and 16 objects whose `metadata.annotations` is an empty map in the
+  snapshot and absent from the listed object. The trimmer removes every annotation key containing `last-applied`,
+  including `operator.victoriametrics/last-applied-spec`, the only annotation of `VMAgent` and `VMSingle`
+  `monitoring/k8s`, and leaves the empty map behind; the API server drops an empty map.
+- Both inputs: `kube-system` has two ConfigMaps the recording does not, `extension-apiserver-authentication` and
+  `kube-apiserver-legacy-service-account-token-tracking`. The API server creates them. They are outside the recorded
+  scope: the capture listed ConfigMaps in 11 namespaces, not including `kube-system`, while the probe lists
+  cluster-wide. The probe does not exercise namespace-scoped requests at all.
+
+**What step 5 has to settle.** These come from the findings above and are proposals until step 5 decides them: start
+envtest with the service range of the recorded cluster; install only the CRDs of the reads the rules declare; create a
+recorded Secret from its metadata, and leave its `type` out of any comparison; leave out `default/kubernetes`; drop an
+empty `annotations` map when trimming; ignore `spec.taints` of Nodes in the comparison, or record it as a known
+difference; read the namespaces the collector reads rather than cluster-wide. The scenario cost also argues for one
+envtest per test package, as ADR-0004 already says, and against loading whole recordings.
