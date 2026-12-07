@@ -1,0 +1,73 @@
+// Package schema validates Fleet Manager JSON documents.
+package schema
+
+import (
+	"bytes"
+	_ "embed"
+	"fmt"
+	"sync"
+
+	"github.com/santhosh-tekuri/jsonschema/v6"
+)
+
+const schemaID = "https://example.invalid/fleet-manager/fleet-report.schema.json"
+
+//go:embed fleet-report.schema.json
+var reportSchema []byte
+
+type validators struct {
+	report        *jsonschema.Schema
+	clusterResult *jsonschema.Schema
+}
+
+var compiledValidators = sync.OnceValues(compileValidators)
+
+// ValidateReport validates data as a Fleet Manager report.
+// Schema violations include the JSON Pointer to the failing value and the reason it is invalid.
+func ValidateReport(data []byte) error {
+	schemas, err := compiledValidators()
+	if err != nil {
+		return err
+	}
+	return validate(data, schemas.report)
+}
+
+// ValidateClusterResult validates data as a single Fleet Manager cluster result.
+// Schema violations include the JSON Pointer to the failing value and the reason it is invalid.
+func ValidateClusterResult(data []byte) error {
+	schemas, err := compiledValidators()
+	if err != nil {
+		return err
+	}
+	return validate(data, schemas.clusterResult)
+}
+
+func compileValidators() (validators, error) {
+	doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(reportSchema))
+	if err != nil {
+		return validators{}, fmt.Errorf("decode embedded Fleet Manager schema: %w", err)
+	}
+
+	compiler := jsonschema.NewCompiler()
+	compiler.AssertFormat()
+	if err := compiler.AddResource(schemaID, doc); err != nil {
+		return validators{}, fmt.Errorf("register embedded Fleet Manager schema: %w", err)
+	}
+	report, err := compiler.Compile(schemaID)
+	if err != nil {
+		return validators{}, fmt.Errorf("compile Fleet Manager report schema: %w", err)
+	}
+	clusterResult, err := compiler.Compile(schemaID + "#/$defs/clusterResult")
+	if err != nil {
+		return validators{}, fmt.Errorf("compile Fleet Manager cluster result schema: %w", err)
+	}
+	return validators{report: report, clusterResult: clusterResult}, nil
+}
+
+func validate(data []byte, schema *jsonschema.Schema) error {
+	doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
+	if err != nil {
+		return fmt.Errorf("decode Fleet Manager JSON: %w", err)
+	}
+	return schema.Validate(doc)
+}

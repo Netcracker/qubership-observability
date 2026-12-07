@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "0.3.0",
+  "catalog": {"id": "test-catalog", "date": "2026-12-07"},
+  "cluster": {"name": "test-cluster", "context": "test-context"},
+  "services": [],
+  "tools": [],
+  "runs": [
+    {
+      "id": "initial",
+      "outcome": "completed",
+      "started": "2026-12-07T10:00:00Z",
+      "observed": "2026-12-07T10:01:00Z",
+      "limitations": [],
+      "results": {
+        "MON-050": {
+          "status": "problem",
+          "value": "no selected service",
+          "services": [
+            {
+              "namespace": "monitoring",
+              "name": "",
+              "monitor": "monitoring/example-without-service",
+              "status": "problem",
+              "value": "no selected service",
+              "reason": "the monitor's namespaceSelector and selector match no Service",
+              "evidence": [
+                {"resource": "v1/services", "namespace": "apps", "name": "", "field": "", "value": "none"},
+                {"resource": "v1/namespaces", "namespace": "", "name": "apps", "field": "metadata.labels", "value": {"team": "example"}}
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

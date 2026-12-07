@@ -447,26 +447,81 @@ In the card, the Result table marks the value this cluster got, and that row lis
 the rule read, as "object: field = value", with no conclusion attached. The evidence entries are the result's
 `evidence` (section 5).
 
+### Catalog entries
+
+A check's catalog entry in schema `0.3.0` has these fields. The schema `0.2.0` fields that the description replaces,
+`repository`, `chart`, `setting`, `valueType`, `expected`, the `evidence` and `rule` strings, `commands`, and
+`document`, are gone.
+
+| Field | Type | Source |
+| --- | --- | --- |
+| `id` | `LOG-001` | the folder's name |
+| `node` | node ID | front matter `node` |
+| `title` | string | front matter `title` |
+| `scope` | `cluster` or `service` | front matter `scope` |
+| `presence`, `draft` | boolean, optional | front matter, as in schema `0.2.0` |
+| `summary` | text | `## What it checks` |
+| `steps[]` | `title` string, `command` string, `shows` text | `## How to check it`, one `###` per step |
+| `values[]` | `value` string, `status`, `when` text, `meaning` text | front matter `values` |
+| `limits` | text | `## Limits` |
+| `rule` | `file`: path under `rules/`, `source`: the file's content | `rule.rego` |
+| `sources[]` | `text` string, `url` string that starts with `https://` | front matter `sources` |
+
+A text field is the parsed Markdown of ADR-0007: a list of blocks.
+
+- A block is a paragraph, `{"type": "paragraph", "content": [inline, ...]}`, or a list, `{"type": "list", "ordered":
+  false, "items": [[block, ...], ...]}`. Each item of a list is a list of blocks, so a list can hold a nested list.
+- An inline is `{"type": "text", "text": "..."}`, `{"type": "code", "text": "..."}`, `{"type": "bold", "content":
+  [...]}`, or `{"type": "link", "href": "https://...", "content": [...]}`. `href` starts with `http://` or `https://`.
+  A bold holds no bold, and a link holds no link.
+- A text field, `content`, `items`, and each item are not empty, and neither is a `text` of `text` or `code`.
+
+```json
+[
+  {"type": "paragraph", "content": [
+    {"type": "text", "text": "Which log collectors the "},
+    {"type": "code", "text": "LoggingService"},
+    {"type": "text", "text": " asks the operator to install."}
+  ]}
+]
+```
+
 ## 5. Result format
 
 The result is the `clusterResult` of the prototype schema: cluster identity, discovered services, configured tools, one
 run with its outcome, start and observation times, collection limitations, a result per check ID, and workload
 readiness. `collect` validates it against the embedded schema before writing it.
 
-The schema needs one addition. PRD US-2 asks that each result show the Kubernetes resource and field it came from, and
-the prototype fills verification commands from placeholders such as `<namespace>` and `<resource>`. Schema `0.2.0` has
-no place for either. Schema `0.3.0` adds an optional `evidence` list to a result:
+The schema needs two additions. PRD US-2 asks that each result show the Kubernetes resource and field it came from,
+and the prototype fills verification commands from placeholders such as `<namespace>` and `<resource>`. Schema `0.2.0`
+has no place for either. Schema `0.3.0` adds an optional `evidence` list to a result and to each service entry of a
+result:
 
 ```json
 {
   "status": "ok",
-  "value": "FluentBit",
+  "value": "FluentBit HA",
   "evidence": [
-    {"apiVersion": "logging.netcracker.com/v1", "kind": "LoggingService", "namespace": "logging",
-     "name": "logging-service", "field": "spec.fluentbit.install", "value": "true"}
+    {"resource": "logging.netcracker.com/v1/loggingservices", "namespace": "logging", "name": "logging-service",
+     "field": "spec.fluentbit.aggregator.install", "value": true}
   ]
 }
 ```
+
+An evidence entry is what the rule read, in the form the rules' library writes it (`lib/kubernetes.rego`):
+
+- `resource` is the snapshot key of the read, `<group>/<version>/<resource>`, or `<version>/<resource>` for the core
+  group.
+- `namespace` is empty for a cluster-scoped object.
+- `field` names the field or fields read, and `value` is any JSON value. The report shows a string as it is and any
+  other value as compact JSON.
+- An entry with an empty `name` and `field` and the value `none` records that a complete read found no object of
+  that resource in the namespace. An entry with an empty `name` takes no other form.
+- An entry with a `name` and an empty `field` records that the object exists; MON-020 gives it the value `exists`.
+
+The second addition is for a service-scoped check such as MON-050. Each service entry also has `monitor`, the
+`<namespace>/<name>` of the monitor the entry comes from. An entry with an empty `name` stands for a monitor that
+selects no Service.
 
 The renderer carries every result's `evidence`, and the `monitor` of a service entry, into the report document. It
 fills a step's command placeholders from the evidence entry of the object that step reads and shows the list in the

@@ -64,7 +64,7 @@ prototype into the report template.
 
 ## Result
 
-In progress: steps 1 and 2 are done.
+In progress: steps 1 to 3 are done.
 
 ### Step 1: envtest probe
 
@@ -187,3 +187,26 @@ matter, source URLs, and `kubectl` commands. They are left as they are until ste
 Open for step 4: the catalog holds only the checks the binary implements (section 4 of the design), while the tree has
 sections for all 103 checks of the prototype. Step 4 decides whether the catalog keeps only the nodes on the path to an
 implemented check.
+
+### Step 3: schema `0.3.0`
+
+The schema is [schema/fleet-report.schema.json](../../schema/fleet-report.schema.json), made from the prototype's
+`0.2.0`, which stays as it is. It implements section 4 of the design, "Catalog entries", and the evidence and service
+entries of section 5:
+
+- A check entry has the description's fields, with the text fields as the parsed trees of ADR-0007, and none of the
+  eight fields they replace. A text field and every list and content in it are not empty, a bold holds no bold, a link
+  holds no link, and a link goes to `http` or `https`. `rule.file` is a relative path with no `.` or `..` segment.
+- A result and each service entry may carry `evidence`. An entry names a snapshot key as `resource`; an entry with an
+  empty `name` has an empty `field` and the value `none`. A service entry has a `monitor` of the form
+  `<namespace>/<name>`.
+
+The design's example of an evidence entry had `apiVersion`, `kind`, and a string value. The rules write the snapshot
+key and values of any JSON type, such as `true` from LOG-001, so the design now describes what the rules write.
+
+The package `schema` embeds the file and validates a whole report, `ValidateReport`, or one cluster result,
+`ValidateClusterResult`, with `github.com/santhosh-tekuri/jsonschema/v6` v6.0.3 (Apache-2.0). An error names the
+location in the document and the reason. Its tests validate a report with LOG-001 and MON-050 results and reject 53
+documents, each one change away from it; removing a constraint from the schema fails the cases that need it. The
+review checked that LOG-001's result on its `fluentbit-ha` input and MON-050's 15 service entries on the captured
+`vm-backend` snapshot validate unchanged.

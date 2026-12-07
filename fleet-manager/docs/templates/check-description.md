@@ -4,6 +4,8 @@
 title: <Row title in the report>
 node: <leaf node ID from rules/nodes.yaml>
 scope: <cluster | service>
+# Optional: `presence: true` when the check establishes whether its component node is installed,
+# `draft: true` when the check is not in the reviewed catalog.
 values:
   # One entry per value the rule can return, unknown included.
   - value: <short value, the conclusion only>
