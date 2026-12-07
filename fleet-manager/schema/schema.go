@@ -22,6 +22,7 @@ type validators struct {
 	report        *jsonschema.Schema
 	catalog       *jsonschema.Schema
 	clusterResult *jsonschema.Schema
+	result        *jsonschema.Schema
 }
 
 var compiledValidators = sync.OnceValues(compileValidators)
@@ -56,6 +57,16 @@ func ValidateClusterResult(data []byte) error {
 	return validate(data, schemas.clusterResult)
 }
 
+// ValidateResult validates data as the result of one check, including any service entries.
+// Schema violations include the JSON Pointer to the failing value and the reason it is invalid.
+func ValidateResult(data []byte) error {
+	schemas, err := compiledValidators()
+	if err != nil {
+		return err
+	}
+	return validate(data, schemas.result)
+}
+
 func compileValidators() (validators, error) {
 	doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(reportSchema))
 	if err != nil {
@@ -79,7 +90,11 @@ func compileValidators() (validators, error) {
 	if err != nil {
 		return validators{}, fmt.Errorf("compile Fleet Manager catalog schema: %w", err)
 	}
-	return validators{report: report, catalog: catalog, clusterResult: clusterResult}, nil
+	result, err := compiler.Compile(schemaID + "#/$defs/result")
+	if err != nil {
+		return validators{}, fmt.Errorf("compile Fleet Manager check result schema: %w", err)
+	}
+	return validators{report: report, catalog: catalog, clusterResult: clusterResult, result: result}, nil
 }
 
 func validate(data []byte, schema *jsonschema.Schema) error {

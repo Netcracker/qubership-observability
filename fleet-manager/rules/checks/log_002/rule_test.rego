@@ -89,3 +89,16 @@ test_a_container_logging_flag_that_is_not_a_boolean_is_a_limitation if {
 	r := log_002.result with input as with_container_logging("fluentd-on", "fluentd", "yes")
 	[r.status, r.value, r.reason] == ["limitation", "unknown", "FluentD: Unknown: containerLogging is not a boolean"]
 }
+
+test_reads_nodes_only_for_a_configured_fluentbit_input if {
+	ls := "logging.netcracker.com/v1/loggingservices"
+	every name, reads in {
+		"fluentd-on": [ls],
+		"fluentbit-on": [ls, "v1/nodes"],
+		"fluentbit-off": [ls],
+		"mixed": [ls],
+		"no-collector": [ls],
+	} {
+		result_of(name).reads == reads
+	}
+}

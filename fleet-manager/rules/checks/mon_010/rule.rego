@@ -27,6 +27,7 @@ result := {
 	"status": "not_applicable",
 	"value": "not applicable",
 	"reason": "no PlatformMonitoring object in the cluster",
+	"reads": [pms],
 } if {
 	k8s.readable(pms)
 	count(k8s.items(pms)) == 0

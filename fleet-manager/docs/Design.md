@@ -380,10 +380,6 @@ declarations.
 # custom:
 #   needs:
 #     - resource: logging.netcracker.com/v1/loggingservices
-#     - resource: apps/v1/daemonsets
-#       namespaces: anchor:logging.netcracker.com/v1/loggingservices
-#   # an anchor can also be a kind with a label:
-#   #   namespaces: anchor:apps/v1/deployments?labelSelector=app.kubernetes.io/part-of=open-telemetry-collector
 package checks.log_001
 
 import data.lib.kubernetes as k8s
@@ -398,23 +394,36 @@ result := k8s.limitation_for("logging.netcracker.com/v1/loggingservices") if {
 # ... findings for the readable case
 ```
 
-The rule returns one object per cluster (or one per service for a service-scoped check) with `status`, `value`, an
-optional `reason`, the evidence it used, and `reads`: the declared resources its conclusion rests on. The evaluator
-enforces the limitation rules in Go so a mistake in Rego cannot turn missing data into a healthy result:
+Each rule returns a cluster result with `status`, `value`, optional `reason` and `evidence`, and, for a
+service-scoped check, a list of service entries. The cluster result and each service entry can declare a `reads`
+array containing the resource keys from the rule's `needs` that its conclusion depends on. Omitted cluster
+`reads` means all declared needs. A service entry that omits `reads` inherits the cluster result's reads.
 
-- An undefined result, an evaluation error, or a timeout becomes `limitation` with the reason.
-- A `value` that the catalog does not list for this check, or a `status` that does not match the catalog's mapping for
-  that value, fails the check as `limitation` and is logged as a rule defect.
-- Where any resource in a result's `reads` has an outcome other than `ok`, the evaluator turns a result with any status
-  other than `limitation` into `limitation` with that read's reason, so a rule that skipped an unreadable input it
-  needed cannot give a definite answer.
-- A shared library, `data.lib.kubernetes`, gives rules the outcome of each read and a `limitation_for` helper, so a
-  rule states the readable case and inherits the rest.
-- OPA runs with network and time built-ins disabled (`http.send`, `net.*`, `time.now_ns`), so rules stay deterministic.
+- An undefined result, an evaluation error, a timeout, or a malformed result gives `limitation` / `unknown`
+  with a reason. The evaluator gives the same outcome if the cluster result or any service entry returns a
+  value absent from the catalog, a status that conflicts with that value, or a read key outside the rule's needs.
+- The evaluator checks each key in the verdict's `reads` against the rule's view of the snapshot. If the read is
+  `forbidden`, `unsupported`, `failed`, or `not_collected`, the evaluator replaces a definite verdict with
+  `limitation` / `unknown` and the read's reason. A service entry keeps its identity. When enforcement changes a
+  service entry, the cluster summary uses the worst remaining status in the order `problem`, `limitation`, `ok`.
+  A summary that changes to `limitation` uses `unknown` and the reason from the first entry with that status.
+  A limitation from the cluster's own reads keeps its reason unless a service still reports a problem.
+  The evaluator records one rule defect per affected check and strips `reads` from the report.
+- The shared library `data.lib.kubernetes` gives rules each read outcome and a `limitation_for` helper for rules
+  to return their own limitation.
+- The evaluator compiles the rule pack once. It removes every built-in with OPA's nondeterministic flag and
+  enables strict built-in errors. Loading fails if a check's catalog lacks `unknown` with status `limitation`.
+- Checks share a 25 s evaluation deadline, with a 10 s limit per check. The evaluator issues a limitation for
+  each check it skips after the shared deadline expires. Each resource and declared scope is built and
+  converted at most once per run. The evaluator checks the deadline between view construction, input
+  conversion, rule evaluation, result encoding, validation, and decoding. A synchronous step can still run
+  past the deadline. In a follow-up run with 200,000 small objects and 1 ms limits, the evaluator returned
+  both timeout results at 405 ms, after the in-flight conversion finished.
 
-The rule pack test runs each rule with all reads set to `forbidden`, `unsupported`, `failed`, or `not_collected`,
-and with all reads set to `ok` without `items`. Each run must return a `limitation`. The test catches rules that
-reach a definite conclusion on unavailable data or return no result.
+The rule pack test runs each rule through the evaluator with all reads set to `forbidden`, `unsupported`, `failed`,
+or `not_collected`, and with all reads set to `ok` without `items`. Each run must return a limitation without a rule
+defect. The test also denies each initially readable need individually in every fixture. The changed result must
+be a limitation or keep the original status and value with the denied key absent from the original result's reads.
 
 The binary builds the check catalog each time it loads the rules. The builder reads the section tree, the check
 descriptions, and their rule sources from a single `fs.FS` rooted at `rules/`. It validates the catalog against schema
@@ -618,14 +627,14 @@ clusters.
 
 ## 7. First checks
 
-Two Monitoring and two Logging checks, chosen because each reads one installation resource and a few related objects,
-needs no label-selector or config-file parsing, and already exists in the catalog and the prototype.
+The first five checks cover the metrics backend, scrape wiring, and log collector configuration.
 
 | Check | Report row | Reads | Values (status) |
 | --- | --- | --- | --- |
 | MON-020 | Monitoring / Operators and exporters / Metrics backend: Requested and materialized backend | `PlatformMonitoring` spec; `Prometheus`, `VMAgent`, `VMSingle` CRs in its namespace | VictoriaMetrics, Prometheus (`ok`); VMAgent missing, VMSingle missing, Prometheus missing, no backend requested (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
 | MON-010 | Monitoring / Operators and exporters / Monitoring operator: Self-monitor | The operator `Deployment` and the `monitoring-operator` `PodMonitor` in the `PlatformMonitoring` namespace | present (`ok`); missing, selector mismatch (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
-| LOG-001 | Logging / Collectors: Installed collectors | `LoggingService` spec install flags; collector `DaemonSet` and `StatefulSet` | FluentD, FluentBit, FluentBit HA, FluentD; FluentBit, FluentD; FluentBit HA (`ok`); none (`problem`); unknown (`limitation`) |
+| MON-050 | Monitoring / Operators and exporters / Application scrape wiring: ServiceMonitor wiring | `PlatformMonitoring`, the active `Prometheus` or `VMAgent` and its converted `VMServiceScrape` objects, `ServiceMonitor`, `Service`, `EndpointSlice`, and `Namespace` | selected and structurally wired (`ok`); monitor unselected, no selected service, named port missing, no ready endpoint (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
+| LOG-001 | Logging / Collectors: Installed collectors | `LoggingService` spec install flags | FluentD, FluentBit, FluentBit HA, FluentD; FluentBit, FluentD; FluentBit HA (`ok`); none (`problem`); unknown (`limitation`) |
 | LOG-002 | Logging / Inputs: Standard container log input | `LoggingService` `containerLogging` flags of the installed collectors; container runtime from `Node.status.nodeInfo` | Configured (`ok`); Not configured (`disabled`); Partly configured (`recorded`); unknown (`limitation`); not applicable (`not_applicable`) |
 
 MON-010 compares only `matchLabels` of the PodMonitor selector with the Deployment's Pod template labels, checks that
@@ -635,10 +644,12 @@ or `targetPort` among the container ports. A selector that uses `matchExpression
 LOG-002 in the MVP reads the `LoggingService` flag and the node container runtime. The catalog also asks to confirm the
 input in the mounted collector configuration; that needs LOG-008 and is recorded as a limit of the MVP rule.
 
-Resources the four checks need, and therefore the whole MVP `ClusterRole` (`get`, `list`):
-`platformmonitorings.monitoring.netcracker.com`, `prometheuses.monitoring.coreos.com`,
-`vmagents.operator.victoriametrics.com`, `vmsingles.operator.victoriametrics.com`, `podmonitors.monitoring.coreos.com`,
-`loggingservices.logging.netcracker.com`, `deployments.apps`, `daemonsets.apps`, `statefulsets.apps`, `nodes`.
+The MVP `ClusterRole` grants `get` and `list` on the union of the five checks' declared needs. That union contains
+`deployments.apps`, `endpointslices.discovery.k8s.io`, `loggingservices.logging.netcracker.com`, `namespaces`,
+`nodes`, `platformmonitorings.monitoring.netcracker.com`, `podmonitors.monitoring.coreos.com`,
+`prometheuses.monitoring.coreos.com`, `servicemonitors.monitoring.coreos.com`, `services`,
+`vmagents.operator.victoriametrics.com`, `vmservicescrapes.operator.victoriametrics.com`, and
+`vmsingles.operator.victoriametrics.com`.
 
 ## 8. Repository layout
 
@@ -649,7 +660,7 @@ internal/target/          connection flags, kubeconfig, token, in-cluster → re
 internal/collect/         API group version discovery, need scope validation, paginated reads, and snapshot assembly
 internal/snapshot/        snapshot JSON, rule needs, merged read plan, and per-rule input
 internal/catalog/         builds and validates the catalog from the rule pack filesystem
-internal/evaluate/        OPA: loads rules from fs.FS, runs them, enforces statuses against the catalog, built-ins
+internal/evaluate/        compiles Rego from fs.FS, evaluates scoped snapshots, and enforces the catalog and read outcomes
 internal/result/          Go types for the schema, validation, atomic write
 internal/render/          report document assembly, HTML template
 internal/fleet/           targets file, run directory, child processes (fleet step)
@@ -673,9 +684,10 @@ Neither needs a running cluster.
 | What | Tool | What it proves |
 | --- | --- | --- |
 | Each rule | `opa test rules/` | Every value of the check, from snapshot inputs, including denied and unsupported reads |
-| All rules together | Go test over the rule pack | No rule returns a status other than `limitation`, or no result, when every read is denied, unsupported, failed, or `not_collected`, or when every read is `ok` without `items`; test reads come from the rules' `needs` annotations |
-| Result read enforcement | Go evaluator test | A snapshot where one read the conclusion needs is denied gives `limitation` (when the evaluator is implemented) |
-| Rule pack | Go test with the OPA SDK | The embedded catalog includes all five required checks. The compiler embeds each rule, description, and node tree and excludes test files. Every Rego package follows its path. Every check has fixtures, each fixture and unavailable-read result and service entry maps to a described value and status, and fixtures exercise every described value |
+| All reads unavailable | Go test over the rule pack | Every rule returns `limitation` without a rule defect for denied, unsupported, failed, or `not_collected` reads and for `ok` without `items`. The test uses each rule's declared needs. |
+| Single denied read | Go test over the rule pack | Denying a read in each fixture yields a limitation or preserves the verdict when the original result did not declare that read. |
+| Evaluator enforcement | Go test with synthetic rule packs | Compilation rejects each built-in OPA marks nondeterministic. The evaluator limits undefined, malformed, failing, and timed-out results and checks the declared reads of the cluster result and service entries. |
+| Rule pack | Go test with the embedded rules | All five checks are in the catalog. The binary embeds every rule, description, and node tree and leaves out test files. Rego packages follow their paths. Fixture outputs validate against the result schema and cover all described values. |
 | Collector failures | Go test with a substituted HTTP transport | A 5xx, a timeout, a dropped connection, and a list cut off in the middle of its pages become the right read outcomes, and the reads that succeeded are kept |
 | Empty lists | Go test with a substituted HTTP transport | A list with no items is written to the snapshot as `items: []`, not `null` or a missing field (section 3) |
 | Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text, in a run ID too; a result without some catalog checks renders them as `not_evaluated` |

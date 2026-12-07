@@ -24,6 +24,7 @@ result := {
 	"status": "not_applicable",
 	"value": "not applicable",
 	"reason": "no LoggingService object in the cluster",
+	"reads": [ls],
 } if {
 	k8s.readable(ls)
 	count(k8s.items(ls)) == 0
@@ -42,6 +43,7 @@ result := {
 	"status": "not_applicable",
 	"value": "not applicable",
 	"reason": "the LoggingService installs no collector",
+	"reads": [ls],
 } if count(logging.collectors(logging.the_service)) == 0
 
 result := combine(states) if {
@@ -105,9 +107,24 @@ any_unknown(states) if {
 	startswith(s, "Unknown")
 }
 
-combine(states) := {"status": "ok", "value": "Configured", "evidence": evidence_for(logging.the_service, states)} if all_are(states, "Configured")
+# Only a configured Fluent Bit or Fluent Bit HA input depends on Node runtimes.
+configured_reads(states) := [ls, nodes] if {
+	some collector, state_value in states
+	collector != "FluentD"
+	state_value == "Configured"
+} else := [ls]
 
-combine(states) := {"status": "disabled", "value": "Not configured", "evidence": evidence_for(logging.the_service, states)} if all_are(states, "Not configured")
+combine(states) := {
+	"status": "ok", "value": "Configured",
+	"evidence": evidence_for(logging.the_service, states),
+	"reads": configured_reads(states),
+} if all_are(states, "Configured")
+
+combine(states) := {
+	"status": "disabled", "value": "Not configured",
+	"evidence": evidence_for(logging.the_service, states),
+	"reads": [ls],
+} if all_are(states, "Not configured")
 
 combine(states) := {
 	"status": "limitation",
@@ -121,6 +138,7 @@ combine(states) := {
 combine(states) := {
 	"status": "recorded",
 	"value": "Partly configured",
+	"reads": configured_reads(states),
 	"reason": concat("; ", [sprintf("%s: %s", [c, s]) | some c, s in states]),
 	"evidence": evidence_for(logging.the_service, states),
 } if {

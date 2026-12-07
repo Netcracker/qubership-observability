@@ -114,7 +114,6 @@ test_a_cluster_without_monitors_is_not_applicable if {
 
 test_a_service_without_the_named_port_is_a_problem if verdict(fixtures["missing-port"].snapshot) == ["problem", "named port missing"]
 
-
 test_a_service_without_the_named_port_is_a_problem_even_when_endpoint_slices_are_denied if {
 	inputs := fixtures["missing-port"].snapshot
 	denied := {"outcome": "forbidden", "items": []}
@@ -125,3 +124,27 @@ test_a_service_without_the_named_port_is_a_problem_even_when_endpoint_slices_are
 }
 
 test_an_endpoint_without_a_named_port_is_a_limitation if verdict(fixtures["endpoint-without-port"].snapshot) == ["limitation", "unknown"]
+
+test_reads_follow_the_active_backend_and_the_service_verdict if {
+	pms := "monitoring.netcracker.com/v1/platformmonitorings"
+	monitors := "monitoring.coreos.com/v1/servicemonitors"
+	services := "v1/services"
+	endpoints := "discovery.k8s.io/v1/endpointslices"
+	prometheus := "monitoring.coreos.com/v1/prometheuses"
+	vmagent := "operator.victoriametrics.com/v1beta1/vmagents"
+	vmscrapes := "operator.victoriametrics.com/v1beta1/vmservicescrapes"
+	every name, reads in {
+		"vm-wired": {pms, monitors, services, endpoints, vmagent, vmscrapes},
+		"prometheus-wired": {pms, monitors, services, endpoints, prometheus, "v1/namespaces"},
+		"missing-port": {pms, monitors, services, vmagent, vmscrapes},
+		"no-monitors": {monitors, services},
+	} {
+		r := mon_050.result with input as fixtures[name].snapshot
+		is_array(r.reads)
+		{resource | some resource in r.reads} == reads
+		every service in object.get(r, "services", []) {
+			is_array(service.reads)
+			{resource | some resource in service.reads} == reads
+		}
+	}
+}

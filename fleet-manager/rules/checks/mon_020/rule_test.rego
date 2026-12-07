@@ -92,3 +92,20 @@ test_a_null_vmoperator_image_requests_no_backend if {
 	r := mon_020.result with input as patched
 	[r.status, r.value] == ["problem", "no backend requested"]
 }
+
+test_reads_only_the_requested_backend_objects_needed_for_the_verdict if {
+	pms := "monitoring.netcracker.com/v1/platformmonitorings"
+	vmagents := "operator.victoriametrics.com/v1beta1/vmagents"
+	vmsingles := "operator.victoriametrics.com/v1beta1/vmsingles"
+	prometheuses := "monitoring.coreos.com/v1/prometheuses"
+	every name, reads in {
+		"vm-materialized": [pms, vmagents, vmsingles],
+		"vm-vmagent-missing": [pms, vmagents],
+		"vm-vmsingle-missing": [pms, vmagents, vmsingles],
+		"prometheus-materialized": [pms, prometheuses],
+		"prometheus-missing": [pms, prometheuses],
+		"no-platformmonitoring": [pms],
+	} {
+		result_of(name).reads == reads
+	}
+}

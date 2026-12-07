@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path"
@@ -16,12 +17,13 @@ import (
 	"testing"
 
 	"github.com/open-policy-agent/opa/v1/ast"
-	"github.com/open-policy-agent/opa/v1/rego"
 	"k8s.io/client-go/util/jsonpath"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/evaluate"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
+	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
 )
 
 func TestRulePackFiles(t *testing.T) {
@@ -160,96 +162,187 @@ func TestRegoPackagesFollowPaths(t *testing.T) {
 }
 
 func TestRulePackValues(t *testing.T) {
-	pack := buildCatalog(t)
-	compiler := compileModules(t, loadModules(t, rules.Embedded()))
-	source := os.DirFS(".")
-	for _, check := range pack.Checks {
+	runner := loadEvaluator(t)
+	for _, check := range runner.Catalog().Checks {
 		t.Run(check.ID, func(t *testing.T) {
-			testdata := path.Join(path.Dir(check.Rule.File), "testdata")
-			fixtures, err := fs.Glob(source, testdata+"/*/data.json")
-			if err != nil || len(fixtures) == 0 {
-				t.Fatalf("find inputs under %s: found %v, error %v, want at least one testdata/<case>/data.json", testdata, fixtures, err)
-			}
-
-			query := prepareResult(t, compiler, check)
-			wantStatus := describedStatuses(check)
 			seen := make(map[string]bool)
-			for _, file := range fixtures {
+			for _, file := range checkFixtures(t, check) {
 				t.Run(path.Base(path.Dir(file)), func(t *testing.T) {
-					result := evaluate(t, query, fixtureInput(t, source, file))
-					for _, entry := range resultEntries(t, result, check.Scope) {
-						value := checkDescribedResult(t, file, entry, wantStatus)
-						seen[value] = true
+					result, defects := evaluateCheck(t, runner, check.ID, fixtureSnapshot(t, file))
+					if len(defects) > 0 {
+						t.Errorf("Run(%s) defects = %v, want none", file, defects)
+					}
+					for _, entry := range resultEntries(result) {
+						seen[entry.value] = true
+						if !slices.ContainsFunc(check.Values, func(value catalog.Value) bool {
+							return value.Value == entry.value && value.Status == entry.status
+						}) {
+							t.Errorf("Run(%s) %s = %q/%q, want a value and status from check.md",
+								file, entry.name, entry.status, entry.value)
+						}
 					}
 				})
 			}
 			for _, value := range check.Values {
 				if !seen[value.Value] {
-					t.Errorf("%s: no fixture returned described value %q", testdata, value.Value)
+					t.Errorf("%s: no fixture returned described value %q", check.Rule.File, value.Value)
 				}
 			}
 		})
 	}
 }
 
-func describedStatuses(check catalog.Check) map[string]string {
-	statuses := make(map[string]string, len(check.Values))
-	for _, value := range check.Values {
-		statuses[value.Value] = value.Status
-	}
-	return statuses
-}
-
-func checkDescribedResult(t *testing.T, input string, entry resultEntry, wantStatus map[string]string) string {
-	t.Helper()
-	value, _ := entry.data["value"].(string)
-	status, _ := entry.data["status"].(string)
-	want, described := wantStatus[value]
-	if !described {
-		t.Errorf("%s: %s returned value %q, want a value from check.md", input, entry.name, value)
-	} else if status != want {
-		t.Errorf("%s: %s returned status %q for %q, want %q", input, entry.name, status, value, want)
-	}
-	return value
-}
-
 func TestRulePackUnavailableReads(t *testing.T) {
-	pack := buildCatalog(t)
-	modules := loadModules(t, rules.Embedded())
-	compiler := compileModules(t, modules)
-	for _, check := range pack.Checks {
-		t.Run(check.ID, func(t *testing.T) {
-			module := modules[check.Rule.File]
-			if module == nil {
-				t.Fatalf("%s: no source for declared reads", check.Rule.File)
-			}
-			needs, err := snapshot.ParseNeeds(module)
-			if err != nil {
-				t.Fatal(err)
-			}
-			query := prepareResult(t, compiler, check)
-			wantStatus := describedStatuses(check)
-			for _, outcome := range []string{"forbidden", "unsupported", "failed", string(snapshot.NotCollected), "ok without items"} {
-				t.Run(outcome, func(t *testing.T) {
-					reads := make(map[string]any, len(needs))
-					for _, need := range needs {
-						if outcome == "ok without items" {
-							reads[need.Resource] = map[string]any{"outcome": "ok"}
-						} else {
-							reads[need.Resource] = map[string]any{"outcome": outcome, "items": []any{}}
-						}
+	runner := loadEvaluator(t)
+	for id, needs := range runner.Needs() {
+		t.Run(id, func(t *testing.T) {
+			for _, unavailable := range []struct {
+				name string
+				read snapshot.Read
+			}{
+				{"forbidden", snapshot.Read{Outcome: snapshot.Forbidden, Items: []any{}}},
+				{"unsupported", snapshot.Read{Outcome: snapshot.Unsupported, Items: []any{}}},
+				{"failed", snapshot.Read{Outcome: snapshot.Failed, Items: []any{}}},
+				{"not_collected", snapshot.Read{Outcome: snapshot.NotCollected, Items: []any{}}},
+				{"ok without items", snapshot.Read{Outcome: snapshot.OK}},
+			} {
+				t.Run(unavailable.name, func(t *testing.T) {
+					snap := snapshot.Snapshot{
+						Cluster: "fixture-unavailable-reads", Kubernetes: make(map[string]snapshot.Entry, len(needs)),
 					}
-					result := evaluate(t, query, map[string]any{"cluster": "fixture-unavailable-reads", "kubernetes": reads})
-					for _, entry := range resultEntries(t, result, check.Scope) {
-						checkDescribedResult(t, "all reads "+outcome, entry, wantStatus)
-						if got := entry.data["status"]; got != "limitation" {
-							t.Errorf("%s with all reads %s: status = %v (value %v), want limitation", entry.name, outcome, got, entry.data["value"])
+					for _, need := range needs {
+						snap.Kubernetes[need.Resource] = snapshot.Entry{Scope: snapshot.Cluster, Cluster: unavailable.read}
+					}
+					result, defects := evaluateCheck(t, runner, id, snap)
+					if len(defects) > 0 {
+						t.Errorf("Run(all reads %s) defects = %v, want none", unavailable.name, defects)
+					}
+					for _, entry := range resultEntries(result) {
+						if entry.status != "limitation" || entry.value != "unknown" {
+							t.Errorf("Run(all reads %s) %s = %q/%q, want limitation/unknown",
+								unavailable.name, entry.name, entry.status, entry.value)
 						}
 					}
 				})
 			}
 		})
 	}
+}
+
+func TestRulePackOneDeniedRead(t *testing.T) {
+	runner := loadEvaluator(t)
+	needsByID := runner.Needs()
+	for _, check := range runner.Catalog().Checks {
+		t.Run(check.ID, func(t *testing.T) {
+			for _, file := range checkFixtures(t, check) {
+				t.Run(path.Base(path.Dir(file)), func(t *testing.T) {
+					snap := fixtureSnapshot(t, file)
+					original, defects := evaluateCheck(t, runner, check.ID, snap)
+					if len(defects) > 0 {
+						t.Fatalf("Run(%s) defects = %v, want none", file, defects)
+					}
+					reads := original.Reads()
+					for _, need := range needsByID[check.ID] {
+						if snap.Kubernetes[need.Resource].Cluster.Outcome != snapshot.OK {
+							continue
+						}
+						t.Run(need.Resource, func(t *testing.T) {
+							denied := snap
+							denied.Kubernetes = maps.Clone(snap.Kubernetes)
+							denied.Kubernetes[need.Resource] = snapshot.Entry{
+								Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.Forbidden, Items: []any{}},
+							}
+							result, _ := evaluateCheck(t, runner, check.ID, denied)
+							if result.Status != "limitation" &&
+								(slices.Contains(reads, need.Resource) || result.Status != original.Status || result.Value != original.Value) {
+								t.Errorf("Run(%s, denied %s) = %q/%q, want limitation or original %q/%q with the denied key absent from reads %q",
+									file, need.Resource, result.Status, result.Value, original.Status, original.Value, reads)
+							}
+						})
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestMON050MalformedReadsRemainLimitations(t *testing.T) {
+	runner := loadEvaluator(t)
+	for _, test := range []struct {
+		fixture string
+		want    string
+	}{
+		{"missing-endpointslice-items", "the request for discovery.k8s.io/v1/endpointslices failed"},
+		{"null-service-items", "the request for v1/services failed"},
+	} {
+		t.Run(test.fixture, func(t *testing.T) {
+			file := path.Join("checks/mon_050/testdata", test.fixture, "data.json")
+			result, defects := evaluateCheck(t, runner, "MON-050", fixtureSnapshot(t, file))
+			reason := result.Reason
+			if len(result.Services) == 1 {
+				reason = result.Services[0].Reason
+			}
+			if result.Status != "limitation" || result.Value != "unknown" || reason != test.want || len(defects) > 0 {
+				t.Errorf("Run(%s) status/value = %q/%q, reason = %q, defects = %v, want limitation/unknown with reason %q and no defects",
+					file, result.Status, result.Value, reason, defects, test.want)
+			}
+		})
+	}
+}
+
+func checkFixtures(t *testing.T, check catalog.Check) []string {
+	t.Helper()
+	pattern := path.Join(path.Dir(check.Rule.File), "testdata/*/data.json")
+	fixtures, err := fs.Glob(os.DirFS("."), pattern)
+	if err != nil || len(fixtures) == 0 {
+		t.Fatalf("find %s: found %v, error %v, want at least one fixture", pattern, fixtures, err)
+	}
+	return fixtures
+}
+
+func loadEvaluator(t *testing.T) *evaluate.Evaluator {
+	t.Helper()
+	runner, err := evaluate.Load(t.Context(), rules.Embedded(), catalog.Identity{ID: "test-pack", Date: "2026-12-07"}, nil)
+	if err != nil {
+		t.Fatalf("load embedded evaluator: %v", err)
+	}
+	return runner
+}
+
+func evaluateCheck(t *testing.T, runner *evaluate.Evaluator, id string, snap snapshot.Snapshot) (evaluate.Result, []evaluate.Defect) {
+	t.Helper()
+	results, defects := runner.Run(t.Context(), snap)
+	result, ok := results[id]
+	if !ok {
+		t.Fatalf("Run(%s) = %v, want a result for %s", snap.Cluster, results, id)
+	}
+	data, err := json.Marshal(result)
+	if err != nil {
+		t.Fatalf("marshal %s result %+v: %v", id, result, err)
+	}
+	if err := schema.ValidateResult(data); err != nil {
+		t.Fatalf("ValidateResult(%s) for %s = %v, want nil", data, id, err)
+	}
+	return result, slices.DeleteFunc(defects, func(defect evaluate.Defect) bool { return defect.CheckID != id })
+}
+
+func fixtureSnapshot(t *testing.T, file string) snapshot.Snapshot {
+	t.Helper()
+	raw := fixtureInput(t, os.DirFS("."), file)
+	cluster, _ := raw["cluster"].(string)
+	reads := raw["kubernetes"].(map[string]any)
+	snap := snapshot.Snapshot{
+		Cluster: cluster, SnapshotVersion: snapshot.Version, Kubernetes: make(map[string]snapshot.Entry, len(reads)),
+	}
+	for resource, value := range reads {
+		fields := value.(map[string]any)
+		outcome, _ := fields["outcome"].(string)
+		items, _ := fields["items"].([]any)
+		snap.Kubernetes[resource] = snapshot.Entry{
+			Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.Outcome(outcome), Items: items},
+		}
+	}
+	return snap
 }
 
 func buildCatalog(t *testing.T) *catalog.Catalog {
@@ -287,31 +380,6 @@ func loadModules(t *testing.T, files fs.FS) map[string]*ast.Module {
 	return modules
 }
 
-func compileModules(t *testing.T, modules map[string]*ast.Module) *ast.Compiler {
-	t.Helper()
-	capabilities := ast.CapabilitiesForThisVersion()
-	capabilities.Builtins = slices.DeleteFunc(capabilities.Builtins, func(builtin *ast.Builtin) bool {
-		name := builtin.Name
-		return name == "http.send" || name == "time.now_ns" || strings.HasPrefix(name, "net.")
-	})
-	compiler := ast.NewCompiler().WithCapabilities(capabilities)
-	compiler.Compile(modules)
-	if compiler.Failed() {
-		t.Fatal(compiler.Errors)
-	}
-	return compiler
-}
-
-func prepareResult(t *testing.T, compiler *ast.Compiler, check catalog.Check) rego.PreparedEvalQuery {
-	t.Helper()
-	query := "data." + strings.ReplaceAll(path.Dir(check.Rule.File), "/", ".") + ".result"
-	prepared, err := rego.New(rego.Compiler(compiler), rego.Query(query), rego.StrictBuiltinErrors(true)).PrepareForEval(t.Context())
-	if err != nil {
-		t.Fatalf("prepare %s: %v", query, err)
-	}
-	return prepared
-}
-
 func fixtureInput(t *testing.T, source fs.FS, file string) map[string]any {
 	t.Helper()
 	data, err := fs.ReadFile(source, file)
@@ -321,34 +389,22 @@ func fixtureInput(t *testing.T, source fs.FS, file string) map[string]any {
 	var fixture struct {
 		Snapshot map[string]any `json:"snapshot"`
 	}
-	if err := json.Unmarshal(data, &fixture); err != nil || fixture.Snapshot == nil {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := decoder.Decode(&fixture); err != nil || fixture.Snapshot == nil {
 		t.Fatalf("%s: invalid snapshot fixture: snapshot = %v, error = %v", file, fixture.Snapshot, err)
 	}
 	return fixture.Snapshot
 }
 
-func evaluate(t *testing.T, query rego.PreparedEvalQuery, input map[string]any) map[string]any {
-	t.Helper()
-	results, err := query.Eval(t.Context(), rego.EvalInput(input))
-	if err != nil || len(results) != 1 || len(results[0].Expressions) != 1 {
-		t.Fatalf("evaluate result = %v, error = %v, want one defined result", results, err)
-	}
-	value := results[0].Expressions[0].Value
-	result, ok := value.(map[string]any)
-	if !ok {
-		t.Fatalf("evaluate result = %v (%T), want a result object", value, value)
-	}
-	return result
-}
-
 func TestResultEntriesIdentifyServiceAndMonitor(t *testing.T) {
-	result := map[string]any{"services": []any{
-		map[string]any{"namespace": "apps", "name": "demo", "monitor": "observability/demo-metrics"},
-		map[string]any{"namespace": "apps", "name": "", "monitor": "apps/unmatched"},
-		map[string]any{"status": "limitation", "value": "unknown"},
+	result := evaluate.Result{Services: []evaluate.ServiceResult{
+		{Namespace: "apps", Name: "demo", Monitor: "observability/demo-metrics"},
+		{Namespace: "apps", Monitor: "apps/unmatched"},
+		{Status: "limitation", Value: "unknown"},
 	}}
 	var names []string
-	for _, entry := range resultEntries(t, result, "service") {
+	for _, entry := range resultEntries(result) {
 		names = append(names, entry.name)
 	}
 	want := []string{
@@ -363,34 +419,19 @@ func TestResultEntriesIdentifyServiceAndMonitor(t *testing.T) {
 }
 
 type resultEntry struct {
-	name string
-	data map[string]any
+	name   string
+	status string
+	value  string
 }
 
-func resultEntries(t *testing.T, result map[string]any, scope string) []resultEntry {
-	t.Helper()
-	entries := []resultEntry{{name: "cluster result", data: result}}
-	services, found := result["services"]
-	if scope != "service" || !found {
-		return entries
-	}
-	list, ok := services.([]any)
-	if !ok {
-		t.Fatalf("result.services = %v (%T), want an array of service entries", services, services)
-	}
-	for i, service := range list {
-		entry, ok := service.(map[string]any)
-		if !ok {
-			t.Fatalf("result.services[%d] = %v (%T), want a service entry object", i, service, service)
-		}
-		namespace, _ := entry["namespace"].(string)
-		name, _ := entry["name"].(string)
-		monitor, _ := entry["monitor"].(string)
+func resultEntries(result evaluate.Result) []resultEntry {
+	entries := []resultEntry{{"cluster result", result.Status, result.Value}}
+	for i, service := range result.Services {
 		identity := "service " + strconv.Itoa(i)
-		if namespace != "" || name != "" || monitor != "" {
-			identity = fmt.Sprintf("service %q/%q (monitor %q)", namespace, name, monitor)
+		if service.Namespace != "" || service.Name != "" || service.Monitor != "" {
+			identity = fmt.Sprintf("service %q/%q (monitor %q)", service.Namespace, service.Name, service.Monitor)
 		}
-		entries = append(entries, resultEntry{name: identity, data: entry})
+		entries = append(entries, resultEntry{identity, service.Status, service.Value})
 	}
 	return entries
 }

@@ -49,13 +49,23 @@ result := k8s.limitation_for(services) if {
 	not k8s.readable(services)
 }
 
-result := {"status": "not_applicable", "value": "not applicable", "reason": "no ServiceMonitor in the cluster"} if {
+result := {
+	"status": "not_applicable",
+	"value": "not applicable",
+	"reason": "no ServiceMonitor in the cluster",
+	"reads": [servicemonitors, services],
+} if {
 	k8s.readable(servicemonitors)
 	k8s.readable(services)
 	count(k8s.items(servicemonitors)) == 0
 }
 
-result := {"status": worst.status, "value": worst.value, "services": entries} if {
+result := {
+	"status": worst.status,
+	"value": worst.value,
+	"services": entries,
+	"reads": sort({resource | some e in entries; some resource in e.reads}),
+} if {
 	k8s.readable(services)
 	count(entries) > 0
 	worst := worst_entry(entries)
@@ -103,6 +113,7 @@ monitor_only_verdict(sm) := v if {
 } else := {
 	"status": "problem", "value": "no selected service",
 	"reason": "the monitor's namespaceSelector and selector match no Service",
+	"reads": target_reads,
 }
 
 # The monitor's selector, null when the monitor has none, so that a monitor without one
@@ -129,22 +140,39 @@ verdict(sm, svc) := v if {
 } else := {"status": "limitation", "value": "unknown", "reason": "an endpoint uses targetPort, which this rule does not evaluate"} if {
 	some ep in sm.spec.endpoints
 	not ep.port
-} else := {"status": "problem", "value": "named port missing", "reason": sprintf("ports %v are not named ports of the Service", [missing_ports(sm, svc)])} if {
+} else := {
+	"status": "problem", "value": "named port missing",
+	"reason": sprintf("ports %v are not named ports of the Service", [missing_ports(sm, svc)]),
+	"reads": target_reads,
+} if {
 	count(missing_ports(sm, svc)) > 0
 } else := k8s.limitation_for(endpointslices) if {
 	not k8s.readable(endpointslices)
-} else := {"status": "problem", "value": "no ready endpoint", "reason": sprintf("no ready endpoint on ports %v", [not_ready_ports(sm, svc)])} if {
+} else := {
+	"status": "problem", "value": "no ready endpoint",
+	"reason": sprintf("no ready endpoint on ports %v", [not_ready_ports(sm, svc)]),
+	"reads": endpoint_reads,
+} if {
 	count(not_ready_ports(sm, svc)) > 0
-} else := {"status": "ok", "value": ok_value}
+} else := {"status": "ok", "value": ok_value, "reads": endpoint_reads}
 
 # The backend's verdict on the monitor; undefined when the backend selects it.
 backend_verdict(sm) := {"status": "limitation", "value": "unknown", "reason": sel.reason} if {
 	sel := scrape.selection(sm)
 	sel.state == "unknown"
-} else := {"status": "problem", "value": "monitor unselected", "reason": sel.reason} if {
+} else := {
+	"status": "problem", "value": "monitor unselected",
+	"reason": sel.reason,
+	"reads": target_reads,
+} if {
 	sel := scrape.selection(sm)
 	sel.state == "unselected"
 }
+
+# Even an unselected monitor uses the Service list to decide which entries to report.
+target_reads := array.concat([servicemonitors, services], scrape.selection_reads)
+
+endpoint_reads := array.concat(target_reads, [endpointslices])
 
 endpoint_ports(sm) := {ep.port | some ep in sm.spec.endpoints; ep.port}
 

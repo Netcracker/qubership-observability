@@ -282,6 +282,20 @@ above `not_collected`. Label selectors use the shared cluster-wide anchor list. 
 Validation of namespaced and cluster-scoped resources against discovery is pending step 5d. The rule pack test
 uses the new parser and covers `not_collected` across all five checks.
 
+
+**5b.** The [evaluator](../../internal/evaluate) compiles the embedded rules with deterministic OPA built-ins and
+checks each result against the catalog and its view of the snapshot. It validates result JSON with
+`schema.ValidateResult` and sends one record per affected check through the caller's logger. When a declared
+read is unavailable, the evaluator limits the affected verdict and preserves the service identities and
+unaffected entries. The cluster summary reflects the worst enforced service verdict, and loading requires
+`unknown` with status `limitation` in every check description. A malformed service entry invalidates the
+whole check. The single-denied-read test found that MON-010 must list only PlatformMonitoring when no
+installation exists because its anchored views are empty and readable even when the backing lists are denied.
+The evaluator shares each scoped view and conversion across checks and stops between steps at the deadline.
+An in-flight conversion can overrun the deadline. A follow-up run with 200,000 small objects and 1 ms limits
+returned both timeout results after 405 ms. The red runs reproduced stale cluster verdicts, both invalid
+catalogs loading successfully, a conversion after the deadline, and a repeated failed conversion.
+
 **5f.** F11, F29, and F32 are settled. The [capture script](../../research/test-cluster/capture.sh) requires a new
 directory, stops on failed enumeration or required reads, and bounds proxy startup, requests, and cleanup. It
 preserves the expected 403 and 404 bodies. The [OpenTelemetry installer](../../research/test-cluster/install-otel.sh)

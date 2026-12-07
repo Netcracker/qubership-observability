@@ -30,6 +30,7 @@ result := {
 	"status": "not_applicable",
 	"value": "not applicable",
 	"reason": "no PlatformMonitoring object in the cluster",
+	"reads": [pms],
 } if {
 	k8s.readable(pms)
 	count(k8s.items(pms)) == 0
@@ -52,6 +53,7 @@ result := {
 	"status": "problem",
 	"value": "no backend requested",
 	"reason": "PlatformMonitoring requests neither Prometheus nor the VictoriaMetrics operator",
+	"reads": [pms],
 	"evidence": [k8s.evidence(pms, mon.the_installation, "spec.prometheus.install, spec.victoriametrics.vmOperator", "not requested")],
 } if {
 	pm := mon.the_installation
@@ -92,14 +94,14 @@ not_owned_value := sprintf("no controller reference to PlatformMonitoring %s", [
 
 vm_evidence := array.concat(array.concat([vm_requested_fact], backend_facts(vmagents)), backend_facts(vmsingles))
 
-vm_result := {"status": "ok", "value": "VictoriaMetrics", "evidence": vm_evidence} if {
+vm_result := {"status": "ok", "value": "VictoriaMetrics", "evidence": vm_evidence, "reads": [pms, vmagents, vmsingles]} if {
 	materialized(vmagents)
 	materialized(vmsingles)
 }
 
-vm_result := {"status": "problem", "value": "VMAgent missing", "evidence": array.concat([vm_requested_fact], backend_facts(vmagents))} if missing(vmagents)
+vm_result := {"status": "problem", "value": "VMAgent missing", "evidence": array.concat([vm_requested_fact], backend_facts(vmagents)), "reads": [pms, vmagents]} if missing(vmagents)
 
-vm_result := {"status": "problem", "value": "VMSingle missing", "evidence": vm_evidence} if {
+vm_result := {"status": "problem", "value": "VMSingle missing", "evidence": vm_evidence, "reads": [pms, vmagents, vmsingles]} if {
 	materialized(vmagents)
 	missing(vmsingles)
 }
@@ -117,8 +119,8 @@ prometheus_evidence := array.concat(
 	backend_facts(prometheuses),
 )
 
-prometheus_result := {"status": "ok", "value": "Prometheus", "evidence": prometheus_evidence} if materialized(prometheuses)
+prometheus_result := {"status": "ok", "value": "Prometheus", "evidence": prometheus_evidence, "reads": [pms, prometheuses]} if materialized(prometheuses)
 
-prometheus_result := {"status": "problem", "value": "Prometheus missing", "evidence": prometheus_evidence} if missing(prometheuses)
+prometheus_result := {"status": "problem", "value": "Prometheus missing", "evidence": prometheus_evidence, "reads": [pms, prometheuses]} if missing(prometheuses)
 
 prometheus_result := k8s.limitation_for(prometheuses) if not k8s.readable(prometheuses)

@@ -459,3 +459,51 @@ func catalogFixture(t *testing.T) json.RawMessage {
 	}
 	return report.Catalog
 }
+
+func TestValidateResult(t *testing.T) {
+	doc := []byte(`{
+		"status":"ok",
+		"value":"selected and structurally wired",
+		"services":[{
+			"namespace":"apps","name":"demo","monitor":"apps/metrics",
+			"status":"ok","value":"selected and structurally wired"
+		}]
+	}`)
+	if err := schema.ValidateResult(doc); err != nil {
+		t.Errorf("ValidateResult(%s) = %v, want nil", doc, err)
+	}
+}
+
+func TestValidateResultRejectsRuleOnlyFieldsAndIncompleteServices(t *testing.T) {
+	base := []byte(`{"status":"ok","value":"selected and structurally wired","services":[
+		{"namespace":"apps","name":"demo","monitor":"apps/metrics","status":"ok","value":"selected and structurally wired"}
+	]}`)
+	for _, test := range []struct {
+		name      string
+		operation patchOperation
+		want      string
+	}{
+		{
+			"reads on cluster result",
+			patchOperation{"add", "/reads", json.RawMessage(`["v1/services"]`)},
+			"at '': additional properties 'reads' not allowed",
+		},
+		{
+			"reads on service result",
+			patchOperation{"add", "/services/0/reads", json.RawMessage(`["v1/services"]`)},
+			"at '/services/0': additional properties 'reads' not allowed",
+		},
+		{
+			"service without monitor",
+			patchOperation{"remove", "/services/0/monitor", nil},
+			"at '/services/0': missing property 'monitor'",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			doc := patchFixture(t, base, test.operation)
+			if err := schema.ValidateResult(doc); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Errorf("ValidateResult(%s) = %v, want error containing %q", doc, err, test.want)
+			}
+		})
+	}
+}
