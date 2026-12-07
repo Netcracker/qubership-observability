@@ -144,9 +144,33 @@ jobs:
       - name: Run scenario tests
         run: make envtest
 
+  report-test:
+    name: Report tests
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: fleet-manager/go.mod
+          cache: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Run report template tests
+        # The browser tests use the runner's Google Chrome, so no browser is downloaded.
+        run: make web-test
+
   ci-gate:
     name: Fleet Manager CI Gate
-    needs: [changes, unit-test, rego-test, envtest]
+    needs: [changes, unit-test, rego-test, envtest, report-test]
     # Report a result even when a test job fails, is cancelled, or is skipped.
     if: always()
     runs-on: ubuntu-latest
@@ -159,7 +183,8 @@ jobs:
           (needs.changes.outputs.tests != 'false' &&
             (needs.unit-test.result != 'success' ||
              needs.rego-test.result != 'success' ||
-             needs.envtest.result != 'success'))
+             needs.envtest.result != 'success' ||
+             needs.report-test.result != 'success'))
         # The gate only reads job results and has no checkout.
         working-directory: ${{ github.workspace }}
         env:
@@ -167,7 +192,8 @@ jobs:
           UNIT_RESULT: ${{ needs.unit-test.result }}
           REGO_RESULT: ${{ needs.rego-test.result }}
           ENVTEST_RESULT: ${{ needs.envtest.result }}
+          REPORT_RESULT: ${{ needs.report-test.result }}
         run: |
-          printf 'Expected successful Fleet Manager jobs. Changes=%s, Go unit tests=%s, Rego tests=%s, envtest=%s.\n' \
-            "$CHANGES_RESULT" "$UNIT_RESULT" "$REGO_RESULT" "$ENVTEST_RESULT" >&2
+          printf 'Expected successful Fleet Manager jobs. Changes=%s, Go unit tests=%s, Rego tests=%s, envtest=%s, report tests=%s.\n' \
+            "$CHANGES_RESULT" "$UNIT_RESULT" "$REGO_RESULT" "$ENVTEST_RESULT" "$REPORT_RESULT" >&2
           exit 1

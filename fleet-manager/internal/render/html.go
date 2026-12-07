@@ -14,14 +14,14 @@ const (
 	dataMarker = dataOpen + "null" + dataClose
 )
 
-// HTML fills the single report-data marker in template with the document from [Assemble].
+// HTML fills the single report-data marker in template with the document from [Assemble] or [FromDocument].
 // It returns an error if the marker is missing or repeated, or if the JSON is unsafe in a script block.
 func HTML(template []byte, report Report) ([]byte, error) {
 	if count := bytes.Count(template, []byte(dataMarker)); count != 1 {
 		return nil, fmt.Errorf("report template contains %d copies of %s, expected exactly one", count, dataMarker)
 	}
 	if len(report.data) == 0 {
-		return nil, fmt.Errorf("fill report template: report must come from Assemble")
+		return nil, fmt.Errorf("fill report template: %w", errNoDocument)
 	}
 	if index := bytes.IndexAny(report.data, "<>&\u2028\u2029"); index >= 0 {
 		return nil, fmt.Errorf("fill report template: unescaped character in report JSON at byte %d", index)

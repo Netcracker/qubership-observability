@@ -1,0 +1,2907 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fleet Manager report</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --panel2: #f1f3f6;
+        --line: #dfe3e8;
+        --line2: #eceff3;
+        --text: #1b2330;
+        --muted: #5d6b7c;
+        --faint: #8a96a5;
+        --accent: #2457c5;
+        --accent-bg: #e8effc;
+        --ok: #1d7a46;
+        --ok-bg: #e5f4ea;
+        --prob: #b42318;
+        --prob-bg: #fdeceb;
+        --lim: #8a5a00;
+        --lim-bg: #fff4d6;
+        --off: #4b5563;
+        --off-bg: #eceef1;
+        --na: #8a96a5;
+        --info: #2f5f8a;
+        --info-bg: #e9f1f8;
+        --none: #6b4fa3;
+        --none-bg: #f0ebf8;
+        --chg: #fff0b3;
+        --accent-strong: #2457c5;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --radius: 8px;
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        --bg: #11151b;
+        --panel: #181d25;
+        --panel2: #1f2530;
+        --line: #2c3440;
+        --line2: #232a35;
+        --text: #e4e8ee;
+        --muted: #a2adbb;
+        --faint: #768293;
+        --accent: #7aa5ff;
+        --accent-bg: #1e2a44;
+        --ok: #5fcf8e;
+        --ok-bg: #16301f;
+        --prob: #ff8a80;
+        --prob-bg: #3a1d1b;
+        --lim: #f2c35b;
+        --lim-bg: #3a2f12;
+        --off: #b4bcc8;
+        --off-bg: #2a303a;
+        --na: #7d8898;
+        --info: #8fbfe8;
+        --info-bg: #1a2b3b;
+        --none: #c3a8f0;
+        --none-bg: #2b2340;
+        --chg: #4a3f12;
+        --accent-strong: #3157b8;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      a {
+        color: var(--accent);
+      }
+      code,
+      .mono {
+        font-family: var(--mono);
+        font-size: 12.5px;
+      }
+      code {
+        background: var(--panel2);
+        padding: 0 3px;
+        border-radius: 3px;
+        word-break: break-word;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 6px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+      }
+      .btn.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .btn.sm {
+        padding: 2px 7px;
+        font-size: 12px;
+      }
+      .btn.on {
+        background: var(--accent-bg);
+        border-color: var(--accent);
+      }
+      input[type="search"],
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 5px 8px;
+      }
+      input[type="search"]:focus,
+      select:focus {
+        outline: 2px solid var(--accent-bg);
+        border-color: var(--accent);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .faint {
+        color: var(--faint);
+      }
+      .small {
+        font-size: 12px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* header */
+      header.top {
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        padding: 8px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+      header.top h1 {
+        font-size: 16px;
+        margin: 0;
+        font-weight: 650;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .meta b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .seg button {
+        border: 0;
+        background: var(--panel);
+        padding: 4px 10px;
+        cursor: pointer;
+        font-size: 12.5px;
+      }
+      .seg button + button {
+        border-left: 1px solid var(--line);
+      }
+      .seg button.on {
+        background: var(--accent-strong);
+        color: #fff;
+      }
+      .spacer {
+        flex: 1;
+      }
+
+      /* status chips: icon + text, never colour alone */
+      .st {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 12px;
+        white-space: nowrap;
+        line-height: 18px;
+      }
+      .st i {
+        font-style: normal;
+        font-weight: 700;
+        width: 12px;
+        text-align: center;
+      }
+      .st.ok {
+        color: var(--ok);
+        background: var(--ok-bg);
+      }
+      .st.prob {
+        color: var(--prob);
+        background: var(--prob-bg);
+      }
+      .st.lim {
+        color: var(--lim);
+        background: var(--lim-bg);
+      }
+      .st.off {
+        color: var(--off);
+        background: var(--off-bg);
+      }
+      .st.na {
+        color: var(--na);
+        background: transparent;
+        border: 1px dashed var(--line);
+      }
+      .st.info {
+        color: var(--info);
+        background: var(--info-bg);
+      }
+      .st.none {
+        color: var(--none);
+        background: var(--none-bg);
+      }
+
+      /* layout */
+      .wrap {
+        display: grid;
+        grid-template-columns: 330px minmax(0, 1fr);
+        gap: 0;
+        min-height: calc(100vh - var(--hdr, 54px));
+      }
+      .wrap.navclosed {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      aside.nav {
+        border-right: 1px solid var(--line);
+        background: var(--panel);
+        overflow: auto;
+        position: sticky;
+        top: var(--hdr, 54px);
+        height: calc(100vh - var(--hdr, 54px));
+      }
+      .wrap.navclosed aside.nav {
+        display: none;
+      }
+      main {
+        min-width: 0;
+        padding: 14px 16px 40px;
+      }
+      .navhead {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line2);
+        position: sticky;
+        top: 0;
+        background: var(--panel);
+        z-index: 2;
+      }
+      .navhead h2 {
+        font-size: 13px;
+        margin: 0 0 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .navhead input {
+        width: 100%;
+      }
+      .navtools {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 12px;
+      }
+      .sig {
+        border-bottom: 1px solid var(--line2);
+      }
+      .sig > .sighead {
+        padding: 7px 12px;
+        font-weight: 650;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        background: var(--panel2);
+      }
+      .area > .areahead {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .area > .areahead:hover {
+        background: var(--panel2);
+      }
+      .area > .areahead .cnt {
+        margin-left: auto;
+        display: flex;
+        gap: 3px;
+      }
+      .caret {
+        display: inline-block;
+        width: 10px;
+        color: var(--faint);
+        transition: transform 0.12s;
+      }
+      .open > .areahead .caret {
+        transform: rotate(90deg);
+      }
+      .draft {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--lim);
+        border: 1px solid var(--lim);
+        border-radius: 7px;
+        padding: 0 4px;
+        line-height: 14px;
+      }
+      .chk {
+        display: grid;
+        grid-template-columns: 18px 1fr auto;
+        gap: 4px;
+        align-items: center;
+        padding: 3px 10px 3px 40px;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      .chk:hover {
+        background: var(--panel2);
+      }
+      .chk.focus {
+        background: var(--accent-bg);
+      }
+      .chk .cid {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .chk .lbl {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tnode > .tkids {
+        display: none;
+      }
+      .tnode.open > .tkids {
+        display: block;
+      }
+      .area:not(.open) > .tnode {
+        display: none;
+      }
+      .nrow {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 4px 10px 4px calc(12px + var(--lvl) * 16px);
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+        border-left: 3px solid transparent;
+      }
+      .nrow:hover {
+        background: var(--panel2);
+      }
+      .nrow .cnt {
+        margin-left: auto;
+        display: flex;
+        gap: 3px;
+      }
+      .nrow .caret {
+        padding: 0 2px;
+      }
+      .tnode.open > .nrow .caret {
+        transform: rotate(90deg);
+      }
+      .chk {
+        padding-left: calc(30px + var(--lvl) * 16px) !important;
+        border-left: 3px solid transparent;
+      }
+      .nrow.sel,
+      .chk.sel {
+        background: color-mix(in srgb, var(--accent-bg) 75%, transparent);
+        border-left-color: var(--accent);
+      }
+      .nrow.sel .glbl,
+      .chk.sel .lbl {
+        font-weight: 600;
+      }
+      .nrow.focus,
+      .chk.focus {
+        outline: 1px solid var(--accent);
+        outline-offset: -1px;
+      }
+      .selbadge {
+        font-size: 11px;
+        color: var(--accent);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      /* fleet strip */
+
+      /* toolbar */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .toolbar input[type="search"] {
+        min-width: 240px;
+      }
+      label.tg {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 13px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      /* fleet summary panel for a check */
+      .fs {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-bottom: 12px;
+      }
+      .fs .fshead {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line2);
+      }
+      .fs .fshead h3 {
+        margin: 0;
+        font-size: 15px;
+      }
+      .fs .fsbody {
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.3fr);
+        gap: 0;
+      }
+      .fs .fsbody > div {
+        padding: 10px 12px;
+        min-width: 0;
+      }
+      .fs .fsbody > div + div {
+        border-left: 1px solid var(--line2);
+      }
+      .dist {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+      .dist td {
+        padding: 3px 4px;
+        border-bottom: 1px solid var(--line2);
+        vertical-align: middle;
+      }
+      .dist tr {
+        cursor: pointer;
+      }
+      .dist tr:hover td {
+        background: var(--panel2);
+      }
+      .dist tr.sel td {
+        background: var(--accent-bg);
+      }
+      .dist th {
+        font-size: 11.5px;
+        color: var(--muted);
+        font-weight: 600;
+        padding: 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      .pbar {
+        display: inline-block;
+        width: 70px;
+        height: 6px;
+        background: var(--line2);
+        border-radius: 3px;
+        vertical-align: middle;
+        margin-right: 6px;
+        overflow: hidden;
+      }
+      .pbar span {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        opacity: 0.6;
+      }
+      .dist .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .hbar {
+        height: 8px;
+        background: var(--accent);
+        border-radius: 2px;
+        opacity: 0.55;
+      }
+      .clist {
+        max-height: 260px;
+        overflow: auto;
+        font-size: 12.5px;
+      }
+      .clist a {
+        cursor: pointer;
+      }
+
+      /* clusters table */
+      .tblwrap {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: auto;
+        max-height: calc(100vh - var(--hdr, 54px) - 40px);
+      }
+      table.fleet {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        font-size: 12.5px;
+      }
+      table.fleet th,
+      table.fleet td {
+        border-bottom: 1px solid var(--line2);
+        padding: 5px 8px;
+        text-align: left;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
+      table.fleet thead th {
+        position: sticky;
+        top: var(--th-top, 0);
+        background: var(--panel2);
+        z-index: 3;
+        font-weight: 600;
+        font-size: 12px;
+        vertical-align: bottom;
+      }
+      table.fleet thead th.chkparent {
+        font-weight: 500;
+        color: var(--muted);
+        height: 25px;
+        padding-top: 3px;
+        padding-bottom: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 280px;
+        background: color-mix(in srgb, var(--accent-bg) 70%, var(--panel2));
+        border-bottom: 1px solid var(--line2);
+      }
+      table.fleet thead th.chkcol .cid {
+        font-family: var(--mono, ui-monospace, monospace);
+        font-size: 11px;
+        color: var(--text);
+      }
+      table.fleet thead th.sig {
+        font-weight: 500;
+        color: var(--muted);
+        height: 25px;
+        padding-top: 3px;
+        padding-bottom: 3px;
+      }
+      table.fleet thead th.sortable {
+        cursor: pointer;
+      }
+      table.fleet thead th.sortable:hover {
+        color: var(--accent);
+      }
+      table.fleet .areastart {
+        border-left: 1px solid var(--line);
+      }
+      table.fleet .chkcol {
+        background: color-mix(in srgb, var(--accent-bg) 45%, var(--panel));
+      }
+      table.fleet thead th.chkcol {
+        background: color-mix(in srgb, var(--accent-bg) 70%, var(--panel2));
+        font-weight: 400;
+        color: var(--muted);
+        white-space: normal;
+        min-width: 96px;
+        max-width: 140px;
+        padding-right: 22px;
+        position: sticky;
+      }
+      table.fleet thead th.chkcol .chklbl {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.25;
+      }
+      table.fleet td.chkcol {
+        max-width: 160px;
+      }
+      .colmenu {
+        position: absolute;
+        right: 3px;
+        bottom: 4px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        opacity: 0;
+        font-size: 14px;
+        line-height: 1;
+        padding: 1px 3px;
+        border-radius: 4px;
+      }
+      th:hover .colmenu,
+      .colmenu:focus {
+        opacity: 1;
+      }
+      .colmenu:hover {
+        background: var(--line2);
+        color: var(--text);
+      }
+      table.fleet thead th.grpcol {
+        font-weight: 500;
+        white-space: normal;
+        min-width: 84px;
+        max-width: 130px;
+        padding-right: 22px;
+      }
+      .present-count {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        margin-right: 4px;
+      }
+      .menu {
+        position: fixed;
+        z-index: 50;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        padding: 4px;
+        min-width: 160px;
+        font-size: 13px;
+      }
+      .menu button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: transparent;
+        padding: 5px 9px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .menu button:hover {
+        background: var(--panel2);
+      }
+      .menu hr {
+        border: 0;
+        border-top: 1px solid var(--line2);
+        margin: 3px 0;
+      }
+      table.fleet thead th.flash {
+        animation: flash 1.6s ease-out;
+      }
+      @keyframes flash {
+        0% {
+          background: var(--chg);
+        }
+        100% {
+        }
+      }
+      table.fleet td.sticky,
+      table.fleet th.sticky {
+        position: sticky;
+        left: 0;
+        background: var(--panel);
+        z-index: 2;
+        border-right: 1px solid var(--line);
+      }
+      table.fleet thead th.sticky {
+        z-index: 4;
+        background: var(--panel2);
+      }
+      table.fleet tbody tr:hover td {
+        background: var(--panel2);
+      }
+      table.fleet tbody tr.run td {
+        background: var(--bg);
+        font-size: 12px;
+      }
+      table.fleet tbody tr.run td.sticky {
+        background: var(--bg);
+      }
+      td.cellchk {
+        cursor: pointer;
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      td.cellchk .v {
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      td.changed {
+        box-shadow: inset 0 0 0 2px var(--chg);
+      }
+      th .cid {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        display: block;
+        font-weight: 500;
+      }
+      th .x {
+        margin-left: 6px;
+        color: var(--faint);
+        cursor: pointer;
+      }
+      th .x:hover {
+        color: var(--prob);
+      }
+      th.focus {
+        background: var(--accent-bg) !important;
+      }
+      td.focus {
+        background: color-mix(in srgb, var(--accent-bg) 55%, transparent);
+      }
+      .cname {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .cname:hover {
+        text-decoration: underline;
+      }
+      .runs {
+        font-size: 11px;
+        color: var(--accent);
+        cursor: pointer;
+        margin-left: 6px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 6px;
+      }
+      .cnts {
+        display: inline-flex;
+        gap: 3px;
+      }
+      .age {
+        font-variant-numeric: tabular-nums;
+      }
+      .age.stale {
+        color: var(--lim);
+        font-weight: 600;
+      }
+      .empty {
+        padding: 30px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .counted {
+        font-size: 10.5px;
+        border: 1px solid var(--ok);
+        color: var(--ok);
+        border-radius: 8px;
+        padding: 0 5px;
+        margin-left: 4px;
+      }
+      .notcounted {
+        font-size: 10.5px;
+        border: 1px solid var(--line);
+        color: var(--faint);
+        border-radius: 8px;
+        padding: 0 5px;
+        margin-left: 4px;
+      }
+
+      /* cluster card */
+      .card {
+        max-width: 1180px;
+      }
+      .crumbs {
+        font-size: 12.5px;
+        margin-bottom: 6px;
+      }
+      .crumbs a {
+        cursor: pointer;
+      }
+      .chead {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .chead h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .kv {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 18px;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .kv b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .sec {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-bottom: 14px;
+      }
+      .sec > h3 {
+        margin: 0;
+        padding: 9px 12px;
+        font-size: 14px;
+        border-bottom: 1px solid var(--line2);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .sec > .body {
+        padding: 10px 12px;
+      }
+      table.t {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 12.5px;
+      }
+      table.t th {
+        font-size: 11.5px;
+        color: var(--muted);
+        font-weight: 600;
+        text-align: left;
+        padding: 4px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      table.t td {
+        padding: 5px 6px;
+        border-bottom: 1px solid var(--line2);
+        vertical-align: top;
+      }
+      table.t tr.clk {
+        cursor: pointer;
+      }
+      table.t tr.clk:hover td {
+        background: var(--panel2);
+      }
+      table.t tr.cur td {
+        background: var(--accent-bg);
+      }
+      .ev {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 10px;
+        font-size: 12.5px;
+      }
+      .ev > div:nth-child(odd) {
+        color: var(--muted);
+      }
+      .exp {
+        color: var(--ok);
+      }
+      .act {
+        color: var(--prob);
+        font-weight: 600;
+      }
+      .areatabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line2);
+      }
+      .areatabs button {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 14px;
+        padding: 2px 10px;
+        cursor: pointer;
+        font-size: 12.5px;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .areatabs button.on {
+        border-color: var(--accent);
+        background: var(--accent-bg);
+      }
+      .chrow {
+        border-bottom: 1px solid var(--line2);
+        scroll-margin-top: calc(var(--hdr, 0px) + 8px);
+      }
+      .toollinks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        font-size: 12.5px;
+        margin: -4px 0 12px;
+      }
+      @media (max-width: 900px) {
+        table.stack thead {
+          display: none;
+        }
+        table.stack tr {
+          display: block;
+          padding: 8px 12px;
+          border-bottom: 1px solid var(--line2);
+        }
+        table.stack td {
+          display: block;
+          border: 0;
+          padding: 1px 0 !important;
+          word-break: break-word;
+        }
+        table.t td {
+          word-break: break-word;
+        }
+      }
+      .chrow > .sum {
+        display: grid;
+        grid-template-columns: 16px 118px 1fr minmax(120px, auto);
+        gap: 8px;
+        align-items: center;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      .chrow > .sum:hover {
+        background: var(--panel2);
+      }
+      .chrow.open > .sum {
+        background: var(--panel2);
+      }
+      .chrow.open > .sum .caret {
+        transform: rotate(90deg);
+      }
+      .chrow .grpl {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .chrow .val {
+        justify-self: end;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        max-width: 460px;
+      }
+      .chrow .val .t {
+        color: var(--muted);
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 320px;
+      }
+      .detail {
+        padding: 4px 14px 14px 36px;
+        display: grid;
+        gap: 12px;
+      }
+      .detail h4 {
+        margin: 0 0 4px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .detail .box {
+        border: 1px solid var(--line2);
+        border-radius: 6px;
+        padding: 8px 10px;
+        background: var(--panel);
+      }
+      .resbox {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 8px;
+      }
+      .resbox > div {
+        border: 1px solid var(--line2);
+        border-radius: 6px;
+        padding: 6px 9px;
+      }
+      .resbox .k {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .cmd {
+        position: relative;
+        background: var(--panel2);
+        border: 1px solid var(--line2);
+        border-radius: 6px;
+        padding: 7px 64px 7px 9px;
+        font-family: var(--mono);
+        font-size: 12px;
+        white-space: pre-wrap;
+        word-break: break-all;
+        margin-bottom: 6px;
+      }
+      .cmd .copy {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+      }
+      .vals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .twocol {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .banner {
+        border-radius: var(--radius);
+        padding: 9px 12px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        border: 1px solid;
+      }
+      .banner.prob {
+        background: var(--prob-bg);
+        border-color: var(--prob);
+        color: var(--text);
+      }
+      .banner.lim {
+        background: var(--lim-bg);
+        border-color: var(--lim);
+        color: var(--text);
+      }
+      .banner.none {
+        background: var(--none-bg);
+        border-color: var(--none);
+        color: var(--text);
+      }
+      .toast {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text);
+        color: var(--bg);
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        z-index: 99;
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+      }
+      .toast.on {
+        opacity: 1;
+      }
+      .cmpcell {
+        white-space: nowrap;
+      }
+      select {
+        max-width: 100%;
+      }
+      .fs {
+        overflow: hidden;
+      }
+      @media (max-width: 900px) {
+        header.top {
+          position: static;
+        }
+        :root {
+          --hdr: 0px;
+        }
+        .wrap {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .dist td:nth-child(2) {
+          max-width: 150px !important;
+        }
+        aside.nav {
+          position: static;
+          height: auto;
+          max-height: 50vh;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .fs .fsbody,
+        .twocol {
+          grid-template-columns: 1fr;
+        }
+        .fs .fsbody > div + div {
+          border-left: 0;
+          border-top: 1px solid var(--line2);
+        }
+        .chrow > .sum {
+          grid-template-columns: 16px minmax(0, 1fr);
+          row-gap: 2px;
+        }
+        .chrow > .sum > *:not(.caret) {
+          grid-column: 2;
+          min-width: 0;
+        }
+        .chrow .val {
+          justify-self: start;
+          max-width: 100%;
+        }
+        .chrow .val .t {
+          max-width: none;
+          min-width: 0;
+        }
+        .detail {
+          padding-left: 14px;
+        }
+        .toolbar input[type="search"] {
+          min-width: 0;
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <button
+        class="btn sm"
+        id="nav-toggle"
+        title="Show or hide the check list"
+      >
+        ☰ Checks
+      </button>
+      <h1>Fleet Manager</h1>
+      <div class="meta" id="meta"></div>
+      <div class="spacer"></div>
+      <button
+        class="btn sm"
+        id="theme-btn"
+        title="Switch day or night theme"
+        aria-label="Switch day or night theme"
+      >
+        ☾
+      </button>
+    </header>
+    <div class="wrap" id="wrap">
+      <aside class="nav" id="nav"></aside>
+      <main id="main"></main>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <!-- The renderer replaces null with the report document; keep this element on one line. -->
+    <!-- prettier-ignore -->
+    <script id="report-data" type="application/json">null</script>
+    <script id="report-model">
+      "use strict";
+      /*
+       * The report model: constants and pure functions over the report document. This block reads no DOM and no
+       * global state, so the template's tests run it outside a browser.
+       */
+      const STATUS_CODE = {
+        ok: "ok",
+        problem: "prob",
+        limitation: "lim",
+        disabled: "off",
+        recorded: "info",
+        not_applicable: "na",
+        not_evaluated: "none",
+      };
+      // Internal short keys for the fixed areas; the catalog and the result documents use node ids.
+      const AREA_CODE = {
+        "monitoring.operators": "MON",
+        "monitoring.infrastructure": "INF",
+        "logging.logging": "LOG",
+        "profiling.qubership": "PRQ",
+        "profiling.ebpf": "PRE",
+        "tracing.tracing": "TRC",
+      };
+      const BUCKETS = {
+        prob: ["prob", "With problems"],
+        lim: ["lim", "With limitations only"],
+        ok: ["ok", "No problems"],
+        absent: ["na", "Not installed or not applicable"],
+        none: ["none", "Not evaluated"],
+      };
+      const STATUS = {
+        prob: { icon: "✕", label: "Problem", rank: 6 },
+        lim: { icon: "?", label: "Limitation", rank: 5 },
+        none: { icon: "○", label: "Not evaluated", rank: 4 },
+        off: { icon: "⊘", label: "Disabled", rank: 3 },
+        info: { icon: "i", label: "Recorded", rank: 2 },
+        ok: { icon: "✓", label: "As expected", rank: 1 },
+        na: { icon: "–", label: "Not applicable", rank: 0 },
+      };
+      const ORDER = ["prob", "lim", "none", "off", "info", "ok", "na"];
+
+      /**
+       * Parses the content of the report-data block. The block holds `null` until the
+       * renderer fills it, and this returns `null` for that content.
+       *
+       * A number that JavaScript would write differently from the document, such as an
+       * integer above 2^53 in collected evidence, is returned as a `JSON.rawJSON` value
+       * holding the document's text, so `JSON.stringify` writes that text unchanged. A
+       * browser without `JSON.rawJSON` gets the nearest JavaScript number.
+       */
+      function parseReportData(text) {
+        if (typeof JSON.rawJSON !== "function") return JSON.parse(text);
+        return JSON.parse(text, (key, value, context) =>
+          typeof value === "number" &&
+          context &&
+          context.source !== String(value)
+            ? JSON.rawJSON(context.source)
+            : value,
+        );
+      }
+
+      /**
+       * Indexes the catalog of a report document: the node tree, the checks attached to
+       * it, the areas, and the depth-first order the report shows nodes and checks in.
+       */
+      function indexCatalog(catalog) {
+        const NODE_BY_ID = {};
+        catalog.nodes.forEach((n) => {
+          NODE_BY_ID[n.id] = {
+            ...n,
+            depth: n.id.split(".").length - 1,
+            children: [],
+            direct: [],
+            checks: [],
+            components: [],
+          };
+        });
+        Object.values(NODE_BY_ID).forEach((n) => {
+          if (n.parent) NODE_BY_ID[n.parent].children.push(n);
+        });
+        const ancestors = (n) => {
+          const out = [];
+          for (let x = n; x; x = x.parent ? NODE_BY_ID[x.parent] : null)
+            out.unshift(x);
+          return out;
+        };
+        const CHECKS = catalog.checks.map((src) => {
+          const node = NODE_BY_ID[src.node];
+          const path = ancestors(node);
+          const c = {
+            id: src.id,
+            node: src.node,
+            grp: node,
+            draft: !!src.draft,
+            presence: !!src.presence,
+            scope: src.scope,
+            signal: path[0].name,
+            area: path[1].name,
+            areaKey: AREA_CODE[path[1].id],
+            group: path
+              .slice(2)
+              .map((x) => x.name)
+              .join(" / "),
+            row: src.title,
+            summary: src.summary,
+            steps: src.steps,
+            values: src.values,
+            limits: src.limits,
+            rule: src.rule,
+            sources: src.sources,
+            vals: src.values.map((v) => [v.value, STATUS_CODE[v.status]]),
+          };
+          node.direct.push(c);
+          path.forEach((x) => x.checks.push(c));
+          return c;
+        });
+        const CATALOG_SIZE = CHECKS.filter((c) => !c.draft).length;
+        const BY_ID = Object.fromEntries(CHECKS.map((c) => [c.id, c]));
+        Object.values(NODE_BY_ID).forEach((n) => {
+          n.areaKey = n.depth >= 1 ? AREA_CODE[ancestors(n)[1].id] : null;
+          n.components = Object.values(NODE_BY_ID).filter(
+            (x) => x.component && x !== n && x.id.startsWith(n.id + "."),
+          );
+          // a node that bundles component nodes, such as Exporters, shows how many of them are present
+          n.family = !n.component && n.components.length > 0;
+          n.groups = n.components;
+        });
+        const AREAS = Object.values(NODE_BY_ID)
+          .filter((n) => n.depth === 1)
+          .map((n) => ({
+            key: AREA_CODE[n.id],
+            node: n,
+            signal: NODE_BY_ID[n.parent].name,
+            name: n.name,
+          }));
+        const AREA = Object.fromEntries(AREAS.map((a) => [a.key, a]));
+        // Depth-first order of every node below an area and every check, used for columns, the check list, and the card.
+        const DFS = [];
+        (function walk(n) {
+          if (n.depth >= 2) DFS.push(n);
+          n.children.forEach(walk);
+          n.direct.forEach((c) => DFS.push(c));
+        })({
+          depth: -1,
+          children: Object.values(NODE_BY_ID).filter((n) => !n.parent),
+          direct: [],
+        });
+        const DFS_INDEX = Object.fromEntries(DFS.map((x, i) => [x.id, i]));
+        const CHECKS_DFS = DFS.filter((x) => !x.children);
+        const GROUP_BY_ID = Object.fromEntries(
+          Object.values(NODE_BY_ID)
+            .filter((n) => n.depth >= 2)
+            .map((n) => [n.id, n]),
+        );
+        return {
+          NODE_BY_ID,
+          ancestors,
+          CHECKS,
+          CATALOG_SIZE,
+          BY_ID,
+          AREAS,
+          AREA,
+          DFS,
+          DFS_INDEX,
+          CHECKS_DFS,
+          GROUP_BY_ID,
+        };
+      }
+
+      const nodeHasDraftsOnly = (n) =>
+        n.checks.length && n.checks.every((c) => c.draft);
+      // A component is present when its presence check reports anything but disabled, not applicable, or not evaluated;
+      // without a presence check, when any of its checks applies.
+      function groupPresent(run, g) {
+        const presenceChecks = g.checks.filter((c) => c.presence);
+        return presenceChecks.length
+          ? presenceChecks.some(
+              (c) => !["off", "na", "none"].includes(run.results[c.id].s),
+            )
+          : g.checks.some((c) => !["na", "none"].includes(run.results[c.id].s));
+      }
+      function familyState(run, f) {
+        const o = {};
+        ORDER.forEach((s) => (o[s] = 0));
+        f.checks.forEach((c) => o[run.results[c.id].s]++);
+        const present = f.components.filter((g) => groupPresent(run, g));
+        return {
+          o,
+          present,
+          total: f.components.length,
+          none: o.none === f.checks.length,
+        };
+      }
+      // Node state on one run: a component node can be absent; any node otherwise carries the counts of its checks.
+      function groupState(run, g) {
+        const o = {};
+        ORDER.forEach((s) => (o[s] = 0));
+        g.checks.forEach((c) => o[run.results[c.id].s]++);
+        const n = g.checks.length;
+        const bucket =
+          o.none === n
+            ? "none"
+            : o.na + o.none === n ||
+                (g.component && !groupPresent(run, g) && !o.lim)
+              ? "absent"
+              : o.prob
+                ? "prob"
+                : o.lim
+                  ? "lim"
+                  : "ok";
+        return { o, bucket };
+      }
+
+      /* ---------- formatting ---------- */
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      function fmtTime(t) {
+        const d = new Date(t);
+        const p = (n) => String(n).padStart(2, "0");
+        return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
+      }
+      /** Returns how long before `now` the time `t` lies, in minutes, hours, or days; both are epoch milliseconds. */
+      function fmtAge(t, now) {
+        const m = Math.round((now - t) / 60000);
+        if (m < 60) return m + " min";
+        const h = Math.round(m / 60);
+        if (h < 48) return h + " h";
+        return Math.round(h / 24) + " d";
+      }
+      const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+
+      /**
+       * Returns the text of a catalog text field, a list of parsed Markdown blocks, as plain
+       * text: paragraphs and list items on lines of their own, list items marked with "• ".
+       */
+      function plainText(blocks) {
+        const inline = (items) =>
+          items.map((x) => (x.content ? inline(x.content) : x.text)).join("");
+        const lines = [];
+        const walk = (list, indent) =>
+          list.forEach((b) => {
+            if (b.type === "paragraph") lines.push(indent + inline(b.content));
+            else
+              b.items.forEach((item, i) => {
+                const mark = b.ordered ? `${i + 1}. ` : "• ";
+                const start = lines.length;
+                walk(item, indent + "  ");
+                if (lines.length > start)
+                  lines[start] = indent + mark + lines[start].trimStart();
+              });
+          });
+        walk(blocks || [], "");
+        return lines.join("\n");
+      }
+
+      /**
+       * Returns one evidence entry as "object: field = value". A string value is shown as
+       * it is and any other value as compact JSON.
+       */
+      function evidenceText(e) {
+        const where = e.namespace ? e.namespace + "/" : "";
+        if (!e.name)
+          return `no ${e.resource} in ${e.namespace || "the cluster"}`;
+        const value =
+          typeof e.value === "string" ? e.value : JSON.stringify(e.value);
+        return `${e.resource} ${where}${e.name}: ${e.field ? e.field + " = " : ""}${value}`;
+      }
+
+      /* ---------- result documents ---------- */
+      const ms = (s) => (s == null ? null : Date.parse(s));
+      function fromDoc(d) {
+        const cl = {
+          name: d.cluster.name,
+          context: d.cluster.context,
+          platform: d.cluster.platform || "Kubernetes",
+          k8s: d.cluster.kubernetesVersion || "",
+          nodes: d.cluster.nodeCount,
+          namespaces: d.cluster.namespaceCount,
+          services: d.services.map((s) => ({ ns: s.namespace, name: s.name })),
+          tools: d.tools,
+          runs: d.runs.map((r) => ({
+            id: r.id,
+            outcome: r.outcome.replace("_", " "),
+            started: ms(r.started),
+            observed: ms(r.observed),
+            error: r.error,
+            resumedFrom: r.resumedFrom,
+            keptObserved: ms(r.keptObservedAt),
+            limitations: r.limitations,
+            workloads: r.workloads || [],
+            results: Object.fromEntries(
+              Object.entries(r.results).map(([k, v]) => [
+                k,
+                {
+                  s: STATUS_CODE[v.status],
+                  v: v.value,
+                  reason: v.reason,
+                  evidence: v.evidence || [],
+                  svc:
+                    v.services &&
+                    v.services.map((x) => ({
+                      svc: x.name,
+                      ns: x.namespace,
+                      monitor: x.monitor,
+                      s: STATUS_CODE[x.status],
+                      v: x.value,
+                      reason: x.reason,
+                      evidence: x.evidence || [],
+                    })),
+                },
+              ]),
+            ),
+          })),
+        };
+        // the fleet counts one run per cluster: the newest run that collected anything, else the newest run
+        const usable = cl.runs.filter((r) =>
+          ["completed", "partial", "interrupted"].includes(r.outcome),
+        );
+        cl.counted = usable.length
+          ? usable[usable.length - 1]
+          : cl.runs[cl.runs.length - 1];
+        return cl;
+      }
+
+      /* ---------- statistics ---------- */
+      function areaCounts(checks, run, key) {
+        const o = {};
+        ORDER.forEach((s) => (o[s] = 0));
+        checks.forEach((c) => {
+          if (c.areaKey === key) o[run.results[c.id].s]++;
+        });
+        return o;
+      }
+      function runCounts(checks, run) {
+        const o = {};
+        ORDER.forEach((s) => (o[s] = 0));
+        checks.forEach((c) => o[run.results[c.id].s]++);
+        return o;
+      }
+      // Replaces the namespace and the Service name inside a service entry's value; an empty name replaces nothing.
+      const normVal = (v, x) => {
+        let out = v;
+        if (x.ns) out = out.split(x.ns).join("<namespace>");
+        if (x.svc) out = out.split(x.svc).join("<service>");
+        return out;
+      };
+      function checkStats(c, fleet) {
+        const byVal = new Map();
+        const byStatus = {};
+        ORDER.forEach((s) => (byStatus[s] = 0));
+        let affectedSvc = new Set();
+        fleet.forEach((cl) => {
+          const r = cl.counted.results[c.id];
+          byStatus[r.s]++;
+          if (c.scope === "service" && r.svc) {
+            r.svc.forEach((x) => {
+              const k = x.s + "|" + normVal(x.v, x);
+              if (!byVal.has(k))
+                byVal.set(k, {
+                  s: x.s,
+                  v: normVal(x.v, x),
+                  clusters: new Set(),
+                  svcs: 0,
+                });
+              const e = byVal.get(k);
+              e.clusters.add(cl.name);
+              e.svcs++;
+              if (x.s === "prob")
+                affectedSvc.add(cl.name + "/" + x.ns + "/" + x.svc);
+            });
+          } else {
+            const k = r.s + "|" + r.v;
+            if (!byVal.has(k))
+              byVal.set(k, { s: r.s, v: r.v, clusters: new Set(), svcs: 0 });
+            byVal.get(k).clusters.add(cl.name);
+          }
+        });
+        const rows = [...byVal.values()].sort(
+          (a, b) =>
+            STATUS[b.s].rank - STATUS[a.s].rank ||
+            b.clusters.size - a.clusters.size,
+        );
+        return { rows, byStatus, affectedSvc: affectedSvc.size };
+      }
+      /** Returns the catalog values of a check whose status is `ok`: the results the check expects. */
+      const okValues = (c) =>
+        c.values.filter((v) => v.status === "ok").map((v) => v.value);
+      const outcomeRank = (o) =>
+        [
+          "failed",
+          "not started",
+          "interrupted",
+          "partial",
+          "completed",
+        ].indexOf(o);
+      const differs = (a, b) => a.s !== "none" && b.s !== "none" && a.v !== b.v;
+      const splitVal = (sv) => {
+        const i = sv.indexOf("|");
+        return [sv.slice(0, i), sv.slice(i + 1)];
+      };
+    </script>
+    <script id="report-view">
+      "use strict";
+      /*
+       * The report view: reads the report document from the report-data block, keeps the page state in the URL hash,
+       * and renders the fleet table, the cluster card, and the check navigator.
+       */
+      const DOC = parseReportData(
+        document.getElementById("report-data").textContent,
+      );
+      const {
+        NODE_BY_ID,
+        ancestors,
+        CHECKS,
+        CATALOG_SIZE,
+        BY_ID,
+        AREAS,
+        AREA,
+        DFS,
+        DFS_INDEX,
+        CHECKS_DFS,
+        GROUP_BY_ID,
+      } = indexCatalog(DOC ? DOC.catalog : { nodes: [], checks: [] });
+      const FLEET = DOC ? DOC.clusters.map(fromDoc) : [];
+      // One cluster opens as its card; any other number opens as the fleet table.
+      const SINGLE = FLEET.length === 1;
+      const REPORT_TIME = DOC ? Date.parse(DOC.report.generatedAt) : 0;
+      const COLLECT_START = DOC ? Date.parse(DOC.report.collectionStart) : 0;
+      const COLLECT_END = DOC ? Date.parse(DOC.report.collectionEnd) : 0;
+      const areaLabel = (k) =>
+        AREA[k].signal === AREA[k].name
+          ? AREA[k].name
+          : AREA[k].signal + " / " + AREA[k].name;
+      const isGroup = (id) => !!GROUP_BY_ID[id];
+      const isFamily = (id) => !!(GROUP_BY_ID[id] && GROUP_BY_ID[id].family);
+      const colOrder = (id) => DFS_INDEX[id] ?? 1e6;
+
+      /* ---------- helpers ---------- */
+      const $ = (s) => document.querySelector(s);
+      const chip = (s, text) =>
+        `<span class="st ${s}" title="${esc(STATUS[s].label)}"><i>${STATUS[s].icon}</i>${esc(text ?? STATUS[s].label)}</span>`;
+      function toast(msg) {
+        const t = $("#toast");
+        t.textContent = msg;
+        t.classList.add("on");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => t.classList.remove("on"), 1600);
+      }
+      function copyText(txt) {
+        const done = () => toast("Command copied");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(txt).then(done, fallback);
+        } else fallback();
+        function fallback() {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            done();
+          } catch (e) {
+            toast("Select the command and copy it manually");
+          }
+          ta.remove();
+        }
+      }
+
+      /* ---------- state ---------- */
+      const state = {
+        view: "fleet",
+        cluster: null,
+        run: null,
+        check: null,
+        value: null,
+        q: "",
+        filter: "all",
+        cols: [],
+        flash: null,
+        navQ: "",
+        navOpen: {},
+        nodeOpen: {},
+        sort: { key: "worst", dir: 1 },
+        expandRuns: {},
+        areaTab: "all",
+        navFleet: innerWidth >= 1600,
+        navCard: false,
+        chkFilter: "all",
+        openChecks: {},
+        cmpRuns: false,
+        onlyChanged: false,
+      };
+      function readHash() {
+        const p = new URLSearchParams(location.hash.slice(1));
+        state.view = p.get("c") && FLEET.length ? "cluster" : "fleet";
+        state.cluster = p.get("c");
+        state.run = p.get("run");
+        state.check = p.get("check");
+        state.value = p.get("value");
+        if (state.check && !BY_ID[state.check] && !GROUP_BY_ID[state.check]) {
+          state.check = null;
+          state.value = null;
+        }
+        if (p.get("cols") !== null)
+          state.cols = p.get("cols")
+            ? p
+                .get("cols")
+                .split(",")
+                .filter((id) => BY_ID[id] || GROUP_BY_ID[id])
+            : [];
+        if (SINGLE) {
+          state.view = "cluster";
+          state.cluster = FLEET[0].name;
+        }
+      }
+      function writeHash(push) {
+        const p = new URLSearchParams();
+        if (state.view === "cluster" && !SINGLE) p.set("c", state.cluster);
+        if (state.run) p.set("run", state.run);
+        if (state.check) p.set("check", state.check);
+        if (state.value) p.set("value", state.value);
+        p.set("cols", state.cols.join(","));
+        const h = "#" + p.toString();
+        if (h !== location.hash) {
+          if (push) history.pushState(null, "", h);
+          else history.replaceState(null, "", h);
+        }
+      }
+      function go(patch, push = true) {
+        Object.assign(state, patch);
+        writeHash(push);
+        render();
+      }
+      window.addEventListener("popstate", () => {
+        readHash();
+        render();
+      });
+      window.addEventListener("hashchange", () => {
+        readHash();
+        render();
+      });
+
+      /* ---------- fleet statistics ---------- */
+      function navCounts(o) {
+        // clusters with a problem or a limitation for this check
+        return `<span class="cnts" title="Clusters: ${o.prob} problem, ${o.lim} limitation, ${o.none} not evaluated">${o.prob ? `<span class="st prob"><i>✕</i>${o.prob}</span>` : ""}${o.lim ? `<span class="st lim"><i>?</i>${o.lim}</span>` : ""}</span>`;
+      }
+      function countsHtml(o, compact) {
+        const parts = [];
+        (compact
+          ? ["prob", "lim", "none"]
+          : ["prob", "lim", "none", "off"]
+        ).forEach((s) => {
+          if (o[s])
+            parts.push(
+              chip(
+                s,
+                compact
+                  ? String(o[s])
+                  : o[s] +
+                      " " +
+                      ({ prob: "problem", lim: "limitation" }[s]
+                        ? { prob: "problem", lim: "limitation" }[s] +
+                          (o[s] > 1 ? "s" : "")
+                        : STATUS[s].label.toLowerCase()),
+              ),
+            );
+        });
+        if (!parts.length)
+          parts.push(
+            compact
+              ? `<span class="st ok" title="No problems, limitations, or unevaluated checks. ${o.off} disabled, ${o.na} not applicable."><i>✓</i></span>`
+              : chip("ok", "no problems"),
+          );
+        return `<span class="cnts">${parts.join("")}</span>`;
+      }
+
+      /* ---------- header ---------- */
+      function renderMeta() {
+        if (!DOC) {
+          $("#meta").textContent = "";
+          return;
+        }
+        const id = DOC.catalog.catalog;
+        $("#meta").innerHTML =
+          `<span title="${esc(`Report generated ${fmtTime(REPORT_TIME)} · check catalog ${id.id} ${id.date} · result schema ${DOC.schemaVersion} · Kubernetes API reads only`)}">Collected <b>${fmtTime(COLLECT_START).slice(0, 16)}–${fmtTime(COLLECT_END).slice(11)}</b></span>`;
+      }
+      $("#nav-toggle").addEventListener("click", () => {
+        if (state.view === "cluster") state.navCard = !state.navCard;
+        else state.navFleet = !state.navFleet;
+        syncNav();
+      });
+      function syncNav() {
+        const open = state.view === "cluster" ? state.navCard : state.navFleet;
+        $("#wrap").classList.toggle("navclosed", !open);
+        $("#nav-toggle").classList.toggle("on", open);
+      }
+
+      function setTheme(th) {
+        document.documentElement.dataset.theme = th;
+        $("#theme-btn").textContent = th === "dark" ? "☀" : "☾";
+        try {
+          localStorage.setItem("fm-theme", th);
+        } catch (e) {}
+      }
+      $("#theme-btn").addEventListener("click", () =>
+        setTheme(
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+        ),
+      );
+      let savedTheme = "light";
+      try {
+        savedTheme = localStorage.getItem("fm-theme") || "light";
+      } catch (e) {}
+      setTheme(savedTheme);
+
+      /* ---------- check catalog navigator ---------- */
+      function renderNav() {
+        const fleet = FLEET;
+        const single = state.view === "cluster";
+        const run = single ? currentRun() : null;
+        const q = state.navQ.trim().toLowerCase();
+        const match = (c) =>
+          !q ||
+          (c.id + " " + c.row + " " + c.group + " " + c.area)
+            .toLowerCase()
+            .includes(q);
+        const selectedIn = (n) =>
+          state.cols.filter(
+            (id) =>
+              id !== n.id &&
+              (id.startsWith(n.id + ".") ||
+                (BY_ID[id] && BY_ID[id].node.startsWith(n.id))),
+          ).length;
+        const focusIn = (n) =>
+          state.check &&
+          (state.check === n.id ||
+            state.check.startsWith(n.id + ".") ||
+            (BY_ID[state.check] && BY_ID[state.check].node.startsWith(n.id)));
+        const probClusters = (n) => {
+          let k = 0;
+          fleet.forEach((cl) => {
+            if (n.checks.some((c) => cl.counted.results[c.id].s === "prob"))
+              k++;
+          });
+          return k;
+        };
+        const checkbox = (id, label) =>
+          single
+            ? ""
+            : `<input type="checkbox" data-col="${id}" ${state.cols.includes(id) ? "checked" : ""} title="Show as a column" aria-label="Show ${esc(label)} as a column">`;
+        const selBadge = (n, open) => {
+          const k = selectedIn(n);
+          return k && !open
+            ? `<span class="selbadge" title="${k} selected inside">● ${k}</span>`
+            : "";
+        };
+        // one renderer for every node below an area: checkbox, caret, name, counts; then child nodes and checks
+        function nodeHtml(n, level) {
+          const checks = n.checks.filter(match);
+          if (!checks.length) return "";
+          const open = !!(
+            q || (n.id in state.nodeOpen ? state.nodeOpen[n.id] : focusIn(n))
+          );
+          const st = single ? groupState(run, n) : null;
+          const counts = single
+            ? n.family
+              ? `<span class="small muted">${familyState(run, n).present.length}/${n.components.length} present</span>`
+              : st.bucket === "absent"
+                ? '<span class="faint small">absent</span>'
+                : countsHtml(st.o, true)
+            : (() => {
+                const k = probClusters(n);
+                return k
+                  ? `<span class="st prob" title="Clusters with a problem below this node"><i>✕</i>${k}</span>`
+                  : "";
+              })();
+          let h = `<div class="tnode ${open ? "open" : ""}" data-nid="${n.id}"><div class="nrow ${state.cols.includes(n.id) ? "sel" : ""} ${state.check === n.id ? "focus" : ""}" style="--lvl:${level}" data-gid="${n.id}">
+      ${checkbox(n.id, n.name)}<span class="caret">▸</span><span class="glbl">${esc(n.name)}</span>
+      ${nodeHasDraftsOnly(n) ? '<span class="draft" title="Not in the reviewed catalog">Draft</span>' : `<span class="faint small">${n.checks.length}</span>`}
+      ${selBadge(n, open)}<span class="cnt">${counts}</span></div><div class="tkids">`;
+          n.children.forEach((x) => (h += nodeHtml(x, level + 1)));
+          n.direct.filter(match).forEach((c) => {
+            const cbs = {};
+            ORDER.forEach((s) => (cbs[s] = 0));
+            if (single) cbs[run.results[c.id].s]++;
+            else fleet.forEach((cl) => cbs[cl.counted.results[c.id].s]++);
+            h += `<div class="chk ${state.cols.includes(c.id) ? "sel" : ""} ${state.check === c.id ? "focus" : ""}" style="--lvl:${level + 1}" data-id="${c.id}" title="${esc(c.id + " · " + c.group + " / " + c.row)}">
+        ${single ? `<span>${chip(run.results[c.id].s, "")}</span>` : checkbox(c.id, c.id)}
+        <span class="lbl"><span class="cid">${c.id}</span> ${esc(c.row)}</span>
+        ${single ? "" : navCounts(cbs)}</div>`;
+          });
+          return h + `</div></div>`;
+        }
+        const drafts = CHECKS.length - CATALOG_SIZE;
+        let html = `<div class="navhead"><h2>Checks <span class="faint small" title="${CATALOG_SIZE} catalog checks and ${drafts} draft checks">${drafts ? `${CATALOG_SIZE} + ${drafts} draft` : CATALOG_SIZE}</span></h2>
+    <input type="search" id="navQ" placeholder="Search checks" value="${esc(state.navQ)}">
+    ${!single && state.cols.length ? `<div class="navtools"><button class="btn sm" id="clearCols" title="Remove all node and check columns">Clear ${state.cols.length} selected</button></div>` : ""}</div>`;
+        let sig = null;
+        AREAS.forEach((a) => {
+          const list = a.node.checks.filter(match);
+          if (!list.length) return;
+          if (sig !== a.signal) {
+            if (sig) html += "</div>";
+            sig = a.signal;
+            html += `<div class="sig"><div class="sighead">${esc(a.signal)}</div>`;
+          }
+          const open = !!(
+            q ||
+            (a.key in state.navOpen ? state.navOpen[a.key] : focusIn(a.node))
+          );
+          const bs = {};
+          ORDER.forEach((s) => (bs[s] = 0));
+          if (single) list.forEach((c) => bs[run.results[c.id].s]++);
+          html += `<div class="area ${open ? "open" : ""}" data-area="${a.key}"><div class="areahead"><span class="caret">▸</span>${esc(a.name)} <span class="faint small">${list.length}</span>${selBadge(a.node, open)}<span class="cnt">${single ? countsHtml(bs, true) : ""}</span></div>`;
+          a.node.children.forEach((n) => (html += nodeHtml(n, 0)));
+          html += `</div>`;
+        });
+        if (sig) html += "</div>";
+        if (!CHECKS.some(match))
+          html += `<div class="empty">No check matches "${esc(state.navQ)}".</div>`;
+        const nav = $("#nav");
+        const st = nav.scrollTop;
+        nav.innerHTML = html;
+        nav.scrollTop = st;
+        const inp = $("#navQ");
+        inp.addEventListener("input", () => {
+          state.navQ = inp.value;
+          renderNav();
+          const i2 = $("#navQ");
+          i2.focus();
+          i2.setSelectionRange(i2.value.length, i2.value.length);
+        });
+        const cc = $("#clearCols");
+        if (cc) cc.onclick = () => go({ cols: [] }, false);
+      }
+      $("#nav").addEventListener("click", (e) => {
+        const cb = e.target.closest("input[data-col]");
+        if (cb) {
+          if (cb.checked) addCol(cb.dataset.col);
+          else
+            go({ cols: state.cols.filter((x) => x !== cb.dataset.col) }, false);
+          return;
+        }
+        const ch = e.target.closest(".chk");
+        if (ch) {
+          if (state.view === "cluster") {
+            state.openChecks[ch.dataset.id] = true;
+            state.areaTab = BY_ID[ch.dataset.id].areaKey;
+            state.cmpRuns = false;
+            state.chkFilter = "all";
+            renderCluster();
+            renderNav();
+            jumpTo(ch.dataset.id);
+          } else
+            go({
+              check: state.check === ch.dataset.id ? null : ch.dataset.id,
+              value: null,
+            });
+          return;
+        }
+        const ah = e.target.closest(".areahead");
+        if (ah) {
+          const k = ah.parentElement.dataset.area;
+          state.navOpen[k] = !ah.parentElement.classList.contains("open");
+          renderNav();
+          return;
+        }
+        const nr = e.target.closest(".nrow");
+        if (nr) {
+          const node = nr.parentElement;
+          // a click on the row expands or collapses the node; outside the caret it also opens the node's fleet summary
+          state.nodeOpen[node.dataset.nid] = !node.classList.contains("open");
+          if (e.target.closest(".caret") || state.view === "cluster") {
+            renderNav();
+            return;
+          }
+          go({ check: nr.dataset.gid, value: null });
+        }
+      });
+
+      /* ---------- fleet view ---------- */
+      function clusterMatches(cl, run, filter = state.filter) {
+        const q = state.q.trim().toLowerCase();
+        if (
+          q &&
+          !(
+            cl.name +
+            " " +
+            cl.context +
+            " " +
+            cl.platform +
+            " " +
+            cl.services.map((s) => s.name).join(" ")
+          )
+            .toLowerCase()
+            .includes(q)
+        )
+          return false;
+        const rc = runCounts(CHECKS, run);
+        if (filter === "problems" && !rc.prob) return false;
+        if (filter === "limits" && !rc.lim) return false;
+        if (filter === "incomplete" && run.outcome === "completed")
+          return false;
+        if (state.check && state.value && isGroup(state.check)) {
+          if (groupState(run, GROUP_BY_ID[state.check]).bucket !== state.value)
+            return false;
+        } else if (state.check && state.value) {
+          const r = run.results[state.check];
+          const [s, v] = splitVal(state.value);
+          if (r.svc) {
+            if (!r.svc.some((x) => x.s === s && normVal(x.v, x) === v))
+              return false;
+          } else if (!(r.s === s && r.v === v)) return false;
+        }
+        return true;
+      }
+      function renderFleet() {
+        const fleet = FLEET;
+        if (!fleet.length) {
+          $("#main").innerHTML =
+            `<div class="card"><div class="empty"><b>No results.</b> The report holds no cluster results to show.</div></div>`;
+          return;
+        }
+        // counts follow the search and the selected finding, so the segments and the table agree
+        const base = fleet.filter((cl) =>
+          clusterMatches(cl, cl.counted, "all"),
+        );
+        const totals = {
+          all: base.length,
+          problems: 0,
+          limits: 0,
+          incomplete: 0,
+        };
+        base.forEach((cl) => {
+          const rc = runCounts(CHECKS, cl.counted);
+          if (rc.prob) totals.problems++;
+          if (rc.lim) totals.limits++;
+          if (cl.counted.outcome !== "completed") totals.incomplete++;
+        });
+        const oc = {};
+        base.forEach(
+          (cl) => (oc[cl.counted.outcome] = (oc[cl.counted.outcome] || 0) + 1),
+        );
+        let html = "";
+        if (state.check) html += renderCheckSummary(fleet);
+        const fl = [
+          ["all", "All", totals.all],
+          ["problems", "Problems", totals.problems],
+          ["limits", "Limitations", totals.limits],
+          ["incomplete", "Incomplete", totals.incomplete],
+        ];
+        html += `<div class="toolbar">
+    <input type="search" id="q" placeholder="Cluster or service" value="${esc(state.q)}">
+    <div class="seg" id="fltSeg">${fl
+      .map(
+        ([k, l, n]) =>
+          `<button data-filter="${k}" class="${state.filter === k ? "on" : ""}" ${
+            k === "incomplete"
+              ? `title="${["partial", "interrupted", "failed", "not started"]
+                  .filter((o) => oc[o])
+                  .map((o) => o + ": " + oc[o])
+                  .join(", ")}"`
+              : ""
+          }>${l} <b>${n}</b></button>`,
+      )
+      .join("")}</div>
+    ${base.length < fleet.length ? `<span class="small muted">of ${fleet.length}</span>` : ""}
+    ${state.check && state.value && isGroup(state.check) ? `<span class="fchip">${esc(GROUP_BY_ID[state.check].name)} = ${chip(BUCKETS[state.value][0], BUCKETS[state.value][1])}<span class="x" id="clearVal" title="Clear this filter">×</span></span>` : ""}
+    ${state.check && state.value && !isGroup(state.check) ? `<span class="fchip">${esc(state.check)} = ${chip(splitVal(state.value)[0], splitVal(state.value)[1])}<span class="x" id="clearVal" title="Clear this filter">×</span></span>` : ""}
+  </div>`;
+        html += renderTable(fleet);
+        $("#main").innerHTML = html;
+        stickHeader();
+        bindFleet();
+      }
+      // each header row sticks right below the rows above it; a cell spanning several rows keeps the top of its first row
+      function stickHeader() {
+        const head = $("table.fleet thead");
+        if (!head) return;
+        const top0 = head.rows[0].offsetTop;
+        [...head.rows].forEach((tr) =>
+          [...tr.cells].forEach((th) =>
+            th.style.setProperty("--th-top", tr.offsetTop - top0 + "px"),
+          ),
+        );
+      }
+      function outcomeChip(o, quiet) {
+        if (quiet && o === "completed")
+          return '<span class="st ok" title="Collection completed"><i>✓</i></span>';
+        const m = {
+          completed: ["ok", "Completed"],
+          partial: ["lim", "Partial"],
+          interrupted: ["none", "Interrupted"],
+          failed: ["prob", "Failed"],
+          "not started": ["none", "Not started"],
+        }[o];
+        return chip(m[0], m[1]);
+      }
+      function renderGroupSummary(fleet) {
+        const g = GROUP_BY_ID[state.check];
+        const sel = state.value;
+        const cnt = {};
+        Object.keys(BUCKETS).forEach((b) => (cnt[b] = 0));
+        fleet.forEach((cl) => cnt[groupState(cl.counted, g).bucket]++);
+        const installed = fleet.length - cnt.absent - cnt.none;
+        // one row per direct child, node or check, with the clusters where it has a problem or a limitation
+        const rows = [...g.children, ...g.direct]
+          .map((x) => {
+            const cs = x.children ? x.checks : [x];
+            let p = 0,
+              l = 0;
+            fleet.forEach((cl) => {
+              const ss = cs.map((c) => cl.counted.results[c.id].s);
+              if (ss.includes("prob")) p++;
+              else if (ss.includes("lim")) l++;
+            });
+            return { c: x, p, l };
+          })
+          .sort((a, b) => b.p - a.p || b.l - a.l);
+        const inCols = state.cols.includes(g.id);
+        return `<div class="fs"><div class="fshead">
+      <div style="flex:1;min-width:0"><h3>${esc(g.name)} <span class="small muted" style="font-weight:400">${esc(areaLabel(g.areaKey))} · ${g.checks.length} ${g.checks.length === 1 ? "check" : "checks"}</span></h3>
+      <div class="small muted" style="margin-top:2px">Present on <b>${g.component ? fleet.filter((cl) => groupPresent(cl.counted, g)).length : installed}</b> of ${fleet.length} clusters · <b>${cnt.prob}</b> with problems${nodeHasDraftsOnly(g) ? ' · <span class="draft">Draft</span> not in the reviewed catalog' : ""}</div></div>
+      ${inCols ? `<button class="btn sm" data-rmcol="${g.id}">Remove column</button>` : `<button class="btn sm" data-addcol="${g.id}">Add column</button>`}
+      <button class="btn sm" id="fsClose" title="Close">✕</button></div>
+    <div class="fsbody"><div style="padding:0">
+      <table class="dist"><tbody>${Object.keys(BUCKETS)
+        .filter((b) => cnt[b])
+        .map(
+          (b) =>
+            `<tr data-val="${b}" class="${sel === b ? "sel" : ""}" title="${sel === b ? "Show all clusters" : "Show only these clusters"}"><td style="width:28px;padding-left:12px">${chip(BUCKETS[b][0], "")}</td><td>${esc(BUCKETS[b][1])}</td><td class="num" style="padding-right:12px">${cnt[b]} ${cnt[b] === 1 ? "cluster" : "clusters"}</td></tr>`,
+        )
+        .join("")}</tbody></table>
+    </div><div style="padding:0">
+      <table class="dist"><tbody>${rows.map((r) => `<tr data-gocheck="${r.c.id}" title="Open the fleet summary of ${esc(r.c.children ? r.c.name : r.c.id)}"><td style="padding-left:12px">${r.c.children ? `<b>${esc(r.c.name)}</b> <span class="faint small">${r.c.checks.length}</span>` : `<span class="mono small muted">${r.c.id}</span> ${esc(r.c.row)}`}</td><td class="num" style="padding-right:12px">${r.p ? `<span class="st prob"><i>✕</i>${r.p}</span>` : ""} ${r.l ? `<span class="st lim"><i>?</i>${r.l}</span>` : ""}</td></tr>`).join("")}</tbody></table>
+    </div></div></div>`;
+      }
+      function renderFamilySummary(fleet) {
+        const f = GROUP_BY_ID[state.check];
+        const rows = f.groups.map((g) => {
+          let presentOn = 0,
+            p = 0,
+            l = 0;
+          fleet.forEach((cl) => {
+            const st = groupState(cl.counted, g);
+            if (groupPresent(cl.counted, g)) presentOn++;
+            if (st.o.prob) p++;
+            else if (st.o.lim) l++;
+          });
+          return { g, presentOn, p, l };
+        });
+        const avg = fleet.filter((cl) => !familyState(cl.counted, f).none);
+        const inCols = state.cols.includes(f.id);
+        return `<div class="fs"><div class="fshead">
+      <div style="flex:1;min-width:0"><h3>${esc(f.name)} <span class="small muted" style="font-weight:400">${esc(areaLabel(f.areaKey))} · ${f.groups.length} components${f.groups.some(nodeHasDraftsOnly) ? `, ${f.groups.filter(nodeHasDraftsOnly).length} of them drafts` : ""}</span></h3>
+      <div class="small muted" style="margin-top:2px">Present per cluster: <b>${avg.length ? (avg.reduce((n, cl) => n + familyState(cl.counted, f).present.length, 0) / avg.length).toFixed(1) : 0}</b> of ${f.groups.length} on average · clusters evaluated: ${avg.length}</div></div>
+      ${inCols ? `<button class="btn sm" data-rmcol="${f.id}">Remove column</button>` : `<button class="btn sm" data-addcol="${f.id}">Add column</button>`}
+      <button class="btn sm" id="fsClose" title="Close">✕</button></div>
+    <table class="dist"><thead><tr><th style="padding-left:12px;text-align:left">Component</th><th class="num">Present on</th><th class="num" style="padding-right:12px">Problems</th></tr></thead><tbody>${rows.map((r) => `<tr data-gocheck="${r.g.id}" title="Open the summary of ${esc(r.g.name)}"><td style="padding-left:12px">${esc(r.g.name)} ${nodeHasDraftsOnly(r.g) ? '<span class="draft">Draft</span>' : ""}</td><td class="num"><span class="pbar"><span style="width:${Math.round((r.presentOn / fleet.length) * 100)}%"></span></span> ${r.presentOn} clusters</td><td class="num" style="padding-right:12px">${r.p ? `<span class="st prob"><i>✕</i>${r.p}</span>` : ""} ${r.l ? `<span class="st lim"><i>?</i>${r.l}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+      }
+      function renderCheckSummary(fleet) {
+        if (isFamily(state.check)) return renderFamilySummary(fleet);
+        if (isGroup(state.check)) return renderGroupSummary(fleet);
+        const c = BY_ID[state.check];
+        const st = checkStats(c, fleet);
+        const expected = okValues(c);
+        const sel = state.value;
+        const prob = fleet.filter(
+          (cl) => cl.counted.results[c.id].s === "prob",
+        ).length;
+        return `<div class="fs"><div class="fshead">
+      <div style="flex:1;min-width:0"><h3><span class="mono muted" style="font-size:12px;font-weight:500">${c.id}</span> ${esc(c.row)} <span class="small muted" style="font-weight:400">${esc(c.group)}${c.scope === "service" ? " · per service" : ""}</span></h3>
+      <div class="small muted" style="margin-top:2px">${expected.length ? `Expected ${expected.map((v) => `<b class="exp">${esc(v)}</b>`).join(" or ")} · ` : ""}<b>${prob}</b> affected clusters${c.scope === "service" ? ` · <b>${st.affectedSvc}</b> affected services` : ""}</div></div>
+      ${state.cols.includes(c.id) ? `<button class="btn sm" data-rmcol="${c.id}">Remove column</button>` : `<button class="btn sm" data-addcol="${c.id}">Add column</button>`}
+      <button class="btn sm" id="fsClose" title="Close">✕</button></div>
+    <table class="dist"><tbody>${st.rows
+      .map((r) => {
+        const k = r.s + "|" + r.v;
+        return `<tr data-val="${esc(k)}" class="${sel === k ? "sel" : ""}" title="${sel === k ? "Show all clusters" : "Show only these clusters"}"><td style="width:28px;padding-left:12px">${chip(r.s, "")}</td><td>${esc(r.v)}</td><td class="num">${r.clusters.size} ${r.clusters.size === 1 ? "cluster" : "clusters"}</td><td class="num" style="padding-right:12px">${c.scope === "service" ? `${r.svcs} services` : ""}</td></tr>`;
+      })
+      .join("")}</tbody></table></div>`;
+      }
+      function sortVal(cl, key) {
+        const run = cl.counted;
+        if (key === "worst") {
+          const o = runCounts(CHECKS, run);
+          return outcomeRank(run.outcome) * 1e6 - o.prob * 1000 - o.lim;
+        }
+        if (key === "name") return cl.name;
+        if (key === "outcome") return outcomeRank(run.outcome);
+        if (key === "observed") return run.observed || 0;
+        if (key.startsWith("area:")) {
+          const o = areaCounts(CHECKS, run, key.slice(5));
+          return -(o.prob * 1000 + o.lim * 10 + o.none);
+        }
+        if (isFamily(key)) {
+          const st = familyState(run, GROUP_BY_ID[key]);
+          return st.none ? 1 : -(st.o.prob * 1000 + st.present.length);
+        }
+        if (isGroup(key)) {
+          const st = groupState(run, GROUP_BY_ID[key]);
+          return st.bucket === "absent" || st.bucket === "none"
+            ? 1
+            : -(st.o.prob * 1000 + st.o.lim * 10 + 1);
+        }
+        const r = run.results[key];
+        return -STATUS[r.s].rank * 1000 + (r.v.charCodeAt(0) || 0);
+      }
+      // Column model: each area has its summary column, followed by its selected groups, then its selected checks, in catalog order.
+      function columnModel() {
+        return AREAS.map((a) => ({
+          a,
+          shown: DFS.filter(
+            (x) =>
+              state.cols.includes(x.id) &&
+              (x.children ? x.areaKey === a.key : x.areaKey === a.key),
+          ),
+        }));
+      }
+      function renderTable(fleet) {
+        const rows = fleet.filter((cl) => clusterMatches(cl, cl.counted));
+        const { key, dir } = state.sort;
+        rows.sort((a, b) => {
+          const x = sortVal(a, key),
+            y = sortVal(b, key);
+          return (
+            (x < y ? -1 : x > y ? 1 : 0) * dir || a.name.localeCompare(b.name)
+          );
+        });
+        const model = columnModel();
+        const arrow = (k) =>
+          state.sort.key !== k
+            ? ""
+            : ["name", "observed"].includes(k)
+              ? state.sort.dir > 0
+                ? " ▲"
+                : " ▼"
+              : state.sort.dir > 0
+                ? " ▼"
+                : " ▲";
+        const nChecks = (k) => CHECKS.filter((c) => c.areaKey === k).length;
+        // a third header row appears only under single checks: their parent node spans them in row 2, each check gets its id and title in row 3
+        const H = model.some((m) => m.shown.some((c) => !c.checks && !c.family))
+          ? 3
+          : 2;
+        const rs = (n) => (n > 1 ? `rowspan="${n}"` : "");
+        let r1 = `<th ${rs(H)} class="sticky sortable" data-sort="name" title="Sort by name. Default order: worst first">Cluster${arrow("name")}</th><th ${rs(H)} class="sortable" data-sort="outcome">Collection${arrow("outcome")}</th><th ${rs(H)} class="sortable" data-sort="observed" title="Age of the observation at report generation">Age${arrow("observed")}</th>`;
+        let r2 = "",
+          r3 = "";
+        [...new Set(AREAS.map((a) => a.signal))].forEach((s) => {
+          const ms = model.filter((m) => m.a.signal === s);
+          r1 += `<th colspan="${ms.reduce((n, m) => n + 1 + m.shown.length, 0)}" class="areastart sig">${esc(s)}</th>`;
+          ms.forEach((m) => {
+            const solo = m.a.name === s;
+            r2 += `<th ${rs(H - 1)} class="areastart sortable" data-sort="area:${m.a.key}" title="${esc(areaLabel(m.a.key))} · ${nChecks(m.a.key)} checks: problems, limitations, not evaluated. Click to sort.">${esc(solo ? "All checks" : m.a.name)}${arrow("area:" + m.a.key)}</th>`;
+            m.shown.forEach((c, i) => {
+              if (c.family || c.checks) {
+                r2 += `<th ${rs(H - 1)} data-sort="${c.id}" id="th-${c.id}" class="sortable grpcol ${state.check === c.id ? "focus" : ""} ${state.flash === c.id ? "flash" : ""}" title="${esc(
+                  areaLabel(c.areaKey) +
+                    " / " +
+                    ancestors(c)
+                      .slice(2)
+                      .map((x) => x.name)
+                      .join(" / ") +
+                    (c.family
+                      ? " · " +
+                        c.groups.length +
+                        " components: how many are present, and problems"
+                      : " · " + c.checks.length + " checks") +
+                    ". Click to sort.",
+                )}"><span class="chklbl">${esc(c.name)}${arrow(c.id)}</span><button class="colmenu" data-menu="${c.id}" title="Actions" aria-label="Actions for ${esc(c.name)}">⋯</button></th>`;
+                return;
+              }
+              // neighbouring checks of one node share its header cell
+              const prev = m.shown[i - 1];
+              if (!(
+                prev &&
+                !prev.checks &&
+                !prev.family &&
+                prev.node === c.node
+              )) {
+                let k = 1;
+                while (
+                  m.shown[i + k] &&
+                  !m.shown[i + k].checks &&
+                  !m.shown[i + k].family &&
+                  m.shown[i + k].node === c.node
+                )
+                  k++;
+                const node = NODE_BY_ID[c.node];
+                r2 += `<th ${k > 1 ? `colspan="${k}"` : ""} class="chkparent" title="${esc(areaLabel(c.areaKey) + (c.group ? " / " + c.group : ""))}">${esc(node.name)}</th>`;
+              }
+              r3 += `<th data-sort="${c.id}" id="th-${c.id}" class="sortable chkcol ${state.check === c.id ? "focus" : ""} ${state.flash === c.id ? "flash" : ""}" title="${esc(c.id + " · " + c.row + ". Click to sort.")}"><span class="chklbl"><span class="cid">${esc(c.id)}</span> ${esc(c.row)}${arrow(c.id)}</span><button class="colmenu" data-menu="${c.id}" title="Actions" aria-label="Actions for ${c.id}">⋯</button></th>`;
+            });
+          });
+        });
+        const ncols = 3 + model.reduce((n, m) => n + 1 + m.shown.length, 0);
+        let h = `<div class="tblwrap"><table class="fleet"><thead><tr>${r1}</tr><tr>${r2}</tr>${r3 ? `<tr>${r3}</tr>` : ""}</thead><tbody>`;
+        if (!rows.length)
+          h += `<tr><td colspan="${ncols}"><div class="empty">No cluster matches.</div></td></tr>`;
+        rows.forEach((cl) => {
+          h += rowHtml(cl, cl.counted, model, false);
+          if (cl.runs.length > 1 && state.expandRuns[cl.name])
+            cl.runs
+              .filter((r) => r !== cl.counted)
+              .reverse()
+              .forEach((r) => (h += rowHtml(cl, r, model, true)));
+        });
+        h += `</tbody></table></div>`;
+        return h;
+      }
+      function rowHtml(cl, run, model, isRun) {
+        const ref = isRun ? cl.counted : null; // run rows are compared with the counted run shown above them
+        const name = isRun
+          ? `<span class="muted" title="Not counted in the fleet totals">↳ ${run.started ? fmtTime(run.started).slice(5, 16) : "not started"}</span>`
+          : `<span class="cname" data-open="${esc(cl.name)}" title="${esc(cl.platform + " " + cl.k8s + " · " + cl.context)}">${esc(cl.name)}</span>${cl.runs.length > 1 ? `<span class="runs" data-runs="${esc(cl.name)}" title="Show the other runs in the same columns">${state.expandRuns[cl.name] ? "▾" : "▸"} ${cl.runs.length} runs</span>` : ""}`;
+        const obs = run.observed
+          ? `<span class="age ${run.observed < COLLECT_START ? "stale" : ""}" title="${fmtTime(run.observed)}${run.keptObserved ? " · results kept from " + fmtTime(run.keptObserved) : ""}">${fmtAge(run.observed, REPORT_TIME)}${run.keptObserved ? " *" : ""}</span>`
+          : '<span class="faint">—</span>';
+        let h = `<tr class="${isRun ? "run" : ""}"><td class="sticky">${name}</td><td>${outcomeChip(run.outcome, true)}</td><td>${obs}</td>`;
+        if (CHECKS.every((c) => run.results[c.id].s === "none")) {
+          const why = run.error || "The run stopped before this cluster.";
+          return (
+            h +
+            `<td colspan="${model.reduce((n, m) => n + 1 + m.shown.length, 0)}" class="muted small cellchk areastart" data-open="${esc(cl.name)}" ${isRun ? `data-run="${esc(run.id)}"` : ""} title="${esc(why)}">${esc(trunc(why, 110))}</td></tr>`
+          );
+        }
+        const q = state.q.trim().toLowerCase();
+        model.forEach((m) => {
+          const a = m.a;
+          const o = areaCounts(CHECKS, run, a.key);
+          const ch = ref
+            ? CHECKS.filter(
+                (c) =>
+                  c.areaKey === a.key &&
+                  differs(ref.results[c.id], run.results[c.id]),
+              ).length
+            : 0;
+          h += `<td class="cellchk areastart ${ch ? "changed" : ""}" ${ch ? `title="${ch} checks differ from the counted run"` : ""} data-open="${esc(cl.name)}" data-area="${a.key}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${o.none && !o.prob && !o.lim && !o.ok && !o.info && !o.off ? '<span class="faint" title="Not evaluated: collection stopped before this area">—</span>' : countsHtml(o, true)}</td>`;
+          m.shown.forEach((c) => {
+            if (c.family) {
+              // family cell: how many exporters are present, plus problems
+              const st = familyState(run, c);
+              const body = st.none
+                ? '<span class="faint" title="Not evaluated">—</span>'
+                : `<span class="present-count" title="${esc(st.present.length ? "Present: " + st.present.map((g) => g.name).join(", ") : "No exporter present")}">${st.present.length}/${st.total}</span>${st.o.prob ? `<span class="st prob"><i>✕</i>${st.o.prob}</span>` : ""}${st.o.lim ? `<span class="st lim"><i>?</i>${st.o.lim}</span>` : ""}`;
+              h += `<td class="cellchk grpcol ${state.check === c.id ? "focus" : ""}" data-open="${esc(cl.name)}" data-grp="${c.id}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${body}</td>`;
+              return;
+            }
+            if (c.checks) {
+              // group cell
+              const st = groupState(run, c);
+              const ch = ref
+                ? c.checks.filter((x) =>
+                    differs(ref.results[x.id], run.results[x.id]),
+                  ).length
+                : 0;
+              const body =
+                st.bucket === "absent"
+                  ? '<span class="faint" title="Not installed or not applicable on this cluster">absent</span>'
+                  : st.bucket === "none"
+                    ? '<span class="faint" title="Not evaluated">—</span>'
+                    : countsHtml(st.o, true);
+              h += `<td class="cellchk grpcol ${state.check === c.id ? "focus" : ""} ${ch ? "changed" : ""}" data-open="${esc(cl.name)}" data-grp="${c.id}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${body}</td>`;
+              return;
+            }
+            let r = run.results[c.id];
+            // while searching for a service, a per-service check shows that service's own result
+            const sv =
+              q && r.svc
+                ? r.svc.find((x) =>
+                    (x.ns + "/" + x.svc).toLowerCase().includes(q),
+                  )
+                : null;
+            if (sv) r = { s: sv.s, v: `${sv.svc}: ${sv.v}`, reason: sv.reason };
+            const changed =
+              ref && differs(ref.results[c.id], run.results[c.id]);
+            // a check with one expected value shows only its icon while it gets that value
+            const quiet = r.s === "ok" && !sv && okValues(c).length === 1;
+            h += `<td class="cellchk chkcol ${state.check === c.id ? "focus" : ""} ${changed ? "changed" : ""}" data-open="${esc(cl.name)}" data-chk="${c.id}" ${isRun ? `data-run="${esc(run.id)}"` : ""} title="${esc(c.id + ": " + r.v + (r.reason ? " — " + r.reason : "") + (changed ? " (differs from the counted run)" : ""))}">${chip(r.s, "")}${quiet ? "" : `<span class="v">${esc(trunc(r.v, 30))}</span>`}</td>`;
+          });
+        });
+        return h + "</tr>";
+      }
+      function openColMenu(btn) {
+        closeMenu();
+        const id = btn.dataset.menu;
+        const r = btn.getBoundingClientRect();
+        const m = document.createElement("div");
+        m.className = "menu";
+        m.id = "colMenu";
+        m.innerHTML = `<button data-act="sum">Fleet summary</button><button data-act="sort">Sort worst first</button><hr><button data-act="rm">Remove column</button>`;
+        m.style.left = Math.min(r.left, innerWidth - 180) + "px";
+        m.style.top = r.bottom + 4 + "px";
+        m.onclick = (e) => {
+          const a = e.target.closest("button");
+          if (!a) return;
+          closeMenu();
+          if (a.dataset.act === "sum") go({ check: id, value: null });
+          if (a.dataset.act === "sort") {
+            state.sort = { key: id, dir: 1 };
+            renderFleet();
+          }
+          if (a.dataset.act === "rm")
+            go(
+              {
+                cols: state.cols.filter((x) => x !== id),
+                check: state.check === id ? null : state.check,
+                value: state.check === id ? null : state.value,
+              },
+              false,
+            );
+        };
+        document.body.appendChild(m);
+      }
+      function closeMenu() {
+        const m = $("#colMenu");
+        if (m) m.remove();
+      }
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#colMenu") && !e.target.closest("[data-menu]"))
+          closeMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+      function addCol(id) {
+        // a new column takes its catalog position inside its area; scroll to it and flash its header
+        const cols = [...new Set([...state.cols, id])].sort(
+          (a, b) => colOrder(a) - colOrder(b),
+        );
+        state.flash = id;
+        if (state.view !== "fleet") {
+          state.cols = cols;
+          writeHash(false);
+          renderNav();
+          return;
+        }
+        go({ cols }, false);
+        state.flash = null;
+        const th = document.getElementById("th-" + id);
+        if (th) th.scrollIntoView({ inline: "center", block: "nearest" });
+      }
+      function bindFleet() {
+        const q = $("#q");
+        q.addEventListener("input", () => {
+          state.q = q.value;
+          const pos = q.selectionStart;
+          renderFleet();
+          const q2 = $("#q");
+          q2.focus();
+          q2.setSelectionRange(pos, pos);
+        });
+        document
+          .querySelectorAll("#fltSeg button")
+          .forEach(
+            (b) => (b.onclick = () => go({ filter: b.dataset.filter }, false)),
+          );
+        const cv = $("#clearVal");
+        if (cv) cv.onclick = () => go({ value: null }, false);
+        const fc = $("#fsClose");
+        if (fc) fc.onclick = () => go({ check: null, value: null });
+      }
+      $("#main").addEventListener("click", (e) => {
+        if (state.view !== "fleet") return;
+        const t = e.target;
+        const rm = t.closest("[data-rmcol]");
+        if (rm) {
+          go(
+            {
+              cols: state.cols.filter((x) => x !== rm.dataset.rmcol),
+              check: state.check === rm.dataset.rmcol ? null : state.check,
+              value: state.check === rm.dataset.rmcol ? null : state.value,
+            },
+            false,
+          );
+          return;
+        }
+        const mn = t.closest("[data-menu]");
+        if (mn) {
+          openColMenu(mn);
+          return;
+        }
+        const su = t.closest("[data-sum]");
+        if (su) {
+          go({
+            check: state.check === su.dataset.sum ? null : su.dataset.sum,
+            value: null,
+          });
+          return;
+        }
+        const so = t.closest("th[data-sort]");
+        if (so) {
+          const k = so.dataset.sort;
+          state.sort = {
+            key: k,
+            dir: state.sort.key === k ? -state.sort.dir : 1,
+          };
+          renderFleet();
+          return;
+        }
+        const ru = t.closest("[data-runs]");
+        if (ru) {
+          state.expandRuns[ru.dataset.runs] =
+            !state.expandRuns[ru.dataset.runs];
+          renderFleet();
+          return;
+        }
+        const ac = t.closest("[data-addcol]");
+        if (ac) {
+          addCol(ac.dataset.addcol);
+          return;
+        }
+        const gc = t.closest("tr[data-gocheck]");
+        if (gc) {
+          go({ check: gc.dataset.gocheck, value: null });
+          return;
+        }
+        const dv = t.closest("tr[data-val]");
+        if (dv) {
+          go(
+            { value: state.value === dv.dataset.val ? null : dv.dataset.val },
+            false,
+          );
+          return;
+        }
+        const op = t.closest("[data-open]");
+        if (op) {
+          const chk = op.dataset.chk,
+            area =
+              op.dataset.area ||
+              (op.dataset.grp && GROUP_BY_ID[op.dataset.grp].areaKey);
+          state.openChecks = {};
+          if (chk) state.openChecks[chk] = true;
+          state.areaTab = chk ? BY_ID[chk].areaKey : area || "all";
+          state.chkFilter = "all";
+          state.cmpRuns = false;
+          go({
+            view: "cluster",
+            cluster: op.dataset.open,
+            run: op.dataset.run || null,
+          });
+          if (chk) jumpTo(chk);
+          else window.scrollTo(0, 0);
+        }
+      });
+      function jumpTo(id) {
+        setTimeout(() => {
+          const el = document.getElementById("chk-" + id);
+          if (el) el.scrollIntoView({ block: "start" });
+        }, 0);
+      }
+
+      /* ---------- cluster card ---------- */
+      function currentCluster() {
+        return FLEET.find((c) => c.name === state.cluster) || FLEET[0];
+      }
+      function currentRun() {
+        const cl = currentCluster();
+        return cl.runs.find((r) => r.id === state.run) || cl.counted;
+      }
+      const changedAcross = (cl, id) => {
+        const xs = cl.runs
+          .map((r) => r.results[id])
+          .filter((x) => x.s !== "none");
+        return new Set(xs.map((x) => x.v)).size > 1;
+      };
+      function renderCluster() {
+        const cl = currentCluster();
+        const run = currentRun();
+        const single = SINGLE;
+        const rc = runCounts(CHECKS, run);
+        const needs = CHECKS.filter((c) => run.results[c.id].s === "prob");
+        const limits = CHECKS.filter((c) => run.results[c.id].s === "lim");
+        let h = `<div class="card">`;
+        if (!single)
+          h += `<div class="crumbs"><a data-back>← All clusters</a></div>`;
+        h += `<div class="chead"><h2>${esc(cl.name)}</h2>${outcomeChip(run.outcome, true)} ${countsHtml(rc, false)}</div>
+  <div class="kv"><span class="mono">${esc(cl.context)}</span><span>${esc(cl.platform)} ${esc(cl.k8s)}</span><span>${cl.services.length} services</span>
+  <span title="${run.observed ? fmtAge(run.observed, REPORT_TIME) + " before the report" : ""}">Observed <b>${run.observed ? fmtTime(run.observed) : "—"}</b></span></div>
+  <div class="toollinks">${toolLinks(cl)}</div>`;
+        if (cl.runs.length > 1) {
+          const differing = CHECKS.filter((c) =>
+            changedAcross(cl, c.id),
+          ).length;
+          h += `<div class="toolbar"><div class="seg">${cl.runs.map((r) => `<button data-run="${esc(r.id)}" class="${r === run ? "on" : ""}" title="${r === cl.counted ? "Counted in the fleet totals" : "Not counted in the fleet totals"}">${r === cl.counted ? "● " : ""}${r.started ? fmtTime(r.started).slice(5, 16) : "not started"} · ${esc(r.outcome)}</button>`).join("")}</div>
+      <label class="tg"><input type="checkbox" id="cmpRuns" ${state.cmpRuns ? "checked" : ""}> Compare runs (${differing} differ)</label></div>`;
+        }
+        if (run.error)
+          h += `<div class="banner ${run.outcome === "failed" ? "prob" : "none"}"><b>${run.outcome === "failed" ? "Collection failed." : "Collection incomplete."}</b> ${esc(run.error)}</div>`;
+        if (run.outcome === "not started")
+          h += `<div class="banner none"><b>Not collected.</b> The run stopped before this cluster.</div>`;
+        if (run.resumedFrom)
+          h += `<div class="banner lim">Resumed run: some results are kept from run ${esc(run.resumedFrom)}${run.keptObserved ? `, observed ${fmtTime(run.keptObserved)}` : ""}.</div>`;
+        run.limitations.forEach(
+          (l) => (h += `<div class="banner lim">${esc(l)}</div>`),
+        );
+        if (cl.counted !== run)
+          h += `<div class="banner lim">Older run; the fleet counts ${fmtTime(cl.counted.started || cl.counted.observed)}.</div>`;
+
+        if (CHECKS.every((c) => run.results[c.id].s === "none")) {
+          // nothing was collected: the banner above says why
+          h += `</div>`;
+          $("#main").innerHTML = h;
+          return;
+        }
+        // needs attention
+        h += `<div class="sec"><h3>${needs.length ? chip("prob", needs.length + (needs.length === 1 ? " problem" : " problems")) : chip("ok", "No problems")}</h3>`;
+        if (needs.length)
+          h += `<div class="body" style="padding:0"><table class="t stack"><thead><tr><th style="padding-left:12px">Check</th><th>Value</th><th>Where</th></tr></thead><tbody>${needs
+            .map((c) => {
+              const r = run.results[c.id];
+              const bad = r.svc ? r.svc.filter((x) => x.s === "prob") : null;
+              // the first object the rule read by name; a service entry names its monitor instead
+              const ev = r.evidence.find((e) => e.name);
+              const where = bad
+                ? bad.length
+                  ? `monitor ${bad[0].monitor}`
+                  : "—"
+                : ev
+                  ? `${ev.resource} ${ev.namespace ? ev.namespace + "/" : ""}${ev.name}`
+                  : "—";
+              return `<tr class="clk" data-goto="${c.id}"><td style="padding-left:12px"><b>${esc(c.row)}</b><div class="small muted"><span class="mono">${c.id}</span> · ${esc(c.signal)} / ${esc(c.group)}</div></td>
+      <td class="act">${esc(bad && bad.length ? bad[0].v : r.v)}${
+        bad && bad.length
+          ? `<div class="small muted" style="font-weight:400">${bad.length} of ${r.svc.length} services: ${bad
+              .slice(0, 4)
+              .map((x) => esc(x.ns + "/" + x.svc))
+              .join(", ")}${bad.length > 4 ? " …" : ""}</div>`
+          : ""
+      }</td>
+      <td class="small"><span class="mono">${esc(where)}</span></td></tr>`;
+            })
+            .join("")}</tbody></table></div>`;
+        h += `</div>`;
+
+        // limitations
+        if (limits.length || rc.none) {
+          h += `<div class="sec"><h3>${limits.length ? chip("lim", limits.length + (limits.length === 1 ? " limitation" : " limitations")) : ""} ${rc.none ? chip("none", rc.none + " not evaluated") : ""}</h3><div class="body">
+      <table class="t"><tbody>${limits
+        .slice(0, 50)
+        .map((c) => {
+          const r = run.results[c.id];
+          const why =
+            r.reason ||
+            (r.svc ? (r.svc.find((x) => x.s === "lim") || {}).reason : "") ||
+            "Inconclusive evidence.";
+          return `<tr class="clk" data-goto="${c.id}"><td style="width:120px"><span class="mono small">${c.id}</span></td><td><b>${esc(c.row)}</b> <span class="muted small">${esc(areaLabel(c.areaKey))}</span><div class="small">${esc(why)}</div></td></tr>`;
+        })
+        .join("")}
+      ${rc.none ? `<tr><td><span class="mono small">${rc.none} checks</span></td><td>${esc((run.results[CHECKS.find((c) => run.results[c.id].s === "none").id] || {}).reason || "")}</td></tr>` : ""}</tbody></table></div></div>`;
+        }
+
+        // all checks
+        h += `<div class="sec" id="allchecks"><h3>All checks <span class="faint small">${CHECKS.length}</span><span class="spacer" style="flex:1"></span>
+     <select id="chkFilter" aria-label="Filter checks">${[
+       ["all", "All results"],
+       ["prob", "Problems"],
+       ["lim", "Limitations"],
+       ["off", "Disabled"],
+       ["ok", "As expected"],
+       ["na", "Not applicable"],
+     ]
+       .map(
+         ([k, l]) =>
+           `<option value="${k}" ${state.chkFilter === k ? "selected" : ""}>${l}</option>`,
+       )
+       .join("")}</select>
+</h3>
+    <div class="areatabs">${AREAS.map((a) => {
+      const o = areaCounts(CHECKS, run, a.key);
+      return `<button data-tab="${a.key}" class="${state.areaTab === a.key ? "on" : ""}">${esc(areaLabel(a.key))} ${countsHtml(o, true)}</button>`;
+    }).join(
+      "",
+    )}<button data-tab="all" class="${state.areaTab === "all" || state.areaTab === "needs" ? "on" : ""}">All areas</button></div>`;
+        const tab = state.areaTab === "needs" ? "all" : state.areaTab;
+        const list = CHECKS_DFS.filter(
+          (c) =>
+            (tab === "all" || c.areaKey === tab) &&
+            (state.chkFilter === "all" ||
+              run.results[c.id].s === state.chkFilter ||
+              (state.chkFilter === "ok" && run.results[c.id].s === "info")),
+        );
+        const cmp = state.cmpRuns && cl.runs.length > 1;
+        const shown = cmp ? list.filter((c) => changedAcross(cl, c.id)) : list;
+        if (cmp)
+          h += `<div class="body" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="padding-left:12px">Check</th>${cl.runs.map((r) => `<th>${r.started ? fmtTime(r.started).slice(5, 16) : "not started"}${r === cl.counted ? " ●" : ""}</th>`).join("")}</tr></thead><tbody>
+    ${
+      shown
+        .map(
+          (c) =>
+            `<tr class="clk" data-cmpopen="${c.id}"><td style="padding-left:12px"><span class="mono small muted">${c.id}</span> ${esc(c.row)}</td>${cl.runs
+              .map((r, i) => {
+                const x = r.results[c.id];
+                const ch = i > 0 && differs(cl.runs[i - 1].results[c.id], x);
+                return `<td class="cmpcell ${ch ? "changed" : ""}" title="${esc(x.v)}">${chip(x.s, "")} <span class="small">${esc(trunc(x.v, 34))}</span></td>`;
+              })
+              .join("")}</tr>`,
+        )
+        .join("") ||
+      `<tr><td colspan="${1 + cl.runs.length}" class="empty">No check matches.</td></tr>`
+    }</tbody></table></div>`;
+        else {
+          let lastG = null;
+          h +=
+            shown
+              .map((c) => {
+                let gh = "";
+                const g =
+                  areaLabel(c.areaKey) + (c.group ? " / " + c.group : "");
+                if (g !== lastG) {
+                  lastG = g;
+                  gh = `<div style="padding:8px 12px 2px;font-size:11.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em">${esc(g)}</div>`;
+                }
+                return gh + checkRow(cl, run, c);
+              })
+              .join("") ||
+            `<div class="empty">No check matches this filter.</div>`;
+        }
+        h += `</div>`;
+
+        // workload conditions
+        h += `<div class="sec"><h3>Workload readiness</h3><div class="body">${workloads(cl, run)}</div></div>`;
+        h += `</div>`;
+        $("#main").innerHTML = h;
+        const cf = $("#chkFilter");
+        if (cf)
+          cf.onchange = (e) => {
+            state.chkFilter = e.target.value;
+            renderCluster();
+          };
+        const cr = $("#cmpRuns");
+        if (cr)
+          cr.onchange = (e) => {
+            state.cmpRuns = e.target.checked;
+            if (state.cmpRuns) state.areaTab = "all";
+            renderCluster();
+          };
+      }
+      function checkRow(cl, run, c) {
+        const r = run.results[c.id];
+        const open = !!state.openChecks[c.id];
+        return `<div class="chrow ${open ? "open" : ""}" id="chk-${c.id}"><div class="sum" data-toggle="${c.id}"><span class="caret">▸</span><span class="mono small muted">${c.id}</span>
+    <span><b>${esc(c.row)}</b> <span class="grpl">${c.scope === "service" ? "per service" : ""}</span></span>
+    <span class="val">${["prob", "lim", "none"].includes(r.s) ? chip(r.s) : chip(r.s, "")}<span class="t" title="${esc(r.v)}">${esc(r.v)}</span></span></div>
+    ${open ? checkDetail(cl, run, c) : ""}</div>`;
+      }
+      // The check card over the schema 0.3.0 catalog fields. It shows each text field as plain text.
+      function checkDetail(cl, run, c) {
+        const r = run.results[c.id];
+        const svcFocus = r.svc
+          ? r.svc.find((x) => x.s === r.s) || r.svc[0]
+          : null;
+        const reason = r.reason || (svcFocus && svcFocus.reason);
+        const text = (blocks) =>
+          `<div class="small" style="white-space: pre-line">${esc(plainText(blocks))}</div>`;
+        const svcName = (x) => (x.svc ? x.ns + "/" + x.svc : "no Service");
+        let h = `<div class="detail">`;
+        const kept = run.keptObserved && ["MON", "INF"].includes(c.areaKey);
+        h += `<div class="resbox">
+    <div><div class="k">Observed</div><b class="${r.s === "prob" ? "act" : ""}">${esc(svcFocus ? svcFocus.v : r.v)}</b>${svcFocus ? `<div class="small muted">${esc(svcName(svcFocus))}</div>` : ""}</div>
+    ${kept ? `<div><div class="k">Observed at</div>${fmtTime(run.keptObserved)} (kept from the interrupted run)</div>` : ""}
+  </div>`;
+        if (c.draft)
+          h += `<div class="banner lim" style="margin:0"><b>Draft.</b> This check is not in the reviewed catalog ${esc(DOC.catalog.catalog.id)} ${esc(DOC.catalog.catalog.date)}.</div>`;
+        if (reason)
+          h += `<div class="banner ${r.s === "none" ? "none" : "lim"}" style="margin:0"><b>${r.s === "none" ? "Not evaluated." : "Limitation."}</b> ${esc(reason)}</div>`;
+        h += `<div><h4>What it checks</h4><div class="box">${text(c.summary)}</div></div>`;
+        h += `<div><h4>How to check it (read-only)</h4>${
+          c.steps
+            .map(
+              (s, i) =>
+                `<div class="small"><b>${i + 1}. ${esc(s.title)}</b></div><div class="cmd">${esc(s.command)}<button class="btn sm copy" data-copy="${esc(s.command)}">Copy</button></div><div class="muted" style="margin:-3px 0 8px">${text(s.shows)}</div>`,
+            )
+            .join("") ||
+          '<div class="muted small">No command in the catalog.</div>'
+        }</div>`;
+        h += `<div><h4>Result</h4><div class="box" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="padding-left:10px">Value</th><th>When</th><th>Meaning</th></tr></thead><tbody>${c.values
+          .map((v) => {
+            const cur = v.value === r.v;
+            const evidence =
+              cur && r.evidence.length
+                ? `<div class="small mono" style="margin-top:4px">${r.evidence.map((e) => `<div>${esc(evidenceText(e))}</div>`).join("")}</div>`
+                : "";
+            return `<tr class="${cur ? "cur" : ""}"><td style="padding-left:10px">${chip(STATUS_CODE[v.status], v.value)}${evidence}</td><td>${text(v.when)}</td><td>${text(v.meaning)}</td></tr>`;
+          })
+          .join("")}</tbody></table></div></div>`;
+        if (r.svc) {
+          h += `<div><h4>Services (${r.svc.length})</h4><div class="box" style="padding:0;max-height:300px;overflow:auto"><table class="t"><thead><tr><th style="padding-left:10px">Service</th><th>Monitor</th><th>Result</th><th>Value</th><th>Logs</th></tr></thead><tbody>${r.svc
+            .slice()
+            .sort((a, b) => STATUS[b.s].rank - STATUS[a.s].rank)
+            .map(
+              (x) =>
+                `<tr><td style="padding-left:10px" class="mono">${esc(svcName(x))}</td><td class="mono small">${esc(x.monitor)}</td><td>${chip(x.s)}</td><td class="small">${esc(x.v)}${x.reason ? `<div class="muted">${esc(x.reason)}</div>` : ""}</td><td class="small">${x.svc ? vlogsLink(cl, x) : ""}</td></tr>`,
+            )
+            .join("")}</tbody></table></div></div>`;
+        }
+        h += `<div class="twocol"><div><h4>Limits</h4><div class="box">${text(c.limits)}</div></div>
+    <div><h4>Automation</h4><details class="box small"><summary class="mono">${esc(c.rule.file)}</summary><pre style="overflow:auto;max-height:320px;margin:6px 0 0">${esc(c.rule.source)}</pre></details>
+    <h4 style="margin-top:10px">Sources</h4><div class="small">${
+      c.sources
+        .map(
+          (s) =>
+            `<div><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.text)}</a></div>`,
+        )
+        .join("") || '<div class="faint">No sources.</div>'
+    }</div></div></div>`;
+        return h + `</div>`;
+      }
+      function vlogsLink(cl, x) {
+        const t = cl.tools.find((t) => t.tool === "VictoriaLogs");
+        if (!t || !t.url)
+          return `<span class="muted" title="${esc(t ? t.limitation : "No VictoriaLogs endpoint")}">No link</span>`;
+        const q = encodeURIComponent(
+          `kubernetes.namespace_name:"${x.ns}" AND kubernetes.labels.app:"${x.svc}"`,
+        );
+        return `<a href="${esc(t.url)}#/?query=${q}" target="_blank" rel="noopener noreferrer" title="VictoriaLogs · logs · cluster ${esc(cl.name)}, namespace ${esc(x.ns)}, service ${esc(x.svc)}">VictoriaLogs ↗</a>`;
+      }
+      function toolLinks(cl) {
+        return cl.tools
+          .map((t) =>
+            t.url
+              ? `<a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.tool + " · " + t.signal)}">${esc(t.tool)} ↗</a>`
+              : `<span class="faint" title="${esc(t.limitation)}">${esc(t.tool)}: no link</span>`,
+          )
+          .join("");
+      }
+      function workloads(cl, run) {
+        if (!run.workloads.length)
+          return '<span class="muted">No workload conditions were collected.</span>';
+        return `<table class="t stack"><thead><tr><th>Namespace</th><th>Kind</th><th>Name</th><th>Ready</th><th>Condition</th></tr></thead><tbody>${run.workloads.map((w) => `<tr><td class="mono">${esc(w.namespace)}</td><td>${esc(w.kind)}</td><td class="mono">${esc(w.name)}</td><td>${w.ready}/${w.desired}</td><td>${w.ready === w.desired ? chip("ok", "Available") : chip("prob", "Not all replicas ready")}</td></tr>`).join("")}</tbody></table>`;
+      }
+      $("#main").addEventListener("click", (e) => {
+        if (state.view !== "cluster") return;
+        const t = e.target;
+        if (t.closest("[data-back]")) {
+          go({ view: "fleet", cluster: null, run: null });
+          window.scrollTo(0, 0);
+          return;
+        }
+        const cp = t.closest("[data-copy]");
+        if (cp) {
+          copyText(cp.dataset.copy);
+          return;
+        }
+        const rb = t.closest("button[data-run]");
+        if (rb) {
+          go({ run: rb.dataset.run }, false);
+          return;
+        }
+        const tb = t.closest("button[data-tab]");
+        if (tb) {
+          state.areaTab = tb.dataset.tab;
+          renderCluster();
+          return;
+        }
+        const tg = t.closest("[data-toggle]");
+        if (tg) {
+          const id = tg.dataset.toggle;
+          state.openChecks[id] = !state.openChecks[id];
+          renderCluster();
+          return;
+        }
+        const gt = t.closest("[data-goto]") || t.closest("[data-cmpopen]");
+        if (gt) {
+          const id = gt.dataset.goto || gt.dataset.cmpopen;
+          state.openChecks[id] = true;
+          state.areaTab = BY_ID[id].areaKey;
+          state.chkFilter = "all";
+          state.cmpRuns = false;
+          renderCluster();
+          jumpTo(id);
+        }
+      });
+
+      /* ---------- render ---------- */
+      function setHdr() {
+        if (innerWidth > 900)
+          document.documentElement.style.setProperty(
+            "--hdr",
+            document.querySelector("header.top").offsetHeight + "px",
+          );
+        else document.documentElement.style.removeProperty("--hdr");
+      }
+      window.addEventListener("resize", setHdr);
+      function render() {
+        renderMeta();
+        setHdr();
+        if (!DOC) {
+          // the template as committed: render has not filled the report-data block
+          $("#main").innerHTML =
+            `<div class="card"><div class="empty"><b>No report data.</b> This page is the report template; Fleet Manager fills it with a report.</div></div>`;
+          syncNav();
+          return;
+        }
+        if (state.view === "cluster") renderCluster();
+        else renderFleet();
+        renderNav();
+        syncNav();
+        document.title =
+          state.view === "cluster"
+            ? `${currentCluster().name} · Fleet Manager report`
+            : "Fleet Manager report";
+      }
+      readHash();
+      if (!location.hash) writeHash(false);
+      render();
+    </script>
+  </body>
+</html>

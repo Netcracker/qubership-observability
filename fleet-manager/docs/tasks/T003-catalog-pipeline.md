@@ -422,6 +422,28 @@ forbidden characters through, removing missing-check synthesis left `MON-020` ab
 the evidence integer `9007199254740993` to `9007199254740992`. First-input metadata selection failed
 `TestAssembleSelectsClusterMetadata`, and bypassing report validation failed `TestAssembleRejectsAnInvalidReport`.
 
+**6a.** The [report template](../../web/report.html) is the prototype without the synthetic data: the generated
+profiles and the inline catalog, the generator functions, the Demo badge and the dataset switch, and the fixed report
+times are gone, and the page reads one `report-data` block. Its script is a `report-model` block with no page code and
+a `report-view` block, and both use the schema `0.3.0` catalog fields. The check card shows the text trees as plain
+text until 6c. Run IDs in `data-run` attributes are escaped, and a document with no clusters shows "No results."
+[`render.FromDocument`](../../internal/render/document.go) validates a whole report document so that fixtures with
+their own catalog fill the template. The template tests run with Playwright 1.65.2
+([ADR-0008](../adr/0008-playwright-for-report-tests.md)): 14 model tests in Node, and browser tests that open four
+fixture reports offline and expand every check of every run. `single-cluster.json` is generated from the `vm-backend`
+expected results through the result builder and the renderer, and `fleet.json` and `components.json` are written by
+hand. `make web-test` took 6 s on the VM with the Playwright Chromium; CI uses the runner's Google Chrome. Deliberate
+regressions failed the tests: unescaped `data-run` attributes broke the fleet history and the markup test, a thrown
+error in the check card left open checks at 2 of 5 with the page errors listed, an injected image request failed the
+request check, and a second marker, an `@import`, and an external script each failed the Go template tests.
+The final review found six gaps, now closed. `JSON.parse` rounded the evidence integer `9007199254740993` to
+`9007199254740992` on display, and the new parse-to-display model test failed that way until the template kept the
+document's digits. The browser test now runs over every fixture it finds, `empty.json` included, checks that the card
+selected each run, and shows a markup run ID in the area, family, group, and check cells of an evaluated run. Removing
+`esc` from the family cell failed that test, showing only the counted run failed the run check for two fixtures, and
+removing either `try` around storage access failed the new denied-storage test. The draft summary no longer calls
+draft values synthetic. F17, F24, F25, F38, F40, and F41 stay in the model for 6c and 6d.
+
 ### Step 7
 
 **7a.** The [target resolver](../../internal/target) loads kubeconfigs and connection flags, returns a redacted cluster

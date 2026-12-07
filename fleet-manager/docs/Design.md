@@ -654,12 +654,22 @@ The renderer takes HTML template bytes with exactly one
 `<script id="report-data" type="application/json">null</script>` marker. It substitutes the report JSON produced by
 `json.Marshal` and rejects any literal `<`, `>`, `&`, U+2028, or U+2029 in that JSON before substitution. It writes the
 HTML to a temporary file in the destination directory and renames it over the destination. The rename is atomic on
-Unix only.
+Unix only. `FromDocument` takes a complete report document instead of results, such as a test fixture with its own
+catalog. It validates the document against the report schema and encodes it again, so the same escaping applies.
 
-The production template is to be embedded in the binary and open from disk without network access. The view reads the
-report from the JSON block and inserts collected strings, including run IDs, through `textContent`, `setAttribute`, or
-the template's escaping helper. The check card builds its text fields from their parsed trees
-([ADR-0007](adr/0007-own-markdown-subset-renderer.md)). One template serves both the single-cluster and fleet layouts.
+The production template is `web/report.html`, and package `web` embeds it in the binary. The report opens from disk
+without network access: the template loads no script, stylesheet, font, or image, and requests nothing. Its script
+has two blocks. `<script id="report-model">` holds the functions that compute from the report document, such as
+catalog indexing, run selection, and the fleet statistics, and uses no page API. `<script id="report-view">` reads the
+document from the JSON block, builds the page with the model's functions, and inserts collected strings, including run
+IDs, through `textContent`, `setAttribute`, or the template's escaping helper. An evidence number that a JavaScript
+number cannot hold, such as an integer above 2^53, is shown with the document's digits in a browser that has
+`JSON.rawJSON`, and rounded in one that does not. The check card builds its text fields from their parsed trees
+([ADR-0007](adr/0007-own-markdown-subset-renderer.md)).
+
+One template serves both layouts: a document with one cluster opens as that cluster's card, and a document with more
+opens as the fleet table. A document with no clusters shows "No results.", and the template itself, with `null` in the
+JSON block, shows "No report data."
 
 ## 7. First checks
 
@@ -699,13 +709,16 @@ internal/scenario/        capture reader, scenario recorder, and coverage checks
 internal/catalog/         builds and validates the catalog from the rule pack filesystem
 internal/evaluate/        compiles Rego from fs.FS, evaluates scoped snapshots, enforces catalog and read outcomes
 internal/result/          Go types for the schema, validation, atomic write
-internal/render/          report document assembly, HTML template
+internal/render/          report document assembly, filling the HTML template
 internal/fleet/           targets file, run directory, child processes (fleet step)
 rules/                    embedded rule pack filesystem: nodes.yaml, lib/*.rego, check descriptions and rules
                           source-only: *_test.rego and testdata/
 schema/                   embedded: fleet-report.schema.json
-web/                      embedded: report template from the prototype
+web/                      embedded: report.html, the report template
+web/test/                 source-only: Playwright tests of the template, with package.json and its lockfile in web/
+web/testdata/             source-only: report documents the template tests render
 tools/scenario/           command to regenerate scenarios from raw captures
+tools/report-fixture/     command to render report documents into HTML for the template tests
 testdata/scenarios/       recorded clusters for envtest: objects, versions, coverage, expected results
 testdata/scenarios/crds/  shared CRD sets for the recorded clusters
 docs/                     project documents: PRD, architecture, design, ADRs, tasks, meetings
@@ -715,8 +728,10 @@ prototype/                UI mockups of the report
 
 ## 9. Testing
 
-Fleet Manager has two kinds of tests and no others: unit tests, and scenario tests against envtest (ADR-0004).
-Neither needs a running cluster.
+Fleet Manager has two kinds of tests: unit tests, and scenario tests against envtest
+([ADR-0004](adr/0004-envtest-and-unit-tests.md)). The report template's JavaScript is tested with Playwright
+([ADR-0008](adr/0008-playwright-for-report-tests.md)), in Node for its model and in a browser for the page. None of
+them needs a running cluster.
 
 Run these targets from `fleet-manager/`. Make installs the test tools and Kubernetes binaries under `bin/`.
 
@@ -726,11 +741,14 @@ Run these targets from `fleet-manager/`. Make installs the test tools and Kubern
 | `make rego-test` | Installs OPA v1.23.0 and runs `opa test rules/`. |
 | `make setup-envtest` | Installs the pinned tool that downloads Kubernetes binaries for envtest. |
 | `make envtest` | Runs the scenario package with `KUBEBUILDER_ASSETS` set to the Kubernetes 1.35.0 binaries. |
+| `make web-test` | Installs the pinned Playwright with `npm ci` in `web/` and runs the report template tests. Needs Node 22 or newer. |
+| `make web-browser` | Downloads the Chromium build of the pinned Playwright, which a local `web-test` run uses. |
 
-The [Fleet Manager test workflow](../../.github/workflows/fleet-manager-tests.yaml) runs `unit-test`, `rego-test`, and
-`envtest` in separate jobs. It tests pull requests and pushes to `main` that change the module or the workflow file.
-It also tests every push to `feat/fleet-manager-**`, so stacked branches get checks before a pull request is opened.
-The Fleet Manager CI Gate reports the results and passes when a successful change check skips the test jobs.
+The [Fleet Manager test workflow](../../.github/workflows/fleet-manager-tests.yaml) runs `unit-test`, `rego-test`,
+`envtest`, and `web-test` in separate jobs. It tests pull requests and pushes to `main` that change the module or the
+workflow file. It also tests every push to `feat/fleet-manager-**`, so stacked branches get checks before a pull
+request is opened. The Fleet Manager CI Gate reports the results and passes when a successful change check skips the
+test jobs.
 
 ### Unit tests
 
@@ -744,10 +762,35 @@ The Fleet Manager CI Gate reports the results and passes when a successful chang
 | Collector failures | Go test with a substituted HTTP transport | A 5xx, a timeout, a dropped connection, and a list cut off in the middle of its pages become the right read outcomes, and the reads that succeeded are kept |
 | Empty lists | Go test with a substituted HTTP transport | A list with no items is written to the snapshot as `items: []`, not `null` or a missing field (section 3) |
 | Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text, in a run ID too; a result without some catalog checks renders them as `not_evaluated` |
+| Report template | Go test in `web/` | The template has exactly one `report-data` block and no reference to a remote script, stylesheet, or other resource; every report document in `web/testdata` validates and fills the template; `single-cluster.json` equals the report that the `vm-backend` scenario's expected results produce |
 | Credentials | Go test | A planted token, certificate, and `user:pass@` URL appear in no result, snapshot, HTML, or log |
 
 A failure envtest cannot produce (a 5xx, a timeout, a dropped connection, a list cut off before its last page) is tested
 here, by substituting the transport. A denied read is simpler to test in a scenario, against envtest's own RBAC.
+
+### Report template tests
+
+`make web-test` runs two kinds of Playwright test from `web/test/`. Before them, it renders every document in
+`web/testdata` with `go run ./tools/report-fixture` into `bin/web/reports/`.
+
+| What | Runs in | What it proves |
+| --- | --- | --- |
+| Model | Node, no browser | Functions of the `report-model` block, run from `web/report.html` in a `node:vm` context, give the expected values for catalog ordering, service entries, component presence, plain text of a tree, evidence text, ages, and escaping. An evidence integer above 2^53 keeps its digits from the parsed document to the displayed text. |
+| Reports | Chromium, from `file://`, network off | Every fixture report in `web/testdata` opens and logs no page or console error and requests nothing but its own file. The fleet table shows every node and check; the cluster card selects each run and opens every check of it, or shows why a run evaluated nothing. A run ID with markup stays the attribute value of every cell and button that carries it. A document with no clusters and the bare template show their empty states, and a report renders and switches its theme when storage access throws. |
+
+The fixtures are `single-cluster.json`, generated from the `vm-backend` scenario; `fleet.json`, four clusters whose
+runs are completed, partial, failed, interrupted, and not started, listed out of time order; `components.json`, a
+catalog with component nodes and presence checks; and `empty.json`, with no clusters. After a rule or scenario change,
+regenerate `single-cluster.json` and format it:
+
+```bash
+go test ./web -run TestSingleClusterFixtureMatchesTheVMBackendScenario -update
+npx --yes prettier@3.9.8 --write web/testdata/single-cluster.json
+```
+
+Local runs use the Chromium build of the pinned Playwright; run `make web-browser` once, and again after a Playwright
+update. With `CI` set, the tests use the Google Chrome that GitHub's Ubuntu runners have, so the CI job downloads no
+browser.
 
 ### Scenario tests on envtest
 

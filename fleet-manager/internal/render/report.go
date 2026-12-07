@@ -16,7 +16,7 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
 )
 
-// Report contains the validated report document returned by [Assemble].
+// Report contains the validated report document returned by [Assemble] or [FromDocument].
 type Report struct {
 	data []byte
 }

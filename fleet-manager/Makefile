@@ -7,7 +7,7 @@ SETUP_ENVTEST_VERSION := v0.25.3
 SETUP_ENVTEST := $(LOCALBIN)/setup-envtest-$(SETUP_ENVTEST_VERSION)
 ENVTEST_K8S_VERSION := 1.35.0
 
-.PHONY: unit-test rego-test setup-envtest envtest
+.PHONY: unit-test rego-test setup-envtest envtest web-test web-browser
 
 unit-test:
 	go test -short -race -count=1 ./...
@@ -25,6 +25,15 @@ envtest: setup-envtest
 			"$(ENVTEST_K8S_VERSION)" \
 	)"; \
 	KUBEBUILDER_ASSETS="$$kubebuilder_assets" go test -count=1 ./internal/scenario
+
+# Runs the report template's tests in web/: the model unit tests in Node and the browser tests against the fixtures.
+# Locally they use the Chromium build of the pinned Playwright; run web-browser once to download it. With CI set, they
+# use the Google Chrome installed on the runner (see web/playwright.config.mjs).
+web-test:
+	cd web && npm ci --no-audit --no-fund && npm test
+
+web-browser:
+	cd web && npm ci --no-audit --no-fund && npx playwright install chromium
 
 $(OPA):
 	@set -e; \
