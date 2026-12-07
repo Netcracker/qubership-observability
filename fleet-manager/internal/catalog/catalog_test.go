@@ -286,3 +286,33 @@ func rulePack(check, tree string) fstest.MapFS {
 		"checks/log_001/rule.rego": {Data: []byte("package checks.log_001\n")},
 	}
 }
+
+func TestBuildRejectsAFilledPlaceholderInsideQuotes(t *testing.T) {
+	const get = "  get loggingservices.logging.netcracker.com -A"
+	for _, test := range []struct {
+		name, command string
+		want          string // empty when Build must accept the command
+	}{
+		{"in single quotes", "  get loggingservices.logging.netcracker.com -o jsonpath='{.items[?(@.name==\"<name>\")]}'", "step 1 command has <name> inside quotes"},
+		{"in double quotes", `  get loggingservices.logging.netcracker.com -l "app=<name>"`, "step 1 command has <name> inside quotes"},
+		{"after a closed quote in the same word", `  get loggingservices.logging.netcracker.com -l 'app'=<namespace> -n "<context>"`, "step 1 command has <context> inside quotes"},
+		{"outside quotes", "  get loggingservices.logging.netcracker.com -n <namespace> <name> -o jsonpath='{.spec}'", ""},
+		{"after an escaped quote", `  get loggingservices.logging.netcracker.com -l app=\'<name>`, ""},
+		{"a placeholder the report does not fill", "  get loggingservices.logging.netcracker.com -o jsonpath='{.items[?(@.name==\"<pod>\")]}'", ""},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			check := strings.Replace(description, get, test.command, 1)
+			_, err := catalog.Build(rulePack(check, nodes), identity)
+			if test.want == "" {
+				if check == description || err != nil {
+					t.Errorf("Build with command %q = %v, want no error", test.command, err)
+				}
+				return
+			}
+			want := descriptionPath + ":28: " + test.want
+			if check == description || err == nil || !strings.Contains(err.Error(), want) {
+				t.Errorf("Build with command %q = %v, want an error containing %q", test.command, err, want)
+			}
+		})
+	}
+}

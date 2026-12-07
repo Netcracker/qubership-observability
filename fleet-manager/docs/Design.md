@@ -546,7 +546,9 @@ Rules for the text:
   be absent. The report fills `<context>`, `<namespace>`, and
   `<name>` from the cluster and the result's evidence; other placeholders stay for the reader. Each filled value is
   quoted as one POSIX shell word, in single quotes with a single quote inside written as `'\''`, so a value with
-  spaces or shell characters is pasted as one literal argument.
+  spaces or shell characters is pasted as one literal argument. These three placeholders therefore stand outside
+  single and double quotes; the catalog builder rejects one inside quotes and names the description, the line, and
+  the step.
 - **Text fields are Markdown**: paragraphs, lists, inline code, bold, and links to `http` or `https` URLs. No raw
   HTML, images, or tables. The text fields are `summary`, `steps[].shows`, `limits`, `values[].when`, and
   `values[].meaning`. A soft line break becomes a space. Links use inline Markdown without titles or an
@@ -683,8 +685,25 @@ catalog indexing, run selection, and the fleet statistics, and uses no page API.
 document from the JSON block, builds the page with the model's functions, and inserts collected strings, including run
 IDs, through `textContent`, `setAttribute`, or the template's escaping helper. An evidence number that a JavaScript
 number cannot hold, such as an integer above 2^53, is shown with the document's digits in a browser that has
-`JSON.rawJSON`, and rounded in one that does not. The check card builds its text fields from their parsed trees
-([ADR-0007](adr/0007-own-markdown-subset-renderer.md)).
+`JSON.rawJSON`, and rounded in one that does not.
+
+The check card shows the parts of section 4 in its order, after what the cluster got. It builds the text fields from
+their parsed trees with `createElement` and text nodes ([ADR-0007](adr/0007-own-markdown-subset-renderer.md)), and
+makes a link only for an `http` or `https` URL, opened with `rel="noopener noreferrer"`. A service-scoped check always
+has its Services section; a result with no Service entries, whose `services` field is then absent, says so there.
+
+The card shows a service-scoped result by its focused service entry, the first entry with the result's status, and by
+no entry when none has that status. The banner carries the reason of the result, or else of the focused entry, and is
+labelled by the status of the result, which the focused entry shares, such as "Problem." or "Limitation.".
+
+In a step's command, `<context>` is the cluster's context. Where `<name>` names the object the command reads
+(`get <resource> <name>`), or does not occur, `<namespace>` and `<name>` come from the evidence entries with a name
+whose resource the command reads, the resources being the first argument after `get`: the focused entry's evidence
+if it has such entries, else the result's. A placeholder is filled only when all those entries agree on its value, so
+a step that reads several objects keeps it for the reader. Where `<name>` stands elsewhere, as in the label selector
+`kubernetes.io/service-name=<name>`, the command reads the objects of a Service, and both placeholders take the
+namespace and name of the focused entry's Service; without a focused entry that names a Service they stay. The Copy
+button copies the filled command and says when the browser copied nothing.
 
 One template serves both layouts: a document with one cluster opens as that cluster's card, and a document with more
 opens as the fleet table. A document with no clusters shows "No results.", and the template itself, with `null` in the
@@ -794,8 +813,8 @@ here, by substituting the transport. A denied read is simpler to test in a scena
 
 | What | Runs in | What it proves |
 | --- | --- | --- |
-| Model | Node, no browser | Functions of the `report-model` block, run from `web/report.html` in a `node:vm` context, give the expected values for catalog ordering, service entries, component presence, plain text of a tree, evidence text, ages, and escaping. An evidence integer above 2^53 keeps its digits from the parsed document to the displayed text. |
-| Reports | Chromium, from `file://`, network off | Every fixture report in `web/testdata` opens and logs no page or console error and requests nothing but its own file. The fleet table shows every node and check; the cluster card selects each run and opens every check of it, or shows why a run evaluated nothing. A run ID with markup stays the attribute value of every cell and button that carries it. A document with no clusters and the bare template show their empty states, and a report renders and switches its theme when storage access throws. |
+| Model | Node, no browser | Functions of the `report-model` block, run from `web/report.html` in a `node:vm` context, give the expected values for catalog ordering, service entries, component presence, the elements built from each kind of text node with a fake document, placeholder filling and shell quoting, the focused service entry, the banner label, evidence text, ages, and escaping. An evidence integer above 2^53 keeps its digits from the parsed document to the displayed text. |
+| Reports | Chromium, from `file://`, network off | Every fixture report in `web/testdata` opens and logs no page or console error and requests nothing but its own file. The fleet table shows every node and check; the cluster card selects each run and opens every check of it, or shows why a run evaluated nothing. In `single-cluster.json`, the card of each check shows its sections in order, and its summary, step titles and output, values, limits, rule source, and source links as the catalog writes them, with the cluster's value marked and its evidence listed; LOG-001's evidence lines and a MON-050 service row read as expected, MON-020's commands name namespace `'monitoring'`, and MON-050's banner reads "Problem.". A service-scoped card with no Service entries says so. The Copy button writes the displayed command, on all its lines, and reports a copy the browser refused. A run ID with markup stays the attribute value of every cell and button that carries it. A document with no clusters and the bare template show their empty states, and a report renders and switches its theme when storage access throws. |
 
 The fixtures are `single-cluster.json`, generated from the `vm-backend` scenario; `fleet.json`, four clusters whose
 runs are completed, partial, failed, interrupted, and not started, listed out of time order; `components.json`, a

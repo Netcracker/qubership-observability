@@ -131,6 +131,231 @@ for (const fixture of fixtures) {
   });
 }
 
+/** Returns the text of a catalog text field as the page's `textContent` holds it. */
+function treeText(blocks) {
+  const inline = (items) =>
+    items.map((x) => (x.content ? inline(x.content) : x.text)).join("");
+  return blocks
+    .map((b) =>
+      b.type === "list" ? b.items.map(treeText).join("") : inline(b.content),
+    )
+    .join("");
+}
+
+/** Returns the `textContent` of every element `locator` matches. */
+const textsOf = (locator) =>
+  locator.evaluateAll((elements) => elements.map((e) => e.textContent));
+
+test("the vm-backend card of each check shows the catalog's text, the cluster's value, and its evidence", async ({
+  page,
+}) => {
+  const doc = readFixture("single-cluster.json");
+  const results = doc.clusters[0].runs[0].results;
+  const { problems } = await open(page, reportFile("single-cluster.json"));
+  expect(await expandEveryCheck(page)).toBe(doc.catalog.checks.length);
+  const part = (card, title) =>
+    card.locator(`div:has(> h4:text-is("${title}"))`);
+
+  for (const check of doc.catalog.checks) {
+    const card = page.locator(`#chk-${check.id} .detail`);
+    const result = results[check.id];
+    expect
+      .soft(await textsOf(card.locator("h4")), `${check.id} section order`)
+      .toEqual([
+        "What it checks",
+        "How to check it (read-only)",
+        "Result",
+        ...(check.scope === "service"
+          ? [`Services (${result.services.length})`]
+          : []),
+        "Limits",
+        "Automation",
+        "Sources",
+      ]);
+    expect
+      .soft(
+        await textsOf(part(card, "What it checks").locator(".md")),
+        `${check.id} summary`,
+      )
+      .toEqual([treeText(check.summary)]);
+    expect
+      .soft(
+        await textsOf(card.locator(".step > .small")),
+        `${check.id} step titles`,
+      )
+      .toEqual(check.steps.map((s, i) => `${i + 1}. ${s.title}`));
+    expect
+      .soft(
+        await textsOf(card.locator(".step .shows")),
+        `${check.id} step output`,
+      )
+      .toEqual(check.steps.map((s) => treeText(s.shows)));
+    expect
+      .soft(
+        await card
+          .locator("table.values tbody tr")
+          .evaluateAll((rows) =>
+            rows.map((row) =>
+              [...row.cells].slice(1).map((c) => c.textContent),
+            ),
+          ),
+        `${check.id} values`,
+      )
+      .toEqual(
+        check.values.map((v) => [treeText(v.when), treeText(v.meaning)]),
+      );
+    const current = card.locator("table.values tr.cur");
+    await expect
+      .soft(current.locator(".st"), `${check.id} marked value`)
+      .toHaveText(
+        new RegExp(`^.${result.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`),
+      );
+    await expect
+      .soft(current.locator(".evidence > div"), `${check.id} evidence`)
+      .toHaveCount((result.evidence || []).length);
+    expect
+      .soft(
+        await textsOf(part(card, "Limits").locator(".md")),
+        `${check.id} limits`,
+      )
+      .toEqual([treeText(check.limits)]);
+    await card.locator("details summary").click();
+    expect
+      .soft(
+        await textsOf(card.locator("details summary")),
+        `${check.id} rule file`,
+      )
+      .toEqual([check.rule.file]);
+    await expect
+      .soft(card.locator("details pre"), `${check.id} rule source`)
+      .toBeVisible();
+    expect
+      .soft(
+        await textsOf(card.locator("details pre")),
+        `${check.id} rule source`,
+      )
+      .toEqual([check.rule.source]);
+    expect
+      .soft(
+        await card
+          .locator(".sources a")
+          .evaluateAll((links) =>
+            links.map((a) => [a.getAttribute("href"), a.textContent, a.rel]),
+          ),
+        `${check.id} sources`,
+      )
+      .toEqual(
+        check.sources.map((s) => [s.url, s.text, "noopener noreferrer"]),
+      );
+  }
+
+  expect(
+    await textsOf(page.locator("#chk-LOG-001 tr.cur .evidence > div")),
+  ).toEqual([
+    "logging.netcracker.com/v1/loggingservices logging/logging: spec.fluentd = present",
+    "logging.netcracker.com/v1/loggingservices logging/logging: spec.fluentbit = present",
+  ]);
+  expect(
+    await page
+      .locator("#chk-MON-050 table.services tr", {
+        hasText: "demo-app/demo-missing-port",
+      })
+      .evaluateAll((rows) =>
+        rows.map((row) => [...row.cells].map((c) => c.textContent)),
+      ),
+  ).toEqual([
+    [
+      "demo-app/demo",
+      "demo-app/demo-missing-port",
+      "✕Problem",
+      'named port missingports {"does-not-exist"} are not named ports of the Service',
+      "",
+      "No link",
+    ],
+  ]);
+
+  const commands = await textsOf(page.locator("#chk-MON-020 .step .cmd code"));
+  for (const command of commands)
+    expect.soft(command).toContain("--context 'kind-fleet-manager'");
+  expect(commands[1]).toContain(
+    "-n 'monitoring' get platformmonitorings.monitoring.netcracker.com 'platformmonitoring'",
+  );
+  expect(commands[2]).toContain("-n 'monitoring' get vmagents");
+  expect(
+    await page
+      .locator("#chk-MON-020 .step .cmd [data-copy]")
+      .evaluateAll((buttons) => buttons.map((b) => b.dataset.copy)),
+  ).toEqual(commands);
+
+  const banner = page.locator("#chk-MON-050 .banner[data-banner]");
+  await expect(banner).toHaveClass(/\bprob\b/);
+  await expect(banner).toHaveText(
+    'Problem. ports {"does-not-exist"} are not named ports of the Service',
+  );
+  expect(problems).toEqual([]);
+});
+
+test("the card of a service-scoped check with no Service entries says so", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("fleet.json"));
+  await showState(page, { c: "stage-01", run: "stage-01-a" });
+  await page.locator('[data-toggle="MON-050"]').click();
+  const card = page.locator("#chk-MON-050 .detail");
+  await expect(card.locator('h4:text-is("Services (0)")')).toBeVisible();
+  await expect(
+    card.locator('div:has(> h4:text-is("Services (0)")) .box'),
+  ).toHaveText("No Service entries.");
+  expect(problems).toEqual([]);
+});
+
+test.describe("the Copy button of a step", () => {
+  const step = "#chk-LOG-001 .step:nth-child(3) .cmd";
+
+  test("writes the command as shown, on all its lines, to the clipboard", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(globalThis.navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: (text) => {
+            globalThis.__copied = text;
+            return Promise.resolve();
+          },
+        },
+      });
+    });
+    const { problems } = await open(page, reportFile("single-cluster.json"));
+    await page.locator('[data-toggle="LOG-001"]').click();
+    const shown = await page.locator(`${step} code`).textContent();
+    expect(shown).toContain("\\\n  -o jsonpath=");
+    await page.locator(`${step} .copy`).click();
+    await expect(page.locator("#toast")).toHaveText("Command copied");
+    expect(await page.evaluate(() => globalThis.__copied)).toBe(shown);
+    expect(problems).toEqual([]);
+  });
+
+  test("says the copy failed when the browser copies nothing", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(globalThis.navigator, "clipboard", {
+        configurable: true,
+        value: undefined,
+      });
+      globalThis.document.execCommand = () => false;
+    });
+    const { problems } = await open(page, reportFile("single-cluster.json"));
+    await page.locator('[data-toggle="LOG-001"]').click();
+    await page.locator(`${step} .copy`).click();
+    await expect(page.locator("#toast")).toHaveText(
+      "Could not copy; select the command and copy it manually",
+    );
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe("a run ID with markup in it stays the attribute value", () => {
   test("of the row of a run that evaluated nothing and of the run button", async ({
     page,

@@ -87,54 +87,254 @@ test("groupState gives a component node the bucket its presence check decides", 
   }).toEqual({ installed: "ok", unknown: "lim", "not installed": "absent" });
 });
 
-test("plainText puts paragraphs and list items on lines of their own", () => {
-  const { plainText } = loadModel("plainText");
+/**
+ * Returns a document with the calls renderText makes, whose elements record their tag,
+ * attributes, and children, and whose text nodes are `{ text }`.
+ */
+function fakeDocument() {
+  const element = (tag) => ({
+    tag,
+    attributes: {},
+    children: [],
+    appendChild(child) {
+      this.children.push(child);
+      return child;
+    },
+    setAttribute(name, value) {
+      this.attributes[name] = value;
+    },
+  });
+  return {
+    createElement: element,
+    createDocumentFragment: () => element(null),
+    createTextNode: (text) => ({ text }),
+  };
+}
+
+/** Writes a node of fakeDocument as HTML-like text, with text nodes and textContent unescaped. */
+function markup(node) {
+  if (node.text !== undefined) return node.text;
+  const inner = node.textContent ?? node.children.map(markup).join("");
+  if (node.tag === null) return inner;
+  const attributes = Object.entries(node.attributes)
+    .map(([name, value]) => ` ${name}="${value}"`)
+    .join("");
+  return `<${node.tag}${attributes}>${inner}</${node.tag}>`;
+}
+
+test.describe("renderText", () => {
   const text = (t) => ({ type: "text", text: t });
-  const blocks = [
-    {
-      type: "paragraph",
-      content: [
+  const paragraph = (...content) => ({ type: "paragraph", content });
+
+  test("builds each kind of block and inline, and lists nested in list items", () => {
+    const { renderText } = loadModel("renderText");
+    const blocks = [
+      paragraph(
         text("Reads "),
         { type: "code", text: "LoggingService" },
         text("."),
-      ],
-    },
-    {
-      type: "list",
-      ordered: false,
-      items: [
-        [
-          {
-            type: "paragraph",
-            content: [
+      ),
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          [
+            paragraph(
               { type: "bold", content: [text("FluentD")] },
               text(" installs"),
-            ],
-          },
+            ),
+          ],
+          [
+            paragraph({
+              type: "link",
+              href: "https://example.com/fluent-bit",
+              content: [text("FluentBit")],
+            }),
+            { type: "list", ordered: true, items: [[paragraph(text("HA"))]] },
+          ],
         ],
+      },
+    ];
+    expect(markup(renderText(blocks, fakeDocument()))).toBe(
+      "<p>Reads <code>LoggingService</code>.</p>" +
+        "<ul><li><p><strong>FluentD</strong> installs</p></li>" +
+        '<li><p><a href="https://example.com/fluent-bit" target="_blank" rel="noopener noreferrer">FluentBit</a></p>' +
+        "<ol><li><p>HA</p></li></ol></li></ul>",
+    );
+  });
+
+  test("keeps the text of a link whose href is not http or https, and makes no link", () => {
+    const { renderText } = loadModel("renderText");
+    const blocks = [
+      paragraph({
+        type: "link",
+        href: "javascript:alert(1)",
+        content: [text("run it")],
+      }),
+    ];
+    expect(markup(renderText(blocks, fakeDocument()))).toBe("<p>run it</p>");
+  });
+
+  test("puts markup in a text field into a text node", () => {
+    const { renderText } = loadModel("renderText");
+    const fragment = renderText(
+      [paragraph(text("<img src=x onerror=alert(1)>"))],
+      fakeDocument(),
+    );
+    expect(fragment.children[0].children).toEqual([
+      { text: "<img src=x onerror=alert(1)>" },
+    ]);
+  });
+});
+
+test.describe("fillCommand", () => {
+  const command =
+    "kubectl --context <context> -n <namespace> get loggingservices.logging.netcracker.com <name> -o yaml";
+  const entry = (resource, namespace, name) => ({
+    resource,
+    namespace,
+    name,
+    field: "spec",
+    value: "x",
+  });
+  const logging = (namespace, name) =>
+    entry("logging.netcracker.com/v1/loggingservices", namespace, name);
+  const slice = (namespace, name) =>
+    entry("discovery.k8s.io/v1/endpointslices", namespace, name);
+  const service = (ns, svc, evidence = []) => ({
+    svc,
+    ns,
+    monitor: `${ns}/monitor`,
+    s: "prob",
+    v: "named port missing",
+    evidence,
+  });
+  const slicesOfService =
+    "kubectl -n <namespace> get endpointslices.discovery.k8s.io -l kubernetes.io/service-name=<name>";
+
+  for (const [name, args, want] of [
+    [
+      "fills every placeholder that the entries of the object the command reads agree on",
+      [
+        command,
+        "kind-a",
+        null,
+        [logging("logging", "main"), logging("logging", "main")],
+      ],
+      "kubectl --context 'kind-a' -n 'logging' get loggingservices.logging.netcracker.com 'main' -o yaml",
+    ],
+    [
+      "leaves a placeholder that the entries disagree on",
+      [
+        command,
+        "kind-a",
+        null,
+        [logging("logging", "main"), logging("logging", "spare")],
+      ],
+      "kubectl --context 'kind-a' -n 'logging' get loggingservices.logging.netcracker.com <name> -o yaml",
+    ],
+    [
+      "writes a single quote in a value as '\\''",
+      [command, "it's", null, [logging("o'neil", "main")]],
+      "kubectl --context 'it'\\''s' -n 'o'\\''neil' get loggingservices.logging.netcracker.com 'main' -o yaml",
+    ],
+    [
+      "leaves the placeholders that no evidence entry settles, and an empty context",
+      [command, "", null, []],
+      command,
+    ],
+    [
+      "ignores entries of another resource and entries with no name",
+      [
+        command,
+        "kind-a",
+        null,
         [
-          {
-            type: "paragraph",
-            content: [
-              {
-                type: "link",
-                href: "https://example.invalid",
-                content: [text("FluentBit")],
-              },
-            ],
-          },
-          {
-            type: "list",
-            ordered: true,
-            items: [[{ type: "paragraph", content: [text("HA")] }]],
-          },
+          entry(
+            "monitoring.coreos.com/v1/servicemonitors",
+            "monitoring",
+            "main",
+          ),
+          logging("logging", ""),
         ],
       ],
-    },
-  ];
-  expect(plainText(blocks)).toBe(
-    "Reads LoggingService.\n• FluentD installs\n• FluentBit\n  1. HA",
-  );
+      "kubectl --context 'kind-a' -n <namespace> get loggingservices.logging.netcracker.com <name> -o yaml",
+    ],
+    [
+      "takes the focused service entry's evidence before the result's",
+      [
+        "kubectl -n <namespace> get endpointslices.discovery.k8s.io <name>",
+        "kind-a",
+        service("apps", "demo", [slice("apps", "demo-abc")]),
+        [slice("other", "other-xyz")],
+      ],
+      "kubectl -n 'apps' get endpointslices.discovery.k8s.io 'demo-abc'",
+    ],
+    [
+      "fills a label selector's name with the focused entry's Service, not with the objects the command lists",
+      [
+        slicesOfService,
+        "kind-a",
+        service("apps", "demo", [slice("apps", "demo-abc")]),
+        [slice("apps", "demo-xyz")],
+      ],
+      "kubectl -n 'apps' get endpointslices.discovery.k8s.io -l kubernetes.io/service-name='demo'",
+    ],
+    [
+      "leaves a label selector's placeholders when no focused entry names a Service",
+      [
+        slicesOfService,
+        "kind-a",
+        service("apps", ""),
+        [slice("apps", "demo-abc")],
+      ],
+      slicesOfService,
+    ],
+    [
+      "leaves a label selector's placeholders for a result with no focused entry",
+      [slicesOfService, "kind-a", null, [slice("apps", "demo-abc")]],
+      slicesOfService,
+    ],
+    [
+      "fills from every resource of a comma-separated list, and a core resource by its plural alone",
+      [
+        "kubectl -n <namespace> get vmagents.operator.victoriametrics.com,services",
+        "kind-a",
+        null,
+        [
+          entry(
+            "operator.victoriametrics.com/v1beta1/vmagents",
+            "monitoring",
+            "k8s",
+          ),
+          entry("v1/services", "monitoring", "vmagent-k8s"),
+        ],
+      ],
+      "kubectl -n 'monitoring' get vmagents.operator.victoriametrics.com,services",
+    ],
+    [
+      "leaves a placeholder that the resources of a comma-separated list disagree on",
+      [
+        "kubectl -n <namespace> get vmagents.operator.victoriametrics.com,services",
+        "kind-a",
+        null,
+        [
+          entry(
+            "operator.victoriametrics.com/v1beta1/vmagents",
+            "monitoring",
+            "k8s",
+          ),
+          entry("v1/services", "apps", "vmagent-k8s"),
+        ],
+      ],
+      "kubectl -n <namespace> get vmagents.operator.victoriametrics.com,services",
+    ],
+  ]) {
+    test(name, () => {
+      const { fillCommand } = loadModel("fillCommand");
+      expect(fillCommand(...args)).toBe(want);
+    });
+  }
 });
 
 test.describe("evidenceText", () => {
@@ -217,4 +417,94 @@ test("an evidence number above 2^53 is shown with the digits the report document
     "apps/v1/deployments monitoring/operator: metadata.generation = 9007199254740993",
     'apps/v1/deployments monitoring/operator: metadata.generation = {"observed":9007199254740993}',
   ]);
+});
+
+test.describe("reasonBanner labels the reason by the status of the result that gave it", () => {
+  const entry = (s, reason) => ({
+    svc: "demo",
+    ns: "apps",
+    monitor: "apps/demo",
+    s,
+    v: "x",
+    reason,
+    evidence: [],
+  });
+  for (const [name, result, want] of [
+    [
+      "a problem service entry's reason is a problem",
+      {
+        s: "prob",
+        v: "named port missing",
+        svc: [entry("ok"), entry("prob", "port http is not named")],
+      },
+      { label: "Problem.", status: "prob", reason: "port http is not named" },
+    ],
+    [
+      "a cluster limitation is a limitation",
+      { s: "lim", v: "unknown", reason: "list denied" },
+      { label: "Limitation.", status: "lim", reason: "list denied" },
+    ],
+    [
+      "a check that was not evaluated says so",
+      { s: "none", v: "not evaluated", reason: "the run stopped" },
+      { label: "Not evaluated.", status: "none", reason: "the run stopped" },
+    ],
+    [
+      "a disabled result's reason is labelled disabled",
+      { s: "off", v: "Not configured", reason: "containerLogging is false" },
+      {
+        label: "Disabled.",
+        status: "off",
+        reason: "containerLogging is false",
+      },
+    ],
+    [
+      "the cluster reason wins over a service entry's reason",
+      {
+        s: "lim",
+        v: "unknown",
+        reason: "list denied",
+        svc: [entry("prob", "port http is not named")],
+      },
+      { label: "Limitation.", status: "lim", reason: "list denied" },
+    ],
+  ]) {
+    test(name, () => {
+      const { reasonBanner } = loadModel("reasonBanner");
+      expect(reasonBanner(result)).toEqual(want);
+    });
+  }
+
+  test("a service entry whose status differs from the result's gives no reason", () => {
+    const { reasonBanner } = loadModel("reasonBanner");
+    const result = {
+      s: "lim",
+      v: "unknown",
+      svc: [entry("ok"), entry("prob", "port http is not named")],
+    };
+    expect(reasonBanner(result)).toBeNull();
+  });
+
+  test("a result with no reason has no banner", () => {
+    const { reasonBanner } = loadModel("reasonBanner");
+    expect(reasonBanner({ s: "ok", v: "present" })).toBeNull();
+  });
+});
+
+test("focusEntry takes the first service entry with the result's status, and no other", () => {
+  const { focusEntry } = loadModel("focusEntry");
+  const entries = [
+    { svc: "a", s: "ok" },
+    { svc: "b", s: "prob" },
+    { svc: "c", s: "prob" },
+  ];
+  expect({
+    problem: focusEntry({ s: "prob", svc: entries }),
+    limitation: focusEntry({ s: "lim", svc: entries }),
+    "no entries": focusEntry({ s: "na" }),
+  }).toEqual({
+    problem: { svc: "b", s: "prob" },
+    limitation: null,
+    "no entries": null,
+  });
 });

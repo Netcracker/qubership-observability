@@ -112,7 +112,7 @@ prototype into the report template.
 | F24 | 6 | Fleet finding rows count monitor results as services | Distinct cluster, namespace, and Service identities are counted; monitor-only entries are not services |
 | F25 | 6 | An unknown exporter presence counts as installed | Unknown presence is shown apart, and only confirmed installations count |
 | F38 | 6 | Normalizing a namespace prefix inside a service name splits one finding across fleet rows | Rows group by catalog value, or whole fields are normalized |
-| F40 | 6 | A confirmed problem with a reason gets a Limitation banner | The banner label comes from the status of the result that gave the reason |
+| F40 | 6 | A confirmed problem with a reason gets a Limitation banner | The banner label comes from the status of the result that gave the reason. Settled in [part 6c](#step-6). |
 | F41 | 6 | The worst-status sort recomputes check totals on every comparison | The sort key is computed once per cluster, with the same tie-break |
 
 ### Done when
@@ -443,6 +443,31 @@ selected each run, and shows a markup run ID in the area, family, group, and che
 `esc` from the family cell failed that test, showing only the counted run failed the run check for two fixtures, and
 removing either `try` around storage access failed the new denied-storage test. The draft summary no longer calls
 draft values synthetic. F17, F24, F25, F38, F40, and F41 stay in the model for 6c and 6d.
+
+**6c.** The check card is built from elements, in the order of the design's check descriptions: the reason banner,
+what it checks, the numbered steps with each command in a code block and a Copy button, the Result table, the
+Services table of a service-scoped check, limits, the rule file and source, and the sources. `renderText` in the
+template's model turns the ADR-0007 trees into elements of the document it is given, so its tests pass a fake
+document, and it makes links only for `http` and `https` URLs. `fillCommand` fills `<context>`, and `<namespace>` and
+`<name>` when the evidence of the object the command reads agrees on them, as single-quoted shell words; a `<name>` in
+a label selector takes the focused entry's Service instead, and the catalog build rejects a filled placeholder inside
+quotes. On `vm-backend` it fills every placeholder but two: MON-010 step 1 and MON-020 step 4 keep `<namespace>`,
+since no evidence names a Deployment or a Prometheus. F40 is settled: the banner takes its label and colour from the
+result or service entry that gave the reason, and MON-050's banner reads "Problem.". A service entry is focused only
+when it has the result's status, so an entry's reason always carries the result's status. Moved unchanged into the
+model, the old banner code failed the new tests for a problem entry and for a disabled result, labelling both
+"Limitation."; with that code back, the browser test of the MON-050 card failed too. Links for any URL failed the
+`javascript:` test, and taking the first evidence value instead of an agreed one failed the disagreement test.
+
+The final review of 6c found eight gaps, now closed. The fill took the selector's `<name>` in MON-050 step 7 from an
+EndpointSlice: given EndpointSlice `demo-abc` of Service `demo`, the old code wrote `service-name='demo-abc'`, and the
+new tests require `'demo'`. Reading only the first, or only the last, resource of a comma list failed the new
+disagreement test; falling back to the first service entry failed the focus test; showing Services only when the
+field exists failed the test of a service-scoped card with no entries; a fallback copy that reports success whatever
+the browser did failed the copy test, and copying the unfilled command failed the clipboard test. The card test now
+compares the text of each section with the catalog: empty code text and a section out of order each failed it. In
+the catalog build, removing the quote check failed three cases of the new test, and ignoring backslash escapes
+failed the escaped-quote case. The current descriptions build unchanged.
 
 ### Step 7
 

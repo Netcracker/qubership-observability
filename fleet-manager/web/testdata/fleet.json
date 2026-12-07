@@ -1746,7 +1746,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 1 or 6 is unavailable, or the active backend, conversion, or monitor selection in steps 2\u20135 cannot be established. If the backend selects the monitor, an invalid Service selector also gives this value. If there is a selected Service, this value applies when an endpoint in step 1 has no named "
+                    "text": "Step 1 or 6 is unavailable, or the active backend, conversion, or monitor selection in steps 2–5 cannot be established. If the backend selects the monitor, an invalid Service selector also gives this value. If there is a selected Service, this value applies when an endpoint in step 1 has no named "
                   },
                   {
                     "type": "code",
@@ -2659,108 +2659,8 @@
               "value": "VictoriaMetrics"
             },
             "MON-050": {
-              "services": [
-                {
-                  "monitor": "demo-app-other/demo-by-expression",
-                  "name": "demo",
-                  "namespace": "demo-app",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "demo-app/demo",
-                  "name": "demo",
-                  "namespace": "demo-app",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "kafka/kafka-service-monitor",
-                  "name": "kafka-monitoring",
-                  "namespace": "kafka",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "kafka/kafka-service-monitor-jmx-exporter",
-                  "name": "kafka-1",
-                  "namespace": "kafka",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "logging/victorialogs",
-                  "name": "victorialogs",
-                  "namespace": "logging",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "monitoring/cert-exporter",
-                  "name": "cert-exporter",
-                  "namespace": "monitoring",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "monitoring/monitoring-core-dns-service-monitor",
-                  "name": "kube-dns",
-                  "namespace": "kube-system",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "monitoring/monitoring-etcd-service-monitor",
-                  "name": "etcd",
-                  "namespace": "kube-system",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "monitoring/monitoring-kube-apiserver-service-monitor",
-                  "name": "kubernetes",
-                  "namespace": "default",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "monitoring/monitoring-kube-state-metrics",
-                  "name": "kube-state-metrics",
-                  "namespace": "monitoring",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "monitoring/monitoring-kubelet-service-monitor",
-                  "name": "kubelet",
-                  "namespace": "monitoring",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "monitoring/monitoring-node-exporter",
-                  "name": "node-exporter",
-                  "namespace": "monitoring",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "monitoring/monitoring-victoriametrics-operator",
-                  "name": "victoriametrics-operator",
-                  "namespace": "monitoring",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                },
-                {
-                  "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
-                  "name": "qubership-open-telemetry-collector",
-                  "namespace": "otel",
-                  "status": "ok",
-                  "value": "selected and structurally wired"
-                }
-              ],
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "not_applicable",
+              "value": "not applicable"
             }
           }
         },

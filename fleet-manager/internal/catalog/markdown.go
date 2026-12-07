@@ -73,6 +73,12 @@ func readBody(check *Check, loc location, source []byte) error {
 		if err != nil {
 			return err
 		}
+		if placeholder, offset := quotedPlaceholder(command); offset >= 0 {
+			// The command starts on the line after the opening fence.
+			loc := md.at(commandNode)
+			loc.line += 1 + strings.Count(command[:offset], "\n")
+			return loc.errorf("step %d command has %s inside quotes; the report fills it with a single-quoted shell word, so put it outside the quotes", index, placeholder)
+		}
 		next = nextHeading(next)
 		shows, err := md.blocks(commandNode.NextSibling(), next, md.at(commandNode))
 		if err != nil {
@@ -98,6 +104,44 @@ func nextHeading(node ast.Node) ast.Node {
 
 func (md markdown) isHeading(node ast.Node, expected string) bool {
 	return node != nil && node.Kind() == ast.KindHeading && md.line(node) == expected
+}
+
+// filledPlaceholder matches the placeholders that the report fills in a step's command.
+var filledPlaceholder = regexp.MustCompile(`<(?:context|namespace|name)>`)
+
+// quotedPlaceholder returns the first placeholder of command that the report fills and
+// that stands inside single or double quotes, and its byte offset. The offset is -1 when
+// there is none. Quoting follows the POSIX shell: a backslash outside single quotes
+// escapes the next character, and nothing inside single quotes is special.
+//
+// The report fills such a placeholder with one single-quoted shell word, which inside
+// quotes would end the quoted string or put literal quotes into it.
+func quotedPlaceholder(command string) (string, int) {
+	quoted := make([]bool, len(command))
+	var quote byte
+	for i := 0; i < len(command); i++ {
+		c := command[i]
+		switch {
+		case quote != '\'' && c == '\\':
+			quoted[i] = quote != 0
+			i++
+			if i < len(command) {
+				quoted[i] = quote != 0
+			}
+			continue
+		case quote == 0 && (c == '\'' || c == '"'):
+			quote = c
+		case quote != 0 && c == quote:
+			quote = 0
+		}
+		quoted[i] = quote != 0
+	}
+	for _, match := range filledPlaceholder.FindAllStringIndex(command, -1) {
+		if quoted[match[0]] {
+			return command[match[0]:match[1]], match[0]
+		}
+	}
+	return "", -1
 }
 
 func (md markdown) command(node ast.Node) (string, error) {
