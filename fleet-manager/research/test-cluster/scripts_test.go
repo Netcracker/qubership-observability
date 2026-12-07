@@ -183,7 +183,7 @@ func TestCaptureRequestDeadline(t *testing.T) {
 			t.Parallel()
 			lab := newLab(t)
 			out := filepath.Join(lab.dir, "capture")
-			result := lab.run(t, tt.fault, 3*time.Second, "capture.sh", out)
+			result := lab.run(t, tt.fault, 10*time.Second, "capture.sh", out)
 			t.Logf("elapsed = %s", result.elapsed)
 			result.requireFailure(t, tt.diagnostic)
 		})

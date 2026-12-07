@@ -352,3 +352,14 @@ manifest but no current check reads them. The no-CRD scenario returns limitation
 and VMAgent APIs. F10, F12, and F33 are settled by part 5e, and F11, F29, and F32 by part 5f.
 Regression runs caught lost headless Service fields and Node taints, path-only diagnostics, rounded JSON integers,
 a version guard tied to the asset pin, skipped namespace finalization, and retained Secret data.
+
+### Step 6
+
+**Tests in CI.** The project owner asked for the module's tests to run on GitHub, after the monitoring operator's
+`test-sonar-go-coverage.yaml`. The [Makefile](../../Makefile) has `unit-test`, `rego-test`, and `envtest` targets that
+install OPA v1.23.0 and setup-envtest v0.25.3 under `bin/`, and the
+[Fleet Manager test workflow](../../../.github/workflows/fleet-manager-tests.yaml) runs each in its own job behind a
+gate job. Pull requests and `main` pushes run the tests when they change the module or the workflow; every push to a
+`feat/fleet-manager-**` branch runs them. Local times: 22 s, 67 s (mostly building OPA), and 169 s from an empty
+`bin/`. The capture script's request deadline test now allows 10 s instead of 3 s for the whole script, since it
+failed once on a loaded machine; the stalled fakes sleep 60 s, so a missing request timeout still fails it.

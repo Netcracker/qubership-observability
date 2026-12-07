@@ -682,6 +682,20 @@ prototype/                UI mockups of the report
 Fleet Manager has two kinds of tests and no others: unit tests, and scenario tests against envtest (ADR-0004).
 Neither needs a running cluster.
 
+Run these targets from `fleet-manager/`. Make installs the test tools and Kubernetes binaries under `bin/`.
+
+| Target | Tests |
+| --- | --- |
+| `make unit-test` | Runs all Go packages in short mode with the race detector. |
+| `make rego-test` | Installs OPA v1.23.0 and runs `opa test rules/`. |
+| `make setup-envtest` | Installs the pinned tool that downloads Kubernetes binaries for envtest. |
+| `make envtest` | Runs the scenario package with `KUBEBUILDER_ASSETS` set to the Kubernetes 1.35.0 binaries. |
+
+The [Fleet Manager test workflow](../../.github/workflows/fleet-manager-tests.yaml) runs `unit-test`, `rego-test`, and
+`envtest` in separate jobs. It tests pull requests and pushes to `main` that change the module or the workflow file.
+It also tests every push to `feat/fleet-manager-**`, so stacked branches get checks before a pull request is opened.
+The Fleet Manager CI Gate reports the results and passes when a successful change check skips the test jobs.
+
 ### Unit tests
 
 | What | Tool | What it proves |

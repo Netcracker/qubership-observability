@@ -1,0 +1,43 @@
+# Targets and prerequisites are module-relative: Make splits names at spaces, so an absolute path breaks in a
+# checkout whose directory name has one. Recipes pass absolute, quoted paths where a tool needs them.
+LOCALBIN := bin
+OPA_VERSION := v1.23.0
+OPA := $(LOCALBIN)/opa-$(OPA_VERSION)
+SETUP_ENVTEST_VERSION := v0.25.3
+SETUP_ENVTEST := $(LOCALBIN)/setup-envtest-$(SETUP_ENVTEST_VERSION)
+ENVTEST_K8S_VERSION := 1.35.0
+
+.PHONY: unit-test rego-test setup-envtest envtest
+
+unit-test:
+	go test -short -race -count=1 ./...
+
+rego-test: $(OPA)
+	"./$(OPA)" test rules/
+
+setup-envtest: $(SETUP_ENVTEST)
+
+envtest: setup-envtest
+	@set -e; \
+	kubebuilder_assets="$$( \
+		XDG_CACHE_HOME="$(CURDIR)/$(LOCALBIN)/.cache" \
+		"./$(SETUP_ENVTEST)" use --bin-dir "$(CURDIR)/$(LOCALBIN)/.data/kubebuilder-envtest" -p path \
+			"$(ENVTEST_K8S_VERSION)" \
+	)"; \
+	KUBEBUILDER_ASSETS="$$kubebuilder_assets" go test -count=1 ./internal/scenario
+
+$(OPA):
+	@set -e; \
+	mkdir -p "$(LOCALBIN)"; \
+	temporary_dir="$$(mktemp -d "$(CURDIR)/$(LOCALBIN)/.opa.XXXXXX")"; \
+	trap 'rm -rf "$$temporary_dir"' EXIT; \
+	GOBIN="$$temporary_dir" go install github.com/open-policy-agent/opa@$(OPA_VERSION); \
+	mv "$$temporary_dir/opa" "$@"
+
+$(SETUP_ENVTEST):
+	@set -e; \
+	mkdir -p "$(LOCALBIN)"; \
+	temporary_dir="$$(mktemp -d "$(CURDIR)/$(LOCALBIN)/.setup-envtest.XXXXXX")"; \
+	trap 'rm -rf "$$temporary_dir"' EXIT; \
+	GOBIN="$$temporary_dir" go install sigs.k8s.io/controller-runtime/tools/setup-envtest@$(SETUP_ENVTEST_VERSION); \
+	mv "$$temporary_dir/setup-envtest" "$@"
