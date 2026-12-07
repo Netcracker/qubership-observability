@@ -88,6 +88,8 @@ fleet-manager render runs/2026-12-01/ --targets fleet.yaml -o fleet.html
 
 Several results for one cluster, such as a run and its resume, are grouped under that cluster. The newest run that
 collected results is the current one, and the older runs stay available for comparison, as the prototype shows.
+When a run qualifies as current, its source file supplies the cluster metadata. See [Renderer](#6-renderer) for the
+fallback.
 
 ### `rbac`
 
@@ -618,24 +620,32 @@ check details. It never uses the prototype's sample names: a placeholder with no
 
 ## 6. Renderer
 
-`render` reads result files, checks that their `schemaVersion` is one it supports, combines them with the catalog
-loaded from the embedded rules into the report document (the root of the prototype schema), and writes one HTML file.
+`internal/render` reads result files and the regular `*.json` files directly inside each input directory. It checks
+`schemaVersion` before validating each result against schema `0.3.0`. A version error names the file and both versions.
+Evidence numbers retain their precision. The renderer groups results by `cluster.name`. The current run is the
+`completed`, `partial`, or `interrupted` run with the latest non-null `observed` time. Its source file provides the
+cluster metadata, services, tools, and catalog identity. If no run qualifies, the renderer uses the file with the
+latest non-null `started` time across all runs. The first input in order wins ties or supplies the metadata when every
+start time is null and no run qualifies. Runs follow input order. A duplicate run ID within a cluster is an error
+that names both source files.
 
-The HTML is the prototype's template, embedded in the binary. The prototype builds its data with a synthetic generator
-(`buildFleet`) and then converts it into the report document. The MVP version drops the generator and reads the document
-from a `<script type="application/json">` block that `render` fills. Everything after that point in the prototype stays
-as it is, except the check card, which builds its text fields from their parsed trees (ADR-0007). The file opens from
-disk with no network access, and all collected text reaches the page through that JSON block, never as HTML. `render`
-escapes `<`, `>`, `&`, U+2028, and U+2029 in the block, and view code puts collected strings, run IDs included, into the
-page with `textContent` and `setAttribute` or through the template's escaping helper, never by building markup from
-them.
+The report uses the embedded rules' catalog. A check missing from a run gets status `not_evaluated`, value
+`not evaluated`, and a reason that names the catalog ID and date recorded in the source result. The renderer drops
+results for checks absent from the embedded catalog and lists their IDs in a run limitation. It sets `generatedAt`
+from the caller's clock. `collectionStart` is the earliest run start and `collectionEnd` is the latest run observation.
+Each bound falls back to `generatedAt` when no run supplies it. The assembled document is validated against the root of
+[the report schema](../schema/fleet-report.schema.json).
 
-A result made with an older catalog can lack checks that the embedded catalog has. Before the view reads the document,
-`render` gives every such check the status `not_evaluated`, and lists a check ID the catalog does not know among the
-run's limitations.
+The renderer takes HTML template bytes with exactly one
+`<script id="report-data" type="application/json">null</script>` marker. It substitutes the report JSON produced by
+`json.Marshal` and rejects any literal `<`, `>`, `&`, U+2028, or U+2029 in that JSON before substitution. It writes the
+HTML to a temporary file in the destination directory and renames it over the destination. The rename is atomic on
+Unix only.
 
-The single-cluster and fleet reports are the same file: the prototype already switches its layout by the number of
-clusters.
+The production template is to be embedded in the binary and open from disk without network access. The view reads the
+report from the JSON block and inserts collected strings, including run IDs, through `textContent`, `setAttribute`, or
+the template's escaping helper. The check card builds its text fields from their parsed trees
+([ADR-0007](adr/0007-own-markdown-subset-renderer.md)). One template serves both the single-cluster and fleet layouts.
 
 ## 7. First checks
 

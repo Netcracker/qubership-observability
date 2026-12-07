@@ -370,3 +370,11 @@ lists, deduplicates named Services from service-scoped checks, and records each 
 writer validates the document, then renames a temporary file over the destination. Deliberate regressions caused
 the Service test to report three `apps/demo` entries and the limitations test to report one denied read for two
 namespaces, and a writer that appended a timestamp failed the byte comparison of two written results.
+
+**6e.** The [renderer](../../internal/render) reads schema `0.3.0` results, merges runs by cluster, reconciles check
+results with the embedded catalog, and validates the joined document. It fills one JSON marker in a caller-supplied
+template and replaces the destination HTML by renaming a temporary file. The production template and its offline
+checks belong to the frontend work. In deliberate regression runs, disabling the escaping guard let all five
+forbidden characters through, removing missing-check synthesis left `MON-020` absent, and removing `UseNumber` rounded
+the evidence integer `9007199254740993` to `9007199254740992`. First-input metadata selection failed
+`TestAssembleSelectsClusterMetadata`, and bypassing report validation failed `TestAssembleRejectsAnInvalidReport`.
