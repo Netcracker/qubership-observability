@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress |
+| Status | Done |
 | Starts | Ready: T002's recordings, CRD definitions included, are captured; the scenarios commit only the parts the rules read |
 
 ## Task
@@ -129,7 +129,7 @@ prototype into the report template.
 
 ## Result
 
-In progress: steps 1 to 7 are done; step 8, the end-to-end runs on the owner's Mac, is being recorded.
+Done: all eight steps are done, and every item under "Done when" is met.
 
 ### Step 1: envtest probe
 
@@ -590,3 +590,44 @@ Before the fixes, `TestCollectProtectsReplayInputThroughSymlink` observed exit c
 replaced the original snapshot. `TestCollectWritesPartialResultWhenRateLimitExceedsDeadline` observed `completed`
 with `not_collected` reads at `--qps 0.01 --burst 1 --timeout 1s`. Its control with `--qps 1000` reported `completed`
 as expected. Both regressions pass with the fixes.
+
+Step 7 is done: `collect` reads a cluster through a kubeconfig context, evaluates the embedded rules, and writes a
+validated result with the exit codes of Design section 1; step 8 ran it against a real cluster.
+
+### Step 8
+
+The runs used a kind cluster `fleet-manager-e2e` on the project owner's Mac (Darwin arm64, kind v0.31.0, one
+control-plane and two worker nodes on `kindest/node:v1.35.0`). It was installed by the T002 lab scripts with the
+monitoring operator v0.88.1 on VictoriaMetrics, the logging operator v14.33.0 with Fluent Bit and FluentD, and the
+podinfo demo Service with its ServiceMonitor. Each expectation was written down before its run, from Design sections 1
+and 7 and the check descriptions. Each negative run made one change, collected, and restored the change; the collection
+after each restore matched the positive result in every field except the run ID and times.
+
+| Run | Change | Exit | Result |
+| --- | --- | ---: | --- |
+| 01 positive | None | 0 | MON-010 `present`, MON-020 `VictoriaMetrics`, MON-050 `selected and structurally wired` on nine Services, LOG-001 `FluentD; FluentBit`, LOG-002 `Configured` |
+| 02 no self-monitor | The operator's PodMonitor deleted | 0 | MON-010 `missing` (problem); the other checks as in 01 |
+| 03 missing named port | The demo ServiceMonitor's endpoint port renamed to `e2e-missing` | 0 | MON-050 `named port missing` (problem) on `demo-app/demo` only; the other checks as in 01 |
+| 04 collector off | Fluent Bit turned off in the LoggingService | 0 | LOG-001 `FluentD`; LOG-002 stays `Configured` from FluentD; the other checks as in 01 |
+| 05 denied read | A user denied the list of LoggingServices | 0 | LOG-001 and LOG-002 `unknown` (limitation) naming the HTTP 403; the monitoring checks as in 01 |
+| 06 unreachable | A kubeconfig pointing at a closed port | 2 | No result file; "Kubernetes discovery could not reach the API server or authenticate" |
+| 07 bad context | `--context` naming no context | 1 | No result file; "invalid Kubernetes target: kubeconfig context does not exist" |
+| 09 final positive | None, with the binary of `e2823b7` | 0 | `completed`; the whole result equals 01's apart from the run ID and times |
+
+Runs 01 to 07 used the binary of `ec8785a`. The first render of their results found F40 on the real cluster: both
+problem cards, MON-010 in 02 and MON-050 in 03, carried a "Limitation." banner. With the binary of `e2823b7`, every
+result rendered with exit code 0. Those two banners now read "Problem. no PodMonitor monitoring-operator in namespace
+monitoring" and "Problem. ports {"e2e-missing"} are not named ports of the Service", and the denied-read cards keep
+"Limitation. access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices". Headless Chrome opened
+all eight reports offline. Each page requested only its own file and logged no console or page error, and the browser
+pass completed its 137 assertions. Rendered together, the six results share one cluster name and show as one cluster
+with six runs. The fleet table was therefore also checked on copies renamed after their scenarios: it showed two
+clusters with problems, and one with limitations.
+
+The 04 run changes LOG-001's value but not its status: the check reports which collector is configured, and FluentD
+alone is a healthy configuration. The positive cluster also had an etcd scrape failing TLS and two cert-exporter targets
+timing out; MON-050 checks structural wiring, which those Services met.
+
+The commands, result files, browser evidence, and screenshots stay on the owner's Mac in `~/fleet-manager-e2e/`, with a
+copy of the reports and screenshots on the Linux host; the Russian write-up with the screenshots is published outside
+the repository.
