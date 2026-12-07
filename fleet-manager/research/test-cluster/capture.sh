@@ -70,12 +70,34 @@ ensure_proxy() {
     "${read_kubectl[@]}" proxy --port="$port" --address=127.0.0.1 --accept-hosts='^127\.0\.0\.1$' \
         >"$proxy_log" 2>&1 &
     proxy_pid=$!
-    # Bound the entire poll, including a request that starts just before the deadline.
-    if ! { "$TIMEOUT" --signal=KILL "${PROXY_TIMEOUT}s" bash -c '
-        while ! curl -q --noproxy "*" --max-time "$1" -sf -o /dev/null "$2/version"; do
-            sleep 0.2
-        done
-    ' capture-proxy "$REQUEST_TIMEOUT" "$proxy_url"; } 2>/dev/null; then
+    if ! python3 - "$REQUEST_TIMEOUT" "$PROXY_TIMEOUT" "$proxy_url/version" >/dev/null 2>&1 <<'PY'
+import subprocess
+import sys
+import time
+
+request_timeout, proxy_timeout = map(float, sys.argv[1:3])
+url = sys.argv[3]
+deadline = time.monotonic() + proxy_timeout
+while True:
+    remaining = deadline - time.monotonic()
+    probe_ms = int(min(request_timeout, remaining) * 1000)
+    if probe_ms < 1:
+        sys.exit(1)
+    # A curl timeout below one millisecond can disable its timer.
+    max_time = f"{probe_ms // 1000}.{probe_ms % 1000:03d}"
+    try:
+        status = subprocess.call(
+            ["curl", "-q", "--noproxy", "*", "--max-time", max_time, "-sf", "-o", "/dev/null", url],
+            timeout=remaining,
+        )
+    except subprocess.TimeoutExpired:
+        sys.exit(1)
+    if status == 0:
+        sys.exit(0 if time.monotonic() < deadline else 1)
+
+    time.sleep(min(0.2, max(0, deadline - time.monotonic())))
+PY
+    then
         cat "$proxy_log" >&2
         fail "kubectl proxy did not become ready within ${PROXY_TIMEOUT}s on context '$KCTX'."
     fi
@@ -200,8 +222,13 @@ fetch "/api/v1/secrets?limit=500" \
 
 # Read the complete list as admin. The restricted account can only list the allowed custom resources.
 crd_path=/apis/apiextensions.k8s.io/v1/customresourcedefinitions
-kubectl_request "${admin_kubectl[@]}" get --raw "$crd_path" >"$body" ||
-    fail "Could not enumerate CRDs on context '$KCTX' (kubectl exit $?, request timeout ${REQUEST_TIMEOUT}s)."
+crd_status=0
+# A detached credential plugin can hold stderr open after kubectl times out.
+kubectl_request "${admin_kubectl[@]}" get --raw "$crd_path" >"$body" 2>"$err" || crd_status=$?
+cat "$err" >&2
+if (( crd_status != 0 )); then
+    fail "Could not enumerate CRDs on context '$KCTX' (kubectl exit $crd_status, request timeout ${REQUEST_TIMEOUT}s)."
+fi
 jq -rs 'if length == 1 and (.[0] | type == "object" and (.items | type == "array"))
         then .[0] else error("Expected one JSON object with an items array.") end
     | .items[]

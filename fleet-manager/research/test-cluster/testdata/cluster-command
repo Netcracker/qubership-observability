@@ -8,6 +8,10 @@ denied_list() {
     esac
 }
 
+record_request_start() {
+    python3 -c 'import time; print(time.time_ns())' >"$FAKE_REQUEST_STARTED"
+}
+
 case "${0##*/}" in
     kubectl)
         shift 2
@@ -22,7 +26,7 @@ case "${0##*/}" in
         done
         case "${command[*]}" in
             proxy*)
-                printf '%s\n' "$$" >>"$FAKE_PROXY_PIDS"
+                printf '%s\n' "$$" >>"$FAKE_CHILD_PIDS"
                 if [[ "$FAULT" == proxy-refused ]]; then
                     echo 'unable to listen on the proxy port' >&2
                     exit 1
@@ -44,6 +48,20 @@ case "${0##*/}" in
                 fi
                 case "$crd_fault" in
                     crd-lookup) echo 'CRD list unavailable' >&2; exit 1 ;;
+                    crd-stall)
+                        record_request_start
+                        python3 -c '
+import os
+import sys
+import time
+
+os.setpgrp()
+print("Waiting for exec credential plugin", file=sys.stderr, flush=True)
+time.sleep(6)
+' &
+                        printf '%s\n' "$!" >>"$FAKE_CHILD_PIDS"
+                        wait "$!"
+                        ;;
                     crd-whitespace) printf ' \n\t\n' ;;
                     crd-items-object) echo '{"items":{}}' ;;
                     crd-multiple-lists) printf '%s\n' '{"items":[]}' '{"items":[]}' ;;
@@ -129,6 +147,14 @@ JSON
                 fi
                 ;;
             *'describe pods')
+                if [[ "$FAULT" == operator-describe-detached ]]; then
+                    record_request_start
+                    python3 -c 'import os, time; os.setpgrp(); time.sleep(16)' &
+                    printf '%s\n' "$!" >>"$FAKE_CHILD_PIDS"
+                    echo 'Name: opentelemetry-operator'
+                    echo 'Error: events unavailable' >&2
+                    exit 31
+                fi
                 if [[ "$FAULT" == operator-install || "$FAULT" == demo-rollout ]]; then
                     printf 'Error: cannot describe pods in namespace %s\n' "${command[2]}" >&2
                     exit 31
@@ -159,12 +185,24 @@ JSON
         done
         case "$url" in
             */version)
-                if [[ "$FAULT" == proxy-stall ]]; then
-                    if [[ ! -e "$FAKE_PROBE_STARTED" ]]; then
-                        python3 -c 'import time; print(time.time_ns())' >"$FAKE_PROBE_STARTED"
-                    fi
-                    sleep "${max_time:-60}"
-                    exit 28
+                if [[ "$FAULT" == proxy-stall || "$FAULT" == proxy-retry-stall ]]; then
+                    exec python3 - "${max_time:-60}" "$FAKE_PROBE_LOG" "$FAULT" <<'PY'
+import os
+import sys
+import time
+
+# Keep stdout open in a process group outside the readiness timer's group.
+os.setpgrp()
+max_time, probe_log, fault = sys.argv[1:]
+first_probe = not os.path.exists(probe_log)
+with open(probe_log, "a") as log:
+    print(time.time_ns(), max_time, file=log)
+if first_probe and fault == "proxy-retry-stall":
+    time.sleep(0.6)
+    sys.exit(7)
+time.sleep(float(max_time))
+sys.exit(28)
+PY
                 fi
                 if [[ ! -s "$FAKE_PROXY_IDENTITY" || "$FAULT" == proxy-ignores-term-unready ]]; then
                     exit 7
@@ -198,7 +236,7 @@ JSON
         fi
         ;;
     helm)
-        if [[ "$FAULT" == operator-install && "$*" == *'upgrade --install opentelemetry-operator '* ]]; then
+        if [[ "$FAULT" == operator-* && "$*" == *'upgrade --install opentelemetry-operator '* ]]; then
             echo 'Error: operator chart installation failed' >&2
             exit 23
         fi

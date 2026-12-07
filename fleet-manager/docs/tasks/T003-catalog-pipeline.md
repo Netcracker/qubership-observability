@@ -364,6 +364,12 @@ gate job. Pull requests and `main` pushes run the tests when they change the mod
 `bin/`. The capture script's request deadline test now allows 10 s instead of 3 s for the whole script, since it
 failed once on a loaded machine; the stalled fakes sleep 60 s, so a missing request timeout still fails it.
 
+The first GitHub run failed the proxy readiness test: a stalled probe kept the capture script's output open for the
+full 6 s request timeout after `timeout` killed the probe loop. The script now gives each probe at most the time left
+before the proxy deadline and keeps the output of deadline-bound requests in files, and so does the OpenTelemetry
+installer for its diagnostics. Tests put the fake child in its own process group, check that a retry gets only the
+remaining budget, and time each bound from when the fake request starts, not from the script's start.
+
 **6b.** The [result builder](../../internal/result) assembles and validates a schema `0.3.0` cluster result from the
 catalog, snapshot, evaluator results, and caller-supplied run details. It derives counts from successful cluster
 lists, deduplicates named Services from service-scoped checks, and records each unavailable read by scope. The

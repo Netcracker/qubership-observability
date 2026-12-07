@@ -25,21 +25,23 @@ type scriptResult struct {
 }
 
 type lab struct {
-	dir          string
-	bin          string
-	pids         string
-	probeStarted string
-	env          []string
+	dir            string
+	bin            string
+	pids           string
+	probeLog       string
+	requestStarted string
+	env            []string
 }
 
 func newLab(t *testing.T) lab {
 	t.Helper()
 	dir := t.TempDir()
 	lab := lab{
-		dir:          dir,
-		bin:          filepath.Join(dir, "bin"),
-		pids:         filepath.Join(dir, "proxy-pids"),
-		probeStarted: filepath.Join(dir, "probe-started"),
+		dir:            dir,
+		bin:            filepath.Join(dir, "bin"),
+		pids:           filepath.Join(dir, "child-pids"),
+		probeLog:       filepath.Join(dir, "readiness-probes"),
+		requestStarted: filepath.Join(dir, "request-started"),
 	}
 	mkdirAll(t, lab.bin)
 	fake, err := filepath.Abs("testdata/cluster-command")
@@ -56,7 +58,7 @@ func newLab(t *testing.T) lab {
 		for _, line := range strings.Fields(string(pids)) {
 			pid, err := strconv.Atoi(line)
 			if err != nil {
-				t.Errorf("proxy PID %q = %v, want an integer", line, err)
+				t.Errorf("child PID %q = %v, want an integer", line, err)
 				continue
 			}
 			_ = syscall.Kill(pid, syscall.SIGKILL)
@@ -76,13 +78,15 @@ func (l lab) run(t *testing.T, fault string, limit time.Duration, script string,
 		"PATH="+l.bin+string(os.PathListSeparator)+os.Getenv("PATH"),
 		"KCTX=kind-fake-fleet-manager",
 		"FAULT="+fault,
-		"FAKE_PROXY_PIDS="+l.pids,
+		"FAKE_CHILD_PIDS="+l.pids,
 		"FAKE_PROXY_IDENTITY="+filepath.Join(l.dir, "proxy-identity"),
-		"FAKE_PROBE_STARTED="+l.probeStarted,
+		"FAKE_PROBE_LOG="+l.probeLog,
+		"FAKE_REQUEST_STARTED="+l.requestStarted,
 		"CAPTURE_REQUEST_TIMEOUT=2",
 		"CAPTURE_PROXY_TIMEOUT=0.8",
 	)
-	if fault == "kubectl-stall" || fault == "curl-stall" {
+	switch fault {
+	case "crd-stall", "kubectl-stall", "curl-stall":
 		cmd.Env = append(cmd.Env, "CAPTURE_REQUEST_TIMEOUT=0.4")
 	}
 	cmd.Env = append(cmd.Env, l.env...)
@@ -139,6 +143,37 @@ func readFile(t *testing.T, path string) string {
 	return string(body)
 }
 
+func parseTimestamp(t *testing.T, stamp string) time.Time {
+	t.Helper()
+	nanos, err := strconv.ParseInt(stamp, 10, 64)
+	if err != nil {
+		t.Fatalf("request start timestamp = %q, want Unix nanoseconds: %v", stamp, err)
+	}
+	return time.Unix(0, nanos)
+}
+
+type readinessProbe struct {
+	started time.Time
+	maxTime time.Duration
+}
+
+func (l lab) readinessProbes(t *testing.T) []readinessProbe {
+	t.Helper()
+	var probes []readinessProbe
+	for _, line := range strings.Split(strings.TrimSpace(readFile(t, l.probeLog)), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 2 {
+			t.Fatalf("readiness probe record = %q, want Unix nanoseconds and curl --max-time in seconds", line)
+		}
+		maxTime, err := time.ParseDuration(fields[1] + "s")
+		if err != nil {
+			t.Fatalf("readiness probe curl --max-time = %qs, want a duration: %v", fields[1], err)
+		}
+		probes = append(probes, readinessProbe{started: parseTimestamp(t, fields[0]), maxTime: maxTime})
+	}
+	return probes
+}
+
 func TestCaptureStopsOnRequiredReadFailure(t *testing.T) {
 	tests := []struct {
 		fault      string
@@ -190,6 +225,22 @@ func TestCaptureRequestDeadline(t *testing.T) {
 	}
 }
 
+func TestCaptureCRDRequestDeadlineWithDetachedCredentialPlugin(t *testing.T) {
+	lab := newLab(t)
+	out := filepath.Join(lab.dir, "capture")
+	result := lab.run(t, "crd-stall", 10*time.Second, "capture.sh", out)
+	result.requireFailure(t, "Could not enumerate CRDs on context 'kind-fake-fleet-manager' (kubectl exit 124")
+	if !strings.Contains(result.output, "Waiting for exec credential plugin") {
+		t.Errorf("capture output = %q, want exec credential plugin diagnostic", result.output)
+	}
+	started := parseTimestamp(t, strings.TrimSpace(readFile(t, lab.requestStarted)))
+	elapsed := result.endedAt.Sub(started)
+	t.Logf("elapsed after the stalled CRD request began = %s", elapsed)
+	if elapsed >= 4*time.Second {
+		t.Errorf("capture exit after the stalled CRD request began = %s, want under 4s", elapsed)
+	}
+}
+
 func TestCaptureAcceptsOneMillisecondRequestTimeout(t *testing.T) {
 	lab := newLab(t)
 	lab.env = []string{"CAPTURE_REQUEST_TIMEOUT=0.001"}
@@ -230,15 +281,33 @@ func TestCaptureProxyStartupDeadline(t *testing.T) {
 		out := filepath.Join(lab.dir, "capture")
 		result := lab.run(t, "proxy-stall", 15*time.Second, "capture.sh", out)
 		result.requireFailure(t, "kubectl proxy did not become ready within 1.5s")
-		stamp := strings.TrimSpace(readFile(t, lab.probeStarted))
-		nanos, err := strconv.ParseInt(stamp, 10, 64)
-		if err != nil {
-			t.Fatalf("readiness probe timestamp = %q, want Unix nanoseconds: %v", stamp, err)
+		probe := lab.readinessProbes(t)[0]
+		if probe.maxTime < time.Millisecond || probe.maxTime > 1500*time.Millisecond {
+			t.Errorf("readiness probe curl --max-time = %s, want 1ms to 1.5s", probe.maxTime)
 		}
-		elapsed := result.endedAt.Sub(time.Unix(0, nanos))
+		elapsed := result.endedAt.Sub(probe.started)
 		t.Logf("elapsed after the stalled readiness probe began = %s", elapsed)
 		if elapsed >= 4*time.Second {
 			t.Errorf("capture exit after the stalled readiness probe began = %s, want under 4s", elapsed)
+		}
+	})
+	t.Run("retry uses remaining startup budget", func(t *testing.T) {
+		t.Parallel()
+		lab := newLab(t)
+		lab.env = []string{"CAPTURE_REQUEST_TIMEOUT=6", "CAPTURE_PROXY_TIMEOUT=2.5"}
+		out := filepath.Join(lab.dir, "capture")
+		result := lab.run(t, "proxy-retry-stall", 15*time.Second, "capture.sh", out)
+		result.requireFailure(t, "kubectl proxy did not become ready within 2.5s")
+		probes := lab.readinessProbes(t)
+		if len(probes) < 2 {
+			t.Fatalf("readiness probes = %v, want at least two attempts", probes)
+		}
+		const startupBudget = 2500 * time.Millisecond
+		const firstProbeDelay = 600 * time.Millisecond
+		retry := probes[1]
+		if retry.maxTime < time.Millisecond || retry.maxTime > startupBudget-firstProbeDelay {
+			t.Errorf("retry curl --max-time = %s after %s, want 1ms to %s (%s startup budget minus %s first probe delay)",
+				retry.maxTime, retry.started.Sub(probes[0].started), startupBudget-firstProbeDelay, startupBudget, firstProbeDelay)
 		}
 	})
 }
@@ -389,6 +458,29 @@ func TestInstallOTelFailsWithDiagnostics(t *testing.T) {
 			result.requireFailure(t, tt.diagnostic)
 		})
 	}
+	t.Run("describe leaves a detached child", func(t *testing.T) {
+		lab := newLab(t)
+		result := lab.run(t, "operator-describe-detached", 20*time.Second, lab.prepareOTel(t))
+		result.requireFailure(t, "OpenTelemetry Operator installation failed")
+		if result.exitCode != 23 {
+			t.Errorf("install exit status = %d, want Helm exit status 23", result.exitCode)
+		}
+		for _, diagnostic := range []string{
+			"Error: operator chart installation failed",
+			"Name: opentelemetry-operator",
+			"Error: events unavailable",
+		} {
+			if !strings.Contains(result.output, diagnostic) {
+				t.Errorf("install output = %q, want diagnostic %q", result.output, diagnostic)
+			}
+		}
+		started := parseTimestamp(t, strings.TrimSpace(readFile(t, lab.requestStarted)))
+		elapsed := result.endedAt.Sub(started)
+		t.Logf("elapsed after kubectl describe began = %s", elapsed)
+		if elapsed >= 4*time.Second {
+			t.Errorf("install exit after kubectl describe began = %s, want under 4s", elapsed)
+		}
+	})
 }
 
 func TestInstallOTelSucceedsWhenReady(t *testing.T) {
