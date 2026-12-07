@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/target"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/rest"
 )
@@ -30,9 +31,17 @@ var ErrDiscoveryUnavailable = errors.New("Kubernetes discovery could not reach t
 // Other discovery and list failures appear in the snapshot. An invalid client configuration
 // or an anchored need on a served cluster-scoped resource returns an error with no snapshot.
 //
-// Run configures exec credential plugins to run without stdin. The connection layer must bound
-// credential acquisition because client-go runs exec plugins outside the request context.
+// Run configures exec credential plugins to run without stdin. Client-go runs credential acquisition
+// and refresh outside the request context.
 func Run(ctx context.Context, config *rest.Config, cluster string, rules map[string][]snapshot.Need,
+	pageSize int64, logger *slog.Logger,
+) (snapshot.Snapshot, error) {
+	return RunTarget(ctx, target.Target{Config: config, ClusterName: cluster}, rules, pageSize, logger)
+}
+
+// RunTarget collects a snapshot using a resolved target and masks its input credentials in diagnostics.
+// The context, rule needs, and error semantics are the same as for [Run].
+func RunTarget(ctx context.Context, connection target.Target, rules map[string][]snapshot.Need,
 	pageSize int64, logger *slog.Logger,
 ) (snapshot.Snapshot, error) {
 	if _, ok := ctx.Deadline(); !ok {
@@ -42,15 +51,17 @@ func Run(ctx context.Context, config *rest.Config, cluster string, rules map[str
 		SnapshotVersion: snapshot.Version,
 		Kubernetes:      make(map[string]snapshot.Entry),
 	}
+	credentials := connection.Credentials()
 	if len(rules) == 0 {
-		snap.Cluster = redactCluster(cluster, connectionCredentials(config, nil))
+		credentials = append(credentials, target.ConnectionCredentials(connection.Config, nil)...)
+		snap.Cluster = target.RedactClusterName(connection.ClusterName, credentials)
 		return snap, nil
 	}
-	client, err := newClient(config)
+	client, err := newClient(connection.Config, credentials)
 	if err != nil {
 		return snapshot.Snapshot{}, err
 	}
-	snap.Cluster = redactCluster(cluster, client.credentials)
+	snap.Cluster = target.RedactClusterName(connection.ClusterName, client.credentials)
 	if pageSize <= 0 {
 		pageSize = defaultPageSize
 	}

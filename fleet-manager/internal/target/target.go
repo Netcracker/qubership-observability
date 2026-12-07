@@ -1,0 +1,156 @@
+// Package target resolves Kubernetes connection flags for collection.
+package target
+
+import (
+	"errors"
+	"fmt"
+	"net/url"
+	"os"
+	"slices"
+	"strings"
+
+	"github.com/spf13/pflag"
+	"k8s.io/client-go/rest"
+	"k8s.io/client-go/tools/clientcmd"
+)
+
+// ErrInvalidTarget indicates a connection setup error that prevents collection from starting.
+var ErrInvalidTarget = errors.New("invalid Kubernetes target")
+
+// Options holds the connection and cluster name flags for one target.
+type Options struct {
+	kubeconfig  string
+	clusterName string
+	tokenFile   string
+	overrides   clientcmd.ConfigOverrides
+}
+
+// AddFlags registers the connection and cluster name flags on flags.
+func (o *Options) AddFlags(flags *pflag.FlagSet) {
+	names := clientcmd.RecommendedConfigOverrideFlags("")
+	names.AuthOverrideFlags.Username = clientcmd.FlagInfo{}
+	names.AuthOverrideFlags.Password = clientcmd.FlagInfo{}
+	names.ContextOverrideFlags.Namespace = clientcmd.FlagInfo{}
+	names.ClusterOverrideFlags.APIServer.ShortName = "s"
+	clientcmd.BindOverrideFlags(&o.overrides, flags, names)
+	flags.StringVar(&o.kubeconfig, "kubeconfig", "", "Path to the kubeconfig file")
+	flags.StringVar(&o.clusterName, "cluster-name", "", "Cluster name to use in the result")
+	flags.StringVar(&o.tokenFile, "token-file", "", "Path to the file containing the bearer token")
+}
+
+// Target holds the connection configuration and redacted cluster name for collection.
+type Target struct {
+	Config      *rest.Config
+	ClusterName string
+	credentials []string
+}
+
+// Credentials returns a copy of the input credential values to mask in diagnostics.
+func (t Target) Credentials() []string {
+	return slices.Clone(t.credentials)
+}
+
+// Resolve reads the Kubernetes connection settings for one target.
+// The configuration is for a non-interactive client. Setup errors wrap [ErrInvalidTarget].
+func (o *Options) Resolve() (Target, error) {
+	rules := clientcmd.NewDefaultClientConfigLoadingRules()
+	rules.ExplicitPath = o.kubeconfig
+	rules.WarnIfAllMissing = false
+	rules.MigrationRules = nil
+
+	overrides := o.overrides
+	if o.tokenFile != "" {
+		if overrides.AuthInfo.Token != "" {
+			return Target{}, invalid("use either --token or --token-file")
+		}
+		token, err := os.ReadFile(o.tokenFile)
+		if err != nil {
+			return Target{}, invalid("cannot read --token-file")
+		}
+		overrides.AuthInfo.Token = strings.TrimSpace(string(token))
+		if overrides.AuthInfo.Token == "" {
+			return Target{}, invalid("--token-file must contain a bearer token")
+		}
+	}
+
+	loader := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(rules, &overrides)
+	raw, err := loader.RawConfig()
+	if err != nil {
+		return Target{}, invalid("cannot load kubeconfig (check --kubeconfig, KUBECONFIG, or ~/.kube/config)")
+	}
+	contextName := overrides.CurrentContext
+	if contextName == "" {
+		contextName = raw.CurrentContext
+	}
+	selected := raw.Contexts[contextName]
+	if contextName != "" && selected == nil {
+		return Target{}, invalid("kubeconfig context does not exist (check --context or current-context)")
+	}
+
+	config, err := loader.ClientConfig()
+	if err != nil {
+		return Target{}, invalid("cannot configure Kubernetes connection from the kubeconfig and connection flags")
+	}
+	if config.Username != "" || config.Password != "" {
+		return Target{}, invalid("Kubernetes basic authentication is unsupported")
+	}
+	if config.Impersonate.UserName == "" && overrides.AuthInfo.Impersonate != "" {
+		config.Impersonate = rest.ImpersonationConfig{
+			UserName: overrides.AuthInfo.Impersonate,
+			UID:      overrides.AuthInfo.ImpersonateUID,
+			Groups:   overrides.AuthInfo.ImpersonateGroups,
+		}
+	}
+	endpoint, _, err := rest.DefaultServerUrlFor(config)
+	if err != nil || endpoint.Hostname() == "" || (endpoint.Scheme != "https" && endpoint.Scheme != "http") {
+		return Target{}, invalid("Kubernetes API server address must be an HTTP or HTTPS URL")
+	}
+
+	if overrides.AuthInfo.Token != "" {
+		if endpoint.Scheme == "http" {
+			return Target{}, invalid("--token and --token-file require HTTPS to protect bearer tokens in transit")
+		}
+		config.BearerTokenFile = o.tokenFile
+	}
+
+	credentials := append(ConnectionCredentials(config, endpoint), overrides.AuthInfo.Token)
+	if selected != nil {
+		user := overrides.Context.AuthInfo
+		if user == "" {
+			user = selected.AuthInfo
+		}
+		if auth := raw.AuthInfos[user]; auth != nil {
+			credentials = append(credentials, auth.Token, auth.Password, string(auth.ClientCertificateData),
+				string(auth.ClientKeyData))
+		}
+		cluster := overrides.Context.Cluster
+		if cluster == "" {
+			cluster = selected.Cluster
+		}
+		if entry := raw.Clusters[cluster]; entry != nil {
+			credentials = append(credentials, urlCredentials(parseURL(entry.Server))...)
+		}
+	}
+	credentials = append(credentials, urlCredentials(parseURL(overrides.ClusterInfo.Server))...)
+
+	name := strings.TrimSpace(o.clusterName)
+	if name == "" {
+		name = contextName
+	}
+	if strings.TrimSpace(name) == "" {
+		return Target{}, invalid("--cluster-name is required when no kubeconfig context is selected")
+	}
+	name = RedactClusterName(name, credentials)
+	ClearURLCredentials(endpoint)
+	config.Host = endpoint.String()
+	return Target{Config: NonInteractiveConfig(config), ClusterName: name, credentials: credentials}, nil
+}
+
+func invalid(message string) error {
+	return fmt.Errorf("%w: %s", ErrInvalidTarget, message)
+}
+
+func parseURL(value string) *url.URL {
+	endpoint, _ := url.Parse(value)
+	return endpoint
+}

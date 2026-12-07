@@ -29,6 +29,16 @@ check card. The design is in [Design.md](../Design.md), sections 4 and 9, and
    declare, with `versions.yaml` and `expected/`, and run the four MVP checks and MON-050 on them in envtest.
 6. **Results and report.** Build `clusterResult` documents from the rule results, put the new check card into the
    report template with the renderer of ADR-0007, and render a report of the `vm-backend` scenario.
+7. **Collect.** Add the `collect` command for a kubeconfig context: read the cluster, evaluate the rules, and write
+   the `clusterResult`, with the exit codes of Design section 1. Token and in-cluster access come with a later task.
+8. **End to end on a real cluster.** On the project owner's Mac, install kind with the Qubership monitoring and
+   logging operators by the T002 scripts, run `fleet-manager collect` and `render` against it, and check the report
+   in a browser against what is installed. The positive run is the healthy installation, where each check gives the
+   value the installed configuration implies. The negative runs break the cluster on purpose, one change at a time,
+   such as a removed self-monitor, a ServiceMonitor whose named port is missing, a collector turned off, and a user
+   denied a read, and each must turn the expected check to its `problem` or `limitation` value without changing
+   the others. Each run keeps its commands, its result file, and screenshots of the report. For the project owner, the
+   runs are also written up in Russian with the screenshots, outside the repository.
 
 ### Plan of step 5
 
@@ -57,6 +67,30 @@ The project owner decided on 2026-12-07:
 - When a recording lacks a resource a new check reads, a scenario may carry a reviewed exception that names it, as long
   as at least one scenario carries every resource the rules read.
 - Without the envtest binaries, the scenario tests fail with the command that installs them; `-short` skips them.
+
+### Plan of step 6
+
+The report template moves from the prototype into the module, the results become report documents, and the check
+card renders the parsed description text. Each part is a commit with its tests:
+
+| Part | What | Depends on |
+| --- | --- | --- |
+| 6a | `web/report.html` from the prototype without the synthetic generator, reading one `report-data` JSON block, its script split into a DOM-free model and a view; the template's tests with Playwright, ADR-0008 | — |
+| 6b | `internal/result`: the `clusterResult` of a run, validated and written | — |
+| 6c | The new check card, built from the ADR-0007 trees; F40 | 6a |
+| 6d | F17, F24, F25, F38, F41 in the template's model | 6c |
+| 6e | `internal/render`: results into the report document, `not_evaluated` for missing checks, the template filled | 6b |
+| 6f | `cmd/fleet-manager` with the `render` command only | 6a, 6e |
+| 6g | The scenario tests write `result.json`; the `vm-backend` report is rendered and checked in a browser for every check; a CI job | 6c, 6d, 6f |
+
+The project owner decided on 2026-12-07:
+
+- The template's JavaScript is tested with Playwright rather than a hand-written browser driver.
+- Step 6 builds the command-line program with `render` only. `collect` for a kubeconfig context follows as step 7,
+  so that step 8 tests the program end to end on a real cluster on the owner's Mac.
+- The prototype stays as the frozen mockup of schema `0.2.0`; the review findings are fixed in `web/` only.
+- The exporter presence code stays, and F25 is fixed and tested on hand-made report documents, since exporter checks
+  come next in the PRD.
 
 ### Review findings to settle
 
@@ -89,10 +123,13 @@ prototype into the report template.
 - The scenarios run in envtest and match `expected/`.
 - A report of the `vm-backend` scenario opens offline and shows the new card for every check.
 - Every finding under "Review findings to settle" is fixed, with a test where the defect is in code.
+- `fleet-manager collect` and `render`, run against a kind cluster with the monitoring and logging operators, give a
+  report whose values match what is installed; each deliberate break changes only the check it targets; the runs are
+  recorded in the result below.
 
 ## Result
 
-In progress: steps 1 to 5 are done.
+In progress: steps 1 to 5 are done; step 6 is in progress; steps 7 and 8 follow.
 
 ### Step 1: envtest probe
 
@@ -384,3 +421,22 @@ checks belong to the frontend work. In deliberate regression runs, disabling the
 forbidden characters through, removing missing-check synthesis left `MON-020` absent, and removing `UseNumber` rounded
 the evidence integer `9007199254740993` to `9007199254740992`. First-input metadata selection failed
 `TestAssembleSelectsClusterMetadata`, and bypassing report validation failed `TestAssembleRejectsAnInvalidReport`.
+
+### Step 7
+
+**7a.** The [target resolver](../../internal/target) loads kubeconfigs and connection flags, returns a redacted cluster
+name and a non-interactive client configuration, and marks setup errors for exit code 1. `collect.RunTarget` carries the
+input credentials into read diagnostics so it can mask them. When wiring the CLI, call
+`ConfigureKubernetesLogging` after resolving the target to send client-go's klog records through credential redaction.
+Tests cover current and explicit contexts, explicit kubeconfig paths, the merge order for two `KUBECONFIG` files,
+impersonation, a context-free token target, and the client certificate and key flags. They cover a valid, missing, or
+whitespace-only token file and conflicting token flags. Client-go's in-cluster resolver reads fixed service-account
+files under `/var/run/secrets` and exposes no injectable file paths or provider, so there is no dedicated in-cluster
+test. The exec plugin deadline exception is recorded in [Design section 2](../Design.md#2-cluster-access).
+
+Before the fixes, `TestResolveRejectsBearerTokenOverHTTP` observed an Authorization header from `--token-file` and found
+the token in the cluster name for both flags. `TestResolveRedactsKubeconfigCredentials` found the URL username and
+password in the read diagnostic. With the klog bridge deliberately forwarding records without redaction,
+`TestConfigureKubernetesLoggingRedactsCredentials` found a planted token in the log and zero redactions. All three tests
+pass with the fixes. Earlier deliberate regressions exposed planted credentials in the cluster name and collection log
+when name redaction was disabled, and returned `unnamed` when the required cluster name was omitted.

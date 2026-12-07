@@ -12,8 +12,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/target"
 	"k8s.io/client-go/rest"
-	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 	"k8s.io/client-go/util/flowcontrol"
 )
 
@@ -39,7 +39,7 @@ func (t authorizationRecorder) RoundTrip(req *http.Request) (*http.Response, err
 	return t.RoundTripper.RoundTrip(req)
 }
 
-func newClient(config *rest.Config) (*client, error) {
+func newClient(config *rest.Config, credentials []string) (*client, error) {
 	if config == nil {
 		return nil, errors.New("Kubernetes client configuration is required")
 	}
@@ -47,18 +47,14 @@ func newClient(config *rest.Config) (*client, error) {
 	if err != nil || (base.Scheme != "https" && base.Scheme != "http") {
 		return nil, errors.New("Kubernetes API server address must be an HTTP or HTTPS URL")
 	}
-	credentials := connectionCredentials(config, base.User)
-	clearURLCredentials(base)
+	credentials = append(credentials, target.ConnectionCredentials(config, base)...)
+	target.ClearURLCredentials(base)
 
-	transportConfig := *config
-	if config.ExecProvider != nil {
-		transportConfig.ExecProvider = config.ExecProvider.DeepCopy()
-		transportConfig.ExecProvider.InteractiveMode = clientcmdapi.NeverExecInteractiveMode
-	}
+	transportConfig := target.NonInteractiveConfig(config)
 	transportConfig.Wrap(func(transport http.RoundTripper) http.RoundTripper {
 		return authorizationRecorder{transport}
 	})
-	httpClient, err := rest.HTTPClientFor(&transportConfig)
+	httpClient, err := rest.HTTPClientFor(transportConfig)
 	if err != nil {
 		return nil, errors.New("cannot configure Kubernetes HTTP transport; check the TLS and authentication settings")
 	}
@@ -77,45 +73,6 @@ func newClient(config *rest.Config) (*client, error) {
 		limiter = flowcontrol.NewTokenBucketRateLimiter(qps, burst)
 	}
 	return &client{base: base, http: &httpCopy, limiter: limiter, credentials: credentials}, nil
-}
-
-func clearURLCredentials(endpoint *url.URL) {
-	endpoint.User = nil
-	endpoint.RawQuery = ""
-	endpoint.ForceQuery = false
-	endpoint.Fragment = ""
-	endpoint.RawFragment = ""
-}
-
-func connectionCredentials(config *rest.Config, user *url.Userinfo) []string {
-	if config == nil {
-		return nil
-	}
-	values := []string{config.BearerToken, config.Password, string(config.CertData), string(config.KeyData)}
-	if user != nil {
-		password, _ := user.Password()
-		values = append(values, user.String(), user.Username()+":"+password, password)
-	}
-	return values
-}
-
-func redactCluster(cluster string, credentials []string) string {
-	if endpoint, err := url.Parse(cluster); err == nil && endpoint.Host != "" &&
-		(endpoint.Scheme == "http" || endpoint.Scheme == "https") {
-		clearURLCredentials(endpoint)
-		cluster = endpoint.String()
-	}
-	return redactor(credentials...)(cluster)
-}
-
-func redactor(values ...string) func(string) string {
-	var replacements []string
-	for _, value := range values {
-		if trimmed := strings.TrimSpace(value); trimmed != "" {
-			replacements = append(replacements, trimmed, "[redacted]")
-		}
-	}
-	return strings.NewReplacer(replacements...).Replace
 }
 
 func (c *client) get(ctx context.Context, segments []string, query url.Values, accept string, target any) (int, string) {
@@ -181,7 +138,7 @@ func (c *client) responseMessage(resp *http.Response, authorization string) stri
 	}
 	_, credential, _ := strings.Cut(authorization, " ")
 	values := slices.Concat([]string{authorization, credential}, c.credentials)
-	message := redactor(values...)(string(body))
+	message := target.Redactor(values...)(string(body))
 	if truncated {
 		message, _, _ = strings.Cut(trimPartialCredential(message, values), "\n")
 	}

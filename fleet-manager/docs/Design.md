@@ -50,7 +50,7 @@ fleet-manager collect --server https://api.prod:6443 --token-file ./token \
 | Connection flags | kubeconfig rules | See [section 2](#2-cluster-access) | MVP |
 | `--cluster-name` | the context name | Name of the cluster in the result and the report; required with a token or in-cluster | MVP |
 | `-o`, `--output` | `<cluster-name>.json` | Result file; `-` writes to stdout | MVP |
-| `--timeout` | `5m` | Limit for the whole collection; when it expires, the result is written with outcome `partial` | MVP |
+| `--timeout` | `5m` | Collection deadline. On expiry, write a `partial` result. See the [exec plugin exception in section 2](#2-cluster-access). | MVP |
 | `--qps`, `--burst` | `20`, `40` | Request rate limit towards the API server | MVP |
 | `--dump-snapshot` | off | Also write the collected snapshot to this file, for fixtures and rule debugging | MVP |
 | `--from-snapshot` | off | Evaluate the rules over a saved snapshot instead of a cluster; no cluster access | MVP |
@@ -150,8 +150,8 @@ properties, and none of them changes when the orchestrator does:
   result, and "the file exists" means "the cluster is done".
 - **No interaction.** It never prompts. Diagnostics go to stderr, the result only to the output.
 - **Bounded run.** `--timeout` limits the reads. When it expires, `collect` stops reading and has 30 s to evaluate the
-  rules and write what it collected, with outcome `partial`. An orchestrator waits at least that long before it kills
-  the process.
+  rules and write what it collected, with outcome `partial`. The [exec plugin exception in section 2](#2-cluster-access)
+  can delay that result. An orchestrator waits at least 30 s after the deadline before it kills the process.
 - **Run identity.** `--run-id` ties a result to its run, so `render` can group a run and its resume.
 
 ### Interrupted runs
@@ -182,9 +182,8 @@ run manifest when each target started. When a child is killed, `fleet run` write
 
 ## 2. Cluster access
 
-`collect` connects the way `kubectl` does. It takes the standard connection flags from `k8s.io/cli-runtime` and builds
-the client configuration with `client-go`, so every credential that works with `kubectl` works here, and a user who
-knows `kubectl` knows the flags.
+`collect` uses kubectl's connection flag names and client-go's kubeconfig loading and merging rules. The collector
+reads the scopes declared by the rule pack, so the connection flag set omits `--namespace`.
 
 ### Accepted inputs
 
@@ -200,6 +199,11 @@ knows `kubectl` knows the flags.
 | The Pod's service account | nothing; used when no kubeconfig is found and the process runs in a Pod | A Job that checks the cluster it runs in | MVP, through client-go |
 | Impersonation | `--as <user>`, `--as-group <group>` | Checking what a restricted identity can see, RBAC tests | MVP |
 
+Use either `--token` or `--token-file` with an HTTPS server. With an HTTP server, setup fails with
+"`invalid Kubernetes target: --token and --token-file require HTTPS to protect bearer tokens in transit`".
+When no kubeconfig context is selected, set `--cluster-name` explicitly. An invalid target, such as a missing name,
+an unreadable kubeconfig, or an unknown context, stops the command before collection with exit code 1.
+
 Not supported: basic authentication with a username and password (removed from Kubernetes), and the legacy `gcp` and
 `azure` auth providers (removed from `client-go`; their exec plugins replace them).
 
@@ -208,6 +212,10 @@ An exec plugin runs as a separate program that the kubeconfig names, and it has 
 If the plugin requires a terminal sign-in, sign in with `kubectl` first so the plugin can use its cached credentials.
 Plugins that open a browser work only for a person. For a CI job or a Kubernetes Job, use a service account token or a
 non-interactive plugin mode.
+
+The collection deadline applies to rate-limit waits and HTTP discovery and list requests. Client-go v0.37.0 starts exec
+plugins without the request context, both when acquiring credentials and when refreshing them. A plugin that stalls can
+therefore hold a request past the deadline and delay the partial result.
 
 ### Credentials per environment
 
@@ -229,6 +237,12 @@ question on credential storage.
   cluster name, the context name, and the API server URL, never a token, a certificate, a key, or kubeconfig contents.
   Credentials that the cluster stores in its own objects are another matter: section 3 says how the snapshot handles
   them.
+- Fleet Manager strips URL user information, query parameters, and fragments from the API server address and masks
+  their values in read diagnostics. Target setup errors identify the failing input and omit raw loader errors, which
+  can contain kubeconfig values.
+- Fleet Manager routes client-go's klog records through the same credential redaction as snapshot diagnostics. If
+  client-go cannot decode plugin output during refresh, the log records the failure and omits the raw output.
+  Client-go forwards the plugin's own stderr directly to the process's stderr, as it does with kubectl.
 - A failed authentication or authorization is reported with the identity's name where the API server returns it, so
   the user knows which account lacks access.
 - `collect` reads only through `get` and `list` and never writes to the cluster. The `ClusterRole` from `rbac` grants
