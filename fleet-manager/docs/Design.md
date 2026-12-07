@@ -565,14 +565,26 @@ A text field is the parsed Markdown of ADR-0007: a list of blocks.
 
 ## 5. Result format
 
-The result is the `clusterResult` of the prototype schema: cluster identity, discovered services, configured tools, one
-run with its outcome, start and observation times, collection limitations, a result per check ID, and workload
-readiness. `collect` validates it against the embedded schema before writing it.
+Each saved collection has a schema `0.3.0` `clusterResult` with the catalog identity, cluster identity, and one run.
+The embedded catalog ID is `qubership-fleet-manager`. Update its date whenever a check, its description, or
+`rules/nodes.yaml` changes. The cluster name defaults to the kubeconfig context. The `context` field is present even
+when empty, as with token or in-cluster access. Node and namespace counts appear only for successful cluster-wide
+lists of those resources. A successful empty list gives a count of zero.
 
-The schema needs two additions. PRD US-2 asks that each result show the Kubernetes resource and field it came from,
-and the prototype fills verification commands from placeholders such as `<namespace>` and `<resource>`. Schema `0.2.0`
-has no place for either. Schema `0.3.0` adds an optional `evidence` list to a result and to each service entry of a
-result:
+The top-level `services` array lists distinct namespace and name pairs from service-scoped checks, sorted by
+namespace and name. Each entry requires a non-empty Service name. The `tools` array is empty in the MVP.
+
+The caller supplies the run ID, outcome, start time, and observation time. Both times are written in UTC as RFC 3339.
+The run carries the evaluator's results keyed by check ID.
+The run's `limitations` array contains a sorted, distinct line for each unavailable snapshot read. Each line names
+the resource, the namespace for a namespace-scoped read, the outcome, and any diagnostic retained by the collector.
+Rule defects stay in the check result's `reason` and the evaluator log. Services and limitations use empty arrays
+when there are no entries. The builder returns the JSON Pointer for a schema violation. Writing validates the
+document, writes a temporary file in the destination directory, and renames it over the destination. On Linux and macOS
+a reader sees either the previous result or the complete new one; on Windows the rename is not guaranteed to be atomic.
+
+For PRD US-2, a check result and each of its service entries can carry an `evidence` list with the Kubernetes
+resource and field behind the finding.
 
 ```json
 {

@@ -363,3 +363,10 @@ gate job. Pull requests and `main` pushes run the tests when they change the mod
 `feat/fleet-manager-**` branch runs them. Local times: 22 s, 67 s (mostly building OPA), and 169 s from an empty
 `bin/`. The capture script's request deadline test now allows 10 s instead of 3 s for the whole script, since it
 failed once on a loaded machine; the stalled fakes sleep 60 s, so a missing request timeout still fails it.
+
+**6b.** The [result builder](../../internal/result) assembles and validates a schema `0.3.0` cluster result from the
+catalog, snapshot, evaluator results, and caller-supplied run details. It derives counts from successful cluster
+lists, deduplicates named Services from service-scoped checks, and records each unavailable read by scope. The
+writer validates the document, then renames a temporary file over the destination. Deliberate regressions caused
+the Service test to report three `apps/demo` entries and the limitations test to report one denied read for two
+namespaces, and a writer that appended a timestamp failed the byte comparison of two written results.
