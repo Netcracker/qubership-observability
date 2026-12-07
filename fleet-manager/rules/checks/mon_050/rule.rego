@@ -123,10 +123,36 @@ selector(sm) := k8s.field(sm.spec, "selector", null) if {
 } else := null
 
 selected_services(sm) := [svc |
+	some svc in candidates
+	selectors.matches(sel, k8s.labels(svc))
+] if {
+	sel := selector(sm)
+	candidates := candidate_services(sm)
+}
+
+service_namespaces := {svc.metadata.namespace | some svc in k8s.items(services)}
+
+# Keep the snapshot index so a monitor spanning namespaces reports Services in snapshot order.
+# OPA indexes the inner comprehension on ns when it can bind ns by unification.
+services_by_namespace := {ns: indexes |
+	some ns in service_namespaces
+	indexes := [i | some i, svc in k8s.items(services); svc.metadata.namespace = ns]
+}
+
+candidate_services(sm) := [svc |
 	some svc in k8s.items(services)
-	scrape.target_namespace(sm, svc.metadata.namespace)
-	selectors.matches(selector(sm), k8s.labels(svc))
-]
+	_ := svc.metadata.namespace
+] if scrape.all_target_namespaces(sm)
+
+candidate_services(sm) := [k8s.items(services)[i] |
+	some i in sort(indexes)
+] if {
+	namespaces := scrape.named_target_namespaces(sm)
+	indexes := {i |
+		some ns in namespaces
+		some i in services_by_namespace[ns]
+	}
+}
 
 # --- One monitor and one Service -------------------------------------------------------
 
@@ -182,12 +208,23 @@ missing_ports(sm, svc) := endpoint_ports(sm) - service_port_names(svc)
 
 # A port is ready when an EndpointSlice of the Service lists it and has a ready endpoint.
 ready_ports(svc) := {p.name |
-	some slice in k8s.items_in(endpointslices, svc.metadata.namespace)
-	k8s.labels(slice)["kubernetes.io/service-name"] == svc.metadata.name
+	some slice in slices_by_service[[svc.metadata.namespace, svc.metadata.name]]
 	some e in k8s.field(slice, "endpoints", [])
 	ready(e)
 	some p in k8s.field(slice, "ports", [])
 }
+
+slice_services := {key |
+	some slice in k8s.items(endpointslices)
+	key := slice_service(slice)
+}
+
+slices_by_service := {key: slices |
+	some key in slice_services
+	slices := [slice | some slice in k8s.items(endpointslices); key = slice_service(slice)]
+}
+
+slice_service(slice) := [slice.metadata.namespace, k8s.labels(slice)["kubernetes.io/service-name"]]
 
 # The EndpointSlice API reference: a nil ready condition is to be read as true.
 ready(e) if e.conditions.ready == true
@@ -204,17 +241,12 @@ monitor_id(sm) := sprintf("%s/%s", [sm.metadata.namespace, sm.metadata.name])
 
 rank := {"problem": 3, "limitation": 2, "ok": 1}
 
-worst_entry(es) := e if {
+worst_entry(es) := first if {
 	top := max({rank[x.status] | some x in es})
-	some e in es
-	rank[e.status] == top
-	not earlier_with_rank(es, e, top)
-}
+	candidates := [e | some e in es; rank[e.status] == top]
+	first := candidates[0]
 
-earlier_with_rank(es, e, top) if {
-	some i, x in es
-	some j, y in es
-	y == e
-	i < j
-	rank[x.status] == top
+	# A duplicate of the first top-ranked entry leaves worst_entry undefined.
+	# MON-050 then returns the default limitation with value "unknown".
+	count([e | some e in candidates; e == first]) == 1
 }

@@ -73,7 +73,7 @@ prototype into the report template.
 | F29 | 5 | `install-otel.sh` succeeds with the collector missing and the Java sample not ready | A required install or readiness failure fails the script, and its diagnostics are kept |
 | F32 | 5 | A single request can block the proxy readiness loop of `capture.sh` or its cleanup | Each request and the proxy start have a deadline that covers the last attempt |
 | F33 | 5 | A response that is not JSON stops the conversion of the whole capture | That read is recorded as `failed` with the file named, and the other reads are kept |
-| F42 | 5 | MON-050 rescans Services and EndpointSlices for each monitor and target | A large snapshot is measured, and the collections are indexed if the scans dominate |
+| F42 | 5 | MON-050 rescans Services and EndpointSlices for each monitor and target | A large snapshot is measured, and the collections are indexed if the scans dominate. Settled in [part 5c](#step-5). |
 | F17 | 6 | The fleet history takes status and saved observations from one run | The latest attempt and the latest usable observations are chosen separately, by time |
 | F24 | 6 | Fleet finding rows count monitor results as services | Distinct cluster, namespace, and Service identities are counted; monitor-only entries are not services |
 | F25 | 6 | An unknown exporter presence counts as installed | Unknown presence is shown apart, and only confirmed installations count |
@@ -92,7 +92,7 @@ prototype into the report template.
 
 ## Result
 
-In progress. Steps 1 to 4 and the step 5 scenario replay are complete. F42 is tracked under part 5c.
+In progress: steps 1 to 5 are done.
 
 ### Step 1: envtest probe
 
@@ -293,6 +293,24 @@ The evaluator shares each scoped view and conversion across checks and stops bet
 An in-flight conversion can overrun the deadline. A follow-up run with 200,000 small objects and 1 ms limits
 returned both timeout results after 405 ms. The red runs reproduced stale cluster verdicts, both invalid
 catalogs loading successfully, a conversion after the deadline, and a repeated failed conversion.
+
+**5c.** F42 is settled. MON-050 indexes Services by namespace, EndpointSlices by namespace and Service label, and
+converted VMServiceScrapes by namespace and name. Monitors with `namespaceSelector.any` still scan all Services.
+The [benchmark](../../internal/evaluate/mon050_bench_test.go) ran three iterations per case on a Linux/amd64 VM with
+four vCPUs on an AMD EPYC 7C13, Go 1.27.4, and OPA 1.23.0. Each VictoriaMetrics snapshot has 500 namespaces, one
+EndpointSlice per Service, and one cluster-wide monitor per 100 monitors. The baseline uses 10-minute evaluator
+deadlines in a temporary copy. The indexed runs use the evaluator's 10 s per check and 25 s shared deadlines.
+
+| Services and EndpointSlices each | ServiceMonitors | MON-050 before | MON-050 indexed | All five before | All five indexed |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 500 | 200 | 1.50 s | 0.30 s | 1.45 s | 0.17 s |
+| 2,000 | 800 | 22.55 s | 0.96 s | 23.12 s | 1.08 s |
+| 5,000 | 2,000 | 155.24 s | 3.72 s | 140.96 s | 3.81 s |
+
+Across the two size intervals, MON-050 time grows by 3.88× and 4.30× per doubling before indexing, and 1.79× and
+2.79× per doubling with indexes. The Rego profile at 500 Services shifts from repeated namespace tests and
+resource scans to label matching and index lookups. The [equivalence test](../../internal/evaluate/mon050_test.go)
+compares complete Rego results with the unindexed rule at `78d71bf`, including entry order and read dependencies.
 
 **5f.** F11, F29, and F32 are settled. The [capture script](../../research/test-cluster/capture.sh) requires a new
 directory, stops on failed enumeration or required reads, and bounds proxy startup, requests, and cleanup. It

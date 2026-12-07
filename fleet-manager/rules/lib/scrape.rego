@@ -116,10 +116,19 @@ vm_selection(agent, spec, sm) := s if {
 	s := vm_rule(agent, scrape, sel, nsel, k8s.field(spec, "selectAllByDefault", false))
 }
 
-converted(sm) := scrape if {
-	some scrape in k8s.items_in(vmservicescrapes, sm.metadata.namespace)
-	scrape.metadata.name == sm.metadata.name
+converted(sm) := converted_scrapes[[sm.metadata.namespace, sm.metadata.name]][_]
+
+converted_keys := {key |
+	some scrape in k8s.items(vmservicescrapes)
+	key := converted_key(scrape)
 }
+
+converted_scrapes := {key: scrapes |
+	some key in converted_keys
+	scrapes := {scrape | some scrape in k8s.items(vmservicescrapes); key = converted_key(scrape)}
+}
+
+converted_key(scrape) := [scrape.metadata.namespace, scrape.metadata.name]
 
 vm_rule(_, _, null, null, true) := {"state": "selected", "reason": "selectAllByDefault with no selectors"}
 
@@ -143,17 +152,19 @@ all_null(null, null)
 # spec.namespaceSelector as prometheus-operator's getNamespacesFromNamespaceSelector
 # (pkg/prometheus/promcfg.go) does: any selects every namespace, matchNames lists them,
 # and an absent, null, or empty matchNames means the monitor's own namespace.
-target_namespace(monitor, _) if monitor.spec.namespaceSelector.any == true
+target_namespace(monitor, _) if all_target_namespaces(monitor)
 
-target_namespace(monitor, ns) if {
-	not monitor.spec.namespaceSelector.any == true
-	ns in match_names(monitor)
-}
+target_namespace(monitor, ns) if ns in named_target_namespaces(monitor)
 
-target_namespace(monitor, ns) if {
-	not monitor.spec.namespaceSelector.any == true
-	count(match_names(monitor)) == 0
-	ns == monitor.metadata.namespace
+all_target_namespaces(monitor) if monitor.spec.namespaceSelector.any == true
+
+# Test for empty values directly so boolean and numeric matchNames yield an empty
+# set even when OPA treats built-in errors as fatal.
+named_target_namespaces(monitor) := {monitor.metadata.namespace} if {
+	not all_target_namespaces(monitor)
+	match_names(monitor) in [[], {}, "", set()]
+} else := {ns | some ns in match_names(monitor)} if {
+	not all_target_namespaces(monitor)
 }
 
 match_names(monitor) := k8s.field(monitor.spec.namespaceSelector, "matchNames", []) if {

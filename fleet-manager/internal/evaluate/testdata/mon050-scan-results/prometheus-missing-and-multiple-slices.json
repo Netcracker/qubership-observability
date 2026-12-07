@@ -1,0 +1,195 @@
+{
+  "reads": [
+    "discovery.k8s.io/v1/endpointslices",
+    "monitoring.coreos.com/v1/prometheuses",
+    "monitoring.coreos.com/v1/servicemonitors",
+    "monitoring.netcracker.com/v1/platformmonitorings",
+    "v1/namespaces",
+    "v1/services"
+  ],
+  "services": [
+    {
+      "monitor": "ns-001/monitor-0000",
+      "name": "service-0000",
+      "namespace": "ns-000",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "reason": "no ready endpoint on ports {\"http\"}",
+      "status": "problem",
+      "value": "no ready endpoint"
+    },
+    {
+      "monitor": "ns-001/monitor-0001",
+      "name": "service-0000",
+      "namespace": "ns-001",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "monitor": "ns-003/monitor-0002",
+      "name": "service-0000",
+      "namespace": "ns-002",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "monitor": "ns-003/monitor-0003",
+      "name": "service-0000",
+      "namespace": "ns-003",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces"
+      ],
+      "reason": "ports {\"http\"} are not named ports of the Service",
+      "status": "problem",
+      "value": "named port missing"
+    },
+    {
+      "monitor": "ns-005/monitor-0004",
+      "name": "",
+      "namespace": "ns-005",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces"
+      ],
+      "reason": "the monitor's namespaceSelector and selector match no Service",
+      "status": "problem",
+      "value": "no selected service"
+    },
+    {
+      "monitor": "ns-005/monitor-0005",
+      "name": "service-0000",
+      "namespace": "ns-005",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces"
+      ],
+      "reason": "the monitor's labels do not match the backend's monitor selector",
+      "status": "problem",
+      "value": "monitor unselected"
+    },
+    {
+      "monitor": "ns-000/monitor-0006",
+      "name": "service-0000",
+      "namespace": "ns-006",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "monitor": "ns-000/monitor-0007",
+      "name": "service-0001",
+      "namespace": "ns-000",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "monitor": "ns-002/monitor-0008",
+      "name": "service-0001",
+      "namespace": "ns-001",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "monitor": "ns-002/monitor-0009",
+      "name": "service-0001",
+      "namespace": "ns-002",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "monitor": "ns-004/monitor-0010",
+      "name": "service-0001",
+      "namespace": "ns-003",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "monitor": "ns-004/monitor-0011",
+      "name": "service-0001",
+      "namespace": "ns-004",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "v1/namespaces",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    }
+  ],
+  "status": "problem",
+  "value": "no ready endpoint"
+}
