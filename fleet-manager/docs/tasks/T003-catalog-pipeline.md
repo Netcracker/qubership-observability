@@ -184,9 +184,9 @@ The copy differs from the research files only where the layout or the left-out f
 The descriptions keep lines longer than 120 characters from the research copies: one-line YAML values in the front
 matter, source URLs, and `kubectl` commands. They are left as they are until step 4 reworks the descriptions.
 
-Open for step 4: the catalog holds only the checks the binary implements (section 4 of the design), while the tree has
-sections for all 103 checks of the prototype. Step 4 decides whether the catalog keeps only the nodes on the path to an
-implemented check.
+The tree has sections for all 103 checks of the prototype, while the catalog holds only the checks the binary
+implements (section 4 of the design). The project owner decided on 2026-12-07 that the catalog keeps only the nodes on
+the path to an implemented check, so the report shows no empty sections; section 4 of the design says so.
 
 ### Step 3: schema `0.3.0`
 

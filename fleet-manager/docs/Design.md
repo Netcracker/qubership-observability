@@ -409,7 +409,8 @@ catalog entry, and the report shows it as the check card.
 The `node` of a description names a leaf of the report's section tree, `rules/nodes.yaml`: signals, their areas,
 groups, and components. The ID of a node other than the four signals is its parent's ID, a dot, and one more segment.
 The file lists a parent before its children, and the report's section tree shows siblings in the file's order. The
-catalog's `nodes` come from this file.
+catalog's `nodes` come from this file: the nodes that a check of the catalog names, and their ancestors, in the file's
+order. A section with no implemented check is left out, so the report shows no empty sections.
 
 The card answers three questions in order, and says each thing once:
 
