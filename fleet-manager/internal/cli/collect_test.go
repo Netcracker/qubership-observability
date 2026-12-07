@@ -1,0 +1,467 @@
+package cli_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"testing"
+
+	"k8s.io/klog/v2"
+
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/cli"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
+	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
+)
+
+func TestCollectWritesResultAndSnapshot(t *testing.T) {
+	server := serveKubernetes(t, emptyCoreList)
+	dir := t.TempDir()
+	config := writeKubeconfig(t, dir, server.URL)
+	t.Chdir(dir)
+
+	runCLI(t, 0, "collect", "--kubeconfig", config, "--dump-snapshot", "snapshot.json")
+	doc := decodeResult(t, readFile(t, "demo-context.json"))
+	if got := doc.Cluster.Name; got != "demo-context" {
+		t.Errorf("result cluster name = %q, want %q", got, "demo-context")
+	}
+	if got := doc.Cluster.Context; got != "demo-context" {
+		t.Errorf("result context = %q, want %q", got, "demo-context")
+	}
+	if got := doc.Runs[0].Outcome; got != "completed" {
+		t.Errorf("result outcome = %q, want %q", got, "completed")
+	}
+	var snap snapshot.Snapshot
+	if err := json.Unmarshal(readFile(t, "snapshot.json"), &snap); err != nil {
+		t.Fatal(err)
+	}
+	if got := snap.Kubernetes["v1/nodes"].Cluster.Outcome; got != snapshot.OK {
+		t.Errorf("snapshot v1/nodes outcome = %q, want %q", got, snapshot.OK)
+	}
+}
+
+func TestCollectSnapshotOmitsConnectionCredentials(t *testing.T) {
+	const (
+		token    = "test-connection-token"
+		username = "test-url-user"
+		password = "test-url-password"
+	)
+	server := httptest.NewTLSServer(kubernetesHandler(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/nodes" {
+			if r.Header.Get("Authorization") != "Bearer "+token {
+				t.Error("GET /api/v1/nodes did not carry the configured bearer token")
+			}
+			http.Error(w, "access denied for "+username+" "+password+" "+token, http.StatusForbidden)
+			return
+		}
+		emptyCoreList(w, r)
+	}))
+	t.Cleanup(server.Close)
+	dir := t.TempDir()
+	address := "https://" + url.UserPassword(username, password).String() + "@" + server.Listener.Addr().String()
+	config := writeKubeconfig(t, dir, address)
+	tokenFile := writeFile(t, dir, "token", []byte(token))
+	snapshotPath := filepath.Join(dir, "snapshot.json")
+
+	runCLI(t, 0, "collect", "--kubeconfig", config, "--token-file", tokenFile,
+		"--insecure-skip-tls-verify", "--dump-snapshot", snapshotPath, "-o", "-")
+	data := readFile(t, snapshotPath)
+	for _, credential := range []struct{ name, value string }{
+		{name: "bearer token", value: token},
+		{name: "URL username", value: username},
+		{name: "URL password", value: password},
+	} {
+		if bytes.Contains(data, []byte(credential.value)) {
+			t.Errorf("snapshot %q contains the planted %s", snapshotPath, credential.name)
+		}
+	}
+	var snap snapshot.Snapshot
+	if err := json.Unmarshal(data, &snap); err != nil {
+		t.Fatal(err)
+	}
+	read := snap.Kubernetes["v1/nodes"].Cluster
+	if read.Outcome != snapshot.Forbidden {
+		t.Errorf("snapshot v1/nodes outcome = %q, want %q", read.Outcome, snapshot.Forbidden)
+	}
+	const want = "HTTP 403: access denied for [redacted] [redacted] [redacted]"
+	if redacted := strings.NewReplacer(token, "[test token]", username, "[test username]", password, "[test password]").
+		Replace(read.Error); redacted != want {
+		t.Errorf("snapshot v1/nodes error = %q, want %q", redacted, want)
+	}
+}
+
+func TestCollectExitCodes(t *testing.T) {
+	unauthorized := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, `{"message":"Unauthorized as demo-user"}`, http.StatusUnauthorized)
+	}))
+	t.Cleanup(unauthorized.Close)
+	unreachable := httptest.NewServer(http.NotFoundHandler())
+	unreachable.Close()
+	server := serveKubernetes(t, emptyCoreList)
+
+	dir := t.TempDir()
+	for _, tc := range []struct {
+		name   string
+		server string
+		flags  []string
+		output string
+		want   int
+	}{
+		{
+			name: "discovery unauthorized", server: unauthorized.URL,
+			output: filepath.Join(dir, "unauthorized.json"), want: 2,
+		},
+		{
+			name: "discovery unreachable", server: unreachable.URL,
+			output: filepath.Join(dir, "unreachable.json"), want: 2,
+		},
+		{
+			name: "unknown context", server: server.URL, flags: []string{"--context", "absent"},
+			output: filepath.Join(dir, "unknown-context.json"), want: 1,
+		},
+		{
+			name: "unwritable output", server: server.URL,
+			output: filepath.Join(dir, "absent", "result.json"), want: 1,
+		},
+		{
+			name: "invalid timeout", server: server.URL, flags: []string{"--timeout", "0s"},
+			output: filepath.Join(dir, "invalid-timeout.json"), want: 1,
+		},
+		{
+			name: "NaN QPS", server: server.URL, flags: []string{"--qps", "NaN"},
+			output: filepath.Join(dir, "nan-qps.json"), want: 1,
+		},
+		{
+			name: "zero QPS", server: server.URL, flags: []string{"--qps", "0"},
+			output: filepath.Join(dir, "zero-qps.json"), want: 1,
+		},
+		{
+			name: "negative QPS", server: server.URL, flags: []string{"--qps", "-1"},
+			output: filepath.Join(dir, "negative-qps.json"), want: 1,
+		},
+		{
+			name: "invalid burst", server: server.URL, flags: []string{"--burst", "-1"},
+			output: filepath.Join(dir, "invalid-burst.json"), want: 1,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			config := writeKubeconfig(t, t.TempDir(), tc.server)
+			args := append([]string{"collect", "--kubeconfig", config, "-o", tc.output}, tc.flags...)
+			runCLI(t, tc.want, args...)
+			assertAbsent(t, tc.output)
+		})
+	}
+}
+
+func TestCollectWritesPartialResultOnDeadline(t *testing.T) {
+	var nodesRequested atomic.Bool
+	server := serveKubernetes(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/nodes" {
+			nodesRequested.Store(true)
+			<-r.Context().Done()
+			return
+		}
+		emptyCoreList(w, r)
+	})
+	dir := t.TempDir()
+	config := writeKubeconfig(t, dir, server.URL)
+	output := filepath.Join(dir, "result.json")
+
+	runCLI(t, 0, "collect", "--kubeconfig", config, "--timeout", "1s", "-o", output)
+	doc := decodeResult(t, readFile(t, output))
+	if !nodesRequested.Load() {
+		t.Error("GET /api/v1/nodes did not start before the collection deadline")
+	}
+	run := doc.Runs[0]
+	if run.Outcome != "partial" {
+		t.Errorf("result outcome = %q, want %q", run.Outcome, "partial")
+	}
+	if count := doc.Cluster.NamespaceCount; count == nil {
+		t.Error("result namespace count = nil, want 0 from the completed list")
+	} else if *count != 0 {
+		t.Errorf("result namespace count = %d, want 0 from the completed list", *count)
+	}
+	for _, limitation := range run.Limitations {
+		if strings.HasPrefix(limitation, "v1/nodes (failed)") {
+			return
+		}
+	}
+	t.Errorf("result limitations = %q, want a failed nodes read", run.Limitations)
+}
+
+func TestCollectWritesPartialResultWhenRateLimitExceedsDeadline(t *testing.T) {
+	server := serveKubernetes(t, emptyCoreList)
+	config := writeKubeconfig(t, t.TempDir(), server.URL)
+
+	for _, tc := range []struct {
+		name string
+		qps  string
+		want string
+	}{
+		{name: "rate limit exceeds deadline", qps: "0.01", want: "partial"},
+		{name: "rate limit allows all reads", qps: "1000", want: "completed"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			stdout, _ := runCLI(t, 0, "collect", "--kubeconfig", config,
+				"--qps", tc.qps, "--burst", "1", "--timeout", "1s", "-o", "-")
+			doc := decodeResult(t, stdout)
+			run := doc.Runs[0]
+			if run.Outcome != tc.want {
+				t.Errorf("result outcome with --qps %s = %q, want %q; limitations = %q",
+					tc.qps, run.Outcome, tc.want, run.Limitations)
+			}
+		})
+	}
+}
+
+func TestCollectWritesStdoutAndLogsToStderr(t *testing.T) {
+	server := serveKubernetes(t, emptyCoreList)
+	config := writeKubeconfig(t, t.TempDir(), server.URL)
+
+	stdout, stderr := runCLI(t, 0, "--log-format", "json", "collect", "--kubeconfig", config, "--log-level", "debug", "-o", "-")
+	decodeResult(t, stdout)
+	var record struct {
+		Level string
+		Msg   string
+	}
+	if err := json.Unmarshal(stderr, &record); err != nil {
+		t.Fatalf("stderr = %q, want a single JSON log record: %v", stderr, err)
+	}
+	if record.Level != "DEBUG" || record.Msg != "Kubernetes collection finished" {
+		t.Errorf("stderr record = %+v, want the debug collection record", record)
+	}
+}
+
+func TestCollectFromSnapshotWithoutClusterAccess(t *testing.T) {
+	dir := t.TempDir()
+	saved := writeFile(t, dir, "snapshot.json", []byte(`{
+		"snapshotVersion":1,"cluster":"replay","kubernetes":{"v1/nodes":{"scope":"cluster","outcome":"ok","items":[]}}
+	}`))
+
+	stdout, _ := runCLI(t, 0, "collect", "--from-snapshot", saved,
+		"--kubeconfig", filepath.Join(dir, "unavailable-kubeconfig"), "-o", "-")
+	doc := decodeResult(t, stdout)
+	if got := doc.Cluster.Name; got != "replay" {
+		t.Errorf("result cluster name = %q, want %q", got, "replay")
+	}
+	if got := doc.Cluster.Context; got != "" {
+		t.Errorf("result context = %q, want empty for a replay", got)
+	}
+	if count := doc.Cluster.NodeCount; count == nil {
+		t.Error("result node count = nil, want 0 from the snapshot")
+	} else if *count != 0 {
+		t.Errorf("result node count = %d, want 0 from the snapshot", *count)
+	}
+}
+
+func TestCollectReplayKeepsDefaultOutputInWorkingDirectory(t *testing.T) {
+	parent := t.TempDir()
+	dir := filepath.Join(parent, "work")
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	saved := writeFile(t, dir, "snapshot.json", []byte(`{"snapshotVersion":1,"cluster":"replay","kubernetes":{}}`))
+	t.Chdir(dir)
+
+	runCLI(t, 0, "collect", "--from-snapshot", saved, "--cluster-name", "../outside")
+	doc := decodeResult(t, readFile(t, "..%2Foutside.json"))
+	if got := doc.Cluster.Name; got != "../outside" {
+		t.Errorf("result cluster name = %q, want %q", got, "../outside")
+	}
+	entries, err := os.ReadDir(parent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if entry.Name() != "work" {
+			t.Errorf("unexpected entry %q in working directory's parent", entry.Name())
+		}
+	}
+}
+
+func TestCollectProtectsSnapshotFromResultOutput(t *testing.T) {
+	dir := t.TempDir()
+	data := []byte(`{"snapshotVersion":1,"cluster":"example","kubernetes":{}}`)
+	path := writeFile(t, dir, "example.json", data)
+	t.Chdir(dir)
+
+	runCLI(t, 1, "collect", "--from-snapshot", path)
+	if got := readFile(t, path); !bytes.Equal(got, data) {
+		t.Errorf("snapshot = %q, want original content %q", got, data)
+	}
+}
+
+func TestCollectProtectsReplayInputThroughSymlink(t *testing.T) {
+	dir := t.TempDir()
+	data := []byte(`{"snapshotVersion":1,"cluster":"example","kubernetes":{}}`)
+	path := writeFile(t, dir, "example.json", data)
+	t.Chdir(dir)
+	if err := os.Symlink("example.json", "snap.json"); err != nil {
+		t.Fatal(err)
+	}
+
+	code, _, stderr := invokeCLI(t, "collect", "--from-snapshot", "snap.json")
+	if code != 1 {
+		t.Errorf("collect --from-snapshot snap.json exit code = %d, want 1; stderr = %q", code, stderr)
+	}
+	if !bytes.Contains(stderr, []byte("snap.json")) || !bytes.Contains(stderr, []byte("example.json")) {
+		t.Errorf("stderr = %q, want both paths snap.json and example.json", stderr)
+	}
+	if got := readFile(t, path); !bytes.Equal(got, data) {
+		t.Errorf("snapshot begins with %q, want original content %q", got[:min(len(got), 150)], data)
+	}
+}
+
+func TestCollectRejectsSnapshotDumpAliasingResult(t *testing.T) {
+	server := serveKubernetes(t, emptyCoreList)
+	dir := t.TempDir()
+	config := writeKubeconfig(t, dir, server.URL)
+	data := []byte("existing result")
+	output := writeFile(t, dir, "result.json", data)
+	dump := filepath.Join(dir, "dump.json")
+	if err := os.Symlink(output, dump); err != nil {
+		t.Fatal(err)
+	}
+
+	_, stderr := runCLI(t, 1, "collect", "--kubeconfig", config, "--dump-snapshot", dump, "-o", output)
+	if !bytes.Contains(stderr, []byte(dump)) || !bytes.Contains(stderr, []byte(output)) {
+		t.Errorf("stderr = %q, want both paths %q and %q", stderr, dump, output)
+	}
+	if got := readFile(t, output); !bytes.Equal(got, data) {
+		t.Errorf("result = %q, want original content %q", got, data)
+	}
+	if got, err := os.Readlink(dump); err != nil || got != output {
+		t.Errorf("readlink %q = %q, %v, want %q, nil", dump, got, err, output)
+	}
+}
+
+func serveKubernetes(t *testing.T, list http.HandlerFunc) *httptest.Server {
+	t.Helper()
+	server := httptest.NewServer(kubernetesHandler(list))
+	t.Cleanup(server.Close)
+	return server
+}
+
+func kubernetesHandler(list http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1":
+			w.Header().Set("Content-Type", "application/json")
+			io.WriteString(w, `{"groupVersion":"v1","resources":[
+				{"name":"nodes","namespaced":false},{"name":"namespaces","namespaced":false}]}`)
+		case "/api/v1/nodes", "/api/v1/namespaces":
+			list(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}
+}
+
+func emptyCoreList(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	io.WriteString(w, `{"items":[]}`)
+}
+
+func writeKubeconfig(t *testing.T, dir, server string) string {
+	t.Helper()
+	body := fmt.Sprintf(`apiVersion: v1
+kind: Config
+clusters:
+- name: demo
+  cluster:
+    server: %s
+contexts:
+- name: demo-context
+  context:
+    cluster: demo
+    user: demo
+users:
+- name: demo
+  user: {}
+current-context: demo-context
+`, server)
+	return writeFile(t, dir, "kubeconfig", []byte(body))
+}
+
+func runCLI(t *testing.T, want int, args ...string) ([]byte, []byte) {
+	t.Helper()
+	got, stdout, stderr := invokeCLI(t, args...)
+	if got != want {
+		t.Fatalf("fleet-manager %q exit code = %d, want %d; stderr: %s", args, got, want, stderr)
+	}
+	return stdout, stderr
+}
+
+func invokeCLI(t *testing.T, args ...string) (int, []byte, []byte) {
+	t.Helper()
+	defer klog.CaptureState().Restore()
+	var stdout, stderr bytes.Buffer
+	code := cli.Run(t.Context(), args, &stdout, &stderr)
+	return code, stdout.Bytes(), stderr.Bytes()
+}
+
+func decodeResult(t *testing.T, data []byte) result.ClusterResult {
+	t.Helper()
+	if err := schema.ValidateClusterResult(data); err != nil {
+		t.Fatalf("result does not validate: %v; JSON: %s", err, data)
+	}
+	var doc result.ClusterResult
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(doc.Runs); got != 1 {
+		t.Fatalf("result run count = %d, want 1", got)
+	}
+	if got := doc.Runs[0].ID; got == "" {
+		t.Error("result run ID is empty")
+	}
+	return doc
+}
+
+func writeFile(t *testing.T, dir, name string, data []byte) string {
+	t.Helper()
+	path := filepath.Join(dir, name)
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func readFile(t *testing.T, path string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func assertAbsent(t *testing.T, path string) {
+	t.Helper()
+	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("stat %q error = %v, want %v", path, err, fs.ErrNotExist)
+	}
+}
+
+func TestCollectReportsAuthenticationDiagnostic(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, `{"message":"Unauthorized as demo-user"}`, http.StatusUnauthorized)
+	}))
+	t.Cleanup(server.Close)
+	config := writeKubeconfig(t, t.TempDir(), server.URL)
+
+	_, stderr := runCLI(t, 2, "collect", "--kubeconfig", config, "-o", "-")
+	if !bytes.Contains(stderr, []byte("HTTP 401: Unauthorized as demo-user")) {
+		t.Errorf("stderr = %q, want the API's authentication diagnostic", stderr)
+	}
+}

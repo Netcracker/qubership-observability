@@ -3,6 +3,7 @@ package result
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 )
@@ -27,4 +28,16 @@ func Write(path string, r ClusterResult) error {
 		return fmt.Errorf("write temporary file for cluster result %q: %w", path, err)
 	}
 	return os.Rename(file.Name(), path)
+}
+
+// WriteTo validates r and writes its JSON followed by a newline to w.
+func WriteTo(w io.Writer, r ClusterResult) error {
+	data, err := marshal(r)
+	if err != nil {
+		return err
+	}
+	if _, err := w.Write(data); err != nil {
+		return fmt.Errorf("write cluster result: %w", err)
+	}
+	return nil
 }

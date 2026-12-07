@@ -19,8 +19,9 @@ var ErrInvalidTarget = errors.New("invalid Kubernetes target")
 
 // Options holds the connection and cluster name flags for one target.
 type Options struct {
+	// ClusterName overrides the name of the cluster in the result.
+	ClusterName string
 	kubeconfig  string
-	clusterName string
 	tokenFile   string
 	overrides   clientcmd.ConfigOverrides
 }
@@ -34,14 +35,15 @@ func (o *Options) AddFlags(flags *pflag.FlagSet) {
 	names.ClusterOverrideFlags.APIServer.ShortName = "s"
 	clientcmd.BindOverrideFlags(&o.overrides, flags, names)
 	flags.StringVar(&o.kubeconfig, "kubeconfig", "", "Path to the kubeconfig file")
-	flags.StringVar(&o.clusterName, "cluster-name", "", "Cluster name to use in the result")
+	flags.StringVar(&o.ClusterName, "cluster-name", "", "Cluster name to use in the result")
 	flags.StringVar(&o.tokenFile, "token-file", "", "Path to the file containing the bearer token")
 }
 
-// Target holds the connection configuration and redacted cluster name for collection.
+// Target holds the connection configuration and redacted cluster and context names for collection.
 type Target struct {
 	Config      *rest.Config
 	ClusterName string
+	ContextName string
 	credentials []string
 }
 
@@ -133,7 +135,7 @@ func (o *Options) Resolve() (Target, error) {
 	}
 	credentials = append(credentials, urlCredentials(parseURL(overrides.ClusterInfo.Server))...)
 
-	name := strings.TrimSpace(o.clusterName)
+	name := strings.TrimSpace(o.ClusterName)
 	if name == "" {
 		name = contextName
 	}
@@ -143,7 +145,12 @@ func (o *Options) Resolve() (Target, error) {
 	name = RedactClusterName(name, credentials)
 	ClearURLCredentials(endpoint)
 	config.Host = endpoint.String()
-	return Target{Config: NonInteractiveConfig(config), ClusterName: name, credentials: credentials}, nil
+	return Target{
+		Config:      NonInteractiveConfig(config),
+		ClusterName: name,
+		ContextName: RedactClusterName(contextName, credentials),
+		credentials: credentials,
+	}, nil
 }
 
 func invalid(message string) error {

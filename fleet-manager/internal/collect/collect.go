@@ -44,10 +44,19 @@ func Run(ctx context.Context, config *rest.Config, cluster string, rules map[str
 func RunTarget(ctx context.Context, connection target.Target, rules map[string][]snapshot.Need,
 	pageSize int64, logger *slog.Logger,
 ) (snapshot.Snapshot, error) {
+	snap, _, err := RunTargetWithStatus(ctx, connection, rules, pageSize, logger)
+	return snap, err
+}
+
+// RunTargetWithStatus collects a snapshot and reports whether the collection deadline was reached
+// or prevented a rate-limited request from starting. The error semantics are the same as for [Run].
+func RunTargetWithStatus(ctx context.Context, connection target.Target, rules map[string][]snapshot.Need,
+	pageSize int64, logger *slog.Logger,
+) (snap snapshot.Snapshot, deadlineReached bool, err error) {
 	if _, ok := ctx.Deadline(); !ok {
-		return snapshot.Snapshot{}, errors.New("Kubernetes collection requires a context with a deadline")
+		return snapshot.Snapshot{}, false, errors.New("Kubernetes collection requires a context with a deadline")
 	}
-	snap := snapshot.Snapshot{
+	snap = snapshot.Snapshot{
 		SnapshotVersion: snapshot.Version,
 		Kubernetes:      make(map[string]snapshot.Entry),
 	}
@@ -55,11 +64,11 @@ func RunTarget(ctx context.Context, connection target.Target, rules map[string][
 	if len(rules) == 0 {
 		credentials = append(credentials, target.ConnectionCredentials(connection.Config, nil)...)
 		snap.Cluster = target.RedactClusterName(connection.ClusterName, credentials)
-		return snap, nil
+		return snap, false, nil
 	}
 	client, err := newClient(connection.Config, credentials)
 	if err != nil {
-		return snapshot.Snapshot{}, err
+		return snapshot.Snapshot{}, false, err
 	}
 	snap.Cluster = target.RedactClusterName(connection.ClusterName, client.credentials)
 	if pageSize <= 0 {
@@ -75,10 +84,17 @@ func RunTarget(ctx context.Context, connection target.Target, rules map[string][
 		}
 	}
 	reachedAPI := false
+	var authFailure string
 	for _, group := range slices.Sorted(maps.Keys(groups)) {
 		discovery := client.discover(ctx, group)
 		groups[group] = discovery
-		reachedAPI = reachedAPI || discovery.reachedAPI
+		if discovery.status == http.StatusUnauthorized {
+			if authFailure == "" {
+				authFailure = discovery.message
+			}
+		} else if discovery.status > 0 {
+			reachedAPI = true
+		}
 	}
 
 	perRule := make([][]snapshot.Need, 0, len(rules))
@@ -87,7 +103,7 @@ func RunTarget(ctx context.Context, connection target.Target, rules map[string][
 			group, resource := splitResource(need.Resource)
 			api, served := groups[group].resources[resource]
 			if need.Scope.Anchor != "" && served && !api.Namespaced {
-				return snapshot.Snapshot{}, fmt.Errorf("rule %q anchors cluster-scoped resource %q to %q",
+				return snapshot.Snapshot{}, false, fmt.Errorf("rule %q anchors cluster-scoped resource %q to %q",
 					ruleID, need.Resource, need.Scope.Anchor)
 			}
 		}
@@ -128,24 +144,30 @@ func RunTarget(ctx context.Context, connection target.Target, rules map[string][
 			snap.Kubernetes[key] = snapshot.Entry{Scope: snapshot.Namespaces, Namespaces: reads}
 		}
 	}
+	ctxErr := ctx.Err()
+	deadlineReached = errors.Is(ctxErr, context.DeadlineExceeded) || client.rateLimitDeadline
 	if logger != nil {
 		logger.DebugContext(ctx, "Kubernetes collection finished", "cluster", snap.Cluster,
-			"resources", len(snap.Kubernetes), "interrupted", ctx.Err() != nil)
+			"resources", len(snap.Kubernetes), "interrupted", ctxErr != nil || deadlineReached)
 	}
 	if len(groups) > 0 && !reachedAPI {
-		if err := ctx.Err(); err != nil {
-			return snap, fmt.Errorf("%w: %w", ErrDiscoveryUnavailable, err)
+		err := ErrDiscoveryUnavailable
+		if authFailure != "" {
+			err = fmt.Errorf("%w: %s", err, authFailure)
 		}
-		return snap, ErrDiscoveryUnavailable
+		if ctxErr != nil {
+			err = fmt.Errorf("%w: %w", err, ctxErr)
+		}
+		return snap, deadlineReached, err
 	}
-	return snap, nil
+	return snap, deadlineReached, nil
 }
 
 type groupDiscovery struct {
-	resources  map[string]metav1.APIResource
-	outcome    snapshot.Outcome
-	message    string
-	reachedAPI bool
+	resources map[string]metav1.APIResource
+	outcome   snapshot.Outcome
+	message   string
+	status    int
 }
 
 func (c *client) discover(ctx context.Context, group string) groupDiscovery {
@@ -155,9 +177,9 @@ func (c *client) discover(ctx context.Context, group string) groupDiscovery {
 	}
 	status, message := c.get(ctx, []string{group}, nil, "application/json", &list)
 	discovery := groupDiscovery{
-		outcome:    snapshot.Failed,
-		message:    message,
-		reachedAPI: status > 0 && status != http.StatusUnauthorized,
+		outcome: snapshot.Failed,
+		message: message,
+		status:  status,
 	}
 	switch status {
 	case requestNotStarted:

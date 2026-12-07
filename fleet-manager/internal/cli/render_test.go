@@ -1,0 +1,79 @@
+package cli_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
+	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
+)
+
+func TestRenderWritesReport(t *testing.T) {
+	dir := t.TempDir()
+	path := vmBackendResult(t, dir)
+	t.Chdir(dir)
+
+	runCLI(t, 0, "render", filepath.Base(path))
+	html := readFile(t, "report.html")
+	marker := []byte(`<script id="report-data" type="application/json">`)
+	if got := bytes.Count(html, marker); got != 1 {
+		t.Fatalf("report-data block count = %d, want 1", got)
+	}
+	_, tail, _ := bytes.Cut(html, marker)
+	data, _, closed := bytes.Cut(tail, []byte("</script>"))
+	if !closed {
+		t.Fatal("report-data block has no closing script tag")
+	}
+	if err := schema.ValidateReport(data); err != nil {
+		t.Fatalf("report-data does not validate: %v", err)
+	}
+	var report struct{ Clusters []result.ClusterResult }
+	if err := json.Unmarshal(data, &report); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(report.Clusters); got != 1 {
+		t.Fatalf("report cluster count = %d, want 1", got)
+	}
+	if got := report.Clusters[0].Cluster.Name; got != "vm-backend" {
+		t.Errorf("report cluster name = %q, want %q", got, "vm-backend")
+	}
+}
+
+func TestRenderRejectsInvalidInputs(t *testing.T) {
+	dir := t.TempDir()
+	valid := vmBackendResult(t, filepath.Join(dir, "results"))
+	old := writeFile(t, dir, "old.json", []byte(`{"schemaVersion":"0.2.0"}`))
+	for _, tc := range []struct {
+		name   string
+		inputs []string
+		output string
+	}{
+		{name: "missing inputs", output: filepath.Join(dir, "missing.html")},
+		{name: "old schema", inputs: []string{old}, output: filepath.Join(dir, "old.html")},
+		{name: "unwritable output", inputs: []string{filepath.Dir(valid)}, output: filepath.Join(dir, "absent", "report.html")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			args := append([]string{"render", "-o", tc.output}, tc.inputs...)
+			runCLI(t, 1, args...)
+			assertAbsent(t, tc.output)
+		})
+	}
+}
+
+func vmBackendResult(t *testing.T, dir string) string {
+	t.Helper()
+	var report struct{ Clusters []json.RawMessage }
+	if err := json.Unmarshal(readFile(t, "../../web/testdata/single-cluster.json"), &report); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(report.Clusters); got != 1 {
+		t.Fatalf("single-cluster fixture has %d clusters, want 1", got)
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return writeFile(t, dir, "vm-backend.json", report.Clusters[0])
+}

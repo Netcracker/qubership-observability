@@ -197,6 +197,11 @@ func TestScenarios(t *testing.T) {
 			if len(results) != 0 {
 				t.Errorf("Evaluator.Run(%s) returned results outside the catalog: %v", name, slices.Sorted(maps.Keys(results)))
 			}
+			if name == "vm-backend" && !*updateExpected {
+				t.Run("collect command", func(t *testing.T) {
+					verifyCollectCommand(t, ctx, dir, config)
+				})
+			}
 		})
 	}
 	if t.Failed() {

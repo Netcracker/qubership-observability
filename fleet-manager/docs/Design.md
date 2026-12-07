@@ -50,9 +50,9 @@ fleet-manager collect --server https://api.prod:6443 --token-file ./token \
 | Connection flags | kubeconfig rules | See [section 2](#2-cluster-access) | MVP |
 | `--cluster-name` | the context name | Name of the cluster in the result and the report; required with a token or in-cluster | MVP |
 | `-o`, `--output` | `<cluster-name>.json` | Result file; `-` writes to stdout | MVP |
-| `--timeout` | `5m` | Collection deadline. On expiry, write a `partial` result. See the [exec plugin exception in section 2](#2-cluster-access). | MVP |
+| `--timeout` | `5m` | Collection deadline. See [the deadline and exit code contract](#what-collect-guarantees-an-orchestrator). | MVP |
 | `--qps`, `--burst` | `20`, `40` | Request rate limit towards the API server | MVP |
-| `--dump-snapshot` | off | Also write the collected snapshot to this file, for fixtures and rule debugging | MVP |
+| `--dump-snapshot` | off | Save the snapshot for fixtures and rule debugging. The file is sensitive because collected objects can contain credentials. See [section 3](#3-collector). | MVP |
 | `--from-snapshot` | off | Evaluate the rules over a saved snapshot instead of a cluster; no cluster access | MVP |
 | `--run-id` | generated | Identifier of the run this result belongs to; set by `fleet run` | Fleet |
 | `--tools` | off | YAML file with tool endpoints for this cluster, used where they cannot be discovered (US-4) | Fleet |
@@ -61,6 +61,15 @@ fleet-manager collect --server https://api.prod:6443 --token-file ./token \
 
 `--from-snapshot` makes rule work independent of a cluster: an agent writing a rule, a test, and
 [T001](tasks/T001-rego-feasibility.md) all run the real evaluator over a file.
+Replay uses the snapshot's cluster name unless `--cluster-name` is set. Its result has an empty kubeconfig context
+and records the replay time. Replay ignores connection flags. Use `--dump-snapshot` with a live collection. Give the
+snapshot and the result separate paths. If both paths resolve to the same file, `collect` exits with code 1 and reports
+`result path "<result>" and snapshot path "<snapshot>" refer to the same file`.
+
+`--timeout`, `--qps`, and `--burst` take positive values. The timeout starts after the rules are prepared, just before
+discovery. After a discovery response other than HTTP 401, a read stopped by the deadline produces a `partial` result.
+This includes a rate-limited read whose next request would start after the deadline.
+The default result filename encodes `%`, `/`, and `\` in the cluster name as `%25`, `%2F`, and `%5C`.
 
 Exit codes:
 
@@ -85,6 +94,9 @@ fleet-manager render runs/2026-12-01/ --targets fleet.yaml -o fleet.html
 | `-o`, `--output` | `report.html` | HTML file | MVP |
 | `--targets` | off | Targets file; a target that started and has no result is shown as `interrupted`, a target that never started as `not_started` (US-1 interim report) | Fleet |
 | `--json` | off | Also write the combined report document, for other tools | When needed |
+
+Exit code 0 means the HTML was written. Exit code 1 means the command could not write the report, for example
+because a result could not be read or validated, or the destination was unwritable.
 
 Several results for one cluster, such as a run and its resume, are grouped under that cluster. The newest run that
 collected results is the current one, and the older runs stay available for comparison, as the prototype shows.
@@ -149,9 +161,14 @@ properties, and none of them changes when the orchestrator does:
 - **Atomic output.** `collect` writes to a temporary file and renames it, so a killed process leaves no half-written
   result, and "the file exists" means "the cluster is done".
 - **No interaction.** It never prompts. Diagnostics go to stderr, the result only to the output.
-- **Bounded run.** `--timeout` limits the reads. When it expires, `collect` stops reading and has 30 s to evaluate the
-  rules and write what it collected, with outcome `partial`. The [exec plugin exception in section 2](#2-cluster-access)
-  can delay that result. An orchestrator waits at least 30 s after the deadline before it kills the process.
+- **Collection deadline.** `--timeout` limits discovery and reads. If discovery receives no response, `collect` treats
+  the cluster as unreachable and exits with code 2 without a result. Discovery with only HTTP 401 responses also
+  exits with code 2. Once discovery receives a response other than HTTP 401, reads stopped by the deadline produce
+  a result with outcome `partial`. An exec plugin can run past the deadline and delay either outcome.
+  See [section 2](#2-cluster-access).
+- **After collection.** The evaluator gives the checks a shared deadline of 25 s. Result validation, the snapshot
+  dump, and the final write have no shared deadline. The orchestrator allows at least 30 s after the collection
+  deadline before killing the process.
 - **Run identity.** `--run-id` ties a result to its run, so `render` can group a run and its resume.
 
 ### Interrupted runs
@@ -214,8 +231,10 @@ Plugins that open a browser work only for a person. For a CI job or a Kubernetes
 non-interactive plugin mode.
 
 The collection deadline applies to rate-limit waits and HTTP discovery and list requests. Client-go v0.37.0 starts exec
-plugins without the request context, both when acquiring credentials and when refreshing them. A plugin that stalls can
-therefore hold a request past the deadline and delay the partial result.
+plugins without the request context, so credential acquisition and refresh can hold a request past the deadline. If
+initial acquisition outlasts the deadline and discovery receives no response, `collect` exits with code 2 without a
+result. If a refresh prevents a read after discovery has received a response other than HTTP 401, `collect` writes a
+`partial` result when the plugin returns control.
 
 ### Credentials per environment
 
@@ -366,12 +385,12 @@ The collector also:
 - accepts non-JSON error bodies, including the plain text `404 page not found`. For bodies over 8,192 bytes it
   keeps a bounded, redacted prefix of the first line and marks the message as truncated.
 
-ConfigMaps and custom resources can hold credentials: a collector configuration with exporter headers, a custom log
-output with a password. So a rule's evidence carries field paths and values derived from them (a list of pipelines,
-"set" or "empty"), never the raw text of a configuration. The snapshot keeps the objects as the API returned them, so a
-snapshot written with `--dump-snapshot` is handled as sensitive. A test fixture made from one keeps only the reads the
-rules declare, and drops every annotation whose key contains `last-applied`, which copies a whole earlier version of
-the object.
+Collected objects can hold credentials in fields such as a Deployment's environment variables, a ConfigMap's exporter
+headers, or a custom log output's password. Rule evidence carries field paths and derived values such as pipeline
+names or whether a field is set. `--dump-snapshot` writes the objects as kept in the snapshot, including metadata only
+for Secrets. Treat the dump as sensitive. The collector keeps connection credentials out of the dump. A test fixture
+made from a dump keeps only the reads the rules declare and drops annotations whose keys contain `last-applied`,
+which copy a whole earlier version of an object.
 
 ## 4. Rules
 

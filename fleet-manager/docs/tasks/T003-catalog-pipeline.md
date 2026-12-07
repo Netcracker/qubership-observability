@@ -462,3 +462,21 @@ password in the read diagnostic. With the klog bridge deliberately forwarding re
 `TestConfigureKubernetesLoggingRedactsCredentials` found a planted token in the log and zero redactions. All three tests
 pass with the fixes. Earlier deliberate regressions exposed planted credentials in the cluster name and collection log
 when name redaction was disabled, and returned `unnamed` when the required cluster name was omitted.
+
+**6f.** The [CLI](../../cmd/fleet-manager) ships `render` with result file or directory inputs and `-o`. It builds the
+report with the embedded catalog and the current time, then fills the embedded template and writes the HTML atomically.
+The CLI test extracts the embedded JSON and validates it against the report schema. The command returns 1 for missing
+inputs, a schema `0.2.0` result, or an unwritable destination. The root accepts `--log-level` and `--log-format` and
+writes diagnostics to stderr. The replay regression in step 7 also checks that the diagnostic names both paths when
+the snapshot and result refer to the same file.
+
+**7b.** The [collect command](../../internal/cli/collect.go) resolves the target, reads the embedded rules' declared
+resources, and writes a validated result to a file or stdout. It can save a snapshot or replay one without loading a
+kubeconfig. The `vm-backend` envtest invokes the command and compares its result with the scenario's expected checks.
+In deliberate regression runs, mapping unavailable discovery to exit code 1 failed the unauthorized and unreachable
+cases of `TestCollectExitCodes`. Writing `completed` after a stalled API list reached the deadline failed
+`TestCollectWritesPartialResultOnDeadline`, which expected `partial`.
+Before the fixes, `TestCollectProtectsReplayInputThroughSymlink` observed exit code 0 and found that the result had
+replaced the original snapshot. `TestCollectWritesPartialResultWhenRateLimitExceedsDeadline` observed `completed`
+with `not_collected` reads at `--qps 0.01 --burst 1 --timeout 1s`. Its control with `--qps 1000` reported `completed`
+as expected. Both regressions pass with the fixes.

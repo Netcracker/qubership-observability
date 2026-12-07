@@ -20,10 +20,12 @@ import (
 const requestNotStarted = -1
 
 type client struct {
-	base        *url.URL
-	http        *http.Client
-	limiter     flowcontrol.RateLimiter
-	credentials []string
+	base              *url.URL
+	http              *http.Client
+	limiter           flowcontrol.RateLimiter
+	tokenBucket       bool
+	rateLimitDeadline bool
+	credentials       []string
 }
 
 type requestAuthorizationKey struct{}
@@ -62,6 +64,7 @@ func newClient(config *rest.Config, credentials []string) (*client, error) {
 	httpCopy.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
 	limiter := config.RateLimiter
+	tokenBucket := false
 	if limiter == nil && config.QPS >= 0 {
 		qps, burst := config.QPS, config.Burst
 		if qps == 0 {
@@ -71,8 +74,11 @@ func newClient(config *rest.Config, credentials []string) (*client, error) {
 			burst = rest.DefaultBurst
 		}
 		limiter = flowcontrol.NewTokenBucketRateLimiter(qps, burst)
+		tokenBucket = burst > 0
 	}
-	return &client{base: base, http: &httpCopy, limiter: limiter, credentials: credentials}, nil
+	return &client{
+		base: base, http: &httpCopy, limiter: limiter, tokenBucket: tokenBucket, credentials: credentials,
+	}, nil
 }
 
 func (c *client) get(ctx context.Context, segments []string, query url.Values, accept string, target any) (int, string) {
@@ -81,6 +87,11 @@ func (c *client) get(ctx context.Context, segments []string, query url.Values, a
 	}
 	if c.limiter != nil {
 		if err := c.limiter.Wait(ctx); err != nil {
+			// A one-token wait with a positive burst can fail before the context expires
+			// when the next token would arrive after the deadline.
+			if errors.Is(err, context.DeadlineExceeded) || (c.tokenBucket && !errors.Is(err, context.Canceled)) {
+				c.rateLimitDeadline = true
+			}
 			return requestNotStarted, "collection deadline reached while waiting for the request rate limit"
 		}
 	}
