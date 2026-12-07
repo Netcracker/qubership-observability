@@ -469,6 +469,12 @@ compares the text of each section with the catalog: empty code text and a sectio
 the catalog build, removing the quote check failed three cases of the new test, and ignoring backslash escapes
 failed the escaped-quote case. The current descriptions build unchanged.
 
+**6g (results).** All four scenario replays now write and compare a schema-validated `result.json` alongside
+`expected/`. The short-mode coverage test rejected a deliberate change to the `vm-backend` MON-050 result, and, after
+the final review, an `expected/` file with a second JSON value appended. The fixtures are formatted with Prettier, as
+the repository's JSON linter expects. The single-cluster fixture generator reads that scenario's saved result.
+`make report` renders it with the CLI, and the Report tests job retains the HTML as an artifact for five days.
+
 ### Step 7
 
 **7a.** The [target resolver](../../internal/target) loads kubeconfigs and connection flags, returns a redacted cluster

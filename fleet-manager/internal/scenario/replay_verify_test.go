@@ -72,7 +72,7 @@ func discoverReplayAPIs(ctx context.Context, data replayData, needs map[string][
 	return api, nil
 }
 
-func (c *replayCluster) collectorConfig(t *testing.T, ctx context.Context, needs map[string][]snapshot.Need, deny []string) *rest.Config {
+func (c *replayCluster) collectorConfig(t *testing.T, ctx context.Context, scenario string, needs map[string][]snapshot.Need, deny []string) *rest.Config {
 	t.Helper()
 	if len(deny) == 0 {
 		return replayConfig
@@ -113,11 +113,13 @@ func (c *replayCluster) collectorConfig(t *testing.T, ctx context.Context, needs
 			t.Errorf("delete collector ClusterRole %s: %v", role.GetName(), err)
 		}
 	})
-	user := role.GetName()
+	// Kubernetes includes the user name in the denial messages saved in result.json.
+	user := prefix + scenario
+	binding := role.GetName()
 	bindings := c.admin.Resource(resourceGVR(rbacVersion + "/clusterrolebindings"))
 	_, err = bindings.Create(ctx, &unstructured.Unstructured{Object: map[string]any{
 		"apiVersion": rbacVersion, "kind": "ClusterRoleBinding",
-		"metadata": map[string]any{"name": user},
+		"metadata": map[string]any{"name": binding},
 		"roleRef":  map[string]any{"apiGroup": rbacGroup, "kind": "ClusterRole", "name": role.GetName()},
 		"subjects": []any{map[string]any{"apiGroup": rbacGroup, "kind": "User", "name": user}},
 	}}, metav1.CreateOptions{})
@@ -127,8 +129,8 @@ func (c *replayCluster) collectorConfig(t *testing.T, ctx context.Context, needs
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if err := bindings.Delete(ctx, user, metav1.DeleteOptions{}); err != nil {
-			t.Errorf("delete collector ClusterRoleBinding %s: %v", user, err)
+		if err := bindings.Delete(ctx, binding, metav1.DeleteOptions{}); err != nil {
+			t.Errorf("delete collector ClusterRoleBinding %s: %v", binding, err)
 		}
 	})
 	config := rest.CopyConfig(replayConfig)

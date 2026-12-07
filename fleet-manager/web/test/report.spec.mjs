@@ -275,8 +275,9 @@ test("the vm-backend card of each check shows the catalog's text, the cluster's 
   ]);
 
   const commands = await textsOf(page.locator("#chk-MON-020 .step .cmd code"));
+  // The replayed result has no kubeconfig context, so the placeholder stays.
   for (const command of commands)
-    expect.soft(command).toContain("--context 'kind-fleet-manager'");
+    expect.soft(command).toContain("--context <context> ");
   expect(commands[1]).toContain(
     "-n 'monitoring' get platformmonitorings.monitoring.netcracker.com 'platformmonitoring'",
   );

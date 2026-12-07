@@ -167,6 +167,15 @@ jobs:
       - name: Run report template tests
         # The browser tests use the runner's Google Chrome, so no browser is downloaded.
         run: make web-test
+      - name: Render the vm-backend report
+        run: make report
+      - name: Upload the vm-backend report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vm-backend-report
+          path: fleet-manager/bin/vm-backend.html
+          if-no-files-found: error
+          retention-days: 5
 
   ci-gate:
     name: Fleet Manager CI Gate

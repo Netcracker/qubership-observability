@@ -1,6 +1,7 @@
 package scenario
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"flag"
@@ -19,6 +20,7 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/collect"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/evaluate"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/jsondiff"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
@@ -30,7 +32,7 @@ import (
 const scenarioRoot = "../../testdata/scenarios"
 const envtestVersion = "1.35.0"
 
-var updateExpected = flag.Bool("update", false, "rewrite scenario expected results after a successful replay")
+var updateExpected = flag.Bool("update", false, "rewrite scenario result.json and expected/ after successful replays")
 var replayConfig *rest.Config
 var replayServerVersion string
 
@@ -96,7 +98,7 @@ func TestScenarios(t *testing.T) {
 	if testing.Short() {
 		t.Skip("scenario replay requires envtest and is skipped in short mode")
 	}
-	runner, err := evaluate.Load(t.Context(), rules.Embedded(), testCatalogIdentity, nil)
+	runner, err := evaluate.Load(t.Context(), rules.Embedded(), scenarioCatalogIdentity, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,6 +115,33 @@ func TestScenarios(t *testing.T) {
 	}
 	cluster := newReplayTestCluster(t)
 	pending := make(map[string][]byte)
+	checkFixture := func(t *testing.T, file string, body []byte, validate func([]byte) error) {
+		t.Helper()
+		if *updateExpected {
+			pending[file] = body
+			return
+		}
+		want, err := os.ReadFile(file)
+		if err != nil {
+			t.Errorf("%v. Run %s", err, updateCommand)
+			return
+		}
+		if err := validate(want); err != nil {
+			t.Errorf("%s fails schema validation: %v", file, err)
+			return
+		}
+		var expected, actual any
+		if err := jsondiff.Decode(want, &expected); err != nil {
+			t.Fatalf("decode %s: %v", file, err)
+		}
+		if err := jsondiff.Decode(body, &actual); err != nil {
+			t.Fatalf("decode replay output for %s: %v", file, err)
+		}
+		for _, difference := range jsondiff.Compare(expected, actual) {
+			t.Errorf("%s: %s", file, difference)
+		}
+	}
+	replayedAt := time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC)
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
@@ -132,7 +161,7 @@ func TestScenarios(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			config := cluster.collectorConfig(t, ctx, needs, data.versions.Identity.Deny)
+			config := cluster.collectorConfig(t, ctx, name, needs, data.versions.Identity.Deny)
 			loadAt := time.Now()
 			config, continued := traceReplayPages(config)
 			snap, err := collect.Run(ctx, config, name, needs, replayPageSize, nil)
@@ -154,6 +183,23 @@ func TestScenarios(t *testing.T) {
 			if len(defects) != 0 {
 				t.Fatalf("Evaluator.Run(%s) defects = %+v, want none", name, defects)
 			}
+			doc, err := result.Build(result.Input{
+				Cluster:  name,
+				Catalog:  runner.Catalog(),
+				Snapshot: snap,
+				Results:  results,
+				Run:      result.RunInfo{ID: name, Outcome: "completed", Started: replayedAt, Observed: replayedAt},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var body bytes.Buffer
+			if err := result.WriteTo(&body, doc); err != nil {
+				t.Fatal(err)
+			}
+			checkFixture(t, filepath.Join(dir, "result.json"), body.Bytes(), schema.ValidateClusterResult)
+
+			unexpected := maps.Clone(results)
 			for _, check := range runner.Catalog().Checks {
 				id := check.ID
 				result, found := results[id]
@@ -161,7 +207,7 @@ func TestScenarios(t *testing.T) {
 					t.Errorf("Evaluator.Run(%s) lacks a result for catalog check %s", name, id)
 					continue
 				}
-				delete(results, id)
+				delete(unexpected, id)
 				file := filepath.Join(dir, "expected", id+".json")
 				body, err := json.MarshalIndent(result, "", "  ")
 				if err != nil {
@@ -170,32 +216,10 @@ func TestScenarios(t *testing.T) {
 				if err := schema.ValidateResult(body); err != nil {
 					t.Fatalf("%s result fails schema validation: %v", id, err)
 				}
-				if *updateExpected {
-					pending[file] = append(body, '\n')
-					continue
-				}
-				want, err := os.ReadFile(file)
-				if err != nil {
-					t.Error(err)
-					continue
-				}
-				if err := schema.ValidateResult(want); err != nil {
-					t.Errorf("%s fails schema validation: %v", file, err)
-					continue
-				}
-				var expected, actual map[string]any
-				if err := jsondiff.Decode(want, &expected); err != nil {
-					t.Fatal(err)
-				}
-				if err := jsondiff.Decode(body, &actual); err != nil {
-					t.Fatal(err)
-				}
-				for _, difference := range jsondiff.Compare(expected, actual) {
-					t.Errorf("%s: %s", file, difference)
-				}
+				checkFixture(t, file, append(body, '\n'), schema.ValidateResult)
 			}
-			if len(results) != 0 {
-				t.Errorf("Evaluator.Run(%s) returned results outside the catalog: %v", name, slices.Sorted(maps.Keys(results)))
+			if len(unexpected) != 0 {
+				t.Errorf("Evaluator.Run(%s) returned results outside the catalog: %v", name, slices.Sorted(maps.Keys(unexpected)))
 			}
 			if name == "vm-backend" && !*updateExpected {
 				t.Run("collect command", func(t *testing.T) {
@@ -217,13 +241,13 @@ func TestScenarios(t *testing.T) {
 	}
 }
 
-var testCatalogIdentity = catalog.Identity{ID: "scenario-test", Date: "2026-12-07"}
+var scenarioCatalogIdentity = catalog.Identity{ID: rules.CatalogID, Date: rules.CatalogDate}
 
 func TestScenarioExpectedCoverage(t *testing.T) {
 	if *updateExpected {
 		t.Skip("expected results are being regenerated")
 	}
-	pack, err := catalog.Build(rules.Embedded(), testCatalogIdentity)
+	pack, err := catalog.Build(rules.Embedded(), scenarioCatalogIdentity)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -233,7 +257,8 @@ func TestScenarioExpectedCoverage(t *testing.T) {
 	}
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {
-			dir := filepath.Join(scenarioRoot, name, "expected")
+			scenario := filepath.Join(scenarioRoot, name)
+			dir := filepath.Join(scenario, "expected")
 			entries, err := os.ReadDir(dir)
 			if err != nil && !os.IsNotExist(err) {
 				t.Fatal(err)
@@ -242,15 +267,53 @@ func TestScenarioExpectedCoverage(t *testing.T) {
 			for _, entry := range entries {
 				files[entry.Name()] = entry.Type().IsRegular()
 			}
+			expected := make(map[string]any, len(pack.Checks))
 			for _, check := range pack.Checks {
 				filename := check.ID + ".json"
-				if !files[filename] {
-					t.Errorf("%s requires a regular result file for catalog check %s. Run %s", dir, check.ID, updateCommand)
-				}
+				regular := files[filename]
 				delete(files, filename)
+				if !regular {
+					t.Errorf("%s requires a regular result file for catalog check %s. Run %s", dir, check.ID, updateCommand)
+					continue
+				}
+				path := filepath.Join(dir, filename)
+				data, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := schema.ValidateResult(data); err != nil {
+					t.Fatalf("%s fails schema validation: %v", path, err)
+				}
+				var value any
+				if err := jsondiff.Decode(data, &value); err != nil {
+					t.Fatalf("decode %s: %v", path, err)
+				}
+				expected[check.ID] = value
 			}
 			for _, name := range slices.Sorted(maps.Keys(files)) {
 				t.Errorf("%s has unexpected entry %s with no matching catalog check", dir, name)
+			}
+			path := filepath.Join(scenario, "result.json")
+			data, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("%v. Run %s", err, updateCommand)
+			}
+			if err := schema.ValidateClusterResult(data); err != nil {
+				t.Fatalf("%s fails schema validation: %v", path, err)
+			}
+			var doc struct {
+				Runs []struct{ Results map[string]any }
+			}
+			if err := jsondiff.Decode(data, &doc); err != nil {
+				t.Fatalf("decode %s: %v", path, err)
+			}
+			if got := len(doc.Runs); got != 1 {
+				t.Fatalf("%s run count = %d, want 1", path, got)
+			}
+			if !t.Failed() {
+				for _, difference := range jsondiff.Compare(expected, doc.Runs[0].Results) {
+					t.Errorf("%s results differ from %s at %s. Run %s", path, dir, difference, updateCommand)
+				}
 			}
 		})
 	}

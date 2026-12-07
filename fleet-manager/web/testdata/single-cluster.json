@@ -2,8 +2,8 @@
   "schemaVersion": "0.3.0",
   "report": {
     "generatedAt": "2026-12-07T09:05:00Z",
-    "collectionStart": "2026-12-07T09:00:00Z",
-    "collectionEnd": "2026-12-07T09:02:00Z"
+    "collectionStart": "2026-12-07T00:00:00Z",
+    "collectionEnd": "2026-12-07T00:00:00Z"
   },
   "catalog": {
     "schemaVersion": "0.3.0",
@@ -1856,7 +1856,7 @@
       },
       "cluster": {
         "name": "vm-backend",
-        "context": "kind-fleet-manager",
+        "context": "",
         "nodeCount": 3,
         "namespaceCount": 15
       },
@@ -1919,8 +1919,8 @@
         {
           "id": "vm-backend",
           "outcome": "completed",
-          "started": "2026-12-07T09:00:00Z",
-          "observed": "2026-12-07T09:02:00Z",
+          "started": "2026-12-07T00:00:00Z",
+          "observed": "2026-12-07T00:00:00Z",
           "limitations": [],
           "results": {
             "LOG-001": {

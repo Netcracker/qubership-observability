@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "0.3.0",
+  "catalog": {
+    "id": "qubership-fleet-manager",
+    "date": "2026-12-07"
+  },
+  "cluster": {
+    "name": "denied",
+    "context": "",
+    "nodeCount": 3,
+    "namespaceCount": 15
+  },
+  "services": [],
+  "tools": [],
+  "runs": [
+    {
+      "id": "denied",
+      "outcome": "completed",
+      "started": "2026-12-07T00:00:00Z",
+      "observed": "2026-12-07T00:00:00Z",
+      "limitations": [
+        "logging.netcracker.com/v1/loggingservices (forbidden): HTTP 403: loggingservices.logging.netcracker.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"loggingservices\" in API group \"logging.netcracker.com\" at the cluster scope",
+        "monitoring.coreos.com/v1/servicemonitors (forbidden): HTTP 403: servicemonitors.monitoring.coreos.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"servicemonitors\" in API group \"monitoring.coreos.com\" at the cluster scope"
+      ],
+      "results": {
+        "LOG-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-002": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+        },
+        "MON-010": {
+          "status": "ok",
+          "value": "present",
+          "evidence": [
+            {
+              "resource": "monitoring.coreos.com/v1/podmonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-operator",
+              "field": "spec.selector",
+              "value": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "monitoring-operator"
+                }
+              }
+            },
+            {
+              "resource": "monitoring.coreos.com/v1/podmonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-operator",
+              "field": "spec.podMetricsEndpoints[].port, portNumber, targetPort",
+              "value": ["http"]
+            }
+          ]
+        },
+        "MON-020": {
+          "status": "ok",
+          "value": "Prometheus",
+          "evidence": [
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "spec.prometheus.install",
+              "value": true
+            },
+            {
+              "resource": "monitoring.coreos.com/v1/prometheuses",
+              "namespace": "monitoring",
+              "name": "k8s",
+              "field": "",
+              "value": "exists"
+            }
+          ]
+        },
+        "MON-050": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors"
+        }
+      }
+    }
+  ]
+}

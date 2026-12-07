@@ -1,0 +1,247 @@
+{
+  "schemaVersion": "0.3.0",
+  "catalog": {
+    "id": "qubership-fleet-manager",
+    "date": "2026-12-07"
+  },
+  "cluster": {
+    "name": "no-crd",
+    "context": "",
+    "nodeCount": 3,
+    "namespaceCount": 15
+  },
+  "services": [
+    {
+      "namespace": "default",
+      "name": "kubernetes"
+    },
+    {
+      "namespace": "demo-app",
+      "name": "demo"
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka-1"
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka-monitoring"
+    },
+    {
+      "namespace": "kube-system",
+      "name": "etcd"
+    },
+    {
+      "namespace": "kube-system",
+      "name": "kube-dns"
+    },
+    {
+      "namespace": "logging",
+      "name": "victorialogs"
+    },
+    {
+      "namespace": "monitoring",
+      "name": "cert-exporter"
+    },
+    {
+      "namespace": "monitoring",
+      "name": "kube-state-metrics"
+    },
+    {
+      "namespace": "monitoring",
+      "name": "kubelet"
+    },
+    {
+      "namespace": "monitoring",
+      "name": "node-exporter"
+    },
+    {
+      "namespace": "monitoring",
+      "name": "victoriametrics-operator"
+    },
+    {
+      "namespace": "otel",
+      "name": "qubership-open-telemetry-collector"
+    }
+  ],
+  "tools": [],
+  "runs": [
+    {
+      "id": "no-crd",
+      "outcome": "completed",
+      "started": "2026-12-07T00:00:00Z",
+      "observed": "2026-12-07T00:00:00Z",
+      "limitations": [
+        "logging.netcracker.com/v1/loggingservices (unsupported): HTTP 404: 404 page not found",
+        "operator.victoriametrics.com/v1beta1/vmagents (unsupported)"
+      ],
+      "results": {
+        "LOG-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-002": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "MON-010": {
+          "status": "ok",
+          "value": "present",
+          "evidence": [
+            {
+              "resource": "monitoring.coreos.com/v1/podmonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-operator",
+              "field": "spec.selector",
+              "value": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "monitoring-operator"
+                }
+              }
+            },
+            {
+              "resource": "monitoring.coreos.com/v1/podmonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-operator",
+              "field": "spec.podMetricsEndpoints[].port, portNumber, targetPort",
+              "value": ["http"]
+            }
+          ]
+        },
+        "MON-020": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+        },
+        "MON-050": {
+          "status": "limitation",
+          "value": "unknown",
+          "services": [
+            {
+              "namespace": "demo-app",
+              "name": "demo",
+              "monitor": "demo-app-other/demo-by-expression",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "demo-app",
+              "name": "demo",
+              "monitor": "demo-app/demo",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "demo-app",
+              "name": "demo",
+              "monitor": "demo-app/demo-missing-port",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka-monitoring",
+              "monitor": "kafka/kafka-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka-1",
+              "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "logging",
+              "name": "victorialogs",
+              "monitor": "logging/victorialogs",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "monitoring",
+              "name": "cert-exporter",
+              "monitor": "monitoring/cert-exporter",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "kube-system",
+              "name": "kube-dns",
+              "monitor": "monitoring/monitoring-core-dns-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "kube-system",
+              "name": "etcd",
+              "monitor": "monitoring/monitoring-etcd-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "default",
+              "name": "kubernetes",
+              "monitor": "monitoring/monitoring-kube-apiserver-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "monitoring",
+              "name": "kube-state-metrics",
+              "monitor": "monitoring/monitoring-kube-state-metrics",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "monitoring",
+              "name": "kubelet",
+              "monitor": "monitoring/monitoring-kubelet-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "monitoring",
+              "name": "node-exporter",
+              "monitor": "monitoring/monitoring-node-exporter",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "monitoring",
+              "name": "victoriametrics-operator",
+              "monitor": "monitoring/monitoring-victoriametrics-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            },
+            {
+              "namespace": "otel",
+              "name": "qubership-open-telemetry-collector",
+              "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

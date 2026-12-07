@@ -783,10 +783,11 @@ Run these targets from `fleet-manager/`. Make installs the test tools and Kubern
 | `make web-browser` | Downloads the Chromium build of the pinned Playwright, which a local `web-test` run uses. |
 
 The [Fleet Manager test workflow](../../.github/workflows/fleet-manager-tests.yaml) runs `unit-test`, `rego-test`,
-`envtest`, and `web-test` in separate jobs. It tests pull requests and pushes to `main` that change the module or the
-workflow file. It also tests every push to `feat/fleet-manager-**`, so stacked branches get checks before a pull
-request is opened. The Fleet Manager CI Gate reports the results and passes when a successful change check skips the
-test jobs.
+`envtest`, and `web-test` in separate jobs. The Report tests job also runs `make report` and uploads
+`bin/vm-backend.html` as the `vm-backend-report` artifact for five days. The workflow tests pull requests and pushes
+to `main` that change the module or the workflow file. It also tests every push to `feat/fleet-manager-**`, so
+stacked branches get checks before a pull request is opened. The Fleet Manager CI Gate reports the results and
+passes when a successful change check skips the test jobs.
 
 ### Unit tests
 
@@ -800,10 +801,11 @@ test jobs.
 | Collector failures | Go test with a substituted HTTP transport | A 5xx, a timeout, a dropped connection, and a list cut off in the middle of its pages become the right read outcomes, and the reads that succeeded are kept |
 | Empty lists | Go test with a substituted HTTP transport | A list with no items is written to the snapshot as `items: []`, not `null` or a missing field (section 3) |
 | Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text, in a run ID too; a result without some catalog checks renders them as `not_evaluated` |
-| Report template | Go test in `web/` | The template has exactly one `report-data` block and no reference to a remote script, stylesheet, or other resource; every report document in `web/testdata` validates and fills the template; `single-cluster.json` equals the report that the `vm-backend` scenario's expected results produce |
+| Report template | Go test in `web/` | The template has exactly one `report-data` block and no reference to a remote script, stylesheet, or other resource; every report document in `web/testdata` validates and fills the template; `single-cluster.json` equals the report assembled from the `vm-backend` scenario's `result.json` |
 | Credentials | Go test | A planted token, certificate, and `user:pass@` URL appear in no result, snapshot, HTML, or log |
 
 A failure envtest cannot produce (a 5xx, a timeout, a dropped connection, a list cut off before its last page) is tested
+| `make report` | Builds `bin/fleet-manager` and renders the saved `vm-backend` result to `bin/vm-backend.html`. |
 here, by substituting the transport. A denied read is simpler to test in a scenario, against envtest's own RBAC.
 
 ### Report template tests
@@ -832,7 +834,7 @@ browser.
 
 ### Scenario tests on envtest
 
-Each scenario in `testdata/scenarios/<name>/` has four parts.
+Each scenario in `testdata/scenarios/<name>/` has five parts.
 
 | File | Contents |
 | --- | --- |
@@ -865,6 +867,7 @@ to pass API validation under the recorded CRDs.
 - **Service IPs.** The loader drops `spec.clusterIP` and `spec.clusterIPs` unless the Service is headless. Envtest
   allocates the other Service IPs from its own range. The fidelity comparison ignores allocated addresses and
   checks both IP fields of recorded headless Services, including their `None` values.
+| `result.json` | Generated cluster result with one completed run, used as input to `render` |
 - **API server target.** The replay keeps envtest's `default/kubernetes` Service and its EndpointSlice. MON-050
   can evaluate that target with envtest's address and port.
 - **Secrets.** The loader creates Secrets with the recorded metadata and empty data. A focused test loads a
@@ -878,24 +881,28 @@ to pass API validation under the recorded CRDs.
   vmsingles. No current check reads ConfigMaps.
 - **Access and pagination.** `collect.Run` uses pages of ten and the harness checks continuation requests for
   the large Service and EndpointSlice lists. A restricted scenario grants its impersonated user `get` and
-  `list` on current needs except those listed in `identity.deny`. An admin list verifies denied objects and
-  objects outside anchored reads.
+  `list` on current needs except those listed in `identity.deny`. The user name is derived from the scenario
+  name so the denial messages are reproducible. An admin list verifies denied objects and objects outside anchored
+  reads.
 - **Read outcomes.** A read can be `unsupported` for an indexed absence and `forbidden` for a declared denial.
   The harness fails if a read disagrees with the scenario. An uncovered scope must resolve to an unavailable
   read. If envtest still serves a waived resource, the replay needs an explicit denial to prevent an empty
   successful read from standing in for missing data.
 - **Versions.** Add a scenario for a new set of component versions and retain scenarios for supported versions.
 
-The harness evaluates the embedded rules and validates each result against the schema before comparing it with
-`expected/`. Run this command to regenerate results after a rule or recording change.
+The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. It also
+builds, validates, and compares `result.json` with the scenario name as both the cluster name and run ID, an empty
+context, and `2026-12-07T00:00:00Z` as both the start and observation time. Run this command to regenerate the
+files after a rule or recording change.
 
 ```bash
 go test ./internal/scenario -run TestScenarios -update
 ```
 
-The update writes results only after every selected replay loads, passes fidelity checks, and produces valid
-results. Review the diff before committing. The coverage test reports missing result files and entries that
-have no matching catalog check.
+The update writes both sets of files only after every selected replay loads, passes fidelity checks, and produces
+valid results. Review the diff before committing. The coverage test checks that each catalog check has a file in
+`expected/`, every file there matches a catalog check and is a valid result, and the results in `result.json` agree
+with `expected/`.
 
 `go test ./...` runs the scenarios. Envtest uses binaries in `KUBEBUILDER_ASSETS` when set. The default directory
 is `~/.local/share/kubebuilder-envtest/k8s/1.35.0-<os>-<arch>`. If the binaries are missing, the test fails with
@@ -916,6 +923,7 @@ SHA-256, and `source.crds` to the separate CRD and discovery directory name if t
 `FLEET_MANAGER_CAPTURES` points to the parent directory of the extracted capture variants.
 
 ```bash
+npx --yes prettier@3.9.8 --write 'testdata/scenarios/*/expected/*.json' 'testdata/scenarios/*/result.json'
 go run ./tools/scenario -capture "$FLEET_MANAGER_CAPTURES" -all
 ```
 
