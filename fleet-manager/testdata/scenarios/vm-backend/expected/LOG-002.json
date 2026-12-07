@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "value": "Configured",
+  "evidence": [
+    {
+      "resource": "logging.netcracker.com/v1/loggingservices",
+      "namespace": "logging",
+      "name": "logging",
+      "field": "spec.fluentbit.containerLogging",
+      "value": "Configured"
+    },
+    {
+      "resource": "logging.netcracker.com/v1/loggingservices",
+      "namespace": "logging",
+      "name": "logging",
+      "field": "spec.fluentd.containerLogging",
+      "value": "Configured"
+    }
+  ]
+}

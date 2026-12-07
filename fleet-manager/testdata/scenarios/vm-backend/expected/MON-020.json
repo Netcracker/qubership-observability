@@ -1,0 +1,27 @@
+{
+  "status": "ok",
+  "value": "VictoriaMetrics",
+  "evidence": [
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "spec.victoriametrics.vmOperator.image",
+      "value": "docker.io/victoriametrics/operator:v0.68.4"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "",
+      "value": "exists"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmsingles",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "",
+      "value": "exists"
+    }
+  ]
+}

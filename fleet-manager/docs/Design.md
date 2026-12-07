@@ -714,25 +714,67 @@ Each index entry has a `scope`. A present entry has `crd` (a path relative to `t
 `captureScope` (`cluster` or `namespaces`), and `objectCount` for that scope. An absent entry has an `absent` reason
 and may include `crd` if discovery resolved the resource before scope selection failed.
 
-CRD definitions are shared under `testdata/scenarios/crds/<set>/`, one file per `<plural>.<group>`. The test starts
-envtest (a real `kube-apiserver` and `etcd`, with no controllers), loads the CRDs, the namespaces, the objects, and
-their status in that order, runs `collect` against it, and compares the result with `expected/`, leaving out the
-fields the server sets (`uid`, `resourceVersion`, timestamps). `-update` rewrites `expected/` for review.
+CRD definitions are shared under `testdata/scenarios/crds/<set>/`, one file per `<plural>.<group>`. The
+`internal/scenario` test package starts one envtest in `TestMain` and reads the running API server version once.
+Each replay checks that version against its `versions.yaml`. Scenarios run serially against the local
+`kube-apiserver` and `etcd`, with no Kubernetes controllers.
 
-- **Real API behavior.** Discovery, pagination, metadata-only reads, and the answer for an API group the cluster does
-  not serve come from the real API server, so the collector is tested as it runs against a cluster.
-- **Access.** A scenario that needs a denied read runs envtest with RBAC on and `collect` with an impersonated identity
-  that lacks the permissions listed by resource key in `identity.deny`.
-- **A missing API.** `omitCRDs` lists the CRD names the scenario leaves out when loading the shared set.
-- **Edge cases** that no recorded cluster has, such as an endpoint that is not ready, are scenarios too, made by
-  editing recorded objects. Each `edits` entry in `versions.yaml` gives the object's resource key, namespace if
-  namespaced, and name under `object`, plus a JSON `patch` array and a `reason`. Objects still pass the CRD schema,
-  so an edit that breaks the schema fails to load.
-- **Versions.** A scenario records one set of component versions. Scenarios are added, not replaced, when a version
-  changes, so the set of scenarios is the set of versions the checks are tested on. Loading the objects of a scenario
-  into the CRDs of a newer version shows whether the CRD schema change breaks them.
+Before each replay, the harness reconciles the CRDs referenced by present reads, honours `omitCRDs`, and waits for
+removed CRDs to disappear and installed CRDs to become `Established`. Discovery must serve every resource marked
+present. The harness deletes and waits for the remaining objects of the declared resources, including Nodes, and
+removes extra namespaces through `/finalize`. A focused test seeds an extra namespace with a finalizer and
+checks that a GET after reset returns HTTP 404.
 
-envtest's binaries come from `setup-envtest` for the Kubernetes version under test and are cached in CI.
+The loader creates the recorded namespaces and restores labels and annotations on existing ones. It then creates
+objects in owner order, mapping recorded owner UIDs to server-assigned UIDs. References to owners outside the
+recording keep their recorded UIDs. The loader strips object finalizers and restores recorded status through
+`/status` where available. Patches in `versions.yaml` have already been applied by the recorder. Objects still have
+to pass API validation under the recorded CRDs.
+
+- **Service IPs.** The loader drops `spec.clusterIP` and `spec.clusterIPs` unless the Service is headless. Envtest
+  allocates the other Service IPs from its own range. The fidelity comparison ignores allocated addresses and
+  checks both IP fields of recorded headless Services, including their `None` values.
+- **API server target.** The replay keeps envtest's `default/kubernetes` Service and its EndpointSlice. MON-050
+  can evaluate that target with envtest's address and port.
+- **Secrets.** The loader creates Secrets with the recorded metadata and empty data. A focused test loads a
+  `PartialObjectMetadata` recording and reads back the Secret. The current checks read no Secrets.
+- **Fidelity.** The harness matches objects by resource, namespace, and name. It excludes server metadata,
+  stripped finalizers, the contents of the API server's Service and EndpointSlice, and Secret `type`. It keeps
+  recorded Node taints and ignores an appended `node.kubernetes.io/not-ready:NoSchedule` taint if admission
+  added it. The recorder already removes empty annotation maps. The harness and the research probe share a JSON
+  comparator that preserves number precision. Fidelity errors show the path and both values, with
+  `<absent>` for a missing key and `null` for JSON null. Scoped lists cover deployments, podmonitors, and
+  vmsingles. No current check reads ConfigMaps.
+- **Access and pagination.** `collect.Run` uses pages of ten and the harness checks continuation requests for
+  the large Service and EndpointSlice lists. A restricted scenario grants its impersonated user `get` and
+  `list` on current needs except those listed in `identity.deny`. An admin list verifies denied objects and
+  objects outside anchored reads.
+- **Read outcomes.** A read can be `unsupported` for an indexed absence and `forbidden` for a declared denial.
+  The harness fails if a read disagrees with the scenario. An uncovered scope must resolve to an unavailable
+  read. If envtest still serves a waived resource, the replay needs an explicit denial to prevent an empty
+  successful read from standing in for missing data.
+- **Versions.** Add a scenario for a new set of component versions and retain scenarios for supported versions.
+
+The harness evaluates the embedded rules and validates each result against the schema before comparing it with
+`expected/`. Run this command to regenerate results after a rule or recording change.
+
+```bash
+go test ./internal/scenario -run TestScenarios -update
+```
+
+The update writes results only after every selected replay loads, passes fidelity checks, and produces valid
+results. Review the diff before committing. The coverage test reports missing result files and entries that
+have no matching catalog check.
+
+`go test ./...` runs the scenarios. Envtest uses binaries in `KUBEBUILDER_ASSETS` when set. The default directory
+is `~/.local/share/kubebuilder-envtest/k8s/1.35.0-<os>-<arch>`. If the binaries are missing, the test fails with
+the installation command, `setup-envtest use 1.35.0`. Set `KUBEBUILDER_ASSETS` to the installed path for a custom
+location. A version mismatch reports the version in `versions.yaml` and the running server version.
+`go test -short ./...` skips envtest and runs the coverage and unit tests.
+
+On the Linux development VM, one run of all four scenarios took 30.4 seconds, including 5.0 seconds of startup.
+Reset took 1.2–10.9 seconds per scenario, loading took 1.1–1.6 seconds, and collection and evaluation took 61–105 ms
+and 14–34 ms respectively. The sampled peak RSS across the Go test, API server, and etcd was 743 MiB.
 
 ### Recording a scenario
 
@@ -767,9 +809,11 @@ new capture. An older version set can carry a reviewed `uncovered` entry with it
 ### Adding a check
 
 1. Write the rule with its `needs`, its check description, and its rule fixtures.
-2. Run `go test ./tools/scenario`. This check runs without envtest. It verifies the recorded lists, per-scope object
-   counts, and referenced CRD files. Missing coverage and stale entries name the scenario, resource, scope, applicable
-   checks, and recorder command. An omission, unserved API, or reviewed waiver accounts for the scope in that scenario.
+2. Run `go test -short ./tools/scenario ./internal/scenario`. Coverage checks run without envtest. They verify the
+   recorded lists, object counts for each scope, and referenced CRD files. Missing coverage and stale entries name
+   the scenario, resource, scope, applicable checks, and recorder command. An omission, unserved API, or reviewed
+   waiver accounts for the scope in that scenario.
    Every declared scope must have a list in at least one scenario. If all scenarios lack coverage, the error lists them.
+   The tests also require one expected file per catalog check in each scenario.
 3. Run the recorder against the raw captures. Review the diff for the new reads, objects, and CRDs.
 4. Run the envtest scenario test with `-update` and review the resulting check outputs.

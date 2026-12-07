@@ -33,19 +33,17 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"os"
-	"reflect"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/jsondiff"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -210,7 +208,7 @@ func readSnapshot(path string) (map[string]read, error) {
 		return nil, err
 	}
 	var f snapshotFile
-	if err := decode(data, &f); err != nil {
+	if err := jsondiff.Decode(data, &f); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	if f.Snapshot != nil {
@@ -325,16 +323,8 @@ func creatable(key string, item map[string]any) (*unstructured.Unstructured, boo
 func deepCopy(m map[string]any) map[string]any {
 	data, _ := json.Marshal(m)
 	var out map[string]any
-	_ = decode(data, &out)
+	_ = jsondiff.Decode(data, &out)
 	return out
-}
-
-// decode is json.Unmarshal that keeps numbers as json.Number, since an integer above
-// 2^53 does not survive float64.
-func decode(data []byte, v any) error {
-	d := json.NewDecoder(bytes.NewReader(data))
-	d.UseNumber()
-	return d.Decode(v)
 }
 
 func objectName(item map[string]any) string {
@@ -425,8 +415,8 @@ func compare(ctx context.Context, client dynamic.Interface, key string, recorded
 			c.Missing = append(c.Missing, name)
 			continue
 		}
-		if paths := diff("", comparable(item), got); len(paths) > 0 {
-			c.Different[name] = paths
+		for _, difference := range jsondiff.Compare(comparable(item), got) {
+			c.Different[name] = append(c.Different[name], difference.Path)
 		}
 	}
 	for name := range listed {
@@ -436,55 +426,6 @@ func compare(ctx context.Context, client dynamic.Interface, key string, recorded
 	}
 	sort.Strings(c.Extra)
 	return c
-}
-
-// diff returns the JSON paths where a and b differ. A key that only one side has is a
-// difference, even where the other side sets it to null.
-func diff(path string, a, b any) []string {
-	am, aok := a.(map[string]any)
-	bm, bok := b.(map[string]any)
-	if aok && bok {
-		var out []string
-		for _, k := range unionKeys(am, bm) {
-			av, inA := am[k]
-			bv, inB := bm[k]
-			if inA != inB {
-				out = append(out, path+"."+k)
-				continue
-			}
-			out = append(out, diff(path+"."+k, av, bv)...)
-		}
-		return out
-	}
-	as, aok := a.([]any)
-	bs, bok := b.([]any)
-	if aok && bok && len(as) == len(bs) {
-		var out []string
-		for i := range as {
-			out = append(out, diff(path+"["+strconv.Itoa(i)+"]", as[i], bs[i])...)
-		}
-		return out
-	}
-	if reflect.DeepEqual(a, b) {
-		return nil
-	}
-	return []string{path}
-}
-
-func unionKeys(a, b map[string]any) []string {
-	keys := map[string]bool{}
-	for k := range a {
-		keys[k] = true
-	}
-	for k := range b {
-		keys[k] = true
-	}
-	out := make([]string, 0, len(keys))
-	for k := range keys {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
 }
 
 func sortedKeys[V any](m map[string]V) []string {

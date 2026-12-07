@@ -92,7 +92,7 @@ prototype into the report template.
 
 ## Result
 
-In progress: steps 1 to 4 are done.
+In progress. Steps 1 to 4 and the step 5 scenario replay are complete. F42 is tracked under part 5c.
 
 ### Step 1: envtest probe
 
@@ -174,12 +174,11 @@ input, 104 with a status.
   scope: the capture listed ConfigMaps in 11 namespaces, not including `kube-system`, while the probe lists
   cluster-wide. The probe does not exercise namespace-scoped requests at all.
 
-**What step 5 has to settle.** These come from the findings above and are proposals until step 5 decides them: start
-envtest with the service range of the recorded cluster; install only the CRDs of the reads the rules declare; create a
-recorded Secret from its metadata, and leave its `type` out of any comparison; leave out `default/kubernetes`; drop an
-empty `annotations` map when trimming; ignore `spec.taints` of Nodes in the comparison, or record it as a known
-difference; read the namespaces the collector reads rather than cluster-wide. The scenario cost also argues for one
-envtest per test package, as ADR-0004 already says, and against loading whole recordings.
+**Probe follow-up.** The recorder keeps only the declared resources and their CRDs, and removes empty annotation
+maps. One envtest serves the scenario package. The loader drops allocated Service IPs, retains headless Services,
+replays Secrets from metadata, and keeps envtest's own `default/kubernetes` Service and EndpointSlice. The fidelity
+comparison accounts for those objects, Secret type, and Node taints. The collector exercises real namespace-scoped
+lists. The scenarios need no ConfigMaps. See [Scenario tests on envtest](../Design.md#scenario-tests-on-envtest).
 
 ### Step 2: catalog tree, and the rules moved to `rules/`
 
@@ -322,3 +321,16 @@ with reviewed waivers elsewhere. Regeneration applied the same archive twice wit
 Regression runs showed that the coverage gate accepted missing files and incorrect counts, coverage diagnostics
 omitted scenario, scope, or check details, the recorder retained server metadata and overwrote a shared CRD,
 and the Python converter raised `JSONDecodeError` on a plain-text response.
+
+**5g.** The [scenario harness](../../internal/scenario/replay_test.go) replays all four recordings in one envtest.
+It checks the running Kubernetes version against each recording, verifies discovery and read outcomes, and
+compares listed objects with recorded data before evaluating the embedded rules. Fidelity errors give the path
+and both values through the JSON comparator shared with the research probe. Focused tests cover namespace
+finalization and loading Secrets from recorded metadata. All 20 schema-valid expected results match. MON-020
+identifies VictoriaMetrics and Prometheus in the complete recordings. Both report the deliberately missing Service
+port in MON-050.
+The denied scenario returns limitations for LoggingServices and ServiceMonitors. Pods are listed in the denial
+manifest but no current check reads them. The no-CRD scenario returns limitations for the missing LoggingService
+and VMAgent APIs. F10, F12, and F33 are settled by part 5e, and F11, F29, and F32 by part 5f.
+Regression runs caught lost headless Service fields and Node taints, path-only diagnostics, rounded JSON integers,
+a version guard tied to the asset pin, skipped namespace finalization, and retained Secret data.

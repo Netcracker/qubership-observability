@@ -1,0 +1,5 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+}
