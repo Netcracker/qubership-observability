@@ -30,10 +30,38 @@ check card. The design is in [Design.md](../Design.md), sections 4 and 9, and
 6. **Results and report.** Build `clusterResult` documents from the rule results, put the new check card into the
    report template with the renderer of ADR-0007, and render a report of the `vm-backend` scenario.
 
+### Plan of step 5
+
+A scenario carries only what the implemented checks read: the CRDs that serve their `needs` and the objects of those
+reads, not the whole recording. Step 5 needs a collector and an evaluator, which do not exist yet, so it is done in
+parts, each a commit with its tests:
+
+| Part | What | Depends on |
+| --- | --- | --- |
+| 5a | `internal/snapshot`: snapshot types with per-namespace reads, the parser of `needs`, and the view of the snapshot each rule reads | — |
+| 5b | `internal/evaluate`: rules from `fs.FS`, no nondeterministic built-ins, undefined results and timeouts as limitations, values and statuses against the catalog, `reads` enforcement; `reads` in the rules that need them, and the one-denied-read property test | 5a |
+| 5c | F42: a benchmark of MON-050 on generated large snapshots, and indexes in Rego where the scans dominate | 5b |
+| 5d | `internal/collect`: discovery, two passes, pagination, metadata-only Secrets, stripping, outcomes; unit tests with a substituted transport | 5a |
+| 5e | A Go recorder that cuts a scenario from a raw capture and the current `needs`; it replaces `capture_to_snapshot.py` and `trim_snapshot.py` for scenarios and settles F10, F12, and F33 | 5a |
+| 5f | `capture.sh` and `install-otel.sh`: F11, F29, F32 | — |
+| 5g | The scenario harness in envtest and the `vm-backend`, `prometheus-backend`, `denied`, and `no-crd` scenarios with `expected/` | 5b, 5d, 5e |
+
+Adding a check later: the scenario coverage test fails while a scenario lacks a resource that a rule now reads, and
+names the command that cuts the scenario again from the raw capture.
+
+The project owner decided on 2026-12-07:
+
+- The T002 scripts are fixed, not retired: a new recording is how a check gets data that the old ones lack.
+- The raw captures stay out of git, on the VM and the owner's Mac; each scenario records the SHA-256 of the archive it
+  was cut from.
+- When a recording lacks a resource a new check reads, a scenario may carry a reviewed exception that names it, as long
+  as at least one scenario carries every resource the rules read.
+- Without the envtest binaries, the scenario tests fail with the command that installs them; `-short` skips them.
+
 ### Review findings to settle
 
-The review of [pull request #384](https://github.com/Netcracker/qubership-observability/pull/384) found these defects
-in the research tools and the prototype. Each is fixed in the step that uses that code: step 5 builds scenarios from
+The review of [pull request #384](https://github.com/Netcracker/qubership-observability/pull/384) found these defects in
+the research tools and the prototype. Each is fixed in the step that uses that code: step 5 builds scenarios from
 recordings that the capture and install scripts produce and the converter turns into snapshots, and step 6 turns the
 prototype into the report template.
 
