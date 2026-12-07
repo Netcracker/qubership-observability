@@ -259,34 +259,76 @@ so the same code runs from a test, from the CLI, and from a future controller.
 
 Rules declare what they read; the collector reads exactly that and nothing else. A rule never calls the API.
 
-Each read becomes one snapshot entry: the resource type, the scope it covered, the items, and an outcome. The outcomes
-keep "absent" apart from "could not see", which the PRD and the catalog require:
+The snapshot has one entry per resource key, such as `v1/services` or `apps/v1/deployments`. A cluster-wide list has
+scope `cluster` and stores its read directly on the entry. Lists by namespace have scope `namespaces` and store
+each namespace's read under its name. For example, a snapshot can hold these entries.
+
+```json
+{
+  "snapshotVersion": 1,
+  "cluster": "example",
+  "kubernetes": {
+    "v1/services": {"scope": "cluster", "outcome": "ok", "items": []},
+    "apps/v1/deployments": {
+      "scope": "namespaces",
+      "namespaces": {
+        "monitoring": {"outcome": "ok", "items": []},
+        "logging": {"outcome": "forbidden", "items": [], "error": "HTTP 403"}
+      }
+    }
+  }
+}
+```
+
+Snapshot JSON requires `"snapshotVersion": 1`. The decoder checks the version before decoding resource entries.
+A successful list always has an `items` array, including when it finds no objects. The snapshot decoder rejects a
+successful read with missing or null `items`. A read may carry an `error` string with request details. The outcome
+determines what the rule may conclude.
 
 | Outcome | Meaning | What a rule may conclude |
 | --- | --- | --- |
 | `ok` | A complete, successful list of the declared scope | Absence of an object is a finding |
-| `forbidden` | HTTP 403 | Limitation: missing permission |
-| `unsupported` | Discovery succeeded, and the API group or version is not served, or the served version does not list the resource | Limitation: component or CRD not installed or unsupported version |
-| `failed` | Timeout, 5xx, an interrupted pagination, or failed discovery | Limitation: failed request |
+| `forbidden` | HTTP 403 | Limitation due to missing permission |
+| `unsupported` | Discovery finds the group, version, or resource absent, or a list returns HTTP 404 | Limitation due to an unavailable API |
+| `failed` | Request timeout, 5xx, interrupted pagination, or failed discovery | Limitation due to a failed request |
+| `not_collected` | The read could not start before the collection deadline or its anchor could not be read | Limitation due to unavailable data |
 
-A read with outcome `ok` always carries `items` as an array, empty when the list is empty. The rule library treats an
-`ok` read without an `items` array as a failed read, so checks give a limitation.
+A rule declares a cluster-wide need by giving only the resource key. A namespaced need adds
+`namespaces: anchor:<resource>` with an optional `?labelSelector=<selector>` suffix. The selector uses Kubernetes
+label selector syntax. The same rule must declare the anchor as a cluster-wide need, and each resource may appear
+only once in a rule's needs. Only namespaced resources can have anchored needs. In step 5d, the collector validates
+each rule's original needs against discovery (`APIResource.Namespaced`) before merging. A cluster-wide need for the
+same resource takes precedence when merging, so the scope check uses the original declarations.
 
-The collector:
+The collector merges needs by resource and lists them in two passes. The first pass lists each resource that any
+rule needs cluster-wide, including the anchors. The second pass lists the remaining resources once per namespace
+in the union of their anchors' namespaces, applying each anchor's label selector. An unreadable anchor contributes
+no namespaces to the union, and reads for the other anchors continue. Requests list whole collections. Selectors
+on anchors filter the objects in the shared cluster-wide list.
 
-- lists with pagination, and marks an interrupted list as `failed`, not as a short `ok` list;
+The evaluator builds `input.kubernetes` from each rule's declared needs. Each entry has `outcome` and `items`.
+
+| Read and declared scope | Rule input |
+| --- | --- |
+| Cluster-wide list and cluster-wide need | The list's outcome and items |
+| Cluster-wide list and anchored need | The list's outcome and items in namespaces selected by the anchor |
+| Lists by namespace and anchored need | Items from the selected namespaces if every selected read is `ok`. Otherwise the worst selected outcome and an empty array |
+| Readable anchor that selects no namespaces | `ok` with an empty array |
+| Missing or unreadable anchor | `not_collected` with an empty array |
+
+For lists by namespace, the order from worst to best is `failed`, `forbidden`, `unsupported`, `not_collected`, `ok`.
+A missing selected read counts as `not_collected`. A read outside the rule's selected namespaces has no effect on
+its input. A cluster-wide need backed only by namespace lists gives `not_collected`. A missing resource entry
+also gives `not_collected` when the need requires a read.
+An in-memory read with outcome `ok` and nil items counts as `failed` and contributes no items.
+
+The collector also:
+
+- paginates lists and marks an interrupted list as `failed`;
 - drops `metadata.managedFields` and `last-applied-configuration` annotations before the snapshot;
-- reads Secrets as metadata only (`PartialObjectMetadataList`). A rule can name a Secret and see that it exists, not
-  its keys or data; a check that needs more reports a limitation, as the catalog prescribes for LOG-008 and MON-060;
-- reads in two passes. Pass 1 lists the anchors across the cluster: installation resources (`PlatformMonitoring`,
-  `LoggingService`), or objects of a kind with a label, such as the Deployments labeled
-  `app.kubernetes.io/part-of=open-telemetry-collector`. Pass 2 reads the resources a rule scopes to "the namespaces
-  where the anchor was found". This keeps a large cluster from being listed whole for every Pod, Deployment, or
-  ConfigMap;
-- lists whole collections and leaves filtering to the rules, so a request carries no field or label selector except
-  an anchor's label;
-- accepts an error body that is not JSON: an API group the cluster does not serve answers with the plain text
-  `404 page not found`.
+- reads Secrets as metadata only (`PartialObjectMetadataList`). A rule can see that a Secret exists. A check that
+  needs its keys or data reports a limitation, as the catalog prescribes for LOG-008 and MON-060;
+- accepts non-JSON error bodies, including the plain text `404 page not found`.
 
 ConfigMaps and custom resources can hold credentials: a collector configuration with exporter headers, a custom log
 output with a password. So a rule's evidence carries field paths and values derived from them (a list of pipelines,
@@ -350,10 +392,9 @@ enforces the limitation rules in Go so a mistake in Rego cannot turn missing dat
   rule states the readable case and inherits the rest.
 - OPA runs with network and time built-ins disabled (`http.send`, `net.*`, `time.now_ns`), so rules stay deterministic.
 
-A test that every rule inherits runs each rule against a snapshot where every read is `forbidden`, then `unsupported`,
-then `failed`, and then `ok` with no `items`. It fails if any rule returns a status other than `limitation`, or returns
-no result at all. This is the property the
-Opus assessment recommends, and it is what makes OPA's "undefined is not false" safe.
+The rule pack test runs each rule with all reads set to `forbidden`, `unsupported`, `failed`, or `not_collected`,
+and with all reads set to `ok` without `items`. Each run must return a `limitation`. The test catches rules that
+reach a definite conclusion on unavailable data or return no result.
 
 The binary builds the check catalog each time it loads the rules. The builder reads the section tree, the check
 descriptions, and their rule sources from a single `fs.FS` rooted at `rules/`. It validates the catalog against schema
@@ -585,7 +626,8 @@ Resources the four checks need, and therefore the whole MVP `ClusterRole` (`get`
 cmd/fleet-manager/        main: builds the Cobra root command
 internal/cli/             commands: flags only, then calls the packages below
 internal/target/          connection flags, kubeconfig, token, in-cluster → rest.Config and cluster name
-internal/collect/         discovery, paginated reads, snapshot with read outcomes, snapshot files
+internal/collect/         discovery and paginated Kubernetes reads
+internal/snapshot/        snapshot JSON, rule needs, merged read plan, and per-rule input
 internal/catalog/         builds and validates the catalog from the rule pack filesystem
 internal/evaluate/        OPA: loads rules from fs.FS, runs them, enforces statuses against the catalog, built-ins
 internal/result/          Go types for the schema, validation, atomic write
@@ -611,7 +653,7 @@ Neither needs a running cluster.
 | What | Tool | What it proves |
 | --- | --- | --- |
 | Each rule | `opa test rules/` | Every value of the check, from snapshot inputs, including denied and unsupported reads |
-| All rules together | Go test over the rule pack | No rule returns a status other than `limitation`, or no result, when every read is denied, unsupported, or failed, or when every read is `ok` without `items`; test reads come from the rules' `needs` annotations |
+| All rules together | Go test over the rule pack | No rule returns a status other than `limitation`, or no result, when every read is denied, unsupported, failed, or `not_collected`, or when every read is `ok` without `items`; test reads come from the rules' `needs` annotations |
 | Result read enforcement | Go evaluator test | A snapshot where one read the conclusion needs is denied gives `limitation` (when the evaluator is implemented) |
 | Rule pack | Go test with the OPA SDK | The embedded catalog includes all five required checks. The compiler embeds each rule, description, and node tree and excludes test files. Every Rego package follows its path. Every check has fixtures, each fixture and unavailable-read result and service entry maps to a described value and status, and fixtures exercise every described value |
 | Collector failures | Go test with a substituted HTTP transport | A 5xx, a timeout, a dropped connection, and a list cut off in the middle of its pages become the right read outcomes, and the reads that succeeded are kept |

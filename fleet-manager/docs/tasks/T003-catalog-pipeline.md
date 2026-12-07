@@ -272,3 +272,13 @@ Deliberate changes in a temporary copy triggered the rule pack guards for missin
 test files, a mismatched package, an undocumented cluster or service value, a mismatched status, a value with no
 fixture, a check with no fixtures, missing `needs`, an undefined result, and a definite result for each unavailable-read
 outcome.
+
+### Step 5
+
+**5a.** The [snapshot package](../../internal/snapshot) parses the rules' OPA needs annotations, merges their
+collection scopes, and projects the snapshot into each rule's input. Lists by namespace retain their own outcomes.
+A rule considers only its selected namespaces. If reads there disagree, `unsupported` ranks below `forbidden` and
+above `not_collected`. Label selectors use the shared cluster-wide anchor list. The parser checks the declarations.
+Validation of namespaced and cluster-scoped resources against discovery is pending step 5d. The rule pack test
+uses the new parser and covers `not_collected` across all five checks.
+

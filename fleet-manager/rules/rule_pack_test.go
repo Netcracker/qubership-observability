@@ -20,6 +20,7 @@ import (
 	"k8s.io/client-go/util/jsonpath"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 )
 
@@ -215,20 +216,27 @@ func checkDescribedResult(t *testing.T, input string, entry resultEntry, wantSta
 func TestRulePackUnavailableReads(t *testing.T) {
 	pack := buildCatalog(t)
 	modules := loadModules(t, rules.Embedded())
-	resources := declaredResources(t, modules, pack.Checks)
 	compiler := compileModules(t, modules)
 	for _, check := range pack.Checks {
 		t.Run(check.ID, func(t *testing.T) {
+			module := modules[check.Rule.File]
+			if module == nil {
+				t.Fatalf("%s: no source for declared reads", check.Rule.File)
+			}
+			needs, err := snapshot.ParseNeeds(module)
+			if err != nil {
+				t.Fatal(err)
+			}
 			query := prepareResult(t, compiler, check)
 			wantStatus := describedStatuses(check)
-			for _, outcome := range []string{"forbidden", "unsupported", "failed", "ok without items"} {
+			for _, outcome := range []string{"forbidden", "unsupported", "failed", string(snapshot.NotCollected), "ok without items"} {
 				t.Run(outcome, func(t *testing.T) {
-					reads := make(map[string]any, len(resources))
-					for resource := range resources {
+					reads := make(map[string]any, len(needs))
+					for _, need := range needs {
 						if outcome == "ok without items" {
-							reads[resource] = map[string]any{"outcome": "ok"}
+							reads[need.Resource] = map[string]any{"outcome": "ok"}
 						} else {
-							reads[resource] = map[string]any{"outcome": outcome, "items": []any{}}
+							reads[need.Resource] = map[string]any{"outcome": outcome, "items": []any{}}
 						}
 					}
 					result := evaluate(t, query, map[string]any{"cluster": "fixture-unavailable-reads", "kubernetes": reads})
@@ -292,46 +300,6 @@ func compileModules(t *testing.T, modules map[string]*ast.Module) *ast.Compiler 
 		t.Fatal(compiler.Errors)
 	}
 	return compiler
-}
-
-func declaredResources(t *testing.T, modules map[string]*ast.Module, checks []catalog.Check) map[string]bool {
-	t.Helper()
-	resources := make(map[string]bool)
-	for _, check := range checks {
-		file := check.Rule.File
-		module := modules[file]
-		if module == nil {
-			t.Fatalf("%s: no compiled source for declared reads", file)
-		}
-		hasNeeds := false
-		for _, annotation := range module.Annotations {
-			value, ok := annotation.Custom["needs"]
-			if !ok {
-				continue
-			}
-			data, err := json.Marshal(value)
-			if err != nil {
-				t.Fatalf("%s: encode METADATA custom.needs: %v", file, err)
-			}
-			var needs []struct {
-				Resource string `json:"resource"`
-			}
-			if err := json.Unmarshal(data, &needs); err != nil || len(needs) == 0 {
-				t.Fatalf("%s: METADATA custom.needs = %s (%v), want a non-empty list of resources", file, data, err)
-			}
-			for _, need := range needs {
-				if need.Resource == "" {
-					t.Fatalf("%s: METADATA custom.needs contains an empty resource in %s", file, data)
-				}
-				resources[need.Resource] = true
-			}
-			hasNeeds = true
-		}
-		if !hasNeeds {
-			t.Fatalf("%s: missing METADATA custom.needs", file)
-		}
-	}
-	return resources
 }
 
 func prepareResult(t *testing.T, compiler *ast.Compiler, check catalog.Check) rego.PreparedEvalQuery {
