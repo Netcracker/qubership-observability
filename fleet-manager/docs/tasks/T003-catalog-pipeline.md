@@ -288,3 +288,14 @@ preserves the expected 403 and 404 bodies. The [OpenTelemetry installer](../../r
 fails on required install and readiness errors and prints Pod diagnostics. Tests exercise both scripts with fake
 cluster commands. Each regression test was run to failure against the baseline scripts or with a deliberate
 regression. No CI job runs Go tests for this module yet; adding one is outside this task.
+
+**5d.** The [collector](../../internal/collect) uses the HTTP transport from `rest.Config` to discover each needed API
+group version and to retain the HTTP status and a bounded diagnostic for non-JSON errors. It returns a typed error
+with the snapshot when discovery receives only HTTP 401 responses or receives no HTTP response. It validates anchored
+needs against discovery before merging the rule declarations, then runs cluster-wide lists before namespace lists.
+It requires a context deadline, defaults to 500 objects per page, and restarts a list once on an expired continue
+token. It discards partial lists and requires an items array on each page and matching supplied resource versions
+within each attempt. Secret lists request and retain only metadata. Transport tests cover these behaviors and verify
+that connection credentials are redacted from the snapshot cluster name, request diagnostics, and collector logs.
+The collector runs exec plugins without stdin. Bounding exec credential acquisition and refresh remains open for
+`internal/target` because client-go runs plugins outside the request context.

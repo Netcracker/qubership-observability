@@ -202,9 +202,8 @@ Not supported: basic authentication with a username and password (removed from K
 `azure` auth providers (removed from `client-go`; their exec plugins replace them).
 
 An exec plugin runs as a separate program that the kubeconfig names, and it has to be installed where `collect` runs.
-`collect` never reads standard input (ADR-0003), so it runs a plugin as non-interactive. A plugin that needs a sign-in
-on the terminal (`interactiveMode: Always`, or an expired cached sign-in) fails, and `collect` exits with an error that
-names the plugin; the user signs in once with `kubectl`, and the plugin then answers from its cache.
+`collect` gives plugins no access to standard input (ADR-0003) and requests credentials in non-interactive mode.
+If the plugin requires a terminal sign-in, sign in with `kubectl` first so the plugin can use its cached credentials.
 Plugins that open a browser work only for a person. For a CI job or a Kubernetes Job, use a service account token or a
 non-interactive plugin mode.
 
@@ -259,6 +258,20 @@ so the same code runs from a test, from the CLI, and from a future controller.
 
 Rules declare what they read; the collector reads exactly that and nothing else. A rule never calls the API.
 
+`collect.Run` requires a context with a deadline. The connection layer (`internal/target`) must also bound
+credential acquisition and refresh, since client-go can run an exec plugin outside the request deadline.
+The collector sets exec plugins to non-interactive mode on its copy of the connection configuration.
+
+If discovery receives only HTTP 401 responses or receives no HTTP response, `collect.Run` returns
+`ErrDiscoveryUnavailable` and keeps the read outcomes in the snapshot for diagnostics. If the context has ended,
+the error also wraps the context error. A discovery HTTP response other than 401 is enough for the collector to
+continue with ordinary read outcomes, including a 403 or 404. The command uses the sentinel to identify failures
+that map to exit code 2.
+
+The collector uses the same redacted cluster name in the snapshot and its log events. HTTP and HTTPS URLs used as
+cluster names have their user information, query, and fragment removed. A nil logger disables the collector's own
+events. Fleet Manager leaves klog at its default verbosity, which keeps client-go's HTTP debug transport off.
+
 The snapshot has one entry per resource key, such as `v1/services` or `apps/v1/deployments`. A cluster-wide list has
 scope `cluster` and stores its read directly on the entry. Lists by namespace have scope `namespaces` and store
 each namespace's read under its name. For example, a snapshot can hold these entries.
@@ -296,9 +309,11 @@ determines what the rule may conclude.
 A rule declares a cluster-wide need by giving only the resource key. A namespaced need adds
 `namespaces: anchor:<resource>` with an optional `?labelSelector=<selector>` suffix. The selector uses Kubernetes
 label selector syntax. The same rule must declare the anchor as a cluster-wide need, and each resource may appear
-only once in a rule's needs. Only namespaced resources can have anchored needs. In step 5d, the collector validates
-each rule's original needs against discovery (`APIResource.Namespaced`) before merging. A cluster-wide need for the
-same resource takes precedence when merging, so the scope check uses the original declarations.
+only once in a rule's needs. Only namespaced resources can have anchored needs. The collector validates each rule's
+original needs against discovery (`APIResource.Namespaced`) before merging. If a rule anchors a served cluster-scoped
+resource, the collector returns a rule-pack error naming the rule, resource, and anchor before starting any list.
+A cluster-wide need for the same resource takes precedence when merging, so the scope check uses the original
+declarations.
 
 The collector merges needs by resource and lists them in two passes. The first pass lists each resource that any
 rule needs cluster-wide, including the anchors. The second pass lists the remaining resources once per namespace
@@ -324,11 +339,16 @@ An in-memory read with outcome `ok` and nil items counts as `failed` and contrib
 
 The collector also:
 
-- paginates lists and marks an interrupted list as `failed`;
-- drops `metadata.managedFields` and `last-applied-configuration` annotations before the snapshot;
+- requests up to 500 objects per page by default. Callers can supply a positive page size. If a request with a
+  continue token returns HTTP 410, the collector discards the pages and starts the list again once. Within one
+  attempt, all nonempty list resource versions must match, and every page must contain an `items` array. The list
+  returns `failed` with an empty items array if either condition fails or pagination is interrupted;
+- drops `metadata.managedFields` and annotations whose keys contain `last-applied`, then removes an empty annotations
+  map;
 - reads Secrets as metadata only (`PartialObjectMetadataList`). A rule can see that a Secret exists. A check that
   needs its keys or data reports a limitation, as the catalog prescribes for LOG-008 and MON-060;
-- accepts non-JSON error bodies, including the plain text `404 page not found`.
+- accepts non-JSON error bodies, including the plain text `404 page not found`. For bodies over 8,192 bytes it
+  keeps a bounded, redacted prefix of the first line and marks the message as truncated.
 
 ConfigMaps and custom resources can hold credentials: a collector configuration with exporter headers, a custom log
 output with a password. So a rule's evidence carries field paths and values derived from them (a list of pipelines,
@@ -626,7 +646,7 @@ Resources the four checks need, and therefore the whole MVP `ClusterRole` (`get`
 cmd/fleet-manager/        main: builds the Cobra root command
 internal/cli/             commands: flags only, then calls the packages below
 internal/target/          connection flags, kubeconfig, token, in-cluster → rest.Config and cluster name
-internal/collect/         discovery and paginated Kubernetes reads
+internal/collect/         API group version discovery, need scope validation, paginated reads, and snapshot assembly
 internal/snapshot/        snapshot JSON, rule needs, merged read plan, and per-rule input
 internal/catalog/         builds and validates the catalog from the rule pack filesystem
 internal/evaluate/        OPA: loads rules from fs.FS, runs them, enforces statuses against the catalog, built-ins
