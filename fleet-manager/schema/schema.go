@@ -10,6 +10,9 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
+// Version is the schema version of Fleet Manager documents.
+const Version = "0.3.0"
+
 const schemaID = "https://example.invalid/fleet-manager/fleet-report.schema.json"
 
 //go:embed fleet-report.schema.json
@@ -17,6 +20,7 @@ var reportSchema []byte
 
 type validators struct {
 	report        *jsonschema.Schema
+	catalog       *jsonschema.Schema
 	clusterResult *jsonschema.Schema
 }
 
@@ -30,6 +34,16 @@ func ValidateReport(data []byte) error {
 		return err
 	}
 	return validate(data, schemas.report)
+}
+
+// ValidateCatalog validates data as a Fleet Manager catalog.
+// Schema violations include the JSON Pointer to the failing value and the reason it is invalid.
+func ValidateCatalog(data []byte) error {
+	schemas, err := compiledValidators()
+	if err != nil {
+		return err
+	}
+	return validate(data, schemas.catalog)
 }
 
 // ValidateClusterResult validates data as a single Fleet Manager cluster result.
@@ -61,7 +75,11 @@ func compileValidators() (validators, error) {
 	if err != nil {
 		return validators{}, fmt.Errorf("compile Fleet Manager cluster result schema: %w", err)
 	}
-	return validators{report: report, clusterResult: clusterResult}, nil
+	catalog, err := compiler.Compile(schemaID + "#/$defs/catalog")
+	if err != nil {
+		return validators{}, fmt.Errorf("compile Fleet Manager catalog schema: %w", err)
+	}
+	return validators{report: report, catalog: catalog, clusterResult: clusterResult}, nil
 }
 
 func validate(data []byte, schema *jsonschema.Schema) error {

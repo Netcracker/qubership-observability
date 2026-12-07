@@ -409,3 +409,53 @@ func patchFixture(t *testing.T, fixture []byte, operation patchOperation) []byte
 	}
 	return doc
 }
+
+func TestValidateCatalog(t *testing.T) {
+	if err := schema.ValidateCatalog(catalogFixture(t)); err != nil {
+		t.Errorf("ValidateCatalog(report.json catalog) = %v, want nil", err)
+	}
+}
+
+func TestValidateCatalogRejectsInvalidDocuments(t *testing.T) {
+	catalog := catalogFixture(t)
+	for _, test := range []struct {
+		name      string
+		operation patchOperation
+		location  string
+		message   string
+	}{
+		{
+			"legacy schema version",
+			patchOperation{"replace", "/schemaVersion", json.RawMessage(`"0.2.0"`)},
+			"/schemaVersion", "value must be",
+		},
+		{
+			"date with time",
+			patchOperation{"replace", "/catalog/date", json.RawMessage(`"2026-12-07T00:00:00Z"`)},
+			"/catalog/date", "is not valid date",
+		},
+		{
+			"empty checks",
+			patchOperation{"replace", "/checks", json.RawMessage(`[]`)},
+			"/checks", "minItems",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			err := schema.ValidateCatalog(patchFixture(t, catalog, test.operation))
+			if err == nil || !strings.Contains(err.Error(), test.location) || !strings.Contains(err.Error(), test.message) {
+				t.Errorf("ValidateCatalog(%+v) = %v, want %q at %s", test.operation, err, test.message, test.location)
+			}
+		})
+	}
+}
+
+func catalogFixture(t *testing.T) json.RawMessage {
+	t.Helper()
+	var report struct {
+		Catalog json.RawMessage `json:"catalog"`
+	}
+	if err := json.Unmarshal(readFixture(t, "report.json"), &report); err != nil {
+		t.Fatal(err)
+	}
+	return report.Catalog
+}
