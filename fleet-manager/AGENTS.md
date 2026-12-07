@@ -28,7 +28,7 @@ The project starts with visibility into observability components; managing those
 
 ## Checks
 
-Describe every check in `<CHECK-ID>.md` next to its Rego rule, starting from a copy of
-[docs/templates/check-description.md](docs/templates/check-description.md). The format, and what each part of the
-check card shows, is in [docs/Design.md](docs/Design.md), section 4, "Check descriptions". A check without a
+Describe every check in `check.md` in the check's folder, `rules/checks/<check_id>/`, next to its `rule.rego`, starting
+from a copy of [docs/templates/check-description.md](docs/templates/check-description.md). The format, and what each
+part of the check card shows, is in [docs/Design.md](docs/Design.md), section 4, "Check descriptions". A check without a
 description, or a description that leaves out a value the rule returns, is not finished.

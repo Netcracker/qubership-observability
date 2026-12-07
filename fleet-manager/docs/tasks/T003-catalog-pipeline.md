@@ -20,13 +20,15 @@ check card. The design is in [Design.md](../Design.md), sections 4 and 9, and
 2. **Catalog tree.** Move the tree of catalog nodes (signals, areas, groups, components) out of the `catalog-data`
    block of the prototype's `report.html` into a file of its own, which check descriptions refer to.
 3. **Schema `0.3.0`.** Add the check description fields (`summary`, `steps`, `limits`, `values[].when`,
-   `values[].meaning`, `rule`), the result's `evidence`, and the `monitor` of a service entry; drop the replaced fields.
+   `values[].meaning`, `rule`), with the text fields `summary`, `steps[].shows`, `limits`, `values[].when`, and
+   `values[].meaning` as parsed Markdown trees ([ADR-0007](../adr/0007-own-markdown-subset-renderer.md)), the
+   result's `evidence`, and the `monitor` of a service entry; drop the replaced fields.
 4. **Catalog build.** Build the catalog from the descriptions and the node tree, validate it against the schema, and
    add the rule pack test: every check has a description and a rule, and every value a rule returns is described.
 5. **Scenarios.** Turn the T002 recordings into `testdata/scenarios/<name>/`, trimmed to the resources the rules
    declare, with `versions.yaml` and `expected/`, and run the four MVP checks and MON-050 on them in envtest.
 6. **Results and report.** Build `clusterResult` documents from the rule results, put the new check card into the
-   report template with a bundled Markdown renderer and sanitizer, and render a report of the `vm-backend` scenario.
+   report template with the renderer of ADR-0007, and render a report of the `vm-backend` scenario.
 
 ### Review findings to settle
 
@@ -62,7 +64,7 @@ prototype into the report template.
 
 ## Result
 
-In progress: step 1 is done.
+In progress: steps 1 and 2 are done.
 
 ### Step 1: envtest probe
 
@@ -150,3 +152,38 @@ recorded Secret from its metadata, and leave its `type` out of any comparison; l
 empty `annotations` map when trimming; ignore `spec.taints` of Nodes in the comparison, or record it as a known
 difference; read the namespaces the collector reads rather than cluster-wide. The scenario cost also argues for one
 envtest per test package, as ADR-0004 already says, and against loading whole recordings.
+
+### Step 2: catalog tree, and the rules moved to `rules/`
+
+The tree of report sections is [rules/nodes.yaml](../../rules/nodes.yaml): the 51 nodes of the `catalog-data` block
+of the prototype's `report.html`, in the same order and with the same fields. Read back as YAML, the file equals the
+block's `nodes` list. In the block, every node a check names is a leaf, and every leaf has a check. The prototype keeps
+its own copy as sample data, since it opens without a build; the file is the source from now on.
+
+The rules start over in `rules/`, copied from [research/rego-feasibility](../../research/rego-feasibility/), which stays
+as T001 left it. Each check is a folder, `rules/checks/<check_id>/`, with `rule.rego`, `rule_test.rego`, `check.md`,
+and `testdata/`, as the project owner chose; section 4 of the design describes the layout. The copy holds the four
+MVP checks with their descriptions, MON-050 without one yet, `lib/`, and the inputs of the rule tests; `opa test rules`
+passes 107 tests. TRC-009 is outside this task and stays in the research folder. The captured snapshots and their tests
+stay there too, since step 5 replaces them with envtest scenarios.
+
+The copy differs from the research files only where the layout or the left-out files require it:
+
+- The packages lost the `fleet.` prefix and follow the folders: `checks.log_001`, `lib.kubernetes`.
+- The check ID is the folder's name, so `id` and `rule` left the descriptions' front matter, and `check` and the
+  `title` that repeated the description left the rules' `# METADATA`. MON-050 keeps its `title` until it has a
+  description.
+- A test reads its inputs from `data.checks.<check_id>.testdata` instead of `data.testdata["<check-id>"]`.
+- The property test required at least six checks; it now requires five.
+- The property test took its resources from every test input, the captured snapshots included, and only those
+  snapshots had five of the eight reads of MON-050, whose tests build their input inline. It now adds those five by
+  name, so its snapshots hold all eight reads, and MON-050 is tested with all of them forbidden, unsupported, or failed
+  at once. A read that fails while the others succeed is a case for MON-050's own tests. Step 4 replaces the property
+  test with the Go test of the rule pack, which takes the resources from the rules' `needs`.
+
+The descriptions keep lines longer than 120 characters from the research copies: one-line YAML values in the front
+matter, source URLs, and `kubectl` commands. They are left as they are until step 4 reworks the descriptions.
+
+Open for step 4: the catalog holds only the checks the binary implements (section 4 of the design), while the tree has
+sections for all 103 checks of the prototype. Step 4 decides whether the catalog keeps only the nodes on the path to an
+implemented check.

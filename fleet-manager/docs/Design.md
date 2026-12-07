@@ -299,28 +299,38 @@ the object.
 
 Rules follow ADR-0002.
 
-Each check is one Rego file, `rules/<check-id>.rego`, with its tests in `rules/<check-id>_test.rego`. The file's
-`# METADATA` block declares the check ID and the resources the rule needs; the collector and the `rbac` command read
-these declarations.
+Each check is a folder, `rules/checks/<check_id>/`, named by the check ID in lower case with an underscore:
+`log_001` for LOG-001. The folder holds the rule, `rule.rego`; its tests, `rule_test.rego`; the description for people,
+`check.md`; and the inputs of the tests, `testdata/<case>/data.json`. The folder's name is the only place the ID is
+written; the Rego package repeats it, because it follows the folder.
+
+The Rego package of a check's files is the folder's path under `rules/`, as the Regal linter's
+`directory-package-mismatch` rule expects: `rules/checks/log_001/rule.rego` is `package checks.log_001`, and its tests
+are `package checks.log_001_test`. A library file `rules/lib/<name>.rego` is `package lib.<name>`:
+`rules/lib/kubernetes.rego` is `package lib.kubernetes`. The rule pack test checks both conventions. `opa test rules/`
+sees a check's test inputs as `data.checks.log_001.testdata`.
+
+The rule's `# METADATA` block declares the resources the rule needs; the collector and the `rbac` command read these
+declarations.
 
 ```rego
 # METADATA
 # custom:
-#   check: LOG-001
 #   needs:
 #     - resource: logging.netcracker.com/v1/loggingservices
 #     - resource: apps/v1/daemonsets
 #       namespaces: anchor:logging.netcracker.com/v1/loggingservices
 #   # an anchor can also be a kind with a label:
 #   #   namespaces: anchor:apps/v1/deployments?labelSelector=app.kubernetes.io/part-of=open-telemetry-collector
-package fleet.checks.log_001
+package checks.log_001
 
+import data.lib.kubernetes as k8s
 import rego.v1
 
 default result := {"status": "limitation", "value": "unknown", "reason": "rule reached no conclusion"}
 
-result := limitation_for("logging.netcracker.com/v1/loggingservices") if {
-    not data.fleet.lib.readable("logging.netcracker.com/v1/loggingservices")
+result := k8s.limitation_for("logging.netcracker.com/v1/loggingservices") if {
+    not k8s.readable("logging.netcracker.com/v1/loggingservices")
 }
 
 # ... findings for the readable case
@@ -336,8 +346,8 @@ cannot turn missing data into a healthy result:
 - Where any resource in a result's `reads` has an outcome other than `ok`, the evaluator turns a result with any status
   other than `limitation` into `limitation` with that read's reason, so a rule that skipped an unreadable input it
   needed cannot give a definite answer.
-- A shared library `data.fleet.lib` gives rules the outcome of each read and a `limitation_for` helper, so a rule states
-  the readable case and inherits the rest.
+- A shared library, `data.lib.kubernetes`, gives rules the outcome of each read and a `limitation_for` helper, so a
+  rule states the readable case and inherits the rest.
 - OPA runs with network and time built-ins disabled (`http.send`, `net.*`, `time.now_ns`), so rules stay deterministic.
 
 A test that every rule inherits runs each rule against a snapshot where every read is `forbidden`, then `unsupported`,
@@ -345,8 +355,9 @@ then `failed`, and then `ok` with no `items`. It fails if any rule returns a sta
 no result at all. This is the property the
 Opus assessment recommends, and it is what makes OPA's "undefined is not false" safe.
 
-The check catalog is the `catalog` part of the prototype schema. The build makes it from the check descriptions
-(see "Check descriptions" below) and embeds it; it holds only the checks the binary implements. A test fails if a
+The check catalog is the `catalog` part of the prototype schema. The binary embeds the check folders and the section
+tree, and builds the catalog from them each time it loads the rules (see "Check descriptions" below); the catalog holds
+only the checks the binary implements. A test fails if a
 check has no description, a description has no rule, or a rule returns a value its description does not list.
 
 All embedded files are read through one `fs.FS`. `--rules-dir`, a later feature, becomes a second `fs.FS` layered over
@@ -375,15 +386,15 @@ component until a release breaks it. A rule names its component in `# METADATA`:
 ```rego
 # METADATA
 # custom:
-#   check: LOG-002
 #   component: qubership-logging-operator
 #   until: 15.0.0
 ```
 
-A check with one variant has neither `since` nor `until`, and its file is `<check_id>.rego`. When a release breaks it,
-the old file gets `until: <release>`, and a new file `<check_id>_since_<release>.rego` (for example
-`log_002_since_15_0_0.rego`), in its own package, gets `since: <release>` and the same `check`. Both keep the check's
-one description.
+A check with one variant has neither `since` nor `until`, and its rule is the folder's `rule.rego`. When a release
+breaks the check, the variant that has no `until` gets `until: <release>`, and a new variant gets `since: <release>` in
+a subfolder of its own, `since_<release>/rule.rego` with dots turned into underscores:
+`rules/checks/log_002/since_15_0_0/rule.rego`, `package checks.log_002.since_15_0_0`. A variant needs its own package
+because each variant defines `result`. All variants keep the check's one `check.md`.
 
 How to find a component's version is written once per component, in `rules/lib/components.rego`, as Rego over the
 snapshot, usually the image tag of the component's operator Deployment. The collector reads what it needs as for any
@@ -391,9 +402,14 @@ other rule, and the evaluator compares the version with the bounds of each varia
 
 ### Check descriptions
 
-Every check has a description for people, `rules/<CHECK-ID>.md`, next to its rule `rules/<check_id>.rego`. A new
-description starts as a copy of [templates/check-description.md](templates/check-description.md). The build turns the
-description into the check's catalog entry, and the report shows it as the check card.
+Every check has a description for people, `check.md` in the check's folder. A new description starts as a copy of
+[templates/check-description.md](templates/check-description.md). Fleet Manager turns the description into the check's
+catalog entry, and the report shows it as the check card.
+
+The `node` of a description names a leaf of the report's section tree, `rules/nodes.yaml`: signals, their areas,
+groups, and components. The ID of a node other than the four signals is its parent's ID, a dot, and one more segment.
+The file lists a parent before its children, and the report's section tree shows siblings in the file's order. The
+catalog's `nodes` come from this file.
 
 The card answers three questions in order, and says each thing once:
 
@@ -403,7 +419,7 @@ The card answers three questions in order, and says each thing once:
 | How to check it | Which read-only commands show the facts, and what does their output show? | `## How to check it`, one `###` per step | `steps[]`: `title`, `command`, `shows` |
 | Result | Which output gives which value, and what does the value mean? | front matter `values[]` | `values[]`: `value`, `status`, `when`, `meaning` |
 | Limits | What does the check not establish? | `## Limits` | `limits` |
-| Automation | What exactly does the tool run? | the Rego file named in `rule` | `rule.file`, `rule.source` |
+| Automation | What exactly does the tool run? | `rule.rego` in the check's folder | `rule.file`, `rule.source` |
 
 Rules for the text:
 
@@ -420,8 +436,12 @@ Rules for the text:
   `<name>` from the cluster and the result's evidence; other placeholders stay for the reader. Each filled value is
   quoted as one POSIX shell word, in single quotes with a single quote inside written as `'\''`, so a value with
   spaces or shell characters is pasted as one literal argument.
-- **Text fields are Markdown**: paragraphs, lists, inline code, bold, and links. No raw HTML, images, or tables. The
-  report renders them with a sanitizer bundled into the page, because the report opens offline.
+- **Text fields are Markdown**: paragraphs, lists, inline code, bold, and links to `http` or `https` URLs. No raw
+  HTML, images, or tables. The text fields are `summary`, `steps[].shows`, `limits`, `values[].when`, and
+  `values[].meaning`. A step's command is not Markdown: the report shows it as written, with its placeholders filled
+  as the next rule says. Fleet Manager parses the text fields when it loads the
+  catalog and fails on anything else, naming the description and the line. The report document carries the parsed
+  tree, and the report builds page elements from it ([ADR-0007](adr/0007-own-markdown-subset-renderer.md)).
 
 In the card, the Result table marks the value this cluster got, and that row lists the evidence: the objects and fields
 the rule read, as "object: field = value", with no conclusion attached. The evidence entries are the result's
@@ -454,16 +474,17 @@ check details. It never uses the prototype's sample names: a placeholder with no
 
 ## 6. Renderer
 
-`render` reads result files, checks that their `schemaVersion` is one it supports, combines them with the embedded
-catalog into the report document (the root of the prototype schema), and writes one HTML file.
+`render` reads result files, checks that their `schemaVersion` is one it supports, combines them with the catalog
+loaded from the embedded rules into the report document (the root of the prototype schema), and writes one HTML file.
 
-The HTML is the prototype's template, embedded in the binary. The prototype builds its data with a synthetic
-generator (`buildFleet`) and then converts it into the report document. The MVP version drops the generator and reads
-the document from a `<script type="application/json">` block that `render` fills. Everything after that point in the
-prototype stays as it is. The file opens from disk with no network access, and all collected text reaches the page
-through that JSON block, never as HTML. `render` escapes `<`, `>`, `&`, U+2028, and U+2029 in the block, and view code
-puts collected strings, run IDs included, into the page with `textContent` and `setAttribute` or through the
-template's escaping helper, never by building markup from them.
+The HTML is the prototype's template, embedded in the binary. The prototype builds its data with a synthetic generator
+(`buildFleet`) and then converts it into the report document. The MVP version drops the generator and reads the document
+from a `<script type="application/json">` block that `render` fills. Everything after that point in the prototype stays
+as it is, except the check card, which builds its text fields from their parsed trees (ADR-0007). The file opens from
+disk with no network access, and all collected text reaches the page through that JSON block, never as HTML. `render`
+escapes `<`, `>`, `&`, U+2028, and U+2029 in the block, and view code puts collected strings, run IDs included, into the
+page with `textContent` and `setAttribute` or through the template's escaping helper, never by building markup from
+them.
 
 A result made with an older catalog can lack checks that the embedded catalog has. Before the view reads the document,
 `render` gives every such check the status `not_evaluated`, and lists a check ID the catalog does not know among the
@@ -507,7 +528,8 @@ internal/evaluate/        OPA: loads rules from fs.FS, runs them, enforces statu
 internal/result/          Go types for the schema, validation, atomic write
 internal/render/          report document assembly, HTML template
 internal/fleet/           targets file, run directory, child processes (fleet step)
-rules/                    embedded: <check_id>.rego, <check_id>_test.rego, <CHECK-ID>.md, lib/
+rules/                    Rego root, embedded except *_test.rego and testdata/: nodes.yaml, lib/,
+                          checks/<check_id>/ with rule.rego, rule_test.rego, check.md, testdata/
 schema/                   embedded: fleet-report.schema.json
 web/                      embedded: report template from the prototype
 testdata/scenarios/       recorded clusters for envtest: CRDs, objects, versions, expected results

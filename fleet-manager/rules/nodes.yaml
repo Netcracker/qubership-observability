@@ -1,0 +1,196 @@
+# The tree of report sections: signals, their areas, groups, and components. A check
+# description, rules/checks/<check_id>/check.md, names the leaf it belongs to in its
+# `node` field, and the catalog's `nodes` come from this file. A node has the fields of
+# the `node` definition in prototype/t3-claude/schema/fleet-report.schema.json.
+#
+# The ID of a node other than the four signals is its parent's ID, a dot, and one more
+# segment. The list keeps a parent before its children, and the report's section tree
+# shows siblings in this order. `component: true` marks something a cluster has
+# installed or not, such as an exporter; its cell shows presence. `draft: true` marks a
+# node that is not in the reviewed catalog.
+#
+# Taken from the catalog-data block of prototype/t3-claude/report.html, schema 0.2.0.
+nodes:
+  - id: monitoring
+    parent: null
+    name: Monitoring
+  - id: logging
+    parent: null
+    name: Logging
+  - id: profiling
+    parent: null
+    name: Profiling
+  - id: tracing
+    parent: null
+    name: Tracing
+  - id: monitoring.operators
+    parent: monitoring
+    name: Operators and exporters
+  - id: monitoring.infrastructure
+    parent: monitoring
+    name: Infrastructure
+  - id: logging.logging
+    parent: logging
+    name: Logging
+  - id: profiling.qubership
+    parent: profiling
+    name: Qubership profiler
+  - id: profiling.ebpf
+    parent: profiling
+    name: eBPF
+  - id: tracing.tracing
+    parent: tracing
+    name: Tracing
+  - id: monitoring.operators.logging-operator
+    parent: monitoring.operators
+    name: Logging Operator
+  - id: monitoring.operators.monitoring-operator
+    parent: monitoring.operators
+    name: Monitoring Operator
+  - id: monitoring.operators.metrics-backend
+    parent: monitoring.operators
+    name: Metrics backend
+  - id: monitoring.operators.cluster-metrics
+    parent: monitoring.operators
+    name: Cluster metrics
+  - id: monitoring.operators.exporters
+    parent: monitoring.operators
+    name: Exporters
+  - id: monitoring.operators.exporters.blackbox
+    parent: monitoring.operators.exporters
+    name: Blackbox exporter
+    component: true
+  - id: monitoring.operators.exporters.json
+    parent: monitoring.operators.exporters
+    name: JSON exporter
+    component: true
+  - id: monitoring.operators.exporters.network-latency
+    parent: monitoring.operators.exporters
+    name: Network latency exporter
+    component: true
+  - id: monitoring.operators.exporters.version
+    parent: monitoring.operators.exporters
+    name: Version exporter
+    component: true
+  - id: monitoring.operators.exporters.cloud-events
+    parent: monitoring.operators.exporters
+    name: Cloud events exporter
+    component: true
+  - id: monitoring.operators.exporters.goldpinger
+    parent: monitoring.operators.exporters
+    name: Goldpinger
+    component: true
+  - id: monitoring.operators.exporters.ssl
+    parent: monitoring.operators.exporters
+    name: SSL exporter
+    component: true
+  - id: monitoring.operators.exporters.certificate
+    parent: monitoring.operators.exporters
+    name: Certificate exporter
+    component: true
+  - id: monitoring.operators.exporters.cloudwatch
+    parent: monitoring.operators.exporters
+    name: CloudWatch exporter
+    component: true
+    draft: true
+  - id: monitoring.operators.exporters.yace
+    parent: monitoring.operators.exporters
+    name: YACE exporter
+    component: true
+    draft: true
+  - id: monitoring.operators.exporters.promitor-scraper
+    parent: monitoring.operators.exporters
+    name: Promitor agent scraper
+    component: true
+    draft: true
+  - id: monitoring.operators.exporters.promitor-discovery
+    parent: monitoring.operators.exporters
+    name: Promitor resource discovery
+    component: true
+    draft: true
+  - id: monitoring.operators.exporters.stackdriver
+    parent: monitoring.operators.exporters
+    name: Stackdriver exporter
+    component: true
+    draft: true
+  - id: monitoring.operators.application-scrape
+    parent: monitoring.operators
+    name: Application scrape wiring
+  - id: monitoring.infrastructure.postgresql
+    parent: monitoring.infrastructure
+    name: PostgreSQL
+    component: true
+  - id: monitoring.infrastructure.kafka
+    parent: monitoring.infrastructure
+    name: Kafka
+    component: true
+  - id: monitoring.infrastructure.redis
+    parent: monitoring.infrastructure
+    name: Redis
+    component: true
+  - id: monitoring.infrastructure.rabbitmq
+    parent: monitoring.infrastructure
+    name: RabbitMQ
+    component: true
+  - id: monitoring.infrastructure.cassandra
+    parent: monitoring.infrastructure
+    name: Cassandra
+    component: true
+  - id: monitoring.infrastructure.mongodb
+    parent: monitoring.infrastructure
+    name: MongoDB
+    component: true
+  - id: monitoring.infrastructure.consul
+    parent: monitoring.infrastructure
+    name: Consul
+    component: true
+  - id: monitoring.infrastructure.zookeeper
+    parent: monitoring.infrastructure
+    name: ZooKeeper
+    component: true
+  - id: monitoring.infrastructure.clickhouse
+    parent: monitoring.infrastructure
+    name: ClickHouse
+    component: true
+  - id: monitoring.infrastructure.opensearch
+    parent: monitoring.infrastructure
+    name: OpenSearch
+    component: true
+  - id: logging.logging.collectors
+    parent: logging.logging
+    name: Collectors
+  - id: logging.logging.inputs
+    parent: logging.logging
+    name: Inputs
+  - id: logging.logging.destinations
+    parent: logging.logging
+    name: Destinations
+  - id: profiling.qubership.backend
+    parent: profiling.qubership
+    name: Backend
+  - id: profiling.qubership.application-agent
+    parent: profiling.qubership
+    name: Application agent
+  - id: profiling.qubership.capture
+    parent: profiling.qubership
+    name: Capture settings
+  - id: profiling.ebpf.inventory
+    parent: profiling.ebpf
+    name: Inventory and prerequisites
+  - id: profiling.ebpf.alloy
+    parent: profiling.ebpf
+    name: Alloy
+    component: true
+  - id: profiling.ebpf.beyla
+    parent: profiling.ebpf
+    name: Beyla
+    component: true
+  - id: tracing.tracing.application
+    parent: tracing.tracing
+    name: Application instrumentation
+  - id: tracing.tracing.otec
+    parent: tracing.tracing
+    name: OTeC collector
+  - id: tracing.tracing.jaeger
+    parent: tracing.tracing
+    name: Jaeger

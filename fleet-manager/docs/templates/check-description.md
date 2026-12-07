@@ -1,11 +1,9 @@
 ---
-# Copy to <CHECK-ID>.md next to the check's Rego rule and fill every field.
+# Copy to rules/checks/<check_id>/check.md, next to the check's rule.rego, and fill every field.
 # The format is described in docs/Design.md, section 4, "Check descriptions".
-id: <CHECK-ID>
 title: <Row title in the report>
-node: <catalog.node.id>
+node: <leaf node ID from rules/nodes.yaml>
 scope: <cluster | service>
-rule: <check_id>.rego
 values:
   # One entry per value the rule can return, unknown included.
   - value: <short value, the conclusion only>
