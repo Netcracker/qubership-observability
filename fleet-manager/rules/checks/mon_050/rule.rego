@@ -1,5 +1,4 @@
 # METADATA
-# title: MON-050 ServiceMonitor wiring
 # description: |
 #   The chain: the active backend selects the monitor (lib/scrape.rego); the monitor's
 #   namespaceSelector and selector select the Service; every endpoint port names a

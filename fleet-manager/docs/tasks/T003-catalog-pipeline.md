@@ -14,9 +14,9 @@ check card. The design is in [Design.md](../Design.md), sections 4 and 9, and
 
 ### Steps
 
-1. **Probe envtest.** Start envtest on a Linux host, load the `vm-backend` recording (CRDs, namespaces, objects, status), and
-   read back the lists the four MVP checks need. Record the start time, the memory, the objects that do not load and
-   why, and whether the responses match the recording.
+1. **Probe envtest.** Start envtest on a Linux host, load the `vm-backend` recording (CRDs, namespaces, objects,
+   status), and read back the lists the four MVP checks need. Record the start time, the memory, the objects that do
+   not load and why, and whether the responses match the recording.
 2. **Catalog tree.** Move the tree of catalog nodes (signals, areas, groups, components) out of the `catalog-data`
    block of the prototype's `report.html` into a file of its own, which check descriptions refer to.
 3. **Schema `0.3.0`.** Add the check description fields (`summary`, `steps`, `limits`, `values[].when`,
@@ -64,7 +64,7 @@ prototype into the report template.
 
 ## Result
 
-In progress: steps 1 to 3 are done.
+In progress: steps 1 to 4 are done.
 
 ### Step 1: envtest probe
 
@@ -210,3 +210,37 @@ location in the document and the reason. Its tests validate a report with LOG-00
 documents, each one change away from it; removing a constraint from the schema fails the cases that need it. The
 review checked that LOG-001's result on its `fluentbit-ha` input and MON-050's 15 service entries on the captured
 `vm-backend` snapshot validate unchanged.
+
+### Step 4: catalog build
+
+[The catalog builder](../../internal/catalog/catalog.go) reads the rules filesystem and validates its output against
+schema `0.3.0`. It builds five checks with 32 described values and keeps the nine section nodes those checks name or
+descend from. The caller passes the rule pack's ID and date so a rebuild can produce the same identity. Step numbers
+define the order in `check.md`, while the catalog stores the titles without the numbers.
+
+The [rules package](../../rules/rules.go) embeds the node tree, each check's description and rule, and the five library
+modules. A test compares the compiler's embed list with the source files and rejects test modules and fixtures in the
+binary. The catalog takes one rule source per check and rejects version variants in input rule packs.
+
+Goldmark v1.7.16 (MIT) parses the Markdown and the builder walks its AST. Errors name the physical source line in
+literal and folded YAML prose. The builder rejects link titles and preserves escaped entities in text and link
+destinations. It reads YAML scalar and key locations with `go.yaml.in/yaml/v3` v3.0.6 (MIT and Apache-2.0). The rule
+pack test uses the OPA Go SDK v1.23.0 (Apache-2.0), the same version as the CLI.
+
+[MON-050](../../rules/checks/mon_050/check.md) describes the precedence of its seven values and shows where to find the
+result's reason. It reads its 25 existing scenarios from files. Three more inputs cover a missing named Service port, a
+cluster without monitors, and a monitor with an endpoint missing both port fields. The JSONPath test runs the card's
+command expression against the wired monitor and the monitor with the empty endpoint. MON-020 gains an input for an
+installation that requests no backend. The four existing descriptions decode to the same YAML and have the same Markdown
+bodies after folding long prose scalars.
+
+The Go rule pack test requires all five check IDs, evaluates 66 fixture snapshots, and tests 20 combinations of check
+and unavailable-read outcome. Both sets check that cluster results and service entries use the documented value and
+status. Unavailable reads must also return a limitation. The test obtains the resources for those outcomes from OPA's
+parsed `needs` annotations. This replaces `lib/property_test.rego`. The test for one denied read needed by an otherwise
+definite conclusion belongs with the evaluator's `reads` enforcement. The Rego suite passes 106 tests.
+
+Deliberate changes in a temporary copy triggered the rule pack guards for missing files, an invalid description, shipped
+test files, a mismatched package, an undocumented cluster or service value, a mismatched status, a value with no
+fixture, a check with no fixtures, missing `needs`, an undefined result, and a definite result for each unavailable-read
+outcome.

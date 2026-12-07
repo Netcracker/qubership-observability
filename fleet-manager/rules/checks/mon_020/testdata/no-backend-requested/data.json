@@ -1,0 +1,40 @@
+{
+ "snapshot": {
+  "cluster": "fixture-mon-020-no-backend-requested",
+  "kubernetes": {
+   "monitoring.coreos.com/v1/prometheuses": {
+    "items": [],
+    "outcome": "ok"
+   },
+   "monitoring.netcracker.com/v1/platformmonitorings": {
+    "items": [
+     {
+      "metadata": {
+       "labels": {
+        "app.kubernetes.io/component": "qubership-monitoring-operator",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "platformmonitoring",
+        "app.kubernetes.io/part-of": "monitoring",
+        "app.kubernetes.io/processed-by-operator": "monitoring-operator",
+        "name": "platformmonitoring"
+       },
+       "name": "platformmonitoring",
+       "namespace": "monitoring",
+       "uid": "uid-platformmonitoring"
+      },
+      "spec": {}
+     }
+    ],
+    "outcome": "ok"
+   },
+   "operator.victoriametrics.com/v1beta1/vmagents": {
+    "items": [],
+    "outcome": "unsupported"
+   },
+   "operator.victoriametrics.com/v1beta1/vmsingles": {
+    "items": [],
+    "outcome": "unsupported"
+   }
+  }
+ }
+}

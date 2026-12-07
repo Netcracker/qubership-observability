@@ -337,8 +337,8 @@ result := k8s.limitation_for("logging.netcracker.com/v1/loggingservices") if {
 ```
 
 The rule returns one object per cluster (or one per service for a service-scoped check) with `status`, `value`, an
-optional `reason`, the evidence it used, and `reads`: the declared resources its conclusion rests on. The evaluator enforces the limitation rules in Go, so a mistake in Rego
-cannot turn missing data into a healthy result:
+optional `reason`, the evidence it used, and `reads`: the declared resources its conclusion rests on. The evaluator
+enforces the limitation rules in Go so a mistake in Rego cannot turn missing data into a healthy result:
 
 - An undefined result, an evaluation error, or a timeout becomes `limitation` with the reason.
 - A `value` that the catalog does not list for this check, or a `status` that does not match the catalog's mapping for
@@ -355,13 +355,13 @@ then `failed`, and then `ok` with no `items`. It fails if any rule returns a sta
 no result at all. This is the property the
 Opus assessment recommends, and it is what makes OPA's "undefined is not false" safe.
 
-The check catalog is the `catalog` part of the prototype schema. The binary embeds the check folders and the section
-tree, and builds the catalog from them each time it loads the rules (see "Check descriptions" below); the catalog holds
-only the checks the binary implements. A test fails if a
-check has no description, a description has no rule, or a rule returns a value its description does not list.
+The binary builds the check catalog each time it loads the rules. The builder reads the section tree, the check
+descriptions, and their rule sources from a single `fs.FS` rooted at `rules/`. It validates the catalog against schema
+`0.3.0` before returning it. The caller supplies the rule pack's ID and date (`YYYY-MM-DD`), so loading the same pack
+with the same identity produces the same catalog.
 
-All embedded files are read through one `fs.FS`. `--rules-dir`, a later feature, becomes a second `fs.FS` layered over
-the embedded one; no other code changes.
+The `rules` package exposes the shipped rule pack as an `fs.FS`. Test modules and fixtures are excluded from that
+filesystem. `--rules-dir`, a later feature, becomes a second `fs.FS` layered over the shipped one.
 
 Helper functions are Rego in `rules/lib/`: label selectors, YAML inside ConfigMaps, owner references, and component
 versions. [T001](tasks/T001-rego-feasibility.md) found no check that needs a custom built-in written in Go; one is
@@ -406,6 +406,10 @@ Every check has a description for people, `check.md` in the check's folder. A ne
 [templates/check-description.md](templates/check-description.md). Fleet Manager turns the description into the check's
 catalog entry, and the report shows it as the check card.
 
+The front matter rejects missing required fields, unknown fields, and duplicate fields or result values. The body
+uses the three template headings in order. Each step has a consecutively numbered heading, one fenced Bash command,
+and prose about its output. The catalog stores the step title without the heading's ordinal.
+
 The `node` of a description names a leaf of the report's section tree, `rules/nodes.yaml`: signals, their areas,
 groups, and components. The ID of a node other than the four signals is its parent's ID, a dot, and one more segment.
 The file lists a parent before its children, and the report's section tree shows siblings in the file's order. The
@@ -433,16 +437,18 @@ Rules for the text:
 - **A value is the conclusion only**, as short as possible: `Prometheus`, `VMAgent missing`. A value that glues facts
   together, such as `Prometheus requested; Prometheus CR materialized`, repeats its evidence.
 - **Commands are read-only `kubectl`** with fully qualified resource names (`loggingservices.logging.netcracker.com`).
-  `-o jsonpath` prints only the fields the step needs, one per line. The report fills `<context>`, `<namespace>`, and
+  `-o jsonpath` prints only the fields the step needs. For repeated objects, print delimited records when fields can
+  be absent. The report fills `<context>`, `<namespace>`, and
   `<name>` from the cluster and the result's evidence; other placeholders stay for the reader. Each filled value is
   quoted as one POSIX shell word, in single quotes with a single quote inside written as `'\''`, so a value with
   spaces or shell characters is pasted as one literal argument.
 - **Text fields are Markdown**: paragraphs, lists, inline code, bold, and links to `http` or `https` URLs. No raw
   HTML, images, or tables. The text fields are `summary`, `steps[].shows`, `limits`, `values[].when`, and
-  `values[].meaning`. A step's command is not Markdown: the report shows it as written, with its placeholders filled
-  as the next rule says. Fleet Manager parses the text fields when it loads the
-  catalog and fails on anything else, naming the description and the line. The report document carries the parsed
-  tree, and the report builds page elements from it ([ADR-0007](adr/0007-own-markdown-subset-renderer.md)).
+  `values[].meaning`. A soft line break becomes a space. Links use inline Markdown without titles or an
+  angle-bracket URL. The catalog
+  builder rejects other constructs and names the description and line. The report builds page elements from the
+  parsed tree ([ADR-0007](adr/0007-own-markdown-subset-renderer.md)) and shows each command as written, with its
+  placeholders filled.
 
 In the card, the Result table marks the value this cluster got, and that row lists the evidence: the objects and fields
 the rule read, as "object: field = value", with no conclusion attached. The evidence entries are the result's
@@ -580,12 +586,13 @@ cmd/fleet-manager/        main: builds the Cobra root command
 internal/cli/             commands: flags only, then calls the packages below
 internal/target/          connection flags, kubeconfig, token, in-cluster → rest.Config and cluster name
 internal/collect/         discovery, paginated reads, snapshot with read outcomes, snapshot files
+internal/catalog/         builds and validates the catalog from the rule pack filesystem
 internal/evaluate/        OPA: loads rules from fs.FS, runs them, enforces statuses against the catalog, built-ins
 internal/result/          Go types for the schema, validation, atomic write
 internal/render/          report document assembly, HTML template
 internal/fleet/           targets file, run directory, child processes (fleet step)
-rules/                    Rego root, embedded except *_test.rego and testdata/: nodes.yaml, lib/,
-                          checks/<check_id>/ with rule.rego, rule_test.rego, check.md, testdata/
+rules/                    embedded rule pack filesystem: nodes.yaml, lib/*.rego, check descriptions and rules
+                          source-only: *_test.rego and testdata/
 schema/                   embedded: fleet-report.schema.json
 web/                      embedded: report template from the prototype
 testdata/scenarios/       recorded clusters for envtest: CRDs, objects, versions, expected results
@@ -604,8 +611,9 @@ Neither needs a running cluster.
 | What | Tool | What it proves |
 | --- | --- | --- |
 | Each rule | `opa test rules/` | Every value of the check, from snapshot inputs, including denied and unsupported reads |
-| All rules together | Go test over the rule pack | No rule returns a status other than `limitation`, or no result, when every read is denied, unsupported, or failed, or when every read is `ok` without `items`; for each check, a snapshot where one read its conclusion needs is denied gives `limitation` |
-| Rule pack | Go test | Every check has a description and a rule, and every value a rule returns is in its description |
+| All rules together | Go test over the rule pack | No rule returns a status other than `limitation`, or no result, when every read is denied, unsupported, or failed, or when every read is `ok` without `items`; test reads come from the rules' `needs` annotations |
+| Result read enforcement | Go evaluator test | A snapshot where one read the conclusion needs is denied gives `limitation` (when the evaluator is implemented) |
+| Rule pack | Go test with the OPA SDK | The embedded catalog includes all five required checks. The compiler embeds each rule, description, and node tree and excludes test files. Every Rego package follows its path. Every check has fixtures, each fixture and unavailable-read result and service entry maps to a described value and status, and fixtures exercise every described value |
 | Collector failures | Go test with a substituted HTTP transport | A 5xx, a timeout, a dropped connection, and a list cut off in the middle of its pages become the right read outcomes, and the reads that succeeded are kept |
 | Empty lists | Go test with a substituted HTTP transport | A list with no items is written to the snapshot as `items: []`, not `null` or a missing field (section 3) |
 | Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text, in a run ID too; a result without some catalog checks renders them as `not_evaluated` |
