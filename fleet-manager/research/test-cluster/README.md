@@ -45,10 +45,11 @@ docker run --rm --pid=host alpine awk '/MemAvailable/ {print $2}' /proc/meminfo
 ```
 
 ```bash
-brew install kind kubectl helm docker gettext jq
+brew install kind kubectl helm docker gettext jq coreutils
 ```
 
-`gettext` provides `envsubst`, which `setup.sh` needs.
+`gettext` provides `envsubst` for `setup.sh`. `coreutils` provides `gtimeout` for `capture.sh`.
+`capture.sh` also accepts GNU `timeout` on Linux.
 
 One-time host setup, if it is not already done:
 
@@ -316,6 +317,9 @@ Expect `kafka-operator`, `kafka-1` (1/1), `kafka-service-operator`, and `kafka-m
    inside it is `x86_64`, so Docker Desktop's emulator ran it. Treat that as fragile.
 3. `values/demo-app.yaml`, `values/instrumentation.yaml`, `values/java-sample.yaml`.
 
+The script exits nonzero if a required installation or readiness check fails. For Helm, rollout, and Pod
+readiness failures, it prints the relevant Pod descriptions, including any events, to stderr before exiting.
+
 The Java Pod is `eclipse-temurin:21-jdk-jammy`. It compiles a tiny `Sleep` class and
 execs `java`, so the operator's `JAVA_TOOL_OPTIONS` injection has a Java process.
 The Pod is annotated `instrumentation.opentelemetry.io/inject-java: "true"`.
@@ -342,15 +346,30 @@ kubectl --context kind-fleet-manager -n demo-app-other get servicemonitor
 
 ## 9. Capture
 
-`capture.sh` writes one JSON file per request. The filename is the path with `/` replaced
+`capture.sh` requires an output directory that does not exist. It creates any missing parent directories.
+Use a new path for each run, including retries. A failed run exits nonzero and may leave a partial capture.
+
+The script writes one file per request. The filename is the path with `/` replaced
 by `__` and the query string dropped (`/apis/operator.victoriametrics.com/v1beta1/vmagents?limit=500`
 becomes `apis__operator.victoriametrics.com__v1beta1__vmagents.json`).
-List calls use `?limit=500`. `metadata.managedFields` is removed from every object.
+Resource list calls use `?limit=500`. The script reads the complete CRD definition list with the administrator identity
+and uses it to enumerate custom resources. `metadata.managedFields` is removed from every object.
 Secrets are requested as PartialObjectMetadata. kubectl 1.36 `get --raw` has no header flag,
-so the script uses `kubectl proxy` for that Accept header and also when `get --raw` returns
-an empty body (it drops the HTTP body on 403 and prints a sentence on stderr).
+so the script uses `kubectl proxy` for that Accept header and to record the expected 403 and 404 response bodies
+described in sections 11 and 12. Discovery, CRD enumeration, and other required list failures stop the capture.
 Captures include CRD definitions (`customresourcedefinitions.json`) and per-group discovery
 (`api__v1.json`, `apis__<group>__<version>.json`).
+
+Set these environment variables to override the deadlines. Both accept positive seconds, including fractions.
+
+| Variable | Default | Applies to |
+| --- | --- | --- |
+| `CAPTURE_REQUEST_TIMEOUT` | 10 seconds | Each kubectl or curl request. Minimum 0.001 seconds. |
+| `CAPTURE_PROXY_TIMEOUT` | 4 seconds | The whole proxy readiness wait, including its last request. |
+
+A smaller request timeout can leave curl without a deadline. If the script reports
+`CAPTURE_REQUEST_TIMEOUT must be at least 0.001 seconds`, set the value to `0.001` or higher.
+A timed-out kubectl process has up to 1 second to exit before it is killed.
 
 ```bash
 ./capture.sh $LAB/research/rego-feasibility/api/vm-backend
@@ -406,8 +425,13 @@ Other lists, including VMAgent and Secrets metadata, succeed.
 kind create cluster --name fleet-manager-bare
 ```
 
-That is a plain single-node kind cluster. Do not run `setup.sh` for it. Through
-`kubectl proxy` on context `kind-fleet-manager-bare`, GET these two paths:
+That is a plain single-node kind cluster. Do not run `setup.sh` for it.
+
+```bash
+KCTX=kind-fleet-manager-bare ./capture.sh "$LAB/research/rego-feasibility/api/no-crd" --no-crd
+```
+
+In `--no-crd` mode, the script requests two paths through `kubectl proxy`:
 
 - `/apis/operator.victoriametrics.com/v1beta1/vmagents?limit=500`
 - `/apis/logging.netcracker.com/v1/loggingservices?limit=500`

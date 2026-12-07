@@ -5,6 +5,15 @@ set -euo pipefail
 LAB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KCTX="${KCTX:-kind-fleet-manager}"
 OTEL_OPERATOR_CHART_VERSION="${OTEL_OPERATOR_CHART_VERSION:-0.129.3}"
+
+fail_with_pod_diagnostics() {
+    local status="$1" message="$2" namespace="$3"
+    shift 3
+    printf '%s\n' "$message" >&2
+    kubectl --context "$KCTX" --request-timeout=15s -n "$namespace" describe "$@" >&2 || true
+    exit "$status"
+}
+
 avail=$(docker run --rm --pid=host alpine awk '/MemAvailable/ {print $2}' /proc/meminfo)
 echo "MemAvailable_kB=${avail}"
 if [[ "${avail}" -lt 2097152 ]]; then
@@ -19,24 +28,26 @@ helm --kube-context "${KCTX}" upgrade --install opentelemetry-operator open-tele
     --namespace opentelemetry-operator-system \
     --create-namespace \
     --set admissionWebhooks.certManager.enabled=true \
-    --wait --timeout 8m
+    --wait --timeout 8m ||
+    fail_with_pod_diagnostics "$?" "OpenTelemetry Operator installation failed." opentelemetry-operator-system pods
 kubectl --context "${KCTX}" create namespace otel --dry-run=client -o yaml | kubectl --context "${KCTX}" apply -f -
 echo "Installing qubership-open-telemetry-collector"
 python3 "$LAB/patch-otel-image.py"
-if ! helm --kube-context "${KCTX}" upgrade --install otel-collector \
+helm --kube-context "${KCTX}" upgrade --install otel-collector \
     "${LAB}/src/qubership-open-telemetry-collector/charts/open-telemetry-collector" \
     --namespace otel \
     --values "${LAB}/values/otel-collector.yaml" \
-    --wait --timeout 6m; then
-    echo "qubership collector helm --wait failed; pod status follows"
-    kubectl --context "${KCTX}" -n otel describe pods | sed -n '/Events:/,$p' | head -40
-fi
+    --wait --timeout 6m ||
+    fail_with_pod_diagnostics "$?" "Qubership OpenTelemetry Collector installation failed." otel pods
+kubectl --context "${KCTX}" -n otel rollout status deployment/qubership-open-telemetry-collector --timeout=6m ||
+    fail_with_pod_diagnostics "$?" "Qubership OpenTelemetry Collector rollout failed." otel pods
 kubectl --context "${KCTX}" apply -f "${LAB}/values/demo-app.yaml"
 kubectl --context "${KCTX}" apply -f "${LAB}/values/instrumentation.yaml"
 kubectl --context "${KCTX}" apply -f "${LAB}/values/java-sample.yaml"
-kubectl --context "${KCTX}" -n demo-app rollout status deployment/demo --timeout=4m
+kubectl --context "${KCTX}" -n demo-app rollout status deployment/demo --timeout=4m ||
+    fail_with_pod_diagnostics "$?" "Sample application rollout failed." demo-app pods
 kubectl --context "${KCTX}" -n demo-app wait --for=condition=ready pod/java-sample --timeout=6m ||
-    kubectl --context "${KCTX}" -n demo-app describe pod java-sample | sed -n '/Events:/,$p' | head -30
+    fail_with_pod_diagnostics "$?" "Java sample Pod readiness failed." demo-app pod java-sample
 kubectl --context "${KCTX}" get pods -n opentelemetry-operator-system
 kubectl --context "${KCTX}" get pods -n otel
 kubectl --context "${KCTX}" get pods,instrumentation,servicemonitor -n demo-app

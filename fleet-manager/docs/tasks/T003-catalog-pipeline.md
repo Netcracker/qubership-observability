@@ -282,3 +282,9 @@ above `not_collected`. Label selectors use the shared cluster-wide anchor list. 
 Validation of namespaced and cluster-scoped resources against discovery is pending step 5d. The rule pack test
 uses the new parser and covers `not_collected` across all five checks.
 
+**5f.** F11, F29, and F32 are settled. The [capture script](../../research/test-cluster/capture.sh) requires a new
+directory, stops on failed enumeration or required reads, and bounds proxy startup, requests, and cleanup. It
+preserves the expected 403 and 404 bodies. The [OpenTelemetry installer](../../research/test-cluster/install-otel.sh)
+fails on required install and readiness errors and prints Pod diagnostics. Tests exercise both scripts with fake
+cluster commands. Each regression test was run to failure against the baseline scripts or with a deliberate
+regression. No CI job runs Go tests for this module yet; adding one is outside this task.
