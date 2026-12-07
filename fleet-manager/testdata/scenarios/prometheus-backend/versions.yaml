@@ -1,0 +1,25 @@
+source:
+  capture: prometheus-backend
+  crds: crds
+  archiveSHA256: 850e4765facc398d79374ba1d6244c20140f16da4d3199f1cdcc58eb6466cc6a
+kubernetes: 1.35.0
+components:
+  qubership-monitoring-chart: 1.5.0
+  qubership-monitoring-operator: 0.88.1
+  victoria-metrics: 1.140.0
+  cert-exporter: 2.14.0
+  qubership-logging-operator: 14.33.0
+  fluent-bit: 5.1.5
+  fluentd: 1.19.3-2
+  victoria-logs: 1.53.0
+  qubership-jaeger-chart: 0.29.0
+  jaeger: 2.13.0
+  cassandra: 4.1.8
+  qubership-kafka: 2.8.8
+  qubership-opentelemetry-collector: 1.4.0
+  opentelemetry-operator-chart: 0.129.3
+  opentelemetry-operator: 0.162.0
+  podinfo: 6.7.1
+  prometheus-operator: 0.90.1
+  prometheus: 3.11.2
+crds: t002-kind

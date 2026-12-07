@@ -659,8 +659,9 @@ internal/cli/             commands: flags only, then calls the packages below
 internal/target/          connection flags, kubeconfig, token, in-cluster → rest.Config and cluster name
 internal/collect/         API group version discovery, need scope validation, paginated reads, and snapshot assembly
 internal/snapshot/        snapshot JSON, rule needs, merged read plan, and per-rule input
+internal/scenario/        capture reader, scenario recorder, and coverage checks
 internal/catalog/         builds and validates the catalog from the rule pack filesystem
-internal/evaluate/        compiles Rego from fs.FS, evaluates scoped snapshots, and enforces the catalog and read outcomes
+internal/evaluate/        compiles Rego from fs.FS, evaluates scoped snapshots, enforces catalog and read outcomes
 internal/result/          Go types for the schema, validation, atomic write
 internal/render/          report document assembly, HTML template
 internal/fleet/           targets file, run directory, child processes (fleet step)
@@ -668,7 +669,9 @@ rules/                    embedded rule pack filesystem: nodes.yaml, lib/*.rego,
                           source-only: *_test.rego and testdata/
 schema/                   embedded: fleet-report.schema.json
 web/                      embedded: report template from the prototype
-testdata/scenarios/       recorded clusters for envtest: CRDs, objects, versions, expected results
+tools/scenario/           command to regenerate scenarios from raw captures
+testdata/scenarios/       recorded clusters for envtest: objects, versions, coverage, expected results
+testdata/scenarios/crds/  shared CRD sets for the recorded clusters
 docs/                     project documents: PRD, architecture, design, ADRs, tasks, meetings
 research/                 research that informs decisions
 prototype/                UI mockups of the report
@@ -698,21 +701,33 @@ here, by substituting the transport. A denied read is simpler to test in a scena
 
 ### Scenario tests on envtest
 
-A scenario is a recorded cluster: `testdata/scenarios/<name>/` holds the CRD definitions, the objects with their
-status, a `versions.yaml` with the component versions and any hand edits, and `expected/` with the result of every
-check. The test starts envtest (a real `kube-apiserver` and `etcd`, with no controllers), loads the CRDs, the
-namespaces, the objects, and their status in that order, runs `collect` against it, and compares the result with
-`expected/`, leaving out the fields the server sets (`uid`, `resourceVersion`, timestamps). `-update` rewrites
-`expected/`, and the change is reviewed in the pull request.
+Each scenario in `testdata/scenarios/<name>/` has four parts.
+
+| File | Contents |
+| --- | --- |
+| `versions.yaml` | Hand-written Kubernetes and component versions, capture directories and archive SHA-256 under `source`, shared CRD set under `crds`, and any omissions, denials, patches, or coverage waivers |
+| `needs.json` | Generated index of present and absent scopes by resource key |
+| `objects/<group>_<version>_<resource>.json` | Generated Kubernetes Lists with their objects and status. The group is empty for core resources, as in `_v1_namespaces.json`. |
+| `expected/<CHECK-ID>.json` | Generated result of each check |
+
+Each index entry has a `scope`. A present entry has `crd` (a path relative to `testdata/scenarios/` or `built-in`),
+`captureScope` (`cluster` or `namespaces`), and `objectCount` for that scope. An absent entry has an `absent` reason
+and may include `crd` if discovery resolved the resource before scope selection failed.
+
+CRD definitions are shared under `testdata/scenarios/crds/<set>/`, one file per `<plural>.<group>`. The test starts
+envtest (a real `kube-apiserver` and `etcd`, with no controllers), loads the CRDs, the namespaces, the objects, and
+their status in that order, runs `collect` against it, and compares the result with `expected/`, leaving out the
+fields the server sets (`uid`, `resourceVersion`, timestamps). `-update` rewrites `expected/` for review.
 
 - **Real API behavior.** Discovery, pagination, metadata-only reads, and the answer for an API group the cluster does
   not serve come from the real API server, so the collector is tested as it runs against a cluster.
 - **Access.** A scenario that needs a denied read runs envtest with RBAC on and `collect` with an impersonated identity
-  that lacks the permission.
-- **A missing API.** A scenario leaves the CRD out.
+  that lacks the permissions listed by resource key in `identity.deny`.
+- **A missing API.** `omitCRDs` lists the CRD names the scenario leaves out when loading the shared set.
 - **Edge cases** that no recorded cluster has, such as an endpoint that is not ready, are scenarios too, made by
-  editing recorded objects. `versions.yaml` lists each edit. Objects still pass the CRD schema, so an edit that breaks
-  the schema fails to load.
+  editing recorded objects. Each `edits` entry in `versions.yaml` gives the object's resource key, namespace if
+  namespaced, and name under `object`, plus a JSON `patch` array and a `reason`. Objects still pass the CRD schema,
+  so an edit that breaks the schema fails to load.
 - **Versions.** A scenario records one set of component versions. Scenarios are added, not replaced, when a version
   changes, so the set of scenarios is the set of versions the checks are tested on. Loading the objects of a scenario
   into the CRDs of a newer version shows whether the CRD schema change breaks them.
@@ -721,6 +736,40 @@ envtest's binaries come from `setup-envtest` for the Kubernetes version under te
 
 ### Recording a scenario
 
-A scenario is recorded from a real cluster: the kind test cluster of
-[T002](tasks/T002-test-cluster.md), or later a pilot cluster with names made anonymous. Recording is not a test; it is
-done once per set of component versions, and only the resources the rules declare are kept.
+Run [`capture.sh`](../research/test-cluster/capture.sh) with a new output directory for each variant of the
+[T002](tasks/T002-test-cluster.md) kind cluster. Keep the raw captures outside git and archive them together. In
+`versions.yaml`, set `source.capture` to the variant's directory name, `source.archiveSHA256` to the archive's
+SHA-256, and `source.crds` to the separate CRD and discovery directory name if the recording uses one.
+`FLEET_MANAGER_CAPTURES` points to the parent directory of the extracted capture variants.
+
+```bash
+go run ./tools/scenario -capture "$FLEET_MANAGER_CAPTURES" -all
+```
+
+Use `-scenario <name>` in place of `-all` to regenerate one scenario. If a recorded CRD differs from the shared
+definition, single-scenario regeneration stops before writing. Run `-all` to check the sources together. Use `-all`
+after removing a need or scenario to prune unused shared CRD files. The recorder reads the current rules' `needs`
+and retains those lists and the namespaces. It applies patches before selecting anchor namespaces and combines
+lists by namespace only within each declared scope. It retains the CRDs for the selected resources and drops
+their schema descriptions.
+Generated JSON has sorted keys. Lists sort objects by namespace and name.
+
+The recorder drops `resourceVersion`, `generation`, `creationTimestamp`, `selfLink`, and `managedFields` from
+the metadata of objects and CRDs. It removes annotation keys containing `last-applied` and drops an empty
+annotation map.
+It keeps `uid` for owner reference remapping at load time.
+
+Discovery distinguishes a resource the cluster did not serve from a served resource with a missing list.
+An unknown capture filename stops regeneration. A response body that is not JSON marks that read as failed,
+names the file, and leaves other reads available. A missing or too narrow list for a served resource requires a
+new capture. An older version set can carry a reviewed `uncovered` entry with its `resource` and `reason`.
+
+### Adding a check
+
+1. Write the rule with its `needs`, its check description, and its rule fixtures.
+2. Run `go test ./tools/scenario`. This check runs without envtest. It verifies the recorded lists, per-scope object
+   counts, and referenced CRD files. Missing coverage and stale entries name the scenario, resource, scope, applicable
+   checks, and recorder command. An omission, unserved API, or reviewed waiver accounts for the scope in that scenario.
+   Every declared scope must have a list in at least one scenario. If all scenarios lack coverage, the error lists them.
+3. Run the recorder against the raw captures. Review the diff for the new reads, objects, and CRDs.
+4. Run the envtest scenario test with `-update` and review the resulting check outputs.

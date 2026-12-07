@@ -1,0 +1,267 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "cert-manager",
+          "name": "cert-manager"
+        },
+        "name": "cert-manager",
+        "uid": "865ce59e-038c-4b92-9fd7-657c729e9c62"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "istio-injection": "enabled",
+          "kubernetes.io/metadata.name": "default"
+        },
+        "name": "default",
+        "uid": "6dd278fd-94c8-453e-ad1e-465402982212"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "demo-app"
+        },
+        "name": "demo-app",
+        "uid": "90c98d28-05f0-42fd-9e88-0d1869dfb802"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "demo-app-other"
+        },
+        "name": "demo-app-other",
+        "uid": "965cb6f2-e1ff-4ac7-bbeb-5c9db16e49a1"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "istio-system",
+          "name": "istio-system"
+        },
+        "name": "istio-system",
+        "uid": "6ccafa72-a98e-410d-a837-c7950f6b2f2b"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "jaeger"
+        },
+        "name": "jaeger",
+        "uid": "2348a4bc-8729-41a6-9b94-d7bfb1fa25ba"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "kafka"
+        },
+        "name": "kafka",
+        "uid": "ddd1f1ae-c77b-4440-be67-4476fa52afcf"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "kube-node-lease"
+        },
+        "name": "kube-node-lease",
+        "uid": "95bbdfc2-5476-4914-8508-ce0922f59917"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "kube-public"
+        },
+        "name": "kube-public",
+        "uid": "a8d6729a-37b4-4865-997d-071d4ab584ee"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "kube-system"
+        },
+        "name": "kube-system",
+        "uid": "82c991fc-b671-4794-a2c8-b712845e1a9a"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "local-path-storage"
+        },
+        "name": "local-path-storage",
+        "uid": "7e895ea9-7120-4b84-8847-fd07d1d109be"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "logging",
+          "name": "logging"
+        },
+        "name": "logging",
+        "uid": "eb66605c-6432-4dbb-8ec6-c23508738f05"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "monitoring",
+          "name": "monitoring"
+        },
+        "name": "monitoring",
+        "uid": "148151e0-a563-460a-a0ae-50240eab01f3"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "opentelemetry-operator-system",
+          "name": "opentelemetry-operator-system"
+        },
+        "name": "opentelemetry-operator-system",
+        "uid": "2a139552-cb07-4236-9730-6b624b5c6ddd"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "kubernetes.io/metadata.name": "otel"
+        },
+        "name": "otel",
+        "uid": "56626549-98d1-4044-a766-6cc23ae92a71"
+      },
+      "spec": {
+        "finalizers": [
+          "kubernetes"
+        ]
+      },
+      "status": {
+        "phase": "Active"
+      }
+    }
+  ],
+  "kind": "List"
+}

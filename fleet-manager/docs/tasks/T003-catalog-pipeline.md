@@ -282,7 +282,6 @@ above `not_collected`. Label selectors use the shared cluster-wide anchor list. 
 Validation of namespaced and cluster-scoped resources against discovery is pending step 5d. The rule pack test
 uses the new parser and covers `not_collected` across all five checks.
 
-
 **5b.** The [evaluator](../../internal/evaluate) compiles the embedded rules with deterministic OPA built-ins and
 checks each result against the catalog and its view of the snapshot. It validates result JSON with
 `schema.ValidateResult` and sends one record per affected check through the caller's logger. When a declared
@@ -313,3 +312,13 @@ within each attempt. Secret lists request and retain only metadata. Transport te
 that connection credentials are redacted from the snapshot cluster name, request diagnostics, and collector logs.
 The collector runs exec plugins without stdin. Bounding exec credential acquisition and refresh remains open for
 `internal/target` because client-go runs plugins outside the request context.
+
+**5e.** The [Go recorder](../../tools/scenario) replaces `capture_to_snapshot.py` and `trim_snapshot.py` for scenarios
+and settles F10, F12, and F33. It recognises discovery and list filenames, marks each non-JSON response as a failed
+read, and uses the selected namespace scope before combining reads. Four scenarios share eight CRDs from T002.
+Their manifests retain the archive hash and index each declared scope separately, including empty lists. The
+coverage test runs without envtest and requires at least one captured list for every scope, including scopes
+with reviewed waivers elsewhere. Regeneration applied the same archive twice with byte-identical results.
+Regression runs showed that the coverage gate accepted missing files and incorrect counts, coverage diagnostics
+omitted scenario, scope, or check details, the recorder retained server metadata and overwrote a shared CRD,
+and the Python converter raised `JSONDecodeError` on a plain-text response.

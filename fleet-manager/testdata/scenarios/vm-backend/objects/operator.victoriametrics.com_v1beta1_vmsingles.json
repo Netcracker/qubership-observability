@@ -1,0 +1,94 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMSingle",
+      "metadata": {
+        "finalizers": [
+          "apps.victoriametrics.com/finalizer"
+        ],
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics",
+          "app.kubernetes.io/instance": "k8s-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "vmsingle",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v1.140.0",
+          "name": "vmsingle"
+        },
+        "name": "k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "f6041315-e7db-4062-a55a-e818871f385e"
+      },
+      "spec": {
+        "extraArgs": {
+          "maxLabelsPerTimeseries": "40",
+          "search.maxPointsPerTimeseries": "150000",
+          "vmalert.proxyURL": "http://vmalert-k8s.monitoring.svc:8080"
+        },
+        "image": {
+          "repository": "docker.io/victoriametrics/victoria-metrics",
+          "tag": "v1.140.0"
+        },
+        "podMetadata": {
+          "labels": {
+            "app.kubernetes.io/component": "victoriametrics",
+            "app.kubernetes.io/instance": "k8s-monitoring",
+            "app.kubernetes.io/managed-by": "monitoring-operator",
+            "app.kubernetes.io/name": "k8s",
+            "app.kubernetes.io/part-of": "monitoring",
+            "app.kubernetes.io/version": "v1.140.0",
+            "name": "k8s"
+          }
+        },
+        "removePvcAfterDelete": true,
+        "replicaCount": 1,
+        "resources": {
+          "limits": {
+            "cpu": "600m",
+            "memory": "1500Mi"
+          },
+          "requests": {
+            "cpu": "300m",
+            "memory": "1000Mi"
+          }
+        },
+        "retentionPeriod": "1d",
+        "securityContext": {
+          "fsGroup": 2000,
+          "runAsGroup": 2000,
+          "runAsUser": 2000
+        },
+        "serviceAccountName": "monitoring-vmsingle",
+        "storage": {
+          "accessModes": [
+            "ReadWriteOnce"
+          ],
+          "resources": {
+            "requests": {
+              "storage": "2Gi"
+            }
+          },
+          "storageClassName": "standard"
+        },
+        "storageMetadata": {}
+      },
+      "status": {
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    }
+  ],
+  "kind": "List"
+}
