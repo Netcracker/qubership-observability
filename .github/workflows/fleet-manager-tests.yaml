@@ -176,6 +176,9 @@ jobs:
           path: fleet-manager/bin/vm-backend.html
           if-no-files-found: error
           retention-days: 5
+      - name: Open the rendered vm-backend report in a browser
+        # Uploaded first, so a failing report can be downloaded and opened.
+        run: make report-test
 
   ci-gate:
     name: Fleet Manager CI Gate

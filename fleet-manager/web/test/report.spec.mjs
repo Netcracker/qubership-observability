@@ -1,67 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL, URLSearchParams } from "node:url";
 import { readFixture } from "./model.mjs";
+import {
+  cardSections,
+  expandEveryCheck,
+  offline,
+  open,
+  showState,
+  textsOf,
+} from "./page.mjs";
 import { fixtures, reportDir, templatePath } from "./paths.mjs";
 
-// Each test opens a report from disk with the network off. Requests to any http or
-// https URL are aborted as well, so a request the page makes fails the request check
-// instead of reaching a server.
-test.use({ offline: true });
-test.beforeEach(async ({ context }) => {
-  await context.route(/^https?:/, (route) => route.abort());
-});
-
-/**
- * Opens `file` and records page errors, console errors, and the URL of every request
- * the page makes.
- */
-async function open(page, file) {
-  const problems = [];
-  const requests = [];
-  page.on("pageerror", (error) =>
-    problems.push(`page error: ${error.message}`),
-  );
-  page.on("console", (message) => {
-    if (message.type() === "error")
-      problems.push(`console error: ${message.text()}`);
-  });
-  page.on("request", (request) => requests.push(request.url()));
-  const url = pathToFileURL(file).href;
-  await page.goto(url);
-  return { url, problems, requests };
-}
-
-/**
- * Sets the URL hash, which the report reads as its state, without loading the page again,
- * and returns once the report has rendered that state.
- */
-async function showState(page, params) {
-  await page.evaluate((hash) => {
-    const { location } = globalThis;
-    if (location.hash === `#${hash}`) return undefined;
-    // The browser fires hashchange after the assignment returns. The report's own listener
-    // was added first, so it has rendered the new state when this one runs.
-    return new Promise((resolve) => {
-      globalThis.addEventListener("hashchange", resolve, { once: true });
-      location.hash = hash;
-    });
-  }, new URLSearchParams(params).toString());
-}
-
-/**
- * Clicks the row of every check the cluster card lists closed, one at a time, and returns
- * how many rows then show their details. The report keeps a check open when the card
- * switches to another run or cluster, so a row may be open already.
- */
-async function expandEveryCheck(page) {
-  const ids = await page
-    .locator(".chrow:not(.open) > [data-toggle]")
-    .evaluateAll((rows) => rows.map((r) => r.dataset.toggle));
-  for (const id of ids) await page.locator(`[data-toggle="${id}"]`).click();
-  return page.locator(".chrow.open .detail").count();
-}
+offline();
 
 const reportFile = (fixture) =>
   path.join(reportDir, fixture.replace(/\.json$/, ".html"));
@@ -143,10 +94,6 @@ function treeText(blocks) {
     .join("");
 }
 
-/** Returns the `textContent` of every element `locator` matches. */
-const textsOf = (locator) =>
-  locator.evaluateAll((elements) => elements.map((e) => e.textContent));
-
 test("the vm-backend card of each check shows the catalog's text, the cluster's value, and its evidence", async ({
   page,
 }) => {
@@ -162,17 +109,7 @@ test("the vm-backend card of each check shows the catalog's text, the cluster's 
     const result = results[check.id];
     expect
       .soft(await textsOf(card.locator("h4")), `${check.id} section order`)
-      .toEqual([
-        "What it checks",
-        "How to check it (read-only)",
-        "Result",
-        ...(check.scope === "service"
-          ? [`Services (${result.services.length})`]
-          : []),
-        "Limits",
-        "Automation",
-        "Sources",
-      ]);
+      .toEqual(cardSections(check, result));
     expect
       .soft(
         await textsOf(part(card, "What it checks").locator(".md")),

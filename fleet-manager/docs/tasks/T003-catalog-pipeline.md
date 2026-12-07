@@ -129,7 +129,7 @@ prototype into the report template.
 
 ## Result
 
-In progress: steps 1 to 5 are done; step 6 is in progress; steps 7 and 8 follow.
+In progress: steps 1 to 7 are done; step 8, the end-to-end runs on the owner's Mac, is being recorded.
 
 ### Step 1: envtest probe
 
@@ -536,6 +536,23 @@ now says that a node whose checks were all not evaluated is not evaluated before
 the final review, an `expected/` file with a second JSON value appended. The fixtures are formatted with Prettier, as
 the repository's JSON linter expects. The single-cluster fixture generator reads that scenario's saved result.
 `make report` renders it with the CLI, and the Report tests job retains the HTML as an artifact for five days.
+
+**6g.** CI now opens the report the CLI renders in a browser, not only the fixtures that Go test code fills the
+template with. `make report-test` runs `make report` and then `web/test/cli-report.spec.mjs` on `bin/vm-backend.html`,
+named by `FLEET_REPORT`: the report logs no page or console error, requests nothing but its own file, and the card of
+every catalog check shows its sections in order. The section list is shared with the single-cluster card test through
+`web/test/page.mjs`, which now holds the page helpers both specs use. `make web-test` does not build the program, so it
+skips this test and prints why; the Report tests job runs `make report-test` after uploading the rendered report. A
+`FLEET_REPORT` that names a missing file skips the test locally and fails the run when `CI` is set, since a skipped test
+would pass without opening anything. Rendered from a template whose card titled Limits "Notes", the report failed the
+section check of every card; with a template that throws after loading, it failed on "page error: broken template";
+and with `CI=1` and a missing file, Playwright exited with status 1 before starting a browser. The final review found
+that the test took the checks it expects from the report under test, so a report rendered without MON-050 passed; the
+runs and checks now come from the scenario's `result.json`, and the same report fails on the missing `MON-050`. It also
+found that `make web-test` opened a report when the caller's environment set `FLEET_REPORT`; the target now clears it.
+
+Step 6 is done: a report of the `vm-backend` scenario, rendered by the CLI, opens offline and shows the new card for
+every check, and every step-6 finding is settled.
 
 ### Step 7
 

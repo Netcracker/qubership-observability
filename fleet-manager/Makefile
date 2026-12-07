@@ -7,7 +7,7 @@ SETUP_ENVTEST_VERSION := v0.25.3
 SETUP_ENVTEST := $(LOCALBIN)/setup-envtest-$(SETUP_ENVTEST_VERSION)
 ENVTEST_K8S_VERSION := 1.35.0
 
-.PHONY: unit-test rego-test setup-envtest envtest report web-test web-browser
+.PHONY: unit-test rego-test setup-envtest envtest report report-test web-test web-browser
 
 unit-test:
 	go test -short -race -count=1 ./...
@@ -33,9 +33,16 @@ report:
 
 # Runs the report template's tests in web/: the model unit tests in Node and the browser tests against the fixtures.
 # Locally they use the Chromium build of the pinned Playwright; run web-browser once to download it. With CI set, they
-# use the Google Chrome installed on the runner (see web/playwright.config.mjs).
+# use the Google Chrome installed on the runner (see web/playwright.config.mjs). The test of the report the program
+# renders is skipped here, since it needs the program built; report-test runs it.
 web-test:
-	cd web && npm ci --no-audit --no-fund && npm test
+	cd web && npm ci --no-audit --no-fund && FLEET_REPORT= npm test
+
+# Renders the vm-backend report with the program, as the report target does, and opens it in a browser with
+# web/test/cli-report.spec.mjs: no error, no request but its own file, and the card of every check with its sections.
+report-test: report
+	cd web && npm ci --no-audit --no-fund && \
+		FLEET_REPORT="$(CURDIR)/$(LOCALBIN)/vm-backend.html" npx playwright test cli-report.spec.mjs
 
 web-browser:
 	cd web && npm ci --no-audit --no-fund && npx playwright install chromium
