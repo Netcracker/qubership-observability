@@ -5,19 +5,28 @@ scope: cluster
 values:
   - value: Configured
     status: ok
-    when: Step 1 shows `true` for every installed collector and, with Fluent Bit installed, step 2 shows containerd, cri-o, or docker on every node.
+    when: >-
+      Step 1 shows `true` for every installed collector and, with Fluent Bit installed, step 2 shows containerd, cri-o,
+      or docker on every node.
     meaning: The LoggingService turns on the standard container input of every installed collector.
   - value: Not configured
     status: disabled
     when: Step 1 shows `false` or an empty line for every installed collector.
-    meaning: No installed collector is configured to read stdout and stderr, so application logs written there are not collected.
+    meaning: >-
+      No installed collector is configured to read stdout and stderr, so application logs written there are not
+      collected.
   - value: Partly configured
     status: recorded
     when: Step 1 shows `true` for one installed collector and `false` or an empty line for the other.
-    meaning: One collector is configured to read the container logs and the other is not; the reason names each collector's state.
+    meaning: >-
+      One collector is configured to read the container logs and the other is not; the reason names each collector's
+      state.
   - value: unknown
     status: limitation
-    when: With Fluent Bit installed and `true` in step 1, step 2 shows no node, a node with an empty runtime, or a runtime other than containerd, cri-o, or docker; step 1 shows a value other than `true` or `false`; LOG-001 finds several LoggingServices; or a step is denied.
+    when: >-
+      With Fluent Bit installed and `true` in step 1, step 2 shows no node, a node with an empty runtime, or a runtime
+      other than containerd, cri-o, or docker; step 1 shows a value other than `true` or `false`; LOG-001 finds several
+      LoggingServices; or a step is denied.
     meaning: The check cannot tell whether the container input is configured. The reason names the cause.
   - value: not applicable
     status: not_applicable

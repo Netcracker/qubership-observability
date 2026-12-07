@@ -10,11 +10,14 @@ values:
   - value: FluentBit
     status: ok
     when: Step 2, line 2 only, and line 3 is not `true`.
-    meaning: The LoggingService installs Fluent Bit on every node, configured to send the logs straight to the destinations.
+    meaning: >-
+      The LoggingService installs Fluent Bit on every node, configured to send the logs straight to the destinations.
   - value: FluentBit HA
     status: ok
     when: Step 2, line 2 only, and line 3 is `true`.
-    meaning: The LoggingService installs Fluent Bit on every node as a forwarder, and a separate Fluent Bit aggregator that sends the logs on.
+    meaning: >-
+      The LoggingService installs Fluent Bit on every node as a forwarder, and a separate Fluent Bit aggregator that
+      sends the logs on.
   - value: FluentD; FluentBit
     status: ok
     when: Step 2, lines 1 and 2, and line 3 is not `true`.
@@ -22,7 +25,9 @@ values:
   - value: FluentD; FluentBit HA
     status: ok
     when: Step 2, lines 1 and 2, and line 3 is `true`.
-    meaning: The LoggingService installs FluentD and Fluent Bit with the aggregator; each reads the inputs its own settings enable.
+    meaning: >-
+      The LoggingService installs FluentD and Fluent Bit with the aggregator; each reads the inputs its own settings
+      enable.
   - value: none
     status: problem
     when: Step 1 shows no rows, or step 2 shows empty lines 1 and 2.

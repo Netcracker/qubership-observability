@@ -5,7 +5,9 @@ scope: cluster
 values:
   - value: present
     status: ok
-    when: Step 2 selects the namespace of step 1, every label of its line 2 is in the pod labels of step 1 with the same value, and every endpoint port is a port name or number of step 1.
+    when: >-
+      Step 2 selects the namespace of step 1, every label of its line 2 is in the pod labels of step 1 with the same
+      value, and every endpoint port is a port name or number of step 1.
     meaning: A PodMonitor named after the operator selects the operator's pods on a port they expose.
   - value: missing
     status: problem

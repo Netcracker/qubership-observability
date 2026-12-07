@@ -5,7 +5,9 @@ scope: cluster
 values:
   - value: VictoriaMetrics
     status: ok
-    when: Step 2 asks for VictoriaMetrics, and step 3 shows a `VMAgent` and a `VMSingle` whose controller is the PlatformMonitoring.
+    when: >-
+      Step 2 asks for VictoriaMetrics, and step 3 shows a `VMAgent` and a `VMSingle` whose controller is the
+      PlatformMonitoring.
     meaning: The operator created the agent that scrapes metrics and the storage that keeps them.
   - value: Prometheus
     status: ok
@@ -17,7 +19,9 @@ values:
     meaning: The operator created no agent for the installation, so nothing is set up to scrape metrics.
   - value: VMSingle missing
     status: problem
-    when: Step 2 asks for VictoriaMetrics, step 3 shows the `VMAgent`, and no `VMSingle` whose controller is the PlatformMonitoring.
+    when: >-
+      Step 2 asks for VictoriaMetrics, step 3 shows the `VMAgent`, and no `VMSingle` whose controller is the
+      PlatformMonitoring.
     meaning: The operator created no storage for the installation, so nothing is set up to keep the metrics.
   - value: Prometheus missing
     status: problem
@@ -38,7 +42,9 @@ values:
 sources:
   - text: qubership-monitoring-operator, IsInstall() of Prometheus and the VictoriaMetrics components
     url: https://github.com/Netcracker/qubership-monitoring-operator/blob/main/api/v1/platformmonitoring_types.go
-  - text: qubership-monitoring-operator, CreateResource, which sets the PlatformMonitoring as the controller of the objects it creates
+  - text: >-
+      qubership-monitoring-operator, CreateResource, which sets the PlatformMonitoring as the controller of the objects
+      it creates
     url: https://github.com/Netcracker/qubership-monitoring-operator/blob/main/controllers/utils/common.go
 ---
 
