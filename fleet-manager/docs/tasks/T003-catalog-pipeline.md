@@ -108,12 +108,12 @@ prototype into the report template.
 | F32 | 5 | A single request can block the proxy readiness loop of `capture.sh` or its cleanup | Each request and the proxy start have a deadline that covers the last attempt |
 | F33 | 5 | A response that is not JSON stops the conversion of the whole capture | That read is recorded as `failed` with the file named, and the other reads are kept |
 | F42 | 5 | MON-050 rescans Services and EndpointSlices for each monitor and target | A large snapshot is measured, and the collections are indexed if the scans dominate. Settled in [part 5c](#step-5). |
-| F17 | 6 | The fleet history takes status and saved observations from one run | The latest attempt and the latest usable observations are chosen separately, by time |
-| F24 | 6 | Fleet finding rows count monitor results as services | Distinct cluster, namespace, and Service identities are counted; monitor-only entries are not services |
-| F25 | 6 | An unknown exporter presence counts as installed | Unknown presence is shown apart, and only confirmed installations count |
-| F38 | 6 | Normalizing a namespace prefix inside a service name splits one finding across fleet rows | Rows group by catalog value, or whole fields are normalized |
+| F17 | 6 | The fleet history takes status and saved observations from one run | The latest attempt and the latest usable observations are chosen separately, by time. Settled in [part 6d](#step-6). |
+| F24 | 6 | Fleet finding rows count monitor results as services | Distinct cluster, namespace, and Service identities are counted; monitor-only entries are not services. Settled in [part 6d](#step-6). |
+| F25 | 6 | An unknown exporter presence counts as installed | Unknown presence is shown apart, and only confirmed installations count. Settled in [part 6d](#step-6). |
+| F38 | 6 | Normalizing a namespace prefix inside a service name splits one finding across fleet rows | Rows group by catalog value, or whole fields are normalized. Settled in [part 6d](#step-6). |
 | F40 | 6 | A confirmed problem with a reason gets a Limitation banner | The banner label comes from the status of the result that gave the reason. Settled in [part 6c](#step-6). |
-| F41 | 6 | The worst-status sort recomputes check totals on every comparison | The sort key is computed once per cluster, with the same tie-break |
+| F41 | 6 | The worst-status sort recomputes check totals on every comparison | The sort key is computed once per cluster, with the same tie-break. Settled in [part 6d](#step-6). |
 
 ### Done when
 
@@ -468,6 +468,68 @@ the browser did failed the copy test, and copying the unfilled command failed th
 compares the text of each section with the catalog: empty code text and a section out of order each failed it. In
 the catalog build, removing the quote check failed three cases of the new test, and ignoring backslash escapes
 failed the escaped-quote case. The current descriptions build unchanged.
+
+**6d.** The fleet view settles F17, F24, F25, F38, and F41 in the template's model; each function was first moved into
+the model unchanged and failed its new test there. `selectRuns` chooses a cluster's latest attempt by `started` and its
+counted run by `observed` among the completed, partial, and interrupted runs, so the order of the runs in the document
+no longer matters. The old code, which took the last run listed, returned `done` instead of `broke` as the attempt after
+a later failure, and `old` instead of `new` when the newest run was listed first. The outcome chip, the incomplete
+filter, and the outcome that the outcome and worst-state sorts rank first use the latest attempt; the cells, the age,
+the problem and limitation filters, and the area, group, and check sorts use the counted run's observations. stage-01
+in `fleet.json` now says "Latest attempt failed at 2026-12-07 08:30 UTC; showing observations from 2026-12-07 07:03
+UTC.", written with `textContent`.
+`checkStats` counts distinct cluster, namespace, and Service identities and counts monitors without a Service apart: the
+old code counted 14 services in the "selected and structurally wired" row of `vm-backend`'s MON-050 instead of 13,
+because `demo-app/demo` under two monitors counted twice, and it counted an empty-name entry as an affected Service. It
+groups rows by status and value as written, and the namespace-prefix normalization is gone; the old code split one value
+over two rows. `presence` returns present, absent, or unknown: the old `groupPresent` counted Cert exporter, whose check
+is a Limitation, as installed in `components.json`, and had no unknown state. `sortClusters` computes each key once and
+keeps the old comparator's order, ties broken by name; the old sort computed the key on every comparison, more than five
+times for five clusters. Browser tests check stage-01's note and outcome, MON-050's monitor count, and an unknown
+exporter in a family cell. MON-010's description now says that step 2's `<name>` is the PodMonitor's name, which the
+chart sets to the operator's name; the rule is unchanged, and `single-cluster.json` and `fleet.json` carry the new text.
+
+The final review of 6d found nine gaps, now closed. The family summary threw on `p++`, because the presence of a
+component shadowed its problem counter: with a problem added to `components.json` on EXP-004, a secondary Blackbox
+check, the summary of the exporter family never opened. A completed run with no observation was counted when no other
+usable run had one: the attempt-and-counted test gave `blank` instead of `broke`. Times now compare by a key that keeps
+the result's nanoseconds and the instant a UTC offset names; with milliseconds, runs 0.1 ms apart tied and the first
+listed won, so the tests got `early` instead of `late` and `utc` instead of `offset`. A component whose presence check
+was not evaluated and whose secondary check was not applicable was unknown to its family but absent to its group; the
+group bucket is now "none", where the old code gave "absent". The card of a run the fleet does not count said "Older
+run; the fleet counts 2026-12-07 07:00 UTC." on stage-01's later failed run; it now names the counted run's start and
+observation times and calls the run earlier or later only when the start times say so. The family cell dropped a
+limitation on a check of a present component: it read "1/3?1 unknown" without EXP-004's limitation, and now shows it
+as its own count. New tests cover runs started and observed in different orders, and the incomplete filter, the
+incomplete total, the outcome sort, and the age of stage-01, whose attempt and counted run differ; choosing the counted
+run by start time, and taking each of those four from the wrong run, each failed one of them. Service identities that
+dropped the namespace or the cluster each failed a new case. MON-010 step 2 now prints `namespaceSelector.any` before
+`matchNames`, so an empty line means the PodMonitor's own namespace and `true` means every namespace; `fleet.json`
+carries the new text, and `single-cluster.json` is regenerated with part 6g.
+
+The second review of 6d found seven more gaps, now closed. A leap second crashed the report: `timeKey` threw a
+`RangeError` on `23:59:60`, so the fleet never rendered and the new browser test timed out; it now keys a leap second
+after every fraction of the second before it and before the next second, as the renderer does, and shows it as the
+second before it. With no start times, the note read "Latest attempt undefined at 1970-01-01 00:00 UTC" for a
+not-started attempt and "failed at 1970-01-01 00:00 UTC" for a failed one; it now says "did not start" and leaves out
+a time it does not have. The card named a counted run with no start time "a run that did not start", and run buttons
+and columns now say "start unknown" apart from "not started". A result with `services: []` counted in the status total
+but had no summary row, so MON-050's not-applicable row in `fleet.json` was missing; an empty array now reads as an
+omitted one. A family cell with no confirmed installation and one unknown said "No exporter present"; it now says "No
+confirmed installations". Each fleet row formatted its note twice and looked its cluster up from the start of the
+fleet; `fromDoc` now keeps the note and the view indexes clusters by name once, and the new model test of the kept
+note failed with `undefined`. A new test of the default worst-state order failed when that sort took the counted run's
+outcome.
+
+The third review found five more. `timeKey` built its key from an ISO string, so `9999-12-31T23:30:00-01:00`, in the
+year 10000 in UTC, became `+010000-…`, sorted before `9999-12-31T23:59:59Z`, and lost its seconds: the new cases chose
+`early` instead of `late` and `first` instead of `second`. The key is now the UTC seconds since 1970, shifted and padded
+to a fixed width, then the leap mark and the fraction. The Age sort compared display milliseconds and put a run
+observed at `23:59:60Z` before one at `23:59:59.999Z`; it now sorts by the observation key. An observation at
+`1970-01-01T00:00:00Z` showed as "—" in the fleet row and the card, because zero read as missing; the new test found
+no age in that row. A component with no presence check now has cases of its own: reading only flagged checks failed
+five of them, and counting a limitation as installed failed the two limitation-only ones. The comment on `groupState`
+now says that a node whose checks were all not evaluated is not evaluated before it says when a node is absent.
 
 **6g (results).** All four scenario replays now write and compare a schema-validated `result.json` alongside
 `expected/`. The short-mode coverage test rejected a deliberate change to the `vm-backend` MON-050 result, and, after

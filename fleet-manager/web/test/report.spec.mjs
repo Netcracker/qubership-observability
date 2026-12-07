@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL, URLSearchParams } from "node:url";
 import { readFixture } from "./model.mjs";
@@ -355,6 +356,264 @@ test.describe("the Copy button of a step", () => {
     );
     expect(problems).toEqual([]);
   });
+});
+
+test("a fleet row shows its latest attempt's outcome beside the counted run's observations", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("fleet.json"));
+  const row = (name) =>
+    page.locator("tbody tr", {
+      has: page.locator(`.cname[data-open="${name}"]`),
+    });
+  await expect(row("stage-01").locator(".attempt-note")).toHaveText(
+    "Latest attempt failed at 2026-12-07 08:30 UTC; showing observations from 2026-12-07 07:03 UTC.",
+  );
+  await expect(row("stage-01").locator("td").nth(1)).toHaveText("✕Failed");
+  // prod-us-02 lists its partial run of the day before after its completed one
+  await expect(row("prod-us-02").locator("td").nth(1)).toHaveText("✓");
+  await expect(row("prod-us-02").locator(".attempt-note")).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test("the fleet summary of MON-050 counts Services and monitors without one apart", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("fleet.json"));
+  await showState(page, { check: "MON-050" });
+  const row = page.locator(".fs table.dist tr", {
+    hasText: "no selected service",
+  });
+  await expect(row.locator("td").nth(3)).toHaveText(
+    "0 services · 1 monitor without a Service",
+  );
+  expect(problems).toEqual([]);
+});
+
+test("a family cell shows confirmed installations, unknown ones, and other limitations apart", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("components.json"));
+  await showState(page, { cols: "monitoring.operators.exporters" });
+  const cell = (name) =>
+    page
+      .locator("tbody tr", { has: page.locator(`.cname[data-open="${name}"]`) })
+      .locator('td[data-grp="monitoring.operators.exporters"]');
+  // exporters-mixed: EXP-004 on the present Blackbox exporter is a limitation, and
+  // EXP-002 leaves the Cert exporter's installation unknown
+  await expect(cell("exporters-mixed")).toHaveText("1/3?1?1 unknown");
+  await expect(cell("exporters-all")).toHaveText("3/3✕1");
+  expect(problems).toEqual([]);
+});
+
+test("the summary of a family with a problem shows the cluster it affects", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("components.json"));
+  await showState(page, { check: "monitoring.operators.exporters" });
+  const row = page.locator(".fs table.dist tbody tr", {
+    hasText: "Blackbox exporter",
+  });
+  await expect(row.locator("td").nth(1)).toHaveText("2 clusters");
+  await expect(row.locator("td").nth(2)).toHaveText("✕1 ?1");
+  expect(problems).toEqual([]);
+});
+
+test.describe("a cluster whose latest attempt is not the counted run", () => {
+  const names = (page) =>
+    page
+      .locator("tbody tr:not(.run) .cname")
+      .evaluateAll((spans) => spans.map((span) => span.dataset.open));
+
+  test("is counted and filtered as incomplete by its latest attempt", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("fleet.json"));
+    const incomplete = page.locator('button[data-filter="incomplete"]');
+    await expect(incomplete).toHaveText("Incomplete 1");
+    await expect(incomplete).toHaveAttribute("title", "failed: 1");
+    await incomplete.click();
+    expect(await names(page)).toEqual(["stage-01"]);
+    expect(problems).toEqual([]);
+  });
+
+  test("puts the cluster first in the default worst-state order by its failed latest attempt", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("fleet.json"));
+    expect(await names(page)).toEqual([
+      "stage-01",
+      "prod-us-02",
+      "dev-03",
+      "prod-eu-01",
+    ]);
+    expect(problems).toEqual([]);
+  });
+
+  test("sorts by its latest attempt's outcome", async ({ page }) => {
+    const { problems } = await open(page, reportFile("fleet.json"));
+    await page.locator('th[data-sort="outcome"]').click();
+    expect(await names(page)).toEqual([
+      "stage-01",
+      "dev-03",
+      "prod-eu-01",
+      "prod-us-02",
+    ]);
+    expect(problems).toEqual([]);
+  });
+
+  test("shows the age of the counted run's observation", async ({ page }) => {
+    const { problems } = await open(page, reportFile("fleet.json"));
+    const row = page.locator("tbody tr", {
+      has: page.locator('.cname[data-open="stage-01"]'),
+    });
+    await expect(row.locator(".age")).toHaveAttribute(
+      "title",
+      "2026-12-07 07:03 UTC",
+    );
+    expect(problems).toEqual([]);
+  });
+
+  test("says on its card which run the fleet counts", async ({ page }) => {
+    const { problems } = await open(page, reportFile("fleet.json"));
+    await showState(page, { c: "stage-01" });
+    await page.locator('button[data-run="stage-01-b"]').click();
+    await expect(page.locator(".banner.lim")).toHaveText(
+      "The fleet counts the run started at 2026-12-07 07:00 UTC and observed at 2026-12-07 07:03 UTC. This run started later.",
+    );
+    expect(problems).toEqual([]);
+  });
+});
+
+test("a run observed in a leap second opens and shows the last minute of its day", async ({
+  page,
+}, testInfo) => {
+  // dev-03-a's times, as the renderer writes them with sorted keys
+  const [started, observed] = [
+    '"started":"2026-12-07T06:00:00Z"',
+    '"observed":"2026-12-07T06:01:00Z","outcome":"interrupted"',
+  ];
+  const html = readFileSync(reportFile("fleet.json"), "utf8");
+  expect(html.split(started)).toHaveLength(2);
+  expect(html.split(observed)).toHaveLength(2);
+  const file = testInfo.outputPath("leap-second.html");
+  writeFileSync(
+    file,
+    html
+      .replace(started, '"started":"2016-12-31T23:59:59Z"')
+      .replace(
+        observed,
+        '"observed":"2016-12-31T23:59:60Z","outcome":"interrupted"',
+      ),
+  );
+  const { problems } = await open(page, file);
+  await page.locator('[data-runs="dev-03"]').click();
+  const row = page.locator("tr.run", {
+    has: page.locator('[data-run="dev-03-a"]'),
+  });
+  await expect(row.locator("td").first()).toHaveText("↳ 12-31 23:59");
+  await expect(row.locator(".age")).toHaveAttribute(
+    "title",
+    "2016-12-31 23:59 UTC",
+  );
+  expect(problems).toEqual([]);
+});
+
+/**
+ * Writes the rendered `fleet.json` report with each `[from, to]` replacement made once in
+ * its JSON, which the renderer writes with sorted keys, and returns the file's path.
+ */
+function editedFleetReport(testInfo, name, replacements) {
+  let html = readFileSync(reportFile("fleet.json"), "utf8");
+  for (const [from, to] of replacements) {
+    expect(html.split(from), from).toHaveLength(2);
+    html = html.replace(from, to);
+  }
+  const file = testInfo.outputPath(name);
+  writeFileSync(file, html);
+  return file;
+}
+
+test("the Age sort orders a leap second after the fraction of the second before it", async ({
+  page,
+}, testInfo) => {
+  const file = editedFleetReport(testInfo, "age-sort.html", [
+    // prod-eu-01's only run, and stage-01's counted run
+    ['"observed":"2026-12-07T08:12:30Z"', '"observed":"2016-12-31T23:59:60Z"'],
+    [
+      '"observed":"2026-12-07T07:03:00Z"',
+      '"observed":"2016-12-31T23:59:59.999Z"',
+    ],
+  ]);
+  const { problems } = await open(page, file);
+  await page.locator('th[data-sort="observed"]').click();
+  await expect(page.locator("tbody tr:not(.run) .cname")).toHaveText([
+    "stage-01",
+    "prod-eu-01",
+    "prod-us-02",
+    "dev-03",
+  ]);
+  expect(problems).toEqual([]);
+});
+
+test("an observation at the epoch is shown, and a missing one is not", async ({
+  page,
+}, testInfo) => {
+  const file = editedFleetReport(testInfo, "epoch.html", [
+    ['"observed":"2026-12-07T08:12:30Z"', '"observed":"1970-01-01T00:00:00Z"'],
+  ]);
+  const { problems } = await open(page, file);
+  const epochRow = page.locator("tbody tr", {
+    has: page.locator('.cname[data-open="prod-eu-01"]'),
+  });
+  await expect(epochRow.locator(".age")).toHaveAttribute(
+    "title",
+    "1970-01-01 00:00 UTC",
+  );
+  await page.locator('[data-runs="dev-03"]').click();
+  const unobserved = page.locator("tr.run", {
+    has: page.locator('[data-run="dev-03-c"]'),
+  });
+  await expect(unobserved.locator("td").nth(2)).toHaveText("—");
+
+  await showState(page, { c: "prod-eu-01" });
+  await expect(page.locator("#main")).toContainText(
+    "Observed 1970-01-01 00:00 UTC",
+  );
+  await showState(page, { c: "dev-03", run: "dev-03-c" });
+  await expect(page.locator("#main")).toContainText("Observed —");
+  expect(problems).toEqual([]);
+});
+
+test("a result with an empty services array is a summary row that selects its cluster", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("fleet.json"));
+  await showState(page, { check: "MON-050" });
+  const row = page.locator(".fs table.dist tr", { hasText: "not applicable" });
+  await expect(row.locator("td").nth(2)).toHaveText("1 cluster");
+  await expect(row.locator("td").nth(3)).toHaveText("0 services");
+  await row.click();
+  await expect(page.locator("tbody tr:not(.run) .cname")).toHaveText([
+    "stage-01",
+  ]);
+  expect(problems).toEqual([]);
+});
+
+test("a family cell with no confirmed installation and an unknown one says so", async ({
+  page,
+}) => {
+  const family = "monitoring.operators.exporters";
+  const { problems } = await open(page, reportFile("components.json"));
+  await showState(page, { cols: family });
+  await page.locator('[data-runs="exporters-mixed"]').click();
+  const cell = page.locator(`tr.run td[data-grp="${family}"]`);
+  await expect(cell).toHaveText("0/3?1 unknown");
+  await expect(cell.locator(".present-count")).toHaveAttribute(
+    "title",
+    "No confirmed installations",
+  );
+  expect(problems).toEqual([]);
 });
 
 test.describe("a run ID with markup in it stays the attribute value", () => {

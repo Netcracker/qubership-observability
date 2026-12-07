@@ -705,6 +705,41 @@ a step that reads several objects keeps it for the reader. Where `<name>` stands
 namespace and name of the focused entry's Service; without a focused entry that names a Service they stay. The Copy
 button copies the filled command and says when the browser copied nothing.
 
+The fleet table chooses two runs of each cluster by their times, not by their order in the document. The latest attempt
+is the run with the latest `started` time; a run that never started ranks after every run that did. The counted run is
+the one the renderer takes as current: the `completed`, `partial`, or `interrupted` run with the latest non-null
+`observed` time, or the latest attempt when no run qualifies. Times compare as the instants they name, to the nanosecond
+the result keeps, whatever their UTC offset; of runs with equal times, the first listed wins. As in the renderer, a leap
+second such as `23:59:60` follows every fraction of the second before it and precedes the next second, and it is shown
+as the second before it. The outcome chip, the incomplete filter and total, and the outcome that the outcome sort and
+the worst-state sort rank first come from the latest attempt. The cells, the age, the problem and limitation filters and
+totals, the problem and limitation counts of the worst-state sort, the area, group, and check sorts, and the component
+totals come from the counted run's observations; the Age sort orders by the same precise observation time as run
+selection. Where the two runs differ, the row says so, as in "Latest attempt
+failed at 2026-12-07 08:30 UTC; showing observations from 2026-12-07 07:03 UTC.", or "Latest attempt did not start;
+…" for an attempt whose outcome is `not_started`; an attempt with no start time gets no time. The card of a run the
+fleet does not count names the run it counts, as in "The fleet counts the run started at 2026-12-07 07:00 UTC and
+observed at 2026-12-07 07:03 UTC. This run started later."; it calls the run earlier or later only when both start
+times are known and differ. A run is named by its start time, by "not started" when its outcome says it never started,
+and by "start unknown" when it has no start time otherwise. A sort computes each cluster's key once and breaks ties by
+cluster name.
+
+A check's fleet summary has one row for each status and value as the result writes them. For a service-scoped check, a
+row counts distinct Services, each identified by its cluster, namespace, and name, so a Service that two monitors select
+counts once. An entry with an empty name is a monitor that selects no Service; the row counts it apart, as in "0
+services · 1 monitor without a Service". "Affected services" counts the distinct Services with a problem. A result
+whose `services` array is empty counts as one without the field: its row shows "0 services", and selecting the row
+keeps its cluster.
+
+A component is present on a cluster when one of its presence checks, or of its checks if it has none, is As expected, a
+Problem, or Recorded. It is absent when every one of them is Disabled or Not applicable, and its installation is unknown
+otherwise, as when a check is a Limitation or was not evaluated. "Present on" and a family's present count take only
+present components; a family shows unknown installations apart, as "? 1 unknown", and its other limitations, such as
+one on a secondary check of a present component, as a limitation count. With no present component, its cell's present
+count says "No confirmed installations". A component's group cell and summary agree
+with its presence: the component is in the "Not installed or not applicable" bucket only when it is absent, and an
+unknown installation with no problem or limitation is in the "Not evaluated" bucket.
+
 One template serves both layouts: a document with one cluster opens as that cluster's card, and a document with more
 opens as the fleet table. A document with no clusters shows "No results.", and the template itself, with `null` in the
 JSON block, shows "No report data."
@@ -779,6 +814,7 @@ Run these targets from `fleet-manager/`. Make installs the test tools and Kubern
 | `make rego-test` | Installs OPA v1.23.0 and runs `opa test rules/`. |
 | `make setup-envtest` | Installs the pinned tool that downloads Kubernetes binaries for envtest. |
 | `make envtest` | Runs the scenario package with `KUBEBUILDER_ASSETS` set to the Kubernetes 1.35.0 binaries. |
+| `make report` | Builds `bin/fleet-manager` and renders the saved `vm-backend` result to `bin/vm-backend.html`. |
 | `make web-test` | Installs the pinned Playwright with `npm ci` in `web/` and runs the report template tests. Needs Node 22 or newer. |
 | `make web-browser` | Downloads the Chromium build of the pinned Playwright, which a local `web-test` run uses. |
 
@@ -805,7 +841,6 @@ passes when a successful change check skips the test jobs.
 | Credentials | Go test | A planted token, certificate, and `user:pass@` URL appear in no result, snapshot, HTML, or log |
 
 A failure envtest cannot produce (a 5xx, a timeout, a dropped connection, a list cut off before its last page) is tested
-| `make report` | Builds `bin/fleet-manager` and renders the saved `vm-backend` result to `bin/vm-backend.html`. |
 here, by substituting the transport. A denied read is simpler to test in a scenario, against envtest's own RBAC.
 
 ### Report template tests
@@ -815,13 +850,13 @@ here, by substituting the transport. A denied read is simpler to test in a scena
 
 | What | Runs in | What it proves |
 | --- | --- | --- |
-| Model | Node, no browser | Functions of the `report-model` block, run from `web/report.html` in a `node:vm` context, give the expected values for catalog ordering, service entries, component presence, the elements built from each kind of text node with a fake document, placeholder filling and shell quoting, the focused service entry, the banner label, evidence text, ages, and escaping. An evidence integer above 2^53 keeps its digits from the parsed document to the displayed text. |
-| Reports | Chromium, from `file://`, network off | Every fixture report in `web/testdata` opens and logs no page or console error and requests nothing but its own file. The fleet table shows every node and check; the cluster card selects each run and opens every check of it, or shows why a run evaluated nothing. In `single-cluster.json`, the card of each check shows its sections in order, and its summary, step titles and output, values, limits, rule source, and source links as the catalog writes them, with the cluster's value marked and its evidence listed; LOG-001's evidence lines and a MON-050 service row read as expected, MON-020's commands name namespace `'monitoring'`, and MON-050's banner reads "Problem.". A service-scoped card with no Service entries says so. The Copy button writes the displayed command, on all its lines, and reports a copy the browser refused. A run ID with markup stays the attribute value of every cell and button that carries it. A document with no clusters and the bare template show their empty states, and a report renders and switches its theme when storage access throws. |
+| Model | Node, no browser | Functions of the `report-model` block, run from `web/report.html` in a `node:vm` context, give the expected values for catalog ordering, service entries, component presence as present, absent, or unknown, read from all the checks of a component that has no presence check, and a group bucket that agrees with it, the limitations a family shows apart from unknown installations, the latest attempt and the counted run of runs listed out of time order, started and observed in different orders, unobserved, a tenth of a millisecond or a UTC offset apart, moved by an offset into the year 10000, or around a leap second, the note when they differ, with or without a start time, the banner of a run the fleet does not count, and the name of a run with no start time, fleet summary rows by status and value with distinct Services, apart by namespace and by cluster, monitors without a Service counted apart, and an empty `services` array counted as an omitted one, a cluster sort that computes each key once and orders ties as before, the elements built from each kind of text node with a fake document, placeholder filling and shell quoting, the focused service entry, the banner label, evidence text, ages, and escaping. An evidence integer above 2^53 keeps its digits from the parsed document to the displayed text. |
+| Reports | Chromium, from `file://`, network off | Every fixture report in `web/testdata` opens and logs no page or console error and requests nothing but its own file. The fleet table shows every node and check; the cluster card selects each run and opens every check of it, or shows why a run evaluated nothing. In `single-cluster.json`, the card of each check shows its sections in order, and its summary, step titles and output, values, limits, rule source, and source links as the catalog writes them, with the cluster's value marked and its evidence listed; LOG-001's evidence lines and a MON-050 service row read as expected, MON-020's commands name namespace `'monitoring'`, and MON-050's banner reads "Problem.". A service-scoped card with no Service entries says so. The Copy button writes the displayed command, on all its lines, and reports a copy the browser refused. In `fleet.json`, stage-01's row shows its failed latest attempt and the note naming both runs' times, the counted run's age, and its place in the incomplete filter, the incomplete total, the outcome sort, and the default worst-state order, and its failed run's card names the counted run; with a run observed in a leap second, the report opens and shows that run's minute, and the Age sort puts it after a run observed in the second before it; an observation at the epoch is shown in the row and the card, where a missing one shows "—"; MON-050's not-applicable row, whose `services` array is empty, shows 0 services and keeps stage-01 when selected; prod-us-02's row shows its completed run with no note; MON-050's summary counts a monitor without a Service apart. In `components.json`, a family cell shows an unknown installation and a limitation apart from the present ones, and a family cell with no present component says "No confirmed installations", and the family summary shows the cluster a problem affects. A run ID with markup stays the attribute value of every cell and button that carries it. A document with no clusters and the bare template show their empty states, and a report renders and switches its theme when storage access throws. |
 
 The fixtures are `single-cluster.json`, generated from the `vm-backend` scenario; `fleet.json`, four clusters whose
 runs are completed, partial, failed, interrupted, and not started, listed out of time order; `components.json`, a
-catalog with component nodes and presence checks; and `empty.json`, with no clusters. After a rule or scenario change,
-regenerate `single-cluster.json` and format it:
+catalog with component nodes, presence checks, and a secondary check of a component; and `empty.json`, with no
+clusters. After a rule or scenario change, regenerate `single-cluster.json` and format it:
 
 ```bash
 go test ./web -run TestSingleClusterFixtureMatchesTheVMBackendScenario -update
@@ -842,6 +877,7 @@ Each scenario in `testdata/scenarios/<name>/` has five parts.
 | `needs.json` | Generated index of present and absent scopes by resource key |
 | `objects/<group>_<version>_<resource>.json` | Generated Kubernetes Lists with their objects and status. The group is empty for core resources, as in `_v1_namespaces.json`. |
 | `expected/<CHECK-ID>.json` | Generated result of each check |
+| `result.json` | Generated cluster result with one completed run, used as input to `render` |
 
 Each index entry has a `scope`. A present entry has `crd` (a path relative to `testdata/scenarios/` or `built-in`),
 `captureScope` (`cluster` or `namespaces`), and `objectCount` for that scope. An absent entry has an `absent` reason
@@ -867,7 +903,6 @@ to pass API validation under the recorded CRDs.
 - **Service IPs.** The loader drops `spec.clusterIP` and `spec.clusterIPs` unless the Service is headless. Envtest
   allocates the other Service IPs from its own range. The fidelity comparison ignores allocated addresses and
   checks both IP fields of recorded headless Services, including their `None` values.
-| `result.json` | Generated cluster result with one completed run, used as input to `render` |
 - **API server target.** The replay keeps envtest's `default/kubernetes` Service and its EndpointSlice. MON-050
   can evaluate that target with envtest's address and port.
 - **Secrets.** The loader creates Secrets with the recorded metadata and empty data. A focused test loads a
@@ -897,6 +932,7 @@ files after a rule or recording change.
 
 ```bash
 go test ./internal/scenario -run TestScenarios -update
+npx --yes prettier@3.9.8 --write 'testdata/scenarios/*/expected/*.json' 'testdata/scenarios/*/result.json'
 ```
 
 The update writes both sets of files only after every selected replay loads, passes fidelity checks, and produces
@@ -923,7 +959,6 @@ SHA-256, and `source.crds` to the separate CRD and discovery directory name if t
 `FLEET_MANAGER_CAPTURES` points to the parent directory of the extracted capture variants.
 
 ```bash
-npx --yes prettier@3.9.8 --write 'testdata/scenarios/*/expected/*.json' 'testdata/scenarios/*/result.json'
 go run ./tools/scenario -capture "$FLEET_MANAGER_CAPTURES" -all
 ```
 

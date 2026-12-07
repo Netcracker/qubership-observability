@@ -717,15 +717,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " is the PlatformMonitoring's namespace. The operator is found by its label, because its name can differ. Line 1 is its name, used as "
-                  },
-                  {
-                    "type": "code",
-                    "text": "<name>"
-                  },
-                  {
-                    "type": "text",
-                    "text": " below; line 2 its pod labels; line 3 its container ports, each with a "
+                    "text": " is the PlatformMonitoring's namespace. The operator is found by its label, because its name can differ. Line 1 is its name, line 2 its pod labels, and line 3 its container ports, each with a "
                   },
                   {
                     "type": "code",
@@ -749,30 +741,51 @@
           },
           {
             "title": "Read the operator's PodMonitor",
-            "command": "kubectl --context <context> -n <namespace> get podmonitors.monitoring.coreos.com <name> \\\n  -o jsonpath='{.spec.namespaceSelector.matchNames}{\"\\n\"}{.spec.selector}{\"\\n\"}{range .spec.podMetricsEndpoints[*]}{.port}{\" \"}{.portNumber}{\" \"}{.targetPort}{\"\\n\"}{end}'",
+            "command": "kubectl --context <context> -n <namespace> get podmonitors.monitoring.coreos.com <name> \\\n  -o jsonpath='{.spec.namespaceSelector.any}{\" \"}{.spec.namespaceSelector.matchNames}{\"\\n\"}{.spec.selector}{\"\\n\"}{range .spec.podMetricsEndpoints[*]}{.port}{\" \"}{.portNumber}{\" \"}{.targetPort}{\"\\n\"}{end}'",
             "shows": [
               {
                 "type": "paragraph",
                 "content": [
                   {
+                    "type": "code",
+                    "text": "<name>"
+                  },
+                  {
                     "type": "text",
-                    "text": "Line 1 lists the namespaces the PodMonitor scrapes; empty means its own namespace, and "
+                    "text": " is the PodMonitor's name, which the chart sets to the operator's name from step 1."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Line 1 is "
                   },
                   {
                     "type": "code",
-                    "text": "any: true"
+                    "text": ".spec.namespaceSelector.any"
                   },
                   {
                     "type": "text",
-                    "text": " in "
+                    "text": ", then "
                   },
                   {
                     "type": "code",
-                    "text": ".spec.namespaceSelector"
+                    "text": ".spec.namespaceSelector.matchNames"
                   },
                   {
                     "type": "text",
-                    "text": " means every namespace. Line 2 is the selector. Each further line is one endpoint, and the port it scrapes is the first that is set: "
+                    "text": ". When it starts with "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": ", the PodMonitor scrapes every namespace; otherwise it scrapes the namespaces listed, or its own namespace when none are. Line 2 is the selector. Each further line is one endpoint, and the port it scrapes is the first that is set: "
                   },
                   {
                     "type": "code",
@@ -2660,7 +2673,8 @@
             },
             "MON-050": {
               "status": "not_applicable",
-              "value": "not applicable"
+              "value": "not applicable",
+              "services": []
             }
           }
         },

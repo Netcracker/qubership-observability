@@ -193,6 +193,167 @@
         ]
       },
       {
+        "id": "EXP-004",
+        "node": "monitoring.operators.exporters.blackbox",
+        "title": "Blackbox probes",
+        "scope": "cluster",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether a ServiceMonitor scrapes the Blackbox exporter's probes."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Find the probe monitor",
+            "command": "kubectl --context <context> get servicemonitors.monitoring.coreos.com -A -l app.kubernetes.io/name=blackbox-exporter",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per ServiceMonitor of the exporter."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "scraped",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists a ServiceMonitor."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The probe results reach the metrics."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not scraped",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists nothing."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The probe results are not collected."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell whether the probes are scraped."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "EXP-001 finds no Blackbox exporter."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "There are no probes to scrape."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reads ServiceMonitors only."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/exp_004/rule.rego",
+          "source": "package checks.exp_004\n"
+        },
+        "sources": [
+          {
+            "text": "Exporter documentation",
+            "url": "https://example.invalid/exporters"
+          }
+        ]
+      },
+      {
         "id": "EXP-002",
         "node": "monitoring.operators.exporters.cert",
         "title": "Cert exporter",
@@ -505,16 +666,21 @@
           "limitations": [],
           "results": {
             "EXP-001": {
-              "status": "ok",
-              "value": "installed"
+              "status": "disabled",
+              "value": "not installed"
             },
             "EXP-002": {
-              "status": "ok",
-              "value": "installed"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "listing deployments.apps is forbidden"
             },
             "EXP-003": {
               "status": "disabled",
               "value": "not installed"
+            },
+            "EXP-004": {
+              "status": "not_applicable",
+              "value": "not applicable"
             }
           }
         },
@@ -537,6 +703,11 @@
             "EXP-003": {
               "status": "disabled",
               "value": "not installed"
+            },
+            "EXP-004": {
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "listing servicemonitors.monitoring.coreos.com is forbidden"
             }
           }
         }
@@ -573,6 +744,11 @@
             "EXP-003": {
               "status": "ok",
               "value": "installed"
+            },
+            "EXP-004": {
+              "status": "problem",
+              "value": "not scraped",
+              "reason": "no ServiceMonitor selects the Blackbox exporter"
             }
           }
         }

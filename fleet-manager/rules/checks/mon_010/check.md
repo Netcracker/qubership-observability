@@ -49,20 +49,22 @@ kubectl --context <context> -n <namespace> get deployment \
 ```
 
 `<namespace>` is the PlatformMonitoring's namespace. The operator is found by its label, because its name can differ.
-Line 1 is its name, used as `<name>` below; line 2 its pod labels; line 3 its container ports, each with a `name` and a
-`containerPort` number.
+Line 1 is its name, line 2 its pod labels, and line 3 its container ports, each with a `name` and a `containerPort`
+number.
 
 ### 2. Read the operator's PodMonitor
 
 ```bash
 kubectl --context <context> -n <namespace> get podmonitors.monitoring.coreos.com <name> \
-  -o jsonpath='{.spec.namespaceSelector.matchNames}{"\n"}{.spec.selector}{"\n"}{range .spec.podMetricsEndpoints[*]}{.port}{" "}{.portNumber}{" "}{.targetPort}{"\n"}{end}'
+  -o jsonpath='{.spec.namespaceSelector.any}{" "}{.spec.namespaceSelector.matchNames}{"\n"}{.spec.selector}{"\n"}{range .spec.podMetricsEndpoints[*]}{.port}{" "}{.portNumber}{" "}{.targetPort}{"\n"}{end}'
 ```
 
-Line 1 lists the namespaces the PodMonitor scrapes; empty means its own namespace, and `any: true` in
-`.spec.namespaceSelector` means every namespace. Line 2 is the selector. Each further line is one endpoint, and the port
-it scrapes is the first that is set: `port` (a name), `portNumber`, or `targetPort` (a name or a number). An endpoint
-with none of them scrapes every port.
+`<name>` is the PodMonitor's name, which the chart sets to the operator's name from step 1.
+
+Line 1 is `.spec.namespaceSelector.any`, then `.spec.namespaceSelector.matchNames`. When it starts with `true`, the
+PodMonitor scrapes every namespace; otherwise it scrapes the namespaces listed, or its own namespace when none are. Line
+2 is the selector. Each further line is one endpoint, and the port it scrapes is the first that is set: `port` (a name),
+`portNumber`, or `targetPort` (a name or a number). An endpoint with none of them scrapes every port.
 
 ## Limits
 

@@ -81,10 +81,60 @@ test("groupState gives a component node the bucket its presence check decides", 
   const bucket = (id) =>
     groupState(run, GROUP_BY_ID[`monitoring.operators.exporters.${id}`]).bucket;
   expect({
-    installed: bucket("blackbox"),
+    "installed, with a limitation on its probes": bucket("blackbox"),
     unknown: bucket("cert"),
     "not installed": bucket("json"),
-  }).toEqual({ installed: "ok", unknown: "lim", "not installed": "absent" });
+  }).toEqual({
+    "installed, with a limitation on its probes": "lim",
+    unknown: "lim",
+    "not installed": "absent",
+  });
+});
+
+test.describe("the family and group views of one component agree on its presence", () => {
+  const P = { id: "P", presence: true };
+  const S = { id: "S" };
+  const g = { id: "g", name: "g", component: true, checks: [P, S] };
+  const f = { id: "f", checks: [P, S], components: [g] };
+  for (const [name, p, s, want] of [
+    [
+      "a presence check not evaluated and a secondary check not applicable",
+      "none",
+      "na",
+      { family: "unknown", bucket: "none" },
+    ],
+    [
+      "a presence check with a limitation and a secondary check not applicable",
+      "lim",
+      "na",
+      { family: "unknown", bucket: "lim" },
+    ],
+    [
+      "a disabled presence check and a secondary check not applicable",
+      "off",
+      "na",
+      { family: "absent", bucket: "absent" },
+    ],
+    [
+      "a presence check as expected and a secondary check not applicable",
+      "ok",
+      "na",
+      { family: "present", bucket: "ok" },
+    ],
+  ]) {
+    test(name, () => {
+      const { familyState, groupState } = loadModel(
+        "familyState",
+        "groupState",
+      );
+      const run = { results: { P: { s: p }, S: { s } } };
+      const st = familyState(run, f);
+      expect({
+        family: ["present", "unknown", "absent"].find((k) => st[k].includes(g)),
+        bucket: groupState(run, g).bucket,
+      }).toEqual(want);
+    });
+  }
 });
 
 /**
@@ -507,4 +557,611 @@ test("focusEntry takes the first service entry with the result's status, and no 
     limitation: null,
     "no entries": null,
   });
+});
+
+/**
+ * Returns a cluster result document with the given runs, each `[id, outcome, started,
+ * observed]` as the result file writes them, and no check results.
+ */
+const clusterDoc = (...runs) => ({
+  cluster: { name: "c" },
+  services: [],
+  tools: [],
+  runs: runs.map(([id, outcome, started, observed]) => ({
+    id,
+    outcome,
+    started,
+    observed,
+    results: {},
+  })),
+});
+
+test.describe("fromDoc chooses the latest attempt and the counted run by time, not by position", () => {
+  const T1 = "2026-12-06T08:00:00Z";
+  const T1end = "2026-12-06T08:03:00Z";
+  const T2 = "2026-12-07T08:00:00Z";
+  const T2end = "2026-12-07T08:03:00Z";
+  for (const [name, runs, want] of [
+    [
+      "a failed attempt after a completed run is the attempt, and the completed run is counted",
+      [
+        ["done", "completed", T1, T1end],
+        ["broke", "failed", T2, T2end],
+      ],
+      { attempt: "broke", counted: "done" },
+    ],
+    [
+      "the usable run observed last is counted when the runs are listed newest first",
+      [
+        ["new", "completed", T2, T2end],
+        ["old", "partial", T1, T1end],
+      ],
+      { attempt: "new", counted: "new" },
+    ],
+    [
+      "a run that never started ranks after every started run",
+      [
+        ["done", "completed", T1, T1end],
+        ["skipped", "not_started", null, null],
+      ],
+      { attempt: "done", counted: "done" },
+    ],
+    [
+      "with no usable run, the run started last is both",
+      [
+        ["later", "failed", T2, T2end],
+        ["earlier", "failed", T1, T1end],
+      ],
+      { attempt: "later", counted: "later" },
+    ],
+    [
+      "a run started later but observed earlier is the attempt, and the run observed last is counted",
+      [
+        ["long", "completed", "2026-12-07T06:00:00Z", "2026-12-07T09:00:00Z"],
+        ["short", "completed", "2026-12-07T07:00:00Z", "2026-12-07T07:30:00Z"],
+      ],
+      { attempt: "short", counted: "long" },
+    ],
+    [
+      "a completed run with no observation is not counted",
+      [
+        ["done", "completed", T1, T1end],
+        ["blank", "completed", T2, null],
+      ],
+      { attempt: "blank", counted: "done" },
+    ],
+    [
+      "with no usable run observed, the latest attempt is counted",
+      [
+        ["blank", "completed", T1, null],
+        ["broke", "failed", T2, T2end],
+      ],
+      { attempt: "broke", counted: "broke" },
+    ],
+    [
+      "times a tenth of a millisecond apart are ordered",
+      [
+        [
+          "early",
+          "completed",
+          "2026-12-07T08:00:00.0001Z",
+          "2026-12-07T08:01:00.0001Z",
+        ],
+        [
+          "late",
+          "completed",
+          "2026-12-07T08:00:00.0002Z",
+          "2026-12-07T08:01:00.0002Z",
+        ],
+      ],
+      { attempt: "late", counted: "late" },
+    ],
+    [
+      "times with a UTC offset are ordered by the instant they name",
+      [
+        [
+          "utc",
+          "completed",
+          "2026-12-07T08:00:00.0001Z",
+          "2026-12-07T08:01:00.0001Z",
+        ],
+        [
+          "offset",
+          "completed",
+          "2026-12-07T09:00:00.0002+01:00",
+          "2026-12-07T09:01:00.0002+01:00",
+        ],
+      ],
+      { attempt: "offset", counted: "offset" },
+    ],
+    [
+      "a UTC offset that moves a time into the year 10000 orders it after the end of 9999",
+      [
+        [
+          "late",
+          "completed",
+          "9999-12-31T23:30:00-01:00",
+          "9999-12-31T23:30:00-01:00",
+        ],
+        ["early", "completed", "9999-12-31T23:59:59Z", "9999-12-31T23:59:59Z"],
+      ],
+      { attempt: "late", counted: "late" },
+    ],
+    [
+      "seconds count in a time a UTC offset moves into the year 10000",
+      [
+        [
+          "first",
+          "completed",
+          "9999-12-31T23:30:00-01:00",
+          "9999-12-31T23:30:00-01:00",
+        ],
+        [
+          "second",
+          "completed",
+          "9999-12-31T23:30:01-01:00",
+          "9999-12-31T23:30:01-01:00",
+        ],
+      ],
+      { attempt: "second", counted: "second" },
+    ],
+  ]) {
+    test(name, () => {
+      const { fromDoc } = loadModel("fromDoc");
+      const { attempt, counted } = fromDoc(clusterDoc(...runs));
+      expect({ attempt: attempt.id, counted: counted.id }).toEqual(want);
+    });
+  }
+});
+
+test.describe("fromDoc orders a leap second as the renderer does", () => {
+  const at = (id, t) => [id, "completed", t, t];
+  for (const [name, runs, want] of [
+    [
+      "after the second before it",
+      [
+        at("before", "2016-12-31T23:59:59.999Z"),
+        at("leap", "2016-12-31T23:59:60Z"),
+      ],
+      "leap",
+    ],
+    [
+      "before a later fraction of itself",
+      [
+        at("leap", "2016-12-31T23:59:60Z"),
+        at("later", "2016-12-31T23:59:60.5Z"),
+      ],
+      "later",
+    ],
+    [
+      "before the following midnight",
+      [at("leap", "2016-12-31T23:59:60Z"), at("after", "2017-01-01T00:00:00Z")],
+      "after",
+    ],
+  ]) {
+    test(name, () => {
+      const { fromDoc } = loadModel("fromDoc");
+      const { attempt, counted } = fromDoc(clusterDoc(...runs));
+      expect({ attempt: attempt.id, counted: counted.id }).toEqual({
+        attempt: want,
+        counted: want,
+      });
+    });
+  }
+
+  test("and shows it as the last minute of its day", () => {
+    const { fromDoc, countedBanner } = loadModel("fromDoc", "countedBanner");
+    const cl = fromDoc(
+      clusterDoc(
+        ["leap", "completed", "2016-12-31T23:59:60Z", "2016-12-31T23:59:60Z"],
+        ["broke", "failed", "2017-01-01T00:00:00Z", "2017-01-01T00:00:01Z"],
+      ),
+    );
+    expect(countedBanner(cl, cl.runs[1])).toBe(
+      "The fleet counts the run started at 2016-12-31 23:59 UTC and observed at 2016-12-31 23:59 UTC. This run started later.",
+    );
+  });
+});
+
+test("attemptNote names the latest attempt and the run the fleet counts when they differ", () => {
+  const { fromDoc, attemptNote } = loadModel("fromDoc", "attemptNote");
+  const fleet = readFixture("fleet.json").clusters.map(fromDoc);
+  const note = (name) => attemptNote(fleet.find((cl) => cl.name === name));
+  expect({
+    "stage-01": note("stage-01"),
+    "prod-us-02": note("prod-us-02"),
+  }).toEqual({
+    "stage-01":
+      "Latest attempt failed at 2026-12-07 08:30 UTC; showing observations from 2026-12-07 07:03 UTC.",
+    "prod-us-02": null,
+  });
+});
+
+test("attemptNote names the observed run the fleet counts, not a completed run with no observation", () => {
+  const { fromDoc, attemptNote } = loadModel("fromDoc", "attemptNote");
+  const cl = fromDoc(
+    clusterDoc(
+      ["done", "completed", "2026-12-06T08:00:00Z", "2026-12-06T08:03:00Z"],
+      ["blank", "completed", "2026-12-07T08:00:00Z", null],
+    ),
+  );
+  expect(attemptNote(cl)).toBe(
+    "Latest attempt completed at 2026-12-07 08:00 UTC; showing observations from 2026-12-06 08:03 UTC.",
+  );
+});
+
+test.describe("attemptNote without a start time", () => {
+  const OBS = "2026-12-07T08:03:00Z";
+  for (const [name, runs, want] of [
+    [
+      "says a not-started attempt did not start",
+      [
+        ["skip", "not_started", null, null],
+        ["done", "completed", null, OBS],
+      ],
+      "Latest attempt did not start; showing observations from 2026-12-07 08:03 UTC.",
+    ],
+    [
+      "gives a failed attempt's outcome and no time",
+      [
+        ["broke", "failed", null, null],
+        ["done", "completed", null, OBS],
+      ],
+      "Latest attempt failed; showing observations from 2026-12-07 08:03 UTC.",
+    ],
+  ]) {
+    test(name, () => {
+      const { fromDoc, attemptNote } = loadModel("fromDoc", "attemptNote");
+      expect(attemptNote(fromDoc(clusterDoc(...runs)))).toBe(want);
+    });
+  }
+});
+
+test("fromDoc keeps the attempt note of each cluster, so the view formats it once", () => {
+  const { fromDoc } = loadModel("fromDoc");
+  const fleet = readFixture("fleet.json").clusters.map(fromDoc);
+  expect(Object.fromEntries(fleet.map((cl) => [cl.name, cl.note]))).toEqual({
+    "prod-eu-01": null,
+    "prod-us-02": null,
+    "stage-01":
+      "Latest attempt failed at 2026-12-07 08:30 UTC; showing observations from 2026-12-07 07:03 UTC.",
+    "dev-03": null,
+  });
+});
+
+test.describe("runLabel names a run by its start, and tells an unknown start from a run that did not start", () => {
+  for (const [name, run, want] of [
+    [
+      "a started run",
+      ["a", "failed", "2026-12-07T08:30:00Z", null],
+      "12-07 08:30",
+    ],
+    [
+      "a run that did not start",
+      ["b", "not_started", null, null],
+      "not started",
+    ],
+    [
+      "a run with no start time",
+      ["c", "completed", null, "2026-12-07T08:03:00Z"],
+      "start unknown",
+    ],
+  ]) {
+    test(name, () => {
+      const { fromDoc, runLabel } = loadModel("fromDoc", "runLabel");
+      expect(runLabel(fromDoc(clusterDoc(run)).runs[0])).toBe(want);
+    });
+  }
+});
+
+test.describe("countedBanner says which run the fleet counts, and orders the runs only by their start times", () => {
+  for (const [cluster, run, want] of [
+    [
+      "stage-01",
+      "stage-01-b",
+      "The fleet counts the run started at 2026-12-07 07:00 UTC and observed at 2026-12-07 07:03 UTC. This run started later.",
+    ],
+    [
+      "prod-us-02",
+      "prod-us-02-old",
+      "The fleet counts the run started at 2026-12-07 08:20 UTC and observed at 2026-12-07 08:23 UTC. This run started earlier.",
+    ],
+    [
+      "dev-03",
+      "dev-03-c",
+      "The fleet counts the run started at 2026-12-07 08:40 UTC and observed at 2026-12-07 08:41 UTC.",
+    ],
+    ["stage-01", "stage-01-a", null],
+  ]) {
+    test(`${run} of ${cluster}`, () => {
+      const { fromDoc, countedBanner } = loadModel("fromDoc", "countedBanner");
+      const cl = readFixture("fleet.json")
+        .clusters.map(fromDoc)
+        .find((c) => c.name === cluster);
+      expect(
+        countedBanner(
+          cl,
+          cl.runs.find((r) => r.id === run),
+        ),
+      ).toBe(want);
+    });
+  }
+
+  test("a counted run with no start time is named by its observation", () => {
+    const { fromDoc, countedBanner } = loadModel("fromDoc", "countedBanner");
+    const cl = fromDoc(
+      clusterDoc(
+        ["done", "completed", null, "2026-12-07T08:03:00Z"],
+        ["broke", "failed", "2026-12-07T09:00:00Z", "2026-12-07T09:00:10Z"],
+      ),
+    );
+    expect(countedBanner(cl, cl.runs[1])).toBe(
+      "The fleet counts the run observed at 2026-12-07 08:03 UTC, whose start time is unknown.",
+    );
+  });
+
+  test("a counted run that did not start is named so", () => {
+    const { fromDoc, countedBanner } = loadModel("fromDoc", "countedBanner");
+    const cl = fromDoc(
+      clusterDoc(
+        ["skip", "not_started", null, null],
+        ["broke", "failed", null, null],
+      ),
+    );
+    expect(countedBanner(cl, cl.runs[1])).toBe(
+      "The fleet counts a run that did not start.",
+    );
+  });
+
+  test("a run that started at the same time as the counted one is not called earlier or later", () => {
+    const { fromDoc, countedBanner } = loadModel("fromDoc", "countedBanner");
+    const cl = fromDoc(
+      clusterDoc(
+        ["done", "completed", "2026-12-07T08:00:00Z", "2026-12-07T08:03:00Z"],
+        ["twin", "failed", "2026-12-07T08:00:00Z", "2026-12-07T08:00:10Z"],
+      ),
+    );
+    expect(countedBanner(cl, cl.runs[1])).toBe(
+      "The fleet counts the run started at 2026-12-07 08:00 UTC and observed at 2026-12-07 08:03 UTC.",
+    );
+  });
+});
+
+test.describe("checkStats", () => {
+  const MON050 = { id: "MON-050", scope: "service" };
+  const entry = (ns, svc, monitor, s, v) => ({
+    ns,
+    svc,
+    monitor,
+    s,
+    v,
+    evidence: [],
+  });
+  const cluster = (name, s, v, svc) => ({
+    name,
+    counted: { results: { "MON-050": { s, v, svc } } },
+  });
+  const summary = (stats) => ({
+    rows: stats.rows.map((r) => ({
+      s: r.s,
+      v: r.v,
+      clusters: r.clusters.size,
+      svcs: r.svcs,
+      monitors: r.monitors,
+    })),
+    affectedSvc: stats.affectedSvc,
+  });
+
+  test("counts a Service once however many monitors select it, and a monitor with no Service as a monitor", () => {
+    const { checkStats } = loadModel("checkStats");
+    const fleet = [
+      cluster("a", "prob", "no selected service", [
+        entry(
+          "apps",
+          "demo",
+          "apps/one",
+          "ok",
+          "selected and structurally wired",
+        ),
+        entry(
+          "apps",
+          "demo",
+          "apps/two",
+          "ok",
+          "selected and structurally wired",
+        ),
+        entry(
+          "orders",
+          "",
+          "orders/orders-monitor",
+          "prob",
+          "no selected service",
+        ),
+      ]),
+    ];
+    expect(summary(checkStats(MON050, fleet))).toEqual({
+      rows: [
+        {
+          s: "prob",
+          v: "no selected service",
+          clusters: 1,
+          svcs: 0,
+          monitors: 1,
+        },
+        {
+          s: "ok",
+          v: "selected and structurally wired",
+          clusters: 1,
+          svcs: 1,
+          monitors: 0,
+        },
+      ],
+      affectedSvc: 0,
+    });
+  });
+
+  test("groups entries by status and value as written, whatever their namespace and Service are called", () => {
+    const { checkStats } = loadModel("checkStats");
+    const fleet = [
+      cluster("a", "prob", "named port missing", [
+        entry("apps", "api", "apps/api", "prob", "named port missing"),
+      ]),
+      cluster("b", "prob", "named port missing", [
+        entry(
+          "port",
+          "port-api",
+          "port/port-api",
+          "prob",
+          "named port missing",
+        ),
+      ]),
+    ];
+    expect(summary(checkStats(MON050, fleet))).toEqual({
+      rows: [
+        {
+          s: "prob",
+          v: "named port missing",
+          clusters: 2,
+          svcs: 2,
+          monitors: 0,
+        },
+      ],
+      affectedSvc: 2,
+    });
+  });
+
+  for (const [name, fleet] of [
+    [
+      "counts Services of one name in two namespaces apart",
+      [
+        cluster("a", "prob", "named port missing", [
+          entry("apps", "api", "apps/api", "prob", "named port missing"),
+          entry("web", "api", "web/api", "prob", "named port missing"),
+        ]),
+      ],
+    ],
+    [
+      "counts one namespace and Service name in two clusters apart",
+      [
+        cluster("a", "prob", "named port missing", [
+          entry("apps", "api", "apps/api", "prob", "named port missing"),
+        ]),
+        cluster("b", "prob", "named port missing", [
+          entry("apps", "api", "apps/api", "prob", "named port missing"),
+        ]),
+      ],
+    ],
+  ]) {
+    test(name, () => {
+      const { checkStats } = loadModel("checkStats");
+      const stats = summary(checkStats(MON050, fleet));
+      expect({
+        svcs: stats.rows.map((r) => r.svcs),
+        affectedSvc: stats.affectedSvc,
+      }).toEqual({ svcs: [2], affectedSvc: 2 });
+    });
+  }
+
+  test("counts a result with an empty services array as one with none", () => {
+    const { checkStats, fromDoc } = loadModel("checkStats", "fromDoc");
+    const doc = (name, result) => {
+      const d = clusterDoc(["run", "completed", null, "2026-12-07T08:03:00Z"]);
+      d.cluster.name = name;
+      d.runs[0].results["MON-050"] = result;
+      return d;
+    };
+    const na = { status: "not_applicable", value: "not applicable" };
+    const fleet = [
+      doc("omitted", na),
+      doc("empty", { ...na, services: [] }),
+    ].map(fromDoc);
+    expect(summary(checkStats(MON050, fleet))).toEqual({
+      rows: [
+        { s: "na", v: "not applicable", clusters: 2, svcs: 0, monitors: 0 },
+      ],
+      affectedSvc: 0,
+    });
+  });
+
+  test("counts vm-backend's MON-050 Services once each", () => {
+    const { checkStats, fromDoc } = loadModel("checkStats", "fromDoc");
+    const fleet = readFixture("single-cluster.json").clusters.map(fromDoc);
+    expect(summary(checkStats(MON050, fleet)).rows).toEqual([
+      { s: "prob", v: "named port missing", clusters: 1, svcs: 1, monitors: 0 },
+      {
+        s: "ok",
+        v: "selected and structurally wired",
+        clusters: 1,
+        svcs: 13,
+        monitors: 0,
+      },
+    ]);
+  });
+});
+
+test("familyState counts only confirmed installations as present, and a limitation as unknown", () => {
+  const { indexCatalog, fromDoc, familyState } = loadModel(
+    "indexCatalog",
+    "fromDoc",
+    "familyState",
+  );
+  const doc = readFixture("components.json");
+  const { GROUP_BY_ID } = indexCatalog(doc.catalog);
+  const run = fromDoc(doc.clusters[0]).counted;
+  const st = familyState(run, GROUP_BY_ID["monitoring.operators.exporters"]);
+  const names = (groups) => (groups || []).map((g) => g.name);
+  expect({
+    present: names(st.present),
+    unknown: names(st.unknown),
+    absent: names(st.absent),
+    // the limitation of EXP-004, on the Blackbox exporter that EXP-001 found;
+    // EXP-002's limitation is the Cert exporter's unknown installation
+    limitations: st.lim,
+  }).toEqual({
+    present: ["Blackbox exporter"],
+    unknown: ["Cert exporter"],
+    absent: ["JSON exporter"],
+    limitations: 1,
+  });
+});
+
+test.describe("presence of a component with no presence check reads all its checks", () => {
+  const A = { id: "A" };
+  const B = { id: "B" };
+  const g = { id: "g", name: "g", component: true, checks: [A, B] };
+  for (const [name, a, b, want] of [
+    ["one check as expected and one with a limitation", "ok", "lim", "present"],
+    ["a problem and a check not applicable", "prob", "na", "present"],
+    ["only limitations", "lim", "lim", "unknown"],
+    ["a limitation and a check not applicable", "lim", "na", "unknown"],
+    ["one check not evaluated and one not applicable", "none", "na", "unknown"],
+    ["one check disabled and one not applicable", "off", "na", "absent"],
+  ]) {
+    test(name, () => {
+      const { presence } = loadModel("presence");
+      expect(presence({ results: { A: { s: a }, B: { s: b } } }, g)).toBe(want);
+    });
+  }
+});
+
+test.describe("sortClusters", () => {
+  const keys = { d: 2, a: 1, c: 1, b: 2, e: 0 };
+  for (const [direction, dir, want] of [
+    ["ascending", 1, ["e", "a", "c", "b", "d"]],
+    ["descending", -1, ["b", "d", "a", "c", "e"]],
+  ]) {
+    test(`computes each cluster's key once and orders ${direction}, ties by name`, () => {
+      const { sortClusters } = loadModel("sortClusters");
+      let calls = 0;
+      const rows = Object.keys(keys).map((name) => ({ name }));
+      const sorted = sortClusters(rows, dir, (cl) => {
+        calls++;
+        return keys[cl.name];
+      });
+      expect({ order: sorted.map((cl) => cl.name), calls }).toEqual({
+        order: want,
+        calls: rows.length,
+      });
+    });
+  }
 });

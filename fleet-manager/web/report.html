@@ -1398,45 +1398,76 @@
 
       const nodeHasDraftsOnly = (n) =>
         n.checks.length && n.checks.every((c) => c.draft);
-      // A component is present when its presence check reports anything but disabled, not applicable, or not evaluated;
-      // without a presence check, when any of its checks applies.
-      function groupPresent(run, g) {
-        const presenceChecks = g.checks.filter((c) => c.presence);
-        return presenceChecks.length
-          ? presenceChecks.some(
-              (c) => !["off", "na", "none"].includes(run.results[c.id].s),
-            )
-          : g.checks.some((c) => !["na", "none"].includes(run.results[c.id].s));
+      /**
+       * Returns whether a component is installed on a run, from its presence checks, or from
+       * all its checks when it has none: "present" when one of them is ok, a problem, or
+       * recorded; "absent" when every one is disabled or not applicable; "unknown" otherwise,
+       * as when one is a limitation or was not evaluated.
+       */
+      function presence(run, g) {
+        const ss = presenceChecks(g).map((c) => run.results[c.id].s);
+        if (ss.some((s) => ["ok", "prob", "info"].includes(s)))
+          return "present";
+        if (ss.every((s) => ["off", "na"].includes(s))) return "absent";
+        return "unknown";
       }
+      /** Returns the checks that decide whether component `g` is installed. */
+      function presenceChecks(g) {
+        const own = g.checks.filter((c) => c.presence);
+        return own.length ? own : g.checks;
+      }
+      /**
+       * Returns a family's state on one run: the counts of its checks' statuses, its
+       * components by presence, and `lim`, its limitations other than those that leave a
+       * component's installation unknown.
+       */
       function familyState(run, f) {
         const o = {};
         ORDER.forEach((s) => (o[s] = 0));
         f.checks.forEach((c) => o[run.results[c.id].s]++);
-        const present = f.components.filter((g) => groupPresent(run, g));
+        const of = (p) => f.components.filter((g) => presence(run, g) === p);
+        const unknown = of("unknown");
+        const installation = new Set(
+          unknown.flatMap((g) => presenceChecks(g).map((c) => c.id)),
+        );
         return {
           o,
-          present,
+          present: of("present"),
+          unknown,
+          absent: of("absent"),
+          lim: f.checks.filter(
+            (c) => run.results[c.id].s === "lim" && !installation.has(c.id),
+          ).length,
           total: f.components.length,
           none: o.none === f.checks.length,
         };
       }
-      // Node state on one run: a component node can be absent; any node otherwise carries the counts of its checks.
+      /**
+       * Returns a node's state on one run: the counts of its checks' statuses and its bucket.
+       * A component node is absent only when `presence` says so, and a component whose
+       * installation is unknown, with no problem or limitation, is not evaluated. Any node
+       * whose checks were all not evaluated is not evaluated; any other node is absent when
+       * each of its checks is not applicable or not evaluated.
+       */
       function groupState(run, g) {
         const o = {};
         ORDER.forEach((s) => (o[s] = 0));
         g.checks.forEach((c) => o[run.results[c.id].s]++);
         const n = g.checks.length;
+        const p = g.component ? presence(run, g) : null;
+        const absent = g.component ? p === "absent" : o.na + o.none === n;
         const bucket =
           o.none === n
             ? "none"
-            : o.na + o.none === n ||
-                (g.component && !groupPresent(run, g) && !o.lim)
+            : absent
               ? "absent"
               : o.prob
                 ? "prob"
                 : o.lim
                   ? "lim"
-                  : "ok";
+                  : p === "unknown"
+                    ? "none"
+                    : "ok";
         return { o, bucket };
       }
 
@@ -1639,7 +1670,43 @@
       }
 
       /* ---------- result documents ---------- */
-      const ms = (s) => (s == null ? null : Date.parse(s));
+      // A leap second, such as 23:59:60, which `Date` rejects, is read as the second before it.
+      const LEAP = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:)60/i;
+      /**
+       * Returns an RFC 3339 time in milliseconds for display and ages, a leap second as the
+       * second before it, or `null` for a missing time.
+       */
+      const ms = (s) =>
+        s == null ? null : Date.parse(s.replace(LEAP, "$159"));
+      /**
+       * Returns a string that orders RFC 3339 times as the instants they name, to the
+       * nanosecond the result file keeps: the UTC seconds since 1970, shifted to be positive
+       * and padded to a fixed width, then a dot and the fraction without trailing zeros.
+       * Milliseconds from `Date.parse` would tie two times 0.1 ms apart, and an ISO string
+       * would sort a UTC time in the year 10000 before one in 9999. As in the renderer, a
+       * leap second keys as the second before it with "L" for the dot, so it follows every
+       * fraction of that second and precedes the next one. Returns `null` for a missing time.
+       */
+      function timeKey(t) {
+        if (t == null) return null;
+        const m =
+          /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(?:\.(\d+))?(?:Z|([+-])(\d\d):(\d\d))$/.exec(
+            t.toUpperCase(),
+          );
+        if (!m) return null;
+        const [y, mo, d, h, mi, sec] = m.slice(1, 7).map(Number);
+        const leap = sec === 60;
+        // setUTCFullYear, unlike Date.UTC, keeps the years 0 to 99 as written
+        const date = new Date(0);
+        date.setUTCFullYear(y, mo - 1, d);
+        date.setUTCHours(h, mi, leap ? 59 : sec, 0);
+        const offset = m[8]
+          ? (m[8] === "-" ? -1 : 1) * (m[9] * 3600 + m[10] * 60)
+          : 0;
+        // RFC 3339 times lie within 1e12 seconds of 1970 on either side
+        const seconds = date.getTime() / 1000 - offset + 1e12;
+        return `${String(seconds).padStart(13, "0")}${leap ? "L" : "."}${(m[7] || "").replace(/0+$/, "")}`;
+      }
       function fromDoc(d) {
         const cl = {
           name: d.cluster.name,
@@ -1655,6 +1722,8 @@
             outcome: r.outcome.replace("_", " "),
             started: ms(r.started),
             observed: ms(r.observed),
+            startedKey: timeKey(r.started),
+            observedKey: timeKey(r.observed),
             error: r.error,
             resumedFrom: r.resumedFrom,
             keptObserved: ms(r.keptObservedAt),
@@ -1668,30 +1737,108 @@
                   v: v.value,
                   reason: v.reason,
                   evidence: v.evidence || [],
-                  svc:
-                    v.services &&
-                    v.services.map((x) => ({
-                      svc: x.name,
-                      ns: x.namespace,
-                      monitor: x.monitor,
-                      s: STATUS_CODE[x.status],
-                      v: x.value,
-                      reason: x.reason,
-                      evidence: x.evidence || [],
-                    })),
+                  // an empty services array means no Service entries, as an omitted one does
+                  svc: v.services?.length
+                    ? v.services.map((x) => ({
+                        svc: x.name,
+                        ns: x.namespace,
+                        monitor: x.monitor,
+                        s: STATUS_CODE[x.status],
+                        v: x.value,
+                        reason: x.reason,
+                        evidence: x.evidence || [],
+                      }))
+                    : undefined,
                 },
               ]),
             ),
           })),
         };
-        // the fleet counts one run per cluster: the newest run that collected anything, else the newest run
-        const usable = cl.runs.filter((r) =>
-          ["completed", "partial", "interrupted"].includes(r.outcome),
-        );
-        cl.counted = usable.length
-          ? usable[usable.length - 1]
-          : cl.runs[cl.runs.length - 1];
+        const { attempt, counted } = selectRuns(cl.runs);
+        cl.attempt = attempt;
+        cl.counted = counted;
+        cl.note = attemptNote(cl);
         return cl;
+      }
+      /**
+       * Chooses two runs of a cluster by time, whatever order the runs are listed in. The
+       * attempt is the run started last; a run with no start time, such as one that never
+       * started, ranks after every run that has one. The counted run, whose observations
+       * the fleet shows and totals, is the usable run (completed, partial, or interrupted)
+       * with an observation time that was observed last, as the renderer chooses its current
+       * run, or the attempt when no run qualifies. Times compare by `timeKey`. Of runs with
+       * equal times, the first listed wins.
+       */
+      function selectRuns(runs) {
+        const latest = (list, key) =>
+          list.reduce(
+            (best, r) =>
+              best === null || (r[key] ?? "") > (best[key] ?? "") ? r : best,
+            null,
+          );
+        const attempt = latest(runs, "startedKey");
+        const usable = runs.filter(
+          (r) =>
+            ["completed", "partial", "interrupted"].includes(r.outcome) &&
+            r.observedKey !== null,
+        );
+        return {
+          attempt,
+          counted: usable.length ? latest(usable, "observedKey") : attempt,
+        };
+      }
+
+      /**
+       * Returns the line a fleet row shows when the cluster's latest attempt is not the run
+       * the fleet counts, naming both, or `null` when they are the same run.
+       */
+      function attemptNote(cl) {
+        if (cl.attempt === cl.counted) return null;
+        const a = cl.attempt;
+        const what = {
+          failed: "failed",
+          partial: "was partial",
+          interrupted: "was interrupted",
+          completed: "completed",
+          "not started": "did not start",
+        }[a.outcome];
+        const when =
+          a.startedKey && a.outcome !== "not started"
+            ? ` at ${fmtTime(a.started)}`
+            : "";
+        return `Latest attempt ${what}${when}; showing observations from ${fmtTime(cl.counted.observed)}.`;
+      }
+      /**
+       * Returns the short name of a run: its start time, "not started" for a run whose
+       * outcome says it never started, or "start unknown" for another run with no start time.
+       */
+      function runLabel(r) {
+        if (r.startedKey) return fmtTime(r.started).slice(5, 16);
+        return r.outcome === "not started" ? "not started" : "start unknown";
+      }
+
+      /**
+       * Returns the banner of a run the fleet does not count, naming the run it counts, or
+       * `null` for the counted run. It calls this run earlier or later only when both runs
+       * have start times and they differ.
+       */
+      function countedBanner(cl, run) {
+        const c = cl.counted;
+        if (c === run) return null;
+        const which = c.startedKey
+          ? `the run started at ${fmtTime(c.started)}${c.observedKey ? ` and observed at ${fmtTime(c.observed)}` : ""}`
+          : c.outcome === "not started"
+            ? "a run that did not start"
+            : c.observedKey
+              ? `the run observed at ${fmtTime(c.observed)}, whose start time is unknown`
+              : "a run whose start time is unknown";
+        const order =
+          run.startedKey && c.startedKey && run.startedKey !== c.startedKey
+            ? run.startedKey > c.startedKey
+              ? " This run started later."
+              : " This run started earlier."
+            : "";
+        return `The fleet counts ${which}.${order}`;
       }
 
       /* ---------- statistics ---------- */
@@ -1709,50 +1856,73 @@
         checks.forEach((c) => o[run.results[c.id].s]++);
         return o;
       }
-      // Replaces the namespace and the Service name inside a service entry's value; an empty name replaces nothing.
-      const normVal = (v, x) => {
-        let out = v;
-        if (x.ns) out = out.split(x.ns).join("<namespace>");
-        if (x.svc) out = out.split(x.svc).join("<service>");
-        return out;
-      };
+      /**
+       * Returns the fleet rows of check `c` over the counted runs of `fleet`, one row per
+       * status and value as the results write them, with the clusters that got each. For a
+       * service-scoped check a row also counts its distinct Services, by cluster, namespace,
+       * and name, and apart from them its monitors that select no Service: entries with an
+       * empty name. `affectedSvc` counts the distinct Services with a problem.
+       */
       function checkStats(c, fleet) {
         const byVal = new Map();
         const byStatus = {};
         ORDER.forEach((s) => (byStatus[s] = 0));
-        let affectedSvc = new Set();
+        const affected = new Set();
+        const row = (s, v) => {
+          const k = s + "|" + v;
+          if (!byVal.has(k))
+            byVal.set(k, {
+              s,
+              v,
+              clusters: new Set(),
+              services: new Set(),
+              monitors: new Set(),
+            });
+          return byVal.get(k);
+        };
         fleet.forEach((cl) => {
           const r = cl.counted.results[c.id];
           byStatus[r.s]++;
           if (c.scope === "service" && r.svc) {
             r.svc.forEach((x) => {
-              const k = x.s + "|" + normVal(x.v, x);
-              if (!byVal.has(k))
-                byVal.set(k, {
-                  s: x.s,
-                  v: normVal(x.v, x),
-                  clusters: new Set(),
-                  svcs: 0,
-                });
-              const e = byVal.get(k);
+              const e = row(x.s, x.v);
               e.clusters.add(cl.name);
-              e.svcs++;
-              if (x.s === "prob")
-                affectedSvc.add(cl.name + "/" + x.ns + "/" + x.svc);
+              if (x.svc) {
+                const id = [cl.name, x.ns, x.svc].join("\u0000");
+                e.services.add(id);
+                if (x.s === "prob") affected.add(id);
+              } else e.monitors.add([cl.name, x.monitor].join("\u0000"));
             });
-          } else {
-            const k = r.s + "|" + r.v;
-            if (!byVal.has(k))
-              byVal.set(k, { s: r.s, v: r.v, clusters: new Set(), svcs: 0 });
-            byVal.get(k).clusters.add(cl.name);
-          }
+          } else row(r.s, r.v).clusters.add(cl.name);
         });
-        const rows = [...byVal.values()].sort(
-          (a, b) =>
-            STATUS[b.s].rank - STATUS[a.s].rank ||
-            b.clusters.size - a.clusters.size,
-        );
-        return { rows, byStatus, affectedSvc: affectedSvc.size };
+        const rows = [...byVal.values()]
+          .map((e) => ({
+            s: e.s,
+            v: e.v,
+            clusters: e.clusters,
+            svcs: e.services.size,
+            monitors: e.monitors.size,
+          }))
+          .sort(
+            (a, b) =>
+              STATUS[b.s].rank - STATUS[a.s].rank ||
+              b.clusters.size - a.clusters.size,
+          );
+        return { rows, byStatus, affectedSvc: affected.size };
+      }
+      /**
+       * Returns `rows` ordered by `keyOf`, ascending for `dir` 1 and descending for -1, with
+       * equal keys in name order. `keyOf` is called once per row.
+       */
+      function sortClusters(rows, dir, keyOf) {
+        return rows
+          .map((cl) => ({ cl, key: keyOf(cl) }))
+          .sort(
+            (a, b) =>
+              (a.key < b.key ? -1 : a.key > b.key ? 1 : 0) * dir ||
+              a.cl.name.localeCompare(b.cl.name),
+          )
+          .map((x) => x.cl);
       }
       /** Returns the catalog values of a check whose status is `ok`: the results the check expects. */
       const okValues = (c) =>
@@ -1796,9 +1966,9 @@
       const FLEET = DOC ? DOC.clusters.map(fromDoc) : [];
       // One cluster opens as its card; any other number opens as the fleet table.
       const SINGLE = FLEET.length === 1;
-      const REPORT_TIME = DOC ? Date.parse(DOC.report.generatedAt) : 0;
-      const COLLECT_START = DOC ? Date.parse(DOC.report.collectionStart) : 0;
-      const COLLECT_END = DOC ? Date.parse(DOC.report.collectionEnd) : 0;
+      const REPORT_TIME = DOC ? ms(DOC.report.generatedAt) : 0;
+      const COLLECT_START = DOC ? ms(DOC.report.collectionStart) : 0;
+      const COLLECT_END = DOC ? ms(DOC.report.collectionEnd) : 0;
       const areaLabel = (k) =>
         AREA[k].signal === AREA[k].name
           ? AREA[k].name
@@ -2039,7 +2209,7 @@
           const st = single ? groupState(run, n) : null;
           const counts = single
             ? n.family
-              ? `<span class="small muted">${familyState(run, n).present.length}/${n.components.length} present</span>`
+              ? `<span class="small muted">${familyState(run, n).present.length}/${n.components.length} present${familyState(run, n).unknown.length ? `, ${familyState(run, n).unknown.length} unknown` : ""}</span>`
               : st.bucket === "absent"
                 ? '<span class="faint small">absent</span>'
                 : countsHtml(st.o, true)
@@ -2174,8 +2344,9 @@
         const rc = runCounts(CHECKS, run);
         if (filter === "problems" && !rc.prob) return false;
         if (filter === "limits" && !rc.lim) return false;
-        if (filter === "incomplete" && run.outcome === "completed")
-          return false;
+        // a cluster's row shows the outcome of its latest attempt
+        const outcome = (run === cl.counted ? cl.attempt : run).outcome;
+        if (filter === "incomplete" && outcome === "completed") return false;
         if (state.check && state.value && isGroup(state.check)) {
           if (groupState(run, GROUP_BY_ID[state.check]).bucket !== state.value)
             return false;
@@ -2183,8 +2354,7 @@
           const r = run.results[state.check];
           const [s, v] = splitVal(state.value);
           if (r.svc) {
-            if (!r.svc.some((x) => x.s === s && normVal(x.v, x) === v))
-              return false;
+            if (!r.svc.some((x) => x.s === s && x.v === v)) return false;
           } else if (!(r.s === s && r.v === v)) return false;
         }
         return true;
@@ -2210,11 +2380,11 @@
           const rc = runCounts(CHECKS, cl.counted);
           if (rc.prob) totals.problems++;
           if (rc.lim) totals.limits++;
-          if (cl.counted.outcome !== "completed") totals.incomplete++;
+          if (cl.attempt.outcome !== "completed") totals.incomplete++;
         });
         const oc = {};
         base.forEach(
-          (cl) => (oc[cl.counted.outcome] = (oc[cl.counted.outcome] || 0) + 1),
+          (cl) => (oc[cl.attempt.outcome] = (oc[cl.attempt.outcome] || 0) + 1),
         );
         let html = "";
         if (state.check) html += renderCheckSummary(fleet);
@@ -2245,6 +2415,13 @@
   </div>`;
         html += renderTable(fleet);
         $("#main").innerHTML = html;
+        const byName = new Map(fleet.map((cl) => [cl.name, cl]));
+        document
+          .querySelectorAll("#main [data-attempt]")
+          .forEach(
+            (note) =>
+              (note.textContent = byName.get(note.dataset.attempt).note),
+          );
         stickHeader();
         bindFleet();
       }
@@ -2295,7 +2472,7 @@
         const inCols = state.cols.includes(g.id);
         return `<div class="fs"><div class="fshead">
       <div style="flex:1;min-width:0"><h3>${esc(g.name)} <span class="small muted" style="font-weight:400">${esc(areaLabel(g.areaKey))} · ${g.checks.length} ${g.checks.length === 1 ? "check" : "checks"}</span></h3>
-      <div class="small muted" style="margin-top:2px">Present on <b>${g.component ? fleet.filter((cl) => groupPresent(cl.counted, g)).length : installed}</b> of ${fleet.length} clusters · <b>${cnt.prob}</b> with problems${nodeHasDraftsOnly(g) ? ' · <span class="draft">Draft</span> not in the reviewed catalog' : ""}</div></div>
+      <div class="small muted" style="margin-top:2px">Present on <b>${g.component ? fleet.filter((cl) => presence(cl.counted, g) === "present").length : installed}</b> of ${fleet.length} clusters · <b>${cnt.prob}</b> with problems${nodeHasDraftsOnly(g) ? ' · <span class="draft">Draft</span> not in the reviewed catalog' : ""}</div></div>
       ${inCols ? `<button class="btn sm" data-rmcol="${g.id}">Remove column</button>` : `<button class="btn sm" data-addcol="${g.id}">Add column</button>`}
       <button class="btn sm" id="fsClose" title="Close">✕</button></div>
     <div class="fsbody"><div style="padding:0">
@@ -2314,15 +2491,18 @@
         const f = GROUP_BY_ID[state.check];
         const rows = f.groups.map((g) => {
           let presentOn = 0,
+            unknownOn = 0,
             p = 0,
             l = 0;
           fleet.forEach((cl) => {
             const st = groupState(cl.counted, g);
-            if (groupPresent(cl.counted, g)) presentOn++;
+            const installed = presence(cl.counted, g);
+            if (installed === "present") presentOn++;
+            else if (installed === "unknown") unknownOn++;
             if (st.o.prob) p++;
             else if (st.o.lim) l++;
           });
-          return { g, presentOn, p, l };
+          return { g, presentOn, unknownOn, p, l };
         });
         const avg = fleet.filter((cl) => !familyState(cl.counted, f).none);
         const inCols = state.cols.includes(f.id);
@@ -2331,7 +2511,7 @@
       <div class="small muted" style="margin-top:2px">Present per cluster: <b>${avg.length ? (avg.reduce((n, cl) => n + familyState(cl.counted, f).present.length, 0) / avg.length).toFixed(1) : 0}</b> of ${f.groups.length} on average · clusters evaluated: ${avg.length}</div></div>
       ${inCols ? `<button class="btn sm" data-rmcol="${f.id}">Remove column</button>` : `<button class="btn sm" data-addcol="${f.id}">Add column</button>`}
       <button class="btn sm" id="fsClose" title="Close">✕</button></div>
-    <table class="dist"><thead><tr><th style="padding-left:12px;text-align:left">Component</th><th class="num">Present on</th><th class="num" style="padding-right:12px">Problems</th></tr></thead><tbody>${rows.map((r) => `<tr data-gocheck="${r.g.id}" title="Open the summary of ${esc(r.g.name)}"><td style="padding-left:12px">${esc(r.g.name)} ${nodeHasDraftsOnly(r.g) ? '<span class="draft">Draft</span>' : ""}</td><td class="num"><span class="pbar"><span style="width:${Math.round((r.presentOn / fleet.length) * 100)}%"></span></span> ${r.presentOn} clusters</td><td class="num" style="padding-right:12px">${r.p ? `<span class="st prob"><i>✕</i>${r.p}</span>` : ""} ${r.l ? `<span class="st lim"><i>?</i>${r.l}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+    <table class="dist"><thead><tr><th style="padding-left:12px;text-align:left">Component</th><th class="num">Present on</th><th class="num" style="padding-right:12px">Problems</th></tr></thead><tbody>${rows.map((r) => `<tr data-gocheck="${r.g.id}" title="Open the summary of ${esc(r.g.name)}"><td style="padding-left:12px">${esc(r.g.name)} ${nodeHasDraftsOnly(r.g) ? '<span class="draft">Draft</span>' : ""}</td><td class="num"><span class="pbar"><span style="width:${Math.round((r.presentOn / fleet.length) * 100)}%"></span></span> ${plural(r.presentOn, "cluster", "clusters")}${r.unknownOn ? ` <span class="st lim" title="Installation unknown on ${r.unknownOn} ${r.unknownOn === 1 ? "cluster" : "clusters"}"><i>?</i>${r.unknownOn} unknown</span>` : ""}</td><td class="num" style="padding-right:12px">${r.p ? `<span class="st prob"><i>✕</i>${r.p}</span>` : ""} ${r.l ? `<span class="st lim"><i>?</i>${r.l}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
       }
       function renderCheckSummary(fleet) {
         if (isFamily(state.check)) return renderFamilySummary(fleet);
@@ -2351,19 +2531,27 @@
     <table class="dist"><tbody>${st.rows
       .map((r) => {
         const k = r.s + "|" + r.v;
-        return `<tr data-val="${esc(k)}" class="${sel === k ? "sel" : ""}" title="${sel === k ? "Show all clusters" : "Show only these clusters"}"><td style="width:28px;padding-left:12px">${chip(r.s, "")}</td><td>${esc(r.v)}</td><td class="num">${r.clusters.size} ${r.clusters.size === 1 ? "cluster" : "clusters"}</td><td class="num" style="padding-right:12px">${c.scope === "service" ? `${r.svcs} services` : ""}</td></tr>`;
+        return `<tr data-val="${esc(k)}" class="${sel === k ? "sel" : ""}" title="${sel === k ? "Show all clusters" : "Show only these clusters"}"><td style="width:28px;padding-left:12px">${chip(r.s, "")}</td><td>${esc(r.v)}</td><td class="num">${r.clusters.size} ${r.clusters.size === 1 ? "cluster" : "clusters"}</td><td class="num" style="padding-right:12px">${c.scope === "service" ? serviceCounts(r) : ""}</td></tr>`;
       })
       .join("")}</tbody></table></div>`;
       }
+      const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+      const serviceCounts = (r) =>
+        plural(r.svcs, "service", "services") +
+        (r.monitors
+          ? ` · ${plural(r.monitors, "monitor", "monitors")} without a Service`
+          : "");
       function sortVal(cl, key) {
+        // outcomes come from the latest attempt, everything else from the counted run
         const run = cl.counted;
         if (key === "worst") {
           const o = runCounts(CHECKS, run);
-          return outcomeRank(run.outcome) * 1e6 - o.prob * 1000 - o.lim;
+          return outcomeRank(cl.attempt.outcome) * 1e6 - o.prob * 1000 - o.lim;
         }
         if (key === "name") return cl.name;
-        if (key === "outcome") return outcomeRank(run.outcome);
-        if (key === "observed") return run.observed || 0;
+        if (key === "outcome") return outcomeRank(cl.attempt.outcome);
+        // the run's precise observation key; a run never observed sorts first
+        if (key === "observed") return run.observedKey ?? "";
         if (key.startsWith("area:")) {
           const o = areaCounts(CHECKS, run, key.slice(5));
           return -(o.prob * 1000 + o.lim * 10 + o.none);
@@ -2393,15 +2581,12 @@
         }));
       }
       function renderTable(fleet) {
-        const rows = fleet.filter((cl) => clusterMatches(cl, cl.counted));
         const { key, dir } = state.sort;
-        rows.sort((a, b) => {
-          const x = sortVal(a, key),
-            y = sortVal(b, key);
-          return (
-            (x < y ? -1 : x > y ? 1 : 0) * dir || a.name.localeCompare(b.name)
-          );
-        });
+        const rows = sortClusters(
+          fleet.filter((cl) => clusterMatches(cl, cl.counted)),
+          dir,
+          (cl) => sortVal(cl, key),
+        );
         const model = columnModel();
         const arrow = (k) =>
           state.sort.key !== k
@@ -2487,12 +2672,18 @@
       function rowHtml(cl, run, model, isRun) {
         const ref = isRun ? cl.counted : null; // run rows are compared with the counted run shown above them
         const name = isRun
-          ? `<span class="muted" title="Not counted in the fleet totals">↳ ${run.started ? fmtTime(run.started).slice(5, 16) : "not started"}</span>`
+          ? `<span class="muted" title="Not counted in the fleet totals">↳ ${runLabel(run)}</span>`
           : `<span class="cname" data-open="${esc(cl.name)}" title="${esc(cl.platform + " " + cl.k8s + " · " + cl.context)}">${esc(cl.name)}</span>${cl.runs.length > 1 ? `<span class="runs" data-runs="${esc(cl.name)}" title="Show the other runs in the same columns">${state.expandRuns[cl.name] ? "▾" : "▸"} ${cl.runs.length} runs</span>` : ""}`;
-        const obs = run.observed
-          ? `<span class="age ${run.observed < COLLECT_START ? "stale" : ""}" title="${fmtTime(run.observed)}${run.keptObserved ? " · results kept from " + fmtTime(run.keptObserved) : ""}">${fmtAge(run.observed, REPORT_TIME)}${run.keptObserved ? " *" : ""}</span>`
-          : '<span class="faint">—</span>';
-        let h = `<tr class="${isRun ? "run" : ""}"><td class="sticky">${name}</td><td>${outcomeChip(run.outcome, true)}</td><td>${obs}</td>`;
+        const obs =
+          run.observed != null
+            ? `<span class="age ${run.observed < COLLECT_START ? "stale" : ""}" title="${fmtTime(run.observed)}${run.keptObserved != null ? " · results kept from " + fmtTime(run.keptObserved) : ""}">${fmtAge(run.observed, REPORT_TIME)}${run.keptObserved != null ? " *" : ""}</span>`
+            : '<span class="faint">—</span>';
+        // a cluster's row shows the outcome of its latest attempt, and says so when that is not the counted run
+        const note =
+          !isRun && cl.note
+            ? `<div class="small muted attempt-note" data-attempt="${esc(cl.name)}"></div>`
+            : "";
+        let h = `<tr class="${isRun ? "run" : ""}"><td class="sticky">${name}${note}</td><td>${outcomeChip((isRun ? run : cl.attempt).outcome, true)}</td><td>${obs}</td>`;
         if (CHECKS.every((c) => run.results[c.id].s === "none")) {
           const why = run.error || "The run stopped before this cluster.";
           return (
@@ -2518,7 +2709,7 @@
               const st = familyState(run, c);
               const body = st.none
                 ? '<span class="faint" title="Not evaluated">—</span>'
-                : `<span class="present-count" title="${esc(st.present.length ? "Present: " + st.present.map((g) => g.name).join(", ") : "No exporter present")}">${st.present.length}/${st.total}</span>${st.o.prob ? `<span class="st prob"><i>✕</i>${st.o.prob}</span>` : ""}${st.o.lim ? `<span class="st lim"><i>?</i>${st.o.lim}</span>` : ""}`;
+                : `<span class="present-count" title="${esc(st.present.length ? "Present: " + st.present.map((g) => g.name).join(", ") : "No confirmed installations")}">${st.present.length}/${st.total}</span>${st.o.prob ? `<span class="st prob"><i>✕</i>${st.o.prob}</span>` : ""}${st.lim ? `<span class="st lim" title="${plural(st.lim, "limitation", "limitations")}"><i>?</i>${st.lim}</span>` : ""}${st.unknown.length ? `<span class="st lim unknown" title="${esc("Installation unknown: " + st.unknown.map((g) => g.name).join(", "))}"><i>?</i>${st.unknown.length} unknown</span>` : ""}`;
               h += `<td class="cellchk grpcol ${state.check === c.id ? "focus" : ""}" data-open="${esc(cl.name)}" data-grp="${c.id}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${body}</td>`;
               return;
             }
@@ -2752,13 +2943,13 @@
           h += `<div class="crumbs"><a data-back>← All clusters</a></div>`;
         h += `<div class="chead"><h2>${esc(cl.name)}</h2>${outcomeChip(run.outcome, true)} ${countsHtml(rc, false)}</div>
   <div class="kv"><span class="mono">${esc(cl.context)}</span><span>${esc(cl.platform)} ${esc(cl.k8s)}</span><span>${cl.services.length} services</span>
-  <span title="${run.observed ? fmtAge(run.observed, REPORT_TIME) + " before the report" : ""}">Observed <b>${run.observed ? fmtTime(run.observed) : "—"}</b></span></div>
+  <span title="${run.observed != null ? fmtAge(run.observed, REPORT_TIME) + " before the report" : ""}">Observed <b>${run.observed != null ? fmtTime(run.observed) : "—"}</b></span></div>
   <div class="toollinks">${toolLinks(cl)}</div>`;
         if (cl.runs.length > 1) {
           const differing = CHECKS.filter((c) =>
             changedAcross(cl, c.id),
           ).length;
-          h += `<div class="toolbar"><div class="seg">${cl.runs.map((r) => `<button data-run="${esc(r.id)}" class="${r === run ? "on" : ""}" title="${r === cl.counted ? "Counted in the fleet totals" : "Not counted in the fleet totals"}">${r === cl.counted ? "● " : ""}${r.started ? fmtTime(r.started).slice(5, 16) : "not started"} · ${esc(r.outcome)}</button>`).join("")}</div>
+          h += `<div class="toolbar"><div class="seg">${cl.runs.map((r) => `<button data-run="${esc(r.id)}" class="${r === run ? "on" : ""}" title="${r === cl.counted ? "Counted in the fleet totals" : "Not counted in the fleet totals"}">${r === cl.counted ? "● " : ""}${runLabel(r)} · ${esc(r.outcome)}</button>`).join("")}</div>
       <label class="tg"><input type="checkbox" id="cmpRuns" ${state.cmpRuns ? "checked" : ""}> Compare runs (${differing} differ)</label></div>`;
         }
         if (run.error)
@@ -2766,12 +2957,12 @@
         if (run.outcome === "not started")
           h += `<div class="banner none"><b>Not collected.</b> The run stopped before this cluster.</div>`;
         if (run.resumedFrom)
-          h += `<div class="banner lim">Resumed run: some results are kept from run ${esc(run.resumedFrom)}${run.keptObserved ? `, observed ${fmtTime(run.keptObserved)}` : ""}.</div>`;
+          h += `<div class="banner lim">Resumed run: some results are kept from run ${esc(run.resumedFrom)}${run.keptObserved != null ? `, observed ${fmtTime(run.keptObserved)}` : ""}.</div>`;
         run.limitations.forEach(
           (l) => (h += `<div class="banner lim">${esc(l)}</div>`),
         );
-        if (cl.counted !== run)
-          h += `<div class="banner lim">Older run; the fleet counts ${fmtTime(cl.counted.started || cl.counted.observed)}.</div>`;
+        const otherRun = countedBanner(cl, run);
+        if (otherRun) h += `<div class="banner lim">${esc(otherRun)}</div>`;
 
         if (CHECKS.every((c) => run.results[c.id].s === "none")) {
           // nothing was collected: the banner above says why
@@ -2859,7 +3050,7 @@
         const cmp = state.cmpRuns && cl.runs.length > 1;
         const shown = cmp ? list.filter((c) => changedAcross(cl, c.id)) : list;
         if (cmp)
-          h += `<div class="body" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="padding-left:12px">Check</th>${cl.runs.map((r) => `<th>${r.started ? fmtTime(r.started).slice(5, 16) : "not started"}${r === cl.counted ? " ●" : ""}</th>`).join("")}</tr></thead><tbody>
+          h += `<div class="body" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="padding-left:12px">Check</th>${cl.runs.map((r) => `<th>${runLabel(r)}${r === cl.counted ? " ●" : ""}</th>`).join("")}</tr></thead><tbody>
     ${
       shown
         .map(
@@ -2974,7 +3165,8 @@
                 entries.map((e) => el("div", {}, evidenceText(e))),
               )
             : null;
-        const kept = run.keptObserved && ["MON", "INF"].includes(c.areaKey);
+        const kept =
+          run.keptObserved != null && ["MON", "INF"].includes(c.areaKey);
         const card = el(
           "div",
           { class: "detail" },
