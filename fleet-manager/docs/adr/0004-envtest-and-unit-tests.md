@@ -22,10 +22,9 @@ Fleet Manager reads Kubernetes objects and evaluates Rego rules over them. Its t
 the expected result on real objects, and that the collector turns every answer of the API into the right read outcome:
 complete, forbidden, not served, or failed ([low-level design, section 3](../Design.md#3-collector)).
 
-The Claude Opus assessment recommended snapshot fixtures, the `client-go` fake dynamic client for the collector, and
-one kind cluster for a real RBAC denial; it did not establish envtest's default authorization mode ([Claude Opus
-assessment, section
-6](../../research/technologies-mvp/claude-opus.md#6-fixtures-packaging-and-version-compatibility)).
+[Assessment B](../../research/technologies-mvp/assessment-b.md#6-fixtures-packaging-and-version-compatibility)
+recommended snapshot fixtures, the `client-go` fake dynamic client for the collector, and one kind cluster for a
+real RBAC denial. The study left envtest's default authorization mode open.
 
 The project then built a kind cluster with the Qubership components on a Mac and recorded its API
 responses ([T002](../tasks/T002-test-cluster.md)). The cluster needed a Docker VM with 20 GiB of memory and about an
@@ -101,7 +100,7 @@ supported version tested, and the set of scenarios is the set of versions the ch
 - **A2. A mock Kubernetes API server that serves the recorded responses.** Rejected by R1: the collector would be
   tested against an imitation of discovery, pagination, and metadata-only reads, and every change in the collector's
   requests would need new recordings.
-- **A3. The `client-go` fake dynamic client for collector tests,** which the Claude Opus assessment proposed. Rejected
+- **A3. The `client-go` fake dynamic client for collector tests,** as proposed by assessment B. Rejected
   by R3: it bypasses HTTP, discovery, and pagination, the parts of the collector most likely to break.
 
 ## Consequences

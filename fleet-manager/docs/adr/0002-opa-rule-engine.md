@@ -28,13 +28,11 @@ and EndpointSlices, and TRC-009 parses the collector's YAML configuration
 ([monitoring criteria](../../research/telemetry-checks/2026-11-13/monitoring-core.md#criteria-table),
 [tracing criteria](../../research/telemetry-checks/2026-11-13/tracing.md)).
 
-The two technology assessments disagree on the rule format. The Astra assessment recommends an embedded OPA evaluator
-with one Rego module per check ([Astra assessment, rules
-evaluation](../../research/technologies-mvp/astra-high.md#rules-evaluation)).
-The Claude Opus assessment recommends Go functions and calls OPA a credible second choice, which becomes the first
-choice
-if rule authors are not Go developers or rules must ship separately from the binary
-([Claude Opus assessment, sections 3 and 7](../../research/technologies-mvp/claude-opus.md#3-alternatives-compared)).
+The two technology assessments disagree on the rule format.
+[Assessment A](../../research/technologies-mvp/assessment-a.md#rules-evaluation) recommends an embedded OPA evaluator
+with one Rego module per check. Assessment B recommends Go functions and calls OPA a credible second choice. It
+prefers OPA if rule authors are not Go developers or rules must ship separately from the binary
+([assessment B, sections 3 and 7](../../research/technologies-mvp/assessment-b.md#3-alternatives-compared)).
 Both name the same risk: in Rego an undefined result is not false, so a missing key, a denied read, and an empty list
 can all leave a rule silently undefined.
 
@@ -92,9 +90,8 @@ undefined-is-not-false risk is handled outside the rules, by the evaluator
 ### Alternatives considered
 
 - **A1. A rule engine of our own: plain Go functions per check, registered in a table.** Rejected by R3: typed and
-  testable, but every rule change
-  is a Go change and a rebuild, and rules could not be loaded from a directory later. This was the Claude Opus
-  assessment's first choice.
+  testable, but every rule change requires changing and rebuilding the Go binary. The binary could not load rules
+  from a directory. This was assessment B's first choice.
 - **A2. CEL (`cel-go`) expressions.** Rejected by R1: suited to short predicates, while multi-object chains such as
   MON-050 would need long expressions or surrounding Go code.
 - **A3. `opa eval` as an external process over a snapshot file.** Rejected by R1: a second executable to ship and
