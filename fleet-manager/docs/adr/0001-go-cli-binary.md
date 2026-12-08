@@ -26,9 +26,9 @@ and chose no language
 3.3](../meetings/2026-11-06-fleet-manager-task-definition/Notes.md#33-execution-and-inputs)).
 
 Both technology assessments recommend Go with `client-go`: one executable, the same code in or out of a cluster, and
-first-party Kubernetes libraries
-([assessment B, section 1](../../research/technologies-mvp/assessment-b.md#1-recommendation);
-[assessment A, API clients](../../research/technologies-mvp/assessment-a.md#api-clients-and-runtime-choices)). Both
+first-party Kubernetes libraries ([Claude Opus assessment, section
+1](../../research/technologies-mvp/claude-opus.md#1-recommendation);
+[Astra assessment, API clients](../../research/technologies-mvp/astra-high.md#api-clients-and-runtime-choices)). Both
 note that Python and TypeScript need a packaged runtime, and that Python has no Kubernetes label-selector
 implementation. An earlier prototype plan, since withdrawn, proposed one external Go CLI
 with Cobra.
@@ -83,7 +83,7 @@ subcommands, and completion, and its conventions are the ones `kubectl` users kn
   advantage for this workload.
 - **A3. Steampipe Kubernetes plugin with Powerpipe benchmarks.** Rejected by R1: its report and JSON follow Powerpipe's
   schema rather than Fleet Manager's result contract, and its commercial distribution terms need legal review
-  ([assessment B, section 3](../../research/technologies-mvp/assessment-b.md#3-alternatives-compared)).
+  ([Claude Opus assessment, section 3](../../research/technologies-mvp/claude-opus.md#3-alternatives-compared)).
 - **A4. The standard library `flag` package with a hand-written subcommand switch.** Rejected by R4: help, completion,
   and nested commands such as `fleet run` would be our code to write and maintain.
 

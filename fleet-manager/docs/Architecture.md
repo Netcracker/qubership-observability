@@ -8,9 +8,9 @@ tests are in the [low-level design](Design.md). Work items, such as testing Rego
 [tasks](tasks/).
 
 The original report prototype became the [report template](../web/report.html), and its JSON schema evolved
-into the [Fleet Manager schema](../schema/fleet-report.schema.json). The architecture draws on the [PRD](PRD.md),
-technology [assessment A](../research/technologies-mvp/assessment-a.md) and
-[assessment B](../research/technologies-mvp/assessment-b.md), the
+into the [Fleet Manager schema](../schema/fleet-report.schema.json). The [PRD](PRD.md) and the technology assessments by
+[Astra](../research/technologies-mvp/astra-high.md) and [Claude Opus](../research/technologies-mvp/claude-opus.md)
+informed the architecture, along with the
 [check catalog](../research/telemetry-checks/2026-11-13/catalog.md) and
 [autodiscovery research](../research/telemetry-checks/2026-11-13/autodiscovery.md).
 

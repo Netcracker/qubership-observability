@@ -31,10 +31,10 @@ run in the fleet, or how many.
 The research written so far asks for strict version gating. The catalog applies a rule only after a compatible
 deployed version is identified ([check catalog, runtime
 evidence](../../research/telemetry-checks/2026-11-13/catalog.md#runtime-evidence)).
-Assessment B proposes a compatibility range per rule, with unidentified versions giving `unknown`
-([assessment B, section 5](../../research/technologies-mvp/assessment-b.md#5-cost-boundary-for-extending)),
-and assessment A proposes an `unsupported_version` outcome
-([assessment A, collection contract](../../research/technologies-mvp/assessment-a.md#collection-contract)).
+The Claude Opus assessment proposes a compatibility range per rule, with unidentified versions giving `unknown`
+([Claude Opus assessment, section 5](../../research/technologies-mvp/claude-opus.md#5-cost-boundary-for-extending)),
+and the Astra assessment an `unsupported_version` outcome
+([Astra assessment, collection contract](../../research/technologies-mvp/astra-high.md#collection-contract)).
 
 What a rule reads changes at different rates:
 
