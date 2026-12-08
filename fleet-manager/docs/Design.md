@@ -120,7 +120,7 @@ Exit code 0 means the HTML was written. Exit code 1 means the command could not 
 because a result could not be read or validated, or the destination was unwritable.
 
 Several results for one cluster, such as a run and its resume, are grouped under that cluster. The newest run that
-collected results is the current one, and the older runs stay available for comparison, as the prototype shows.
+collected results is the current one, and the older runs stay available for comparison.
 When a run qualifies as current, its source file supplies the cluster metadata. See [Renderer](#6-renderer) for the
 fallback.
 
@@ -674,7 +674,7 @@ selects no Service.
 
 The renderer carries every result's `evidence`, and the `monitor` of a service entry, into the report document. It
 fills a step's command placeholders from the evidence entry of the object that step reads and shows the list in the
-check details. It never uses the prototype's sample names: a placeholder with no evidence entry stays for the reader.
+check details. A placeholder with no evidence entry remains visible in the report.
 
 ## 6. Renderer
 
@@ -858,7 +858,6 @@ testdata/scenarios/       recorded clusters for envtest: objects, versions, cove
 testdata/scenarios/crds/  shared CRD sets for the recorded clusters
 docs/                     project documents: PRD, architecture, design, ADRs, tasks, meetings
 research/                 reference material behind decisions
-prototype/                UI mockups of the report
 ```
 
 ## 9. Testing

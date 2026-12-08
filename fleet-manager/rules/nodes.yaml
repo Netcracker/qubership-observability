@@ -1,7 +1,7 @@
 # The tree of report sections: signals, their areas, groups, and components. A check
 # description, rules/checks/<check_id>/check.md, names the leaf it belongs to in its
 # `node` field, and the catalog's `nodes` come from this file. A node has the fields of
-# the `node` definition in prototype/t3-claude/schema/fleet-report.schema.json.
+# the `node` definition in schema/fleet-report.schema.json.
 #
 # The ID of a node other than the four signals is its parent's ID, a dot, and one more
 # segment. The list keeps a parent before its children, and the report's section tree
@@ -9,7 +9,7 @@
 # installed or not, such as an exporter; its cell shows presence. `draft: true` marks a
 # node that is not in the reviewed catalog.
 #
-# Taken from the catalog-data block of prototype/t3-claude/report.html, schema 0.2.0.
+# The initial list came from the report prototype, which used schema 0.2.0.
 nodes:
   - id: monitoring
     parent: null

@@ -61,7 +61,6 @@ From `fleet-manager/`, run `make unit-test rego-test envtest web-test report-tes
 | [Tasks](docs/tasks/) | Work items and their results |
 | [Research](research/) | Reference material for the check catalog, autodiscovery, technology and env-checker assessments, Rego study, and test cluster. Nothing there is built, run, tested, linted as code, or included in build artifacts. |
 | [Meetings](docs/meetings/) | What each meeting agreed, and its open questions |
-| [Prototype](prototype/) | Mockups of the report and its JSON schema |
 
 ## Contributing
 

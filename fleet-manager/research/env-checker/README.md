@@ -135,7 +135,8 @@ Manager's report template as well. The platform does not limit the report. The r
 the platform either: evidence per check, limitations shown apart from states, and the check card are written in both
 cases.
 
-Fleet Manager's report is the [prototype](../../prototype/t3-claude/report.html): for each check, the state, the
+The study compared env-checker with the prototype that became Fleet Manager's
+[report template](../../web/report.html). For each check, it showed the state, the
 Kubernetes object and field behind it, the rule, a `kubectl` command, and what could not be read.
 
 ### A fleet of clusters

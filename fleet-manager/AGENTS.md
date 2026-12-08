@@ -7,7 +7,7 @@ The project starts with visibility into observability components; managing those
 
 - Write project documents in English. Translations and raw source material, such as meeting recordings and
   transcripts, are kept outside the repository.
-- Keep the PRD, architecture, design, ADRs, tasks, and meetings under `docs/`. Keep UI mockups in `prototype/`.
+- Keep the PRD, architecture, design, ADRs, tasks, and meetings under `docs/`.
 - `research/` holds reference material only. Nothing there is built, run, tested, linted as code, or included in
   build artifacts. Record what each study measured, the data and versions it used, and what it found. Cite
   repository paths and upstream commits or fixed tags.
@@ -26,7 +26,6 @@ The project starts with visibility into observability components; managing those
 | `docs/adr/NNNN-<subject>.md` | One decision that was argued over, in a discussion or a meeting, and had to be made. Use the `adr-authoring` skill and cite the research that informed it | A choice nobody disputed; it belongs in `docs/Design.md` |
 | `docs/tasks/TNNN-<subject>.md` | One work item: the task, when it is done, and its result, all in the one file | Design that outlives the task; move it to `docs/Design.md` when the task ends |
 | `research/` | Reference reports and excerpts that inform decisions | Decisions, runnable tools, test fixtures, raw captures, logs |
-| `prototype/` | UI mockups of the report and the JSON schema they render | Production code |
 
 ## Checks
 
