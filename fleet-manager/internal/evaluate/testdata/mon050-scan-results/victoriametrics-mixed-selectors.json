@@ -1,6 +1,7 @@
 {
   "reads": [
     "discovery.k8s.io/v1/endpointslices",
+    "monitoring.coreos.com/v1/prometheuses",
     "monitoring.coreos.com/v1/servicemonitors",
     "monitoring.netcracker.com/v1/platformmonitorings",
     "operator.victoriametrics.com/v1beta1/vmagents",
@@ -17,6 +18,7 @@
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
         "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
         "operator.victoriametrics.com/v1beta1/vmagents",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "v1/namespaces",
@@ -33,6 +35,7 @@
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
         "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
         "operator.victoriametrics.com/v1beta1/vmagents",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "v1/namespaces",
@@ -49,6 +52,7 @@
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
         "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
         "operator.victoriametrics.com/v1beta1/vmagents",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "v1/namespaces",
@@ -66,6 +70,7 @@
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
         "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
         "operator.victoriametrics.com/v1beta1/vmagents",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "v1/namespaces"
@@ -82,6 +87,7 @@
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
         "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
         "operator.victoriametrics.com/v1beta1/vmagents",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "v1/namespaces"
@@ -98,6 +104,7 @@
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
         "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
         "operator.victoriametrics.com/v1beta1/vmagents",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "v1/namespaces"
@@ -114,6 +121,7 @@
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
         "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
         "operator.victoriametrics.com/v1beta1/vmagents",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "v1/namespaces",
@@ -130,6 +138,7 @@
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
         "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
         "operator.victoriametrics.com/v1beta1/vmagents",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "v1/namespaces",

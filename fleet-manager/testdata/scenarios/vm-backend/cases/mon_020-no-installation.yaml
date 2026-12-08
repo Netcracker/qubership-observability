@@ -1,0 +1,107 @@
+change: The PlatformMonitoring is absent.
+why: Removing the monitoring installation can leave its cluster-scoped CRDs served until cleanup.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    delete: true
+expect:
+  MON-020: &id001
+    status: not_applicable
+    value: not applicable
+  MON-010: *id001
+  MON-050:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: logging
+        name: victorialogs
+        monitor: logging/victorialogs
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no single PlatformMonitoring

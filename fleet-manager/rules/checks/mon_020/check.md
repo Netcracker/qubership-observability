@@ -27,10 +27,26 @@ values:
     status: problem
     when: Step 2 asks for Prometheus, and step 4 shows no `Prometheus` whose controller is the PlatformMonitoring.
     meaning: The operator created no Prometheus for the installation, so nothing is set up to scrape metrics.
-  - value: no backend requested
-    status: problem
-    when: Step 2 asks for neither.
-    meaning: The installation requests no metrics backend.
+  - value: VictoriaMetrics observed
+    status: recorded
+    when: Step 2 asks for neither, and only step 3 finds objects controlled by the PlatformMonitoring.
+    meaning: The installation owns a VictoriaMetrics object.
+  - value: Prometheus observed
+    status: recorded
+    when: Step 2 asks for neither, and only step 4 finds an object controlled by the PlatformMonitoring.
+    meaning: The installation owns a Prometheus object.
+  - value: both backends observed
+    status: recorded
+    when: Step 2 asks for neither, and steps 3 and 4 each find objects controlled by the PlatformMonitoring.
+    meaning: The installation owns objects of both backends.
+  - value: no backend observed
+    status: recorded
+    when: Step 2 asks for neither, and steps 3 and 4 find no objects controlled by the PlatformMonitoring.
+    meaning: The installation owns no backend objects of the kinds this check reads.
+  - value: both backends requested
+    status: recorded
+    when: Step 2 shows install flags set to true for both backends.
+    meaning: The installation explicitly requests both backends.
   - value: unknown
     status: limitation
     when: Step 1 shows several rows, a step is denied, or step 3 says the resource type does not exist.
@@ -40,8 +56,6 @@ values:
     when: Step 1 shows no rows.
     meaning: The Qubership monitoring operator is not installed.
 sources:
-  - text: qubership-monitoring-operator, IsInstall() of Prometheus and the VictoriaMetrics components
-    url: https://github.com/Netcracker/qubership-monitoring-operator/blob/v0.88.1/api/v1/platformmonitoring_types.go
   - text: >-
       qubership-monitoring-operator, CreateResource, which sets the PlatformMonitoring as the controller of the objects
       it creates
@@ -69,11 +83,11 @@ One row per installation with its namespace, name, and UID. Use its namespace an
 
 ```bash
 kubectl --context <context> -n <namespace> get platformmonitorings.monitoring.netcracker.com <name> \
-  -o jsonpath='{.spec.victoriametrics.vmOperator.install}{" "}{.spec.victoriametrics.vmOperator.image}{"\n"}{.spec.prometheus.install}{"\n"}'
+  -o jsonpath='{.spec.victoriametrics}{"\n"}{.spec.prometheus.install}{"\n"}'
 ```
 
-Line 1 with an image and without `false` asks for VictoriaMetrics. Otherwise line 2 `true` asks for Prometheus. When
-both are asked for, the operator keeps VictoriaMetrics and turns Prometheus off.
+A VictoriaMetrics component with `install: true` explicitly requests VictoriaMetrics. A second line of `true`
+explicitly requests Prometheus.
 
 ### 3. VictoriaMetrics: find the agent and the storage
 

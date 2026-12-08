@@ -220,8 +220,8 @@ func TestRunUsesIndependentServiceReads(t *testing.T) {
 			got := validResult(t, results, checkID)
 			want := Result{Status: test.wantStatus, Value: test.wantValue, Reason: test.reason,
 				reads: []string{"v1/services"}, Services: []ServiceResult{
-					{Namespace: "apps", Name: "demo", Monitor: "apps/metrics", Status: test.entryStatus, Value: test.entryValue},
-					{Namespace: "apps", Name: "nodes", Monitor: "apps/metrics", Status: "limitation", Value: "unknown", Reason: reason},
+					{Namespace: "apps", Name: "demo", Monitor: "apps/metrics", Status: test.entryStatus, Value: test.entryValue, reads: []string{"v1/services"}},
+					{Namespace: "apps", Name: "nodes", Monitor: "apps/metrics", Status: "limitation", Value: "unknown", Reason: reason, reads: []string{"v1/nodes"}},
 				}}
 			if !reflect.DeepEqual(got, want) {
 				t.Errorf("Run(%s, nodes forbidden) = %+v, want %+v", test.name, got, want)
@@ -247,8 +247,8 @@ func TestRunInheritsClusterReadsWhenServiceOmitsReads(t *testing.T) {
 	got := validResult(t, results, checkID)
 	reason := "access denied (HTTP 403) when listing v1/nodes"
 	want := []ServiceResult{
-		{Namespace: "apps", Name: "demo", Monitor: "apps/metrics", Status: "limitation", Value: "unknown", Reason: reason},
-		{Namespace: "apps", Name: "explicit-empty", Monitor: "apps/metrics", Status: "ok", Value: "selected and structurally wired"},
+		{Namespace: "apps", Name: "demo", Monitor: "apps/metrics", Status: "limitation", Value: "unknown", Reason: reason, reads: []string{"v1/nodes"}},
+		{Namespace: "apps", Name: "explicit-empty", Monitor: "apps/metrics", Status: "ok", Value: "selected and structurally wired", reads: []string{}},
 	}
 	if got.Status != "limitation" || got.Value != "unknown" || got.Reason != reason ||
 		!reflect.DeepEqual(got.Services, want) {

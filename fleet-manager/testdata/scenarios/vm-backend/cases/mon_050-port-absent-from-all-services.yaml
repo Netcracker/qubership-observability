@@ -1,0 +1,23 @@
+change: The monitor asks for a second port that no selected Service exposes.
+why: A ServiceMonitor can be updated with a new endpoint before the Service port is deployed.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          port: new-metrics
+expect:
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: problem
+        value: named port missing
+        reasonContains: ports {"new-metrics"} are not named ports of the Service

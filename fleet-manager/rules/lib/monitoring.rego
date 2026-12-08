@@ -2,10 +2,7 @@
 # description: |
 #   Facts about the Qubership monitoring installation that several checks share:
 #   the PlatformMonitoring object, which backend it requests, and the objects the
-#   operator created for it. The predicates
-#   copy PlatformMonitoring IsInstall() and its in-memory defaulting from
-#   qubership-monitoring-operator api/v1/platformmonitoring_types.go; a different
-#   operator version may need different predicates.
+#   operator created for it.
 package lib.monitoring
 
 import data.lib.kubernetes as k8s
@@ -41,21 +38,27 @@ owned_by_installation(o) if {
 
 installation_uid := k8s.field(the_installation.metadata, "uid", "")
 
-# Prometheus.IsInstall: install must be explicitly true.
-prometheus_flag(pm) if pm.spec.prometheus.install == true
+prometheuses := "monitoring.coreos.com/v1/prometheuses"
 
-# VmOperator/VmAgent/VmSingle.IsInstall: install is unset or true, and an image is set.
-# A null install or image is unset, as the operator's pointer fields read it.
-vm_component(pm, name) if {
-	c := pm.spec.victoriametrics[name]
-	k8s.field(c, "install", true) == true
-	k8s.field(c, "image", "") != ""
-}
+vmagents := "operator.victoriametrics.com/v1beta1/vmagents"
 
-vm_requested(pm) if vm_component(pm, "vmOperator")
+vmsingles := "operator.victoriametrics.com/v1beta1/vmsingles"
 
-# When both stacks are requested, the operator turns Prometheus off in memory.
-prometheus_requested(pm) if {
-	prometheus_flag(pm)
-	not vm_requested(pm)
-}
+prometheus_requested(pm) if pm.spec.prometheus.install == true
+
+vm_install_fields(pm) := sort({sprintf("spec.victoriametrics.%s.install", [name]) |
+	some name, component in pm.spec.victoriametrics
+	component.install == true
+})
+
+vm_requested(pm) if count(vm_install_fields(pm)) > 0
+
+materialized(resource) if count(owned(resource)) > 0
+
+# An unsupported resource cannot have objects. A failed or forbidden list does
+# not establish their absence.
+observable(resource) if k8s.readable(resource)
+
+observable(resource) if k8s.outcome(resource) == "unsupported"
+
+observed_reads(resources) := [resource | some resource in resources; k8s.readable(resource)]

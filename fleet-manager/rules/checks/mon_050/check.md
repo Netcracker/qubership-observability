@@ -13,7 +13,7 @@ values:
   - value: monitor unselected
     status: problem
     when: >-
-      The active backend from MON-020 excludes the monitor, regardless of its Service selector or endpoint ports.
+      The backend owned by the PlatformMonitoring excludes the monitor, regardless of its Service selector or endpoint ports.
       Compare the selectors in steps 2 and 3 with the object labels in steps 1 and 4 and the namespace labels in
       step 5. Prometheus selects no monitors with an unset monitor selector. VMAgent reads the converted
       scrape with the monitor's namespace and name. With both selectors unset, it selects that scrape only if
@@ -101,7 +101,9 @@ kubectl --context <context> get vmagents.operator.victoriametrics.com -A \
 ```
 
 One line per VMAgent with its identity, owners, scrape namespace selector, scrape label selector, and
-`selectAllByDefault`.
+`selectAllByDefault`. Use the one Prometheus or VMAgent whose controller references the PlatformMonitoring in
+its namespace. The check reports a limitation if it finds neither kind, both kinds, or several objects of the
+same kind for that installation.
 
 ### 4. List the VMServiceScrapes
 

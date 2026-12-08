@@ -1,0 +1,37 @@
+change: The demo monitor searches every namespace.
+why: An administrator can let a central ServiceMonitor discover the same app label in several namespaces.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/namespaceSelector
+        value:
+          any: true
+  - object:
+      resource: v1/services
+    add:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: demo-copy
+        namespace: demo-app-other
+        labels:
+          app: demo
+      spec:
+        ports:
+          - name: http
+            port: 9898
+expect:
+  MON-050:
+    status: problem
+    value: no ready endpoint
+    services:
+      - namespace: demo-app-other
+        name: demo-copy
+        monitor: demo-app/demo
+        status: problem
+        value: no ready endpoint
+        reasonContains: no ready endpoint on ports {"http"}

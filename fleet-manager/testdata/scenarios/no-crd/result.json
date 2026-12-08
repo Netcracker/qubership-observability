@@ -126,7 +126,7 @@
               "monitor": "demo-app-other/demo-by-expression",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "demo-app",
@@ -134,7 +134,7 @@
               "monitor": "demo-app/demo",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "demo-app",
@@ -142,7 +142,7 @@
               "monitor": "demo-app/demo-missing-port",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "kafka",
@@ -150,7 +150,7 @@
               "monitor": "kafka/kafka-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "kafka",
@@ -158,7 +158,7 @@
               "monitor": "kafka/kafka-service-monitor-jmx-exporter",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "logging",
@@ -166,7 +166,7 @@
               "monitor": "logging/victorialogs",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "monitoring",
@@ -174,7 +174,7 @@
               "monitor": "monitoring/cert-exporter",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "kube-system",
@@ -182,7 +182,7 @@
               "monitor": "monitoring/monitoring-core-dns-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "kube-system",
@@ -190,7 +190,7 @@
               "monitor": "monitoring/monitoring-etcd-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "default",
@@ -198,7 +198,7 @@
               "monitor": "monitoring/monitoring-kube-apiserver-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "monitoring",
@@ -206,7 +206,7 @@
               "monitor": "monitoring/monitoring-kube-state-metrics",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "monitoring",
@@ -214,7 +214,7 @@
               "monitor": "monitoring/monitoring-kubelet-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "monitoring",
@@ -222,7 +222,7 @@
               "monitor": "monitoring/monitoring-node-exporter",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "monitoring",
@@ -230,7 +230,7 @@
               "monitor": "monitoring/monitoring-victoriametrics-operator",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             },
             {
               "namespace": "otel",
@@ -238,7 +238,7 @@
               "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
             }
           ]
         }

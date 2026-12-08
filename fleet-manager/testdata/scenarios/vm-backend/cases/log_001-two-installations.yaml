@@ -1,0 +1,21 @@
+change: Two LoggingServices share the cluster.
+why: Two independently managed namespaces can each apply a LoggingService through the same served CRD.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+    add:
+      apiVersion: logging.netcracker.com/v1
+      kind: LoggingService
+      metadata:
+        namespace: monitoring
+        name: logging
+      spec: {}
+expect:
+  LOG-001:
+    status: limitation
+    value: unknown
+    reasonContains: 2 LoggingService
+  LOG-002:
+    status: limitation
+    value: unknown
+    reasonContains: 2 LoggingService

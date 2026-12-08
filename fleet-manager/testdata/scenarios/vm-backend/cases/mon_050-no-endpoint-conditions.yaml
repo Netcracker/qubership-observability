@@ -1,0 +1,26 @@
+change: A manually managed EndpointSlice omits conditions.
+why:
+  An operator exposing a static external metrics endpoint with a selectorless Service can publish just the
+  endpoint address.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo-missing-port
+    delete: true
+  - object:
+      resource: discovery.k8s.io/v1/endpointslices
+      namespace: demo-app
+      name: demo-4k9wf
+    patch:
+      - op: remove
+        path: /endpoints/0/conditions
+expect:
+  MON-050:
+    status: ok
+    value: selected and structurally wired
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        removed: true

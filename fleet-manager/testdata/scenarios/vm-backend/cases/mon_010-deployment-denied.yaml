@@ -1,0 +1,9 @@
+change: The collector cannot list Deployments.
+why: A role that grants PodMonitor reads without granting apps Deployments gives a 403 for the Deployment list.
+deny:
+  - apps/v1/deployments
+expect:
+  MON-010:
+    status: limitation
+    value: unknown
+    reasonContains: HTTP 403

@@ -1,0 +1,146 @@
+change: The cluster has no ServiceMonitors.
+why:
+  A cluster with the Prometheus operator CRDs can remove application and infrastructure monitors while leaving
+  the API served.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo-missing-port
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app-other
+      name: demo-by-expression
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: kafka
+      name: kafka-service-monitor
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: kafka
+      name: kafka-service-monitor-jmx-exporter
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: logging
+      name: victorialogs
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: cert-exporter
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-core-dns-service-monitor
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-etcd-service-monitor
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-kube-apiserver-service-monitor
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-kube-state-metrics
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-kubelet-service-monitor
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-node-exporter
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-victoriametrics-operator
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: otel
+      name: qubership-open-telemetry-collector-service-monitor
+    delete: true
+expect:
+  MON-050:
+    status: not_applicable
+    value: not applicable
+    reasonContains: no ServiceMonitor in the cluster
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        removed: true
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        removed: true
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        removed: true
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        removed: true
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        removed: true
+      - namespace: logging
+        name: victorialogs
+        monitor: logging/victorialogs
+        removed: true
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        removed: true
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        removed: true
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        removed: true
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        removed: true
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        removed: true
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        removed: true

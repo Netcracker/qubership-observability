@@ -161,6 +161,7 @@ func TestScenarios(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			cluster.dryRunCases(t, ctx, dir, data, api, uids)
 			config := cluster.collectorConfig(t, ctx, name, needs, data.versions.Identity.Deny)
 			loadAt := time.Now()
 			config, continued := traceReplayPages(config)

@@ -1,0 +1,27 @@
+change: The monitor's namespace list excludes the demo Service namespace.
+why: A monitor copied between teams can retain an allowlist that names the old application namespace.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app-other
+      name: demo-by-expression
+    patch:
+      - op: add
+        path: /spec/namespaceSelector/matchNames
+        value:
+          - logging
+expect:
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        removed: true
+      - namespace: demo-app-other
+        name: ""
+        monitor: demo-app-other/demo-by-expression
+        status: problem
+        value: no selected service
+        reasonContains: the monitor's namespaceSelector and selector match no Service

@@ -1,0 +1,17 @@
+change: A PodMonitor can select a numeric container port even when port names vary across pods.
+why: A PodMonitor can select a numeric container port even when port names vary across pods.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: remove
+        path: /spec/podMetricsEndpoints/0/port
+      - op: add
+        path: /spec/podMetricsEndpoints/0/portNumber
+        value: 8080
+expect:
+  MON-010:
+    status: ok
+    value: present

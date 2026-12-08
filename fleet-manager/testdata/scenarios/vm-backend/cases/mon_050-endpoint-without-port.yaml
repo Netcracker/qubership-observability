@@ -1,0 +1,21 @@
+change: The demo monitor does not specify a port or targetPort.
+why: A ServiceMonitor author can specify a scrape path while leaving both optional port fields unset.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: remove
+        path: /spec/endpoints/0/port
+expect:
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: limitation
+        value: unknown
+        reasonContains: an endpoint has no named port

@@ -91,8 +91,7 @@ entries_for_ports(sm, selected, matches, ports) := [entry(sm, svc, ports) | some
 	count(missing) > 0
 } else := [entry(sm, svc, matching) | some [svc, matching] in matches]
 
-# A monitor that selects no Service gets one entry with an empty name. An invalid
-# selector selects no Service, because selectors.matches is undefined for it.
+# A monitor that selects no Service gets one entry with an empty name.
 monitor_entries(sm) := [object.union(
 	{"namespace": sm.metadata.namespace, "name": "", "monitor": monitor_id(sm)},
 	monitor_only_verdict(sm),
@@ -105,24 +104,18 @@ monitor_entries(sm) := [object.union(
 monitor_only_verdict(sm) := v if {
 	v := backend_verdict(sm)
 } else := {"status": "limitation", "value": "unknown", "reason": "the monitor's selector is invalid"} if {
-	not selectors.valid(selector(sm))
+	not selectors.valid(sm.spec.selector)
 } else := {
 	"status": "problem", "value": "no selected service",
 	"reason": "the monitor's namespaceSelector and selector match no Service",
 	"reads": target_reads,
 }
 
-# The monitor's selector, null when the monitor has none, so that a monitor without one
-# gets an entry with a limitation rather than no entry.
-selector(sm) := k8s.field(sm.spec, "selector", null) if {
-	is_object(sm.spec)
-} else := null
-
 selected_services(sm) := [svc |
 	some svc in candidates
 	selectors.matches(sel, k8s.labels(svc))
 ] if {
-	sel := selector(sm)
+	sel := sm.spec.selector
 	candidates := candidate_services(sm)
 }
 
@@ -159,7 +152,7 @@ entry(sm, svc, ports) := object.union(
 
 verdict(sm, svc, ports) := v if {
 	v := backend_verdict(sm)
-} else := {"status": "limitation", "value": "unknown", "reason": "an endpoint uses targetPort, which this rule does not evaluate"} if {
+} else := {"status": "limitation", "value": "unknown", "reason": "an endpoint has no named port"} if {
 	has_unnamed_port(sm)
 } else := {
 	"status": "problem", "value": "named port missing",

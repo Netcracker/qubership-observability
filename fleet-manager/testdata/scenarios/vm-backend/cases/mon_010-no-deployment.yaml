@@ -1,0 +1,15 @@
+change: The monitoring operator Deployment is absent.
+why:
+  Deleting the monitoring operator Deployment during maintenance leaves PlatformMonitoring and its PodMonitor
+  in place.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: monitoring-operator
+    delete: true
+expect:
+  MON-010:
+    status: limitation
+    value: unknown
+    reasonContains: no monitoring operator Deployment

@@ -51,7 +51,7 @@ func assertMON050ScanResult(t *testing.T, c check, name string, snap snapshot.Sn
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The fixtures contain the complete Rego results from the unindexed rule at 78d71bf.
+	// The fixtures contain the unindexed rule results from 78d71bf with object-based backend selection.
 	file := filepath.Join("testdata", "mon050-scan-results", name+".json")
 	baseline, err := os.ReadFile(file)
 	if err != nil {
@@ -112,4 +112,28 @@ func mon050SnapshotWithBooleanMatchNames() snapshot.Snapshot {
 	spec := monitors[1].(map[string]any)["spec"].(map[string]any)
 	spec["namespaceSelector"] = map[string]any{"matchNames": false}
 	return snap
+}
+
+func TestMON050MalformedReadsRemainLimitations(t *testing.T) {
+	runner, err := Load(t.Context(), rules.Embedded(), testIdentity, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, resource := range []string{mon050Slices, mon050Services} {
+		t.Run(resource, func(t *testing.T) {
+			snap := mon050Snapshot("victoriametrics", 1, 1, 1)
+			snap.Kubernetes[resource] = snapshot.Entry{Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.OK}}
+			results, defects := runner.Run(t.Context(), snap)
+			result := results[checkID]
+			reason := result.Reason
+			if len(result.Services) == 1 {
+				reason = result.Services[0].Reason
+			}
+			want := "the request for " + resource + " failed"
+			if result.Status != "limitation" || result.Value != "unknown" || reason != want || len(defects) != 0 {
+				t.Errorf("Run with malformed %s = %+v, reason %q, defects %v, want limitation/unknown with reason %q and no defects",
+					resource, result, reason, defects, want)
+			}
+		})
+	}
 }

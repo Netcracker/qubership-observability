@@ -1,0 +1,15 @@
+change: VictoriaMetrics objects exist without an explicit request.
+why: An upgrade can clear VictoriaMetrics install flags while previously reconciled objects are still present.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/victoriametrics
+        value: {}
+expect:
+  MON-020:
+    status: recorded
+    value: VictoriaMetrics observed

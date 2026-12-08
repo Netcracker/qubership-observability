@@ -152,7 +152,12 @@ func (e *Evaluator) Run(ctx context.Context, snap snapshot.Snapshot) (map[string
 	return e.run(ctx, snap, evaluationTimeout, checkTimeout, snapshot.View)
 }
 
-func (e *Evaluator) run(ctx context.Context, snap snapshot.Snapshot, total, perCheck time.Duration, view snapshotView) (map[string]Result, []Defect) {
+// RunTraced evaluates the checks with the same limits as Run and traces their Rego queries.
+func (e *Evaluator) RunTraced(ctx context.Context, snap snapshot.Snapshot, tracer topdown.QueryTracer) (map[string]Result, []Defect) {
+	return e.run(ctx, snap, evaluationTimeout, checkTimeout, snapshot.View, rego.EvalQueryTracer(tracer))
+}
+
+func (e *Evaluator) run(ctx context.Context, snap snapshot.Snapshot, total, perCheck time.Duration, view snapshotView, options ...rego.EvalOption) (map[string]Result, []Defect) {
 	deadline, cancel := context.WithTimeout(ctx, total)
 	defer cancel()
 
@@ -166,7 +171,7 @@ func (e *Evaluator) run(ctx context.Context, snap snapshot.Snapshot, total, perC
 			result, reason = limitation(contextReason(err))
 		} else {
 			checkCtx, cancelCheck := context.WithTimeout(deadline, perCheck)
-			result, reason = check.evaluate(checkCtx, snap, cache, view)
+			result, reason = check.evaluate(checkCtx, snap, cache, view, options...)
 			cancelCheck()
 		}
 		results[check.id] = result
@@ -190,7 +195,7 @@ type inputRead struct {
 
 type snapshotView func([]snapshot.Need, snapshot.Snapshot) map[string]any
 
-func (c check) evaluate(ctx context.Context, snap snapshot.Snapshot, cache map[snapshot.Need]*inputRead, view snapshotView) (Result, string) {
+func (c check) evaluate(ctx context.Context, snap snapshot.Snapshot, cache map[snapshot.Need]*inputRead, view snapshotView, options ...rego.EvalOption) (Result, string) {
 	if err := ctx.Err(); err != nil {
 		return limitation(contextReason(err))
 	}
@@ -232,7 +237,7 @@ func (c check) evaluate(ctx context.Context, snap snapshot.Snapshot, cache map[s
 	if err := ctx.Err(); err != nil {
 		return limitation(contextReason(err))
 	}
-	result, err := c.query.Eval(ctx, rego.EvalParsedInput(parsedInput))
+	result, err := c.query.Eval(ctx, append([]rego.EvalOption{rego.EvalParsedInput(parsedInput)}, options...)...)
 	if err := ctx.Err(); err != nil {
 		return limitation(contextReason(err))
 	}

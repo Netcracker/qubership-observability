@@ -39,7 +39,7 @@ func readReplay(dir, serverVersion string) (replayData, error) {
 	if err != nil {
 		return data, err
 	}
-	if data.versions.Kubernetes != strings.TrimPrefix(serverVersion, "v") {
+	if serverVersion != "" && data.versions.Kubernetes != strings.TrimPrefix(serverVersion, "v") {
 		return data, fmt.Errorf("%s records Kubernetes %s in versions.yaml, but envtest runs %s. Set KUBEBUILDER_ASSETS for Kubernetes %s",
 			dir, data.versions.Kubernetes, serverVersion, data.versions.Kubernetes)
 	}

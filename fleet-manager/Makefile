@@ -15,7 +15,7 @@ unit-test:
 	go test -short -race -count=1 ./...
 
 rego-test: $(OPA)
-	"./$(OPA)" test rules/
+	"./$(OPA)" test rules/lib/
 
 setup-envtest: $(SETUP_ENVTEST)
 

@@ -37,6 +37,14 @@ type ServiceResult struct {
 	Value     string     `json:"value"`
 	Reason    string     `json:"reason,omitempty"`
 	Evidence  []Evidence `json:"evidence,omitempty"`
+
+	reads []string
+}
+
+// Reads returns a copy of the Kubernetes reads declared by the rule for the service.
+// They are excluded from JSON.
+func (r ServiceResult) Reads() []string {
+	return slices.Clone(r.reads)
 }
 
 // Evidence records the resource, object, field and value a rule observed.
@@ -131,6 +139,7 @@ func (c check) enforce(ctx context.Context, raw any, outcomes map[string]snapsho
 			return limitation(contextReason(err))
 		}
 		service := &result.Services[i]
+		service.reads = serviceReads[i]
 		if reason := unavailableRead(service.Status, serviceReads[i], outcomes); reason != "" {
 			serviceChanged = true
 			service.Status, service.Value, service.Reason = limitationStatus, unknownValue, reason

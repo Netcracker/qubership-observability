@@ -1,0 +1,12 @@
+change: The operator has no PodMonitor.
+why: Installing the monitoring chart with monitoringOperator.podMonitor.install set to false creates no PodMonitor.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    delete: true
+expect:
+  MON-010:
+    status: problem
+    value: missing

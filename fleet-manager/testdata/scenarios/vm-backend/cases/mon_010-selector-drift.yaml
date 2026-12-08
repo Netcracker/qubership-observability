@@ -1,0 +1,16 @@
+change: A customized PodMonitor selector can lag behind a Deployment label change.
+why: A customized PodMonitor selector can lag behind a Deployment label change.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: add
+        path: /spec/selector/matchLabels
+        value:
+          app: old-operator
+expect:
+  MON-010:
+    status: problem
+    value: selector mismatch

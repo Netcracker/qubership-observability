@@ -1,0 +1,17 @@
+change: Reusing a PodMonitor from another namespace can leave a stale namespaceSelector.
+why: Reusing a PodMonitor from another namespace can leave a stale namespaceSelector.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: add
+        path: /spec/namespaceSelector
+        value:
+          matchNames:
+            - logging
+expect:
+  MON-010:
+    status: problem
+    value: selector mismatch

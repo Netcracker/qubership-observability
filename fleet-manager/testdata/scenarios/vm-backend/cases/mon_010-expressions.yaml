@@ -1,0 +1,21 @@
+change:
+  An administrator can replace the fixed label selector with a matchExpressions selector during a label
+  migration.
+why: An administrator can replace the fixed label selector with a matchExpressions selector during a label migration.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: add
+        path: /spec/selector
+        value:
+          matchExpressions:
+            - key: app
+              operator: Exists
+expect:
+  MON-010:
+    status: limitation
+    value: unknown
+    reasonContains: matchExpressions

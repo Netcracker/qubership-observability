@@ -31,11 +31,15 @@ vmagents := "operator.victoriametrics.com/v1beta1/vmagents"
 
 vmservicescrapes := "operator.victoriametrics.com/v1beta1/vmservicescrapes"
 
-backend := "prometheus" if mon.prometheus_requested(mon.the_installation)
+scrape_backends := [prometheuses, vmagents]
 
-backend := "vm" if mon.vm_requested(mon.the_installation)
+unavailable_backends := [resource | some resource in scrape_backends; not mon.observable(resource)]
 
-backend_resource := {"prometheus": prometheuses, "vm": vmagents}[backend]
+owned_backends := [resource | some resource in scrape_backends; mon.materialized(resource)]
+
+backend_resource := owned_backends[0] if count(owned_backends) == 1
+
+backend := {prometheuses: "prometheus", vmagents: "vm"}[backend_resource]
 
 # The backend CR the operator created for the PlatformMonitoring; undefined unless
 # exactly one.
@@ -55,10 +59,12 @@ selection(sm) := unknown(k8s.reason(mon.platformmonitorings)) if {
 	not k8s.readable(mon.platformmonitorings)
 } else := unknown("no single PlatformMonitoring") if {
 	not mon.the_installation
-} else := unknown("PlatformMonitoring requests no backend") if {
-	not backend
-} else := unknown(k8s.reason(backend_resource)) if {
-	not k8s.readable(backend_resource)
+} else := unknown(k8s.reason(unavailable_backends[0])) if {
+	count(unavailable_backends) > 0
+} else := unknown("no Prometheus or VMAgent owned by PlatformMonitoring") if {
+	count(owned_backends) == 0
+} else := unknown("PlatformMonitoring owns both Prometheus and VMAgent") if {
+	count(owned_backends) > 1
 } else := unknown(sprintf("no single %s owned by PlatformMonitoring %s/%s", [backend_resource, mon.namespace, mon.the_installation.metadata.name])) if {
 	not backend_cr
 } else := unknown(sprintf("%s %s/%s has a spec that is not an object", [backend_resource, backend_cr.metadata.namespace, backend_cr.metadata.name])) if {
@@ -73,7 +79,10 @@ selection(sm) := unknown(k8s.reason(mon.platformmonitorings)) if {
 
 # The backend CR's spec; an absent or null spec is empty, so the operator's defaults
 # decide. Undefined for a spec that is not an object.
-backend_spec := {} if object.get(backend_cr, "spec", null) == null
+backend_spec := {} if {
+	backend == "vm"
+	object.get(backend_cr, "spec", null) == null
+}
 
 backend_spec := backend_cr.spec if is_object(backend_cr.spec)
 
@@ -81,9 +90,9 @@ backend_spec := backend_cr.spec if is_object(backend_cr.spec)
 # selector is set, the Namespace labels. VMAgent also uses the converted monitor.
 selection_reads := array.concat([mon.platformmonitorings], array.concat(backend_reads, namespace_reads))
 
-backend_reads := [prometheuses] if backend == "prometheus"
+backend_reads := mon.observed_reads(scrape_backends) if backend == "prometheus"
 
-backend_reads := [vmagents, vmservicescrapes] if backend == "vm"
+backend_reads := array.concat(mon.observed_reads(scrape_backends), [vmservicescrapes]) if backend == "vm"
 
 namespace_selector_field := {"prometheus": "serviceMonitorNamespaceSelector", "vm": "serviceScrapeNamespaceSelector"}
 

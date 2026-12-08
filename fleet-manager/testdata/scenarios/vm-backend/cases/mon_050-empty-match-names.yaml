@@ -1,0 +1,26 @@
+change: The cross-namespace monitor has an empty namespace list.
+why: A chart that templates a namespace allowlist can render an empty list when its values supply no namespaces.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app-other
+      name: demo-by-expression
+    patch:
+      - op: add
+        path: /spec/namespaceSelector/matchNames
+        value: []
+expect:
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        removed: true
+      - namespace: demo-app-other
+        name: ""
+        monitor: demo-app-other/demo-by-expression
+        status: problem
+        value: no selected service
+        reasonContains: the monitor's namespaceSelector and selector match no Service

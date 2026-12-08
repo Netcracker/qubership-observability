@@ -146,8 +146,50 @@
               "resource": "monitoring.netcracker.com/v1/platformmonitorings",
               "namespace": "monitoring",
               "name": "platformmonitoring",
-              "field": "spec.victoriametrics.vmOperator.image",
-              "value": "docker.io/victoriametrics/operator:v0.68.4"
+              "field": "spec.victoriametrics.vmAgent.install",
+              "value": true
+            },
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "spec.victoriametrics.vmAlert.install",
+              "value": true
+            },
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "spec.victoriametrics.vmAlertManager.install",
+              "value": true
+            },
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "spec.victoriametrics.vmAuth.install",
+              "value": true
+            },
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "spec.victoriametrics.vmOperator.install",
+              "value": true
+            },
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "spec.victoriametrics.vmSingle.install",
+              "value": true
+            },
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "spec.victoriametrics.vmUser.install",
+              "value": true
             },
             {
               "resource": "operator.victoriametrics.com/v1beta1/vmagents",

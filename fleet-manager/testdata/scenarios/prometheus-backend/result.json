@@ -155,107 +155,120 @@
           ]
         },
         "MON-050": {
-          "status": "problem",
-          "value": "named port missing",
+          "status": "limitation",
+          "value": "unknown",
           "services": [
             {
               "namespace": "demo-app",
               "name": "demo",
               "monitor": "demo-app-other/demo-by-expression",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "demo-app",
               "name": "demo",
               "monitor": "demo-app/demo",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "demo-app",
               "name": "demo",
               "monitor": "demo-app/demo-missing-port",
-              "status": "problem",
-              "value": "named port missing",
-              "reason": "ports {\"does-not-exist\"} are not named ports of the Service"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "kafka",
               "name": "kafka-monitoring",
               "monitor": "kafka/kafka-service-monitor",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "kafka",
               "name": "kafka-1",
               "monitor": "kafka/kafka-service-monitor-jmx-exporter",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "logging",
               "name": "victorialogs",
               "monitor": "logging/victorialogs",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "monitoring",
               "name": "cert-exporter",
               "monitor": "monitoring/cert-exporter",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "kube-system",
               "name": "kube-dns",
               "monitor": "monitoring/monitoring-core-dns-service-monitor",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "kube-system",
               "name": "etcd",
               "monitor": "monitoring/monitoring-etcd-service-monitor",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "default",
               "name": "kubernetes",
               "monitor": "monitoring/monitoring-kube-apiserver-service-monitor",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "monitoring",
               "name": "kube-state-metrics",
               "monitor": "monitoring/monitoring-kube-state-metrics",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "monitoring",
               "name": "kubelet",
               "monitor": "monitoring/monitoring-kubelet-service-monitor",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "monitoring",
               "name": "node-exporter",
               "monitor": "monitoring/monitoring-node-exporter",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             },
             {
               "namespace": "otel",
               "name": "qubership-open-telemetry-collector",
               "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
-              "status": "ok",
-              "value": "selected and structurally wired"
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "PlatformMonitoring owns both Prometheus and VMAgent"
             }
           ]
         }
