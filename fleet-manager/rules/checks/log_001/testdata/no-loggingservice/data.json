@@ -1,11 +1,11 @@
 {
- "snapshot": {
-  "cluster": "fixture-log-001-no-loggingservice",
-  "kubernetes": {
-   "logging.netcracker.com/v1/loggingservices": {
-    "items": [],
-    "outcome": "ok"
-   }
+  "snapshot": {
+    "cluster": "fixture-log-001-no-loggingservice",
+    "kubernetes": {
+      "logging.netcracker.com/v1/loggingservices": {
+        "items": [],
+        "outcome": "ok"
+      }
+    }
   }
- }
 }

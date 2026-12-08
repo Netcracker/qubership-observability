@@ -4,19 +4,19 @@
 
 Accepted
 
-#### Date
+### Date
 
 2026-12-07
 
-#### Owner
+### Owner
 
 @denifilatoff
 
-#### Participants and approvers
+### Participants and approvers
 
 - Project owner, @denifilatoff: approves how the report shows the text of check descriptions.
 
-#### Related ADRs
+### Related ADRs
 
 - [ADR-0004: Test Fleet Manager with unit tests and envtest scenarios only](0004-envtest-and-unit-tests.md)
 

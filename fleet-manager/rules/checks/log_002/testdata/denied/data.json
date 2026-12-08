@@ -1,31 +1,31 @@
 {
- "snapshot": {
-  "cluster": "fixture-log-002-denied",
-  "kubernetes": {
-   "logging.netcracker.com/v1/loggingservices": {
-    "items": [],
-    "outcome": "forbidden"
-   },
-   "v1/nodes": {
-    "items": [
-     {
-      "metadata": {
-       "labels": {
-        "kubernetes.io/hostname": "worker-1"
-       },
-       "name": "worker-1",
-       "uid": "uid-worker-1"
+  "snapshot": {
+    "cluster": "fixture-log-002-denied",
+    "kubernetes": {
+      "logging.netcracker.com/v1/loggingservices": {
+        "items": [],
+        "outcome": "forbidden"
       },
-      "status": {
-       "nodeInfo": {
-        "containerRuntimeVersion": "containerd://2.1.4",
-        "kubeletVersion": "v1.35.0"
-       }
+      "v1/nodes": {
+        "items": [
+          {
+            "metadata": {
+              "labels": {
+                "kubernetes.io/hostname": "worker-1"
+              },
+              "name": "worker-1",
+              "uid": "uid-worker-1"
+            },
+            "status": {
+              "nodeInfo": {
+                "containerRuntimeVersion": "containerd://2.1.4",
+                "kubeletVersion": "v1.35.0"
+              }
+            }
+          }
+        ],
+        "outcome": "ok"
       }
-     }
-    ],
-    "outcome": "ok"
-   }
+    }
   }
- }
 }

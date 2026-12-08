@@ -1,11 +1,11 @@
 {
- "snapshot": {
-  "cluster": "fixture-log-001-no-crd",
-  "kubernetes": {
-   "logging.netcracker.com/v1/loggingservices": {
-    "items": [],
-    "outcome": "unsupported"
-   }
+  "snapshot": {
+    "cluster": "fixture-log-001-no-crd",
+    "kubernetes": {
+      "logging.netcracker.com/v1/loggingservices": {
+        "items": [],
+        "outcome": "unsupported"
+      }
+    }
   }
- }
 }

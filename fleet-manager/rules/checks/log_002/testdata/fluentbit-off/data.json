@@ -1,207 +1,207 @@
 {
- "snapshot": {
-  "cluster": "fixture-log-002-fluentbit-off",
-  "kubernetes": {
-   "logging.netcracker.com/v1/loggingservices": {
-    "items": [
-     {
-      "metadata": {
-       "labels": {
-        "app.kubernetes.io/component": "operator",
-        "app.kubernetes.io/managed-by": "Helm",
-        "app.kubernetes.io/name": "logging",
-        "app.kubernetes.io/part-of": "logging-service",
-        "app.kubernetes.io/processed-by-operator": "logging-operator",
-        "name": "logging"
-       },
-       "name": "logging",
-       "namespace": "logging",
-       "uid": "uid-logging"
-      },
-      "spec": {
-       "cloudEventsReader": {
-        "dockerImage": "ghcr.io/netcracker/qubership-kube-events-reader:2.10.1",
-        "install": true,
-        "resources": {
-         "limits": {
-          "cpu": "100m",
-          "memory": "128Mi"
-         },
-         "requests": {
-          "cpu": "100m",
-          "memory": "128Mi"
-         }
-        }
-       },
-       "cloudURL": "https://kubernetes.default.svc",
-       "fluentbit": {
-        "aggregator": {
-         "configmapReload": {
-          "dockerImage": "ghcr.io/jimmidyson/configmap-reload:v0.15.0",
-          "resources": {
-           "limits": {
-            "cpu": "50m",
-            "memory": "50Mi"
-           },
-           "requests": {
-            "cpu": "10m",
-            "memory": "10Mi"
-           }
+  "snapshot": {
+    "cluster": "fixture-log-002-fluentbit-off",
+    "kubernetes": {
+      "logging.netcracker.com/v1/loggingservices": {
+        "items": [
+          {
+            "metadata": {
+              "labels": {
+                "app.kubernetes.io/component": "operator",
+                "app.kubernetes.io/managed-by": "Helm",
+                "app.kubernetes.io/name": "logging",
+                "app.kubernetes.io/part-of": "logging-service",
+                "app.kubernetes.io/processed-by-operator": "logging-operator",
+                "name": "logging"
+              },
+              "name": "logging",
+              "namespace": "logging",
+              "uid": "uid-logging"
+            },
+            "spec": {
+              "cloudEventsReader": {
+                "dockerImage": "ghcr.io/netcracker/qubership-kube-events-reader:2.10.1",
+                "install": true,
+                "resources": {
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  }
+                }
+              },
+              "cloudURL": "https://kubernetes.default.svc",
+              "fluentbit": {
+                "aggregator": {
+                  "configmapReload": {
+                    "dockerImage": "ghcr.io/jimmidyson/configmap-reload:v0.15.0",
+                    "resources": {
+                      "limits": {
+                        "cpu": "50m",
+                        "memory": "50Mi"
+                      },
+                      "requests": {
+                        "cpu": "10m",
+                        "memory": "10Mi"
+                      }
+                    }
+                  },
+                  "customFilterConf": "",
+                  "customLuaScriptConf": {},
+                  "customOutputConf": "",
+                  "dockerImage": "docker.io/fluent/fluent-bit:5.2.0",
+                  "graylogOutput": true,
+                  "graylogProtocol": "tcp",
+                  "inputMemBufLimit": "200M",
+                  "install": false,
+                  "memBufLimit": "5M",
+                  "multilineFirstLineRegexp": "/^(\\[\\d{4}\\-\\d{2}\\-\\d{2}).*/",
+                  "multilineOtherLinesRegexp": "/^(?!\\[\\d{4}\\-\\d{2}\\-\\d{2}|\\s*\\{).*/",
+                  "output": {
+                    "http": {
+                      "enabled": false
+                    },
+                    "loki": {
+                      "enabled": false
+                    },
+                    "otel": {
+                      "enabled": false
+                    }
+                  },
+                  "replicas": 2,
+                  "resources": {
+                    "limits": {
+                      "cpu": 2,
+                      "memory": "2Gi"
+                    },
+                    "requests": {
+                      "cpu": "500m",
+                      "memory": "512Mi"
+                    }
+                  },
+                  "startupTimeout": 8,
+                  "storageSizeLimit": "2Gi",
+                  "tls": {
+                    "enabled": false,
+                    "verify": false
+                  },
+                  "totalLimitSize": "1024M"
+                },
+                "billCycleConf": false,
+                "configmapReload": {
+                  "dockerImage": "ghcr.io/jimmidyson/configmap-reload:v0.15.0",
+                  "resources": {
+                    "limits": {
+                      "cpu": "50m",
+                      "memory": "50Mi"
+                    },
+                    "requests": {
+                      "cpu": "10m",
+                      "memory": "10Mi"
+                    }
+                  }
+                },
+                "containerLogging": false,
+                "customFilterConf": "",
+                "customInputConf": "",
+                "customLuaScriptConf": {},
+                "customOutputConf": "",
+                "db": {
+                  "enabled": true,
+                  "journalMode": "memory",
+                  "locking": true,
+                  "sync": "off"
+                },
+                "dockerImage": "docker.io/fluent/fluent-bit:5.2.0",
+                "flush": 5,
+                "graylogOutput": true,
+                "graylogProtocol": "tcp",
+                "inputMemBufLimit": "10M",
+                "kubeApiserverAuditLogging": true,
+                "kubeAuditLogging": true,
+                "memBufLimit": "5M",
+                "memoryOnlyStateSizeLimit": "32Mi",
+                "multilineFirstLineRegexp": "/^(\\[\\d{4}\\-\\d{2}\\-\\d{2}).*/",
+                "multilineOtherLinesRegexp": "/^(?!\\[\\d{4}\\-\\d{2}\\-\\d{2}|\\s*\\{).*/",
+                "output": {
+                  "http": {
+                    "enabled": false
+                  },
+                  "loki": {
+                    "enabled": false
+                  },
+                  "otel": {
+                    "enabled": false
+                  }
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "200m",
+                    "memory": "512Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "256Mi"
+                  }
+                },
+                "securityContextPrivileged": false,
+                "selfLogging": false,
+                "storageProfile": "memory-only",
+                "systemAuditLogging": true,
+                "systemLogType": "varlogmessages",
+                "systemLogging": true,
+                "tls": {
+                  "enabled": false,
+                  "verify": false
+                },
+                "tolerations": [
+                  {
+                    "key": "node-role.kubernetes.io/master",
+                    "operator": "Exists"
+                  },
+                  {
+                    "effect": "NoExecute",
+                    "operator": "Exists"
+                  },
+                  {
+                    "effect": "NoSchedule",
+                    "operator": "Exists"
+                  }
+                ],
+                "totalLimitSize": "1024M",
+                "watchKubernetesMetadata": true
+              },
+              "ipv6": false,
+              "openshiftDeploy": false,
+              "osKind": "centos"
+            }
           }
-         },
-         "customFilterConf": "",
-         "customLuaScriptConf": {},
-         "customOutputConf": "",
-         "dockerImage": "docker.io/fluent/fluent-bit:5.2.0",
-         "graylogOutput": true,
-         "graylogProtocol": "tcp",
-         "inputMemBufLimit": "200M",
-         "install": false,
-         "memBufLimit": "5M",
-         "multilineFirstLineRegexp": "/^(\\[\\d{4}\\-\\d{2}\\-\\d{2}).*/",
-         "multilineOtherLinesRegexp": "/^(?!\\[\\d{4}\\-\\d{2}\\-\\d{2}|\\s*\\{).*/",
-         "output": {
-          "http": {
-           "enabled": false
-          },
-          "loki": {
-           "enabled": false
-          },
-          "otel": {
-           "enabled": false
-          }
-         },
-         "replicas": 2,
-         "resources": {
-          "limits": {
-           "cpu": 2,
-           "memory": "2Gi"
-          },
-          "requests": {
-           "cpu": "500m",
-           "memory": "512Mi"
-          }
-         },
-         "startupTimeout": 8,
-         "storageSizeLimit": "2Gi",
-         "tls": {
-          "enabled": false,
-          "verify": false
-         },
-         "totalLimitSize": "1024M"
-        },
-        "billCycleConf": false,
-        "configmapReload": {
-         "dockerImage": "ghcr.io/jimmidyson/configmap-reload:v0.15.0",
-         "resources": {
-          "limits": {
-           "cpu": "50m",
-           "memory": "50Mi"
-          },
-          "requests": {
-           "cpu": "10m",
-           "memory": "10Mi"
-          }
-         }
-        },
-        "containerLogging": false,
-        "customFilterConf": "",
-        "customInputConf": "",
-        "customLuaScriptConf": {},
-        "customOutputConf": "",
-        "db": {
-         "enabled": true,
-         "journalMode": "memory",
-         "locking": true,
-         "sync": "off"
-        },
-        "dockerImage": "docker.io/fluent/fluent-bit:5.2.0",
-        "flush": 5,
-        "graylogOutput": true,
-        "graylogProtocol": "tcp",
-        "inputMemBufLimit": "10M",
-        "kubeApiserverAuditLogging": true,
-        "kubeAuditLogging": true,
-        "memBufLimit": "5M",
-        "memoryOnlyStateSizeLimit": "32Mi",
-        "multilineFirstLineRegexp": "/^(\\[\\d{4}\\-\\d{2}\\-\\d{2}).*/",
-        "multilineOtherLinesRegexp": "/^(?!\\[\\d{4}\\-\\d{2}\\-\\d{2}|\\s*\\{).*/",
-        "output": {
-         "http": {
-          "enabled": false
-         },
-         "loki": {
-          "enabled": false
-         },
-         "otel": {
-          "enabled": false
-         }
-        },
-        "resources": {
-         "limits": {
-          "cpu": "200m",
-          "memory": "512Mi"
-         },
-         "requests": {
-          "cpu": "50m",
-          "memory": "256Mi"
-         }
-        },
-        "securityContextPrivileged": false,
-        "selfLogging": false,
-        "storageProfile": "memory-only",
-        "systemAuditLogging": true,
-        "systemLogType": "varlogmessages",
-        "systemLogging": true,
-        "tls": {
-         "enabled": false,
-         "verify": false
-        },
-        "tolerations": [
-         {
-          "key": "node-role.kubernetes.io/master",
-          "operator": "Exists"
-         },
-         {
-          "effect": "NoExecute",
-          "operator": "Exists"
-         },
-         {
-          "effect": "NoSchedule",
-          "operator": "Exists"
-         }
         ],
-        "totalLimitSize": "1024M",
-        "watchKubernetesMetadata": true
-       },
-       "ipv6": false,
-       "openshiftDeploy": false,
-       "osKind": "centos"
-      }
-     }
-    ],
-    "outcome": "ok"
-   },
-   "v1/nodes": {
-    "items": [
-     {
-      "metadata": {
-       "labels": {
-        "kubernetes.io/hostname": "worker-1"
-       },
-       "name": "worker-1",
-       "uid": "uid-worker-1"
+        "outcome": "ok"
       },
-      "status": {
-       "nodeInfo": {
-        "containerRuntimeVersion": "containerd://2.1.4",
-        "kubeletVersion": "v1.35.0"
-       }
+      "v1/nodes": {
+        "items": [
+          {
+            "metadata": {
+              "labels": {
+                "kubernetes.io/hostname": "worker-1"
+              },
+              "name": "worker-1",
+              "uid": "uid-worker-1"
+            },
+            "status": {
+              "nodeInfo": {
+                "containerRuntimeVersion": "containerd://2.1.4",
+                "kubeletVersion": "v1.35.0"
+              }
+            }
+          }
+        ],
+        "outcome": "ok"
       }
-     }
-    ],
-    "outcome": "ok"
-   }
+    }
   }
- }
 }

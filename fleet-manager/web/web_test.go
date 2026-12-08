@@ -74,8 +74,7 @@ func TestFixturesFillTheTemplate(t *testing.T) {
 }
 
 // After changing the catalog or the vm-backend replay result, run
-// go test ./web -run TestSingleClusterFixture -update and format the fixture
-// with Prettier, which the repository's JSON linter expects.
+// go test ./web -run TestSingleClusterFixture -update.
 func TestSingleClusterFixtureMatchesTheVMBackendScenario(t *testing.T) {
 	path := filepath.Join("testdata", "single-cluster.json")
 	got := vmBackendReport(t)

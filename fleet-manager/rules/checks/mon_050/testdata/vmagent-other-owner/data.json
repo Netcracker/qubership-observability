@@ -1,147 +1,147 @@
 {
- "snapshot": {
-  "kubernetes": {
-   "discovery.k8s.io/v1/endpointslices": {
-    "items": [
-     {
-      "endpoints": [
-       {
-        "conditions": {
-         "ready": true
-        }
-       }
-      ],
-      "metadata": {
-       "labels": {
-        "kubernetes.io/service-name": "demo"
-       },
-       "name": "demo-abc",
-       "namespace": "demo-app"
+  "snapshot": {
+    "kubernetes": {
+      "discovery.k8s.io/v1/endpointslices": {
+        "items": [
+          {
+            "endpoints": [
+              {
+                "conditions": {
+                  "ready": true
+                }
+              }
+            ],
+            "metadata": {
+              "labels": {
+                "kubernetes.io/service-name": "demo"
+              },
+              "name": "demo-abc",
+              "namespace": "demo-app"
+            },
+            "ports": [
+              {
+                "name": "http",
+                "port": 9898
+              }
+            ]
+          }
+        ],
+        "outcome": "ok"
       },
-      "ports": [
-       {
-        "name": "http",
-        "port": 9898
-       }
-      ]
-     }
-    ],
-    "outcome": "ok"
-   },
-   "monitoring.coreos.com/v1/prometheuses": {
-    "items": [],
-    "outcome": "ok"
-   },
-   "monitoring.coreos.com/v1/servicemonitors": {
-    "items": [
-     {
-      "metadata": {
-       "name": "demo",
-       "namespace": "demo-app"
+      "monitoring.coreos.com/v1/prometheuses": {
+        "items": [],
+        "outcome": "ok"
       },
-      "spec": {
-       "endpoints": [
-        {
-         "port": "http"
-        }
-       ],
-       "selector": {
-        "matchLabels": {
-         "app": "demo"
-        }
-       }
-      }
-     }
-    ],
-    "outcome": "ok"
-   },
-   "monitoring.netcracker.com/v1/platformmonitorings": {
-    "items": [
-     {
-      "metadata": {
-       "name": "platformmonitoring",
-       "namespace": "monitoring"
+      "monitoring.coreos.com/v1/servicemonitors": {
+        "items": [
+          {
+            "metadata": {
+              "name": "demo",
+              "namespace": "demo-app"
+            },
+            "spec": {
+              "endpoints": [
+                {
+                  "port": "http"
+                }
+              ],
+              "selector": {
+                "matchLabels": {
+                  "app": "demo"
+                }
+              }
+            }
+          }
+        ],
+        "outcome": "ok"
       },
-      "spec": {
-       "victoriametrics": {
-        "vmOperator": {
-         "image": "vm-operator"
-        }
-       }
-      }
-     }
-    ],
-    "outcome": "ok"
-   },
-   "operator.victoriametrics.com/v1beta1/vmagents": {
-    "items": [
-     {
-      "metadata": {
-       "name": "k8s",
-       "namespace": "monitoring",
-       "ownerReferences": [
-        {
-         "controller": true,
-         "kind": "PlatformMonitoring",
-         "name": "other"
-        }
-       ]
+      "monitoring.netcracker.com/v1/platformmonitorings": {
+        "items": [
+          {
+            "metadata": {
+              "name": "platformmonitoring",
+              "namespace": "monitoring"
+            },
+            "spec": {
+              "victoriametrics": {
+                "vmOperator": {
+                  "image": "vm-operator"
+                }
+              }
+            }
+          }
+        ],
+        "outcome": "ok"
       },
-      "spec": {
-       "selectAllByDefault": true
-      }
-     }
-    ],
-    "outcome": "ok"
-   },
-   "operator.victoriametrics.com/v1beta1/vmservicescrapes": {
-    "items": [
-     {
-      "metadata": {
-       "name": "demo",
-       "namespace": "demo-app"
-      }
-     }
-    ],
-    "outcome": "ok"
-   },
-   "v1/namespaces": {
-    "items": [
-     {
-      "metadata": {
-       "name": "demo-app"
-      }
-     },
-     {
-      "metadata": {
-       "name": "monitoring"
-      }
-     }
-    ],
-    "outcome": "ok"
-   },
-   "v1/services": {
-    "items": [
-     {
-      "metadata": {
-       "labels": {
-        "app": "demo"
-       },
-       "name": "demo",
-       "namespace": "demo-app"
+      "operator.victoriametrics.com/v1beta1/vmagents": {
+        "items": [
+          {
+            "metadata": {
+              "name": "k8s",
+              "namespace": "monitoring",
+              "ownerReferences": [
+                {
+                  "controller": true,
+                  "kind": "PlatformMonitoring",
+                  "name": "other"
+                }
+              ]
+            },
+            "spec": {
+              "selectAllByDefault": true
+            }
+          }
+        ],
+        "outcome": "ok"
       },
-      "spec": {
-       "ports": [
-        {
-         "name": "http",
-         "port": 9898
-        }
-       ]
+      "operator.victoriametrics.com/v1beta1/vmservicescrapes": {
+        "items": [
+          {
+            "metadata": {
+              "name": "demo",
+              "namespace": "demo-app"
+            }
+          }
+        ],
+        "outcome": "ok"
+      },
+      "v1/namespaces": {
+        "items": [
+          {
+            "metadata": {
+              "name": "demo-app"
+            }
+          },
+          {
+            "metadata": {
+              "name": "monitoring"
+            }
+          }
+        ],
+        "outcome": "ok"
+      },
+      "v1/services": {
+        "items": [
+          {
+            "metadata": {
+              "labels": {
+                "app": "demo"
+              },
+              "name": "demo",
+              "namespace": "demo-app"
+            },
+            "spec": {
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 9898
+                }
+              ]
+            }
+          }
+        ],
+        "outcome": "ok"
       }
-     }
-    ],
-    "outcome": "ok"
-   }
+    }
   }
- }
 }

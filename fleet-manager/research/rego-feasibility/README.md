@@ -46,8 +46,8 @@ An `ok` read carries `items` as an array. The Kubernetes rule library treated an
 | MON-010 Monitoring operator self-monitor | 104 | 16 | 9 | [MON-010](../../rules/checks/mon_010/) |
 | Shared libraries | 109 | 5 property tests, 4 on read outcomes | all | [Rule libraries](../../rules/lib/) |
 | Label selector helper | 49 | 17 | none | [Rule libraries](../../rules/lib/) |
-| MON-050 ServiceMonitor wiring | 114, plus 119 in the scrape library | 25 on snapshots built in tests, 6 on captures | captures only | [MON-050](../../rules/checks/mon_050/) |
-| TRC-009 Active configuration and pipelines | 148 | 22 on snapshots built in tests, 3 on captures | captures only, two patched in tests | [TRC-009 analysis](analyses/TRC-009.md) |
+| MON-050 ServiceMonitor wiring | 114, plus 119 in the scrape library | 25 on snapshots the tests build, 6 on captures | captures only | [MON-050](../../rules/checks/mon_050/) |
+| TRC-009 Active configuration and pipelines | 148 | 22 on snapshots the tests build, 3 on captures | captures only, two patched in tests | [TRC-009 analysis](analyses/TRC-009.md) |
 
 The counts reflect the rules after the T001 fixes. The rule totals exclude comments and empty lines.
 

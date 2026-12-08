@@ -1,196 +1,189 @@
 {
- "snapshot": {
-  "cluster": "fixture-mon-010-no-platformmonitoring",
-  "kubernetes": {
-   "apps/v1/deployments": {
-    "items": [
-     {
-      "metadata": {
-       "labels": {
-        "app.kubernetes.io/component": "qubership-monitoring-operator",
-        "app.kubernetes.io/instance": "monitoring-monitoring-operator",
-        "app.kubernetes.io/managed-by": "Helm",
-        "app.kubernetes.io/name": "monitoring-operator",
-        "app.kubernetes.io/part-of": "monitoring",
-        "app.kubernetes.io/technology": "go",
-        "app.kubernetes.io/version": "main",
-        "name": "monitoring-operator"
-       },
-       "name": "monitoring-operator",
-       "namespace": "monitoring",
-       "uid": "uid-monitoring-operator"
-      },
-      "spec": {
-       "replicas": 1,
-       "selector": {
-        "matchLabels": {
-         "name": "monitoring-operator"
-        }
-       },
-       "template": {
-        "metadata": {
-         "labels": {
-          "app.kubernetes.io/component": "qubership-monitoring-operator",
-          "app.kubernetes.io/instance": "monitoring-monitoring-operator",
-          "app.kubernetes.io/managed-by": "Helm",
-          "app.kubernetes.io/name": "monitoring-operator",
-          "app.kubernetes.io/part-of": "monitoring",
-          "app.kubernetes.io/technology": "go",
-          "app.kubernetes.io/version": "main",
-          "name": "monitoring-operator"
-         }
-        },
-        "spec": {
-         "affinity": {},
-         "containers": [
+  "snapshot": {
+    "cluster": "fixture-mon-010-no-platformmonitoring",
+    "kubernetes": {
+      "apps/v1/deployments": {
+        "items": [
           {
-           "args": [
-            "--privilegedRights=true",
-            "--leader-elect=false",
-            "--pprof-enable=false",
-            "--pprof-address=:9180"
-           ],
-           "command": [
-            "/manager"
-           ],
-           "env": [
-            {
-             "name": "WATCH_NAMESPACE",
-             "valueFrom": {
-              "fieldRef": {
-               "fieldPath": "metadata.namespace"
+            "metadata": {
+              "labels": {
+                "app.kubernetes.io/component": "qubership-monitoring-operator",
+                "app.kubernetes.io/instance": "monitoring-monitoring-operator",
+                "app.kubernetes.io/managed-by": "Helm",
+                "app.kubernetes.io/name": "monitoring-operator",
+                "app.kubernetes.io/part-of": "monitoring",
+                "app.kubernetes.io/technology": "go",
+                "app.kubernetes.io/version": "main",
+                "name": "monitoring-operator"
+              },
+              "name": "monitoring-operator",
+              "namespace": "monitoring",
+              "uid": "uid-monitoring-operator"
+            },
+            "spec": {
+              "replicas": 1,
+              "selector": {
+                "matchLabels": {
+                  "name": "monitoring-operator"
+                }
+              },
+              "template": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/component": "qubership-monitoring-operator",
+                    "app.kubernetes.io/instance": "monitoring-monitoring-operator",
+                    "app.kubernetes.io/managed-by": "Helm",
+                    "app.kubernetes.io/name": "monitoring-operator",
+                    "app.kubernetes.io/part-of": "monitoring",
+                    "app.kubernetes.io/technology": "go",
+                    "app.kubernetes.io/version": "main",
+                    "name": "monitoring-operator"
+                  }
+                },
+                "spec": {
+                  "affinity": {},
+                  "containers": [
+                    {
+                      "args": [
+                        "--privilegedRights=true",
+                        "--leader-elect=false",
+                        "--pprof-enable=false",
+                        "--pprof-address=:9180"
+                      ],
+                      "command": ["/manager"],
+                      "env": [
+                        {
+                          "name": "WATCH_NAMESPACE",
+                          "valueFrom": {
+                            "fieldRef": {
+                              "fieldPath": "metadata.namespace"
+                            }
+                          }
+                        },
+                        {
+                          "name": "POD_NAME",
+                          "valueFrom": {
+                            "fieldRef": {
+                              "fieldPath": "metadata.name"
+                            }
+                          }
+                        },
+                        {
+                          "name": "RECONCILIATION_INTERVAL",
+                          "value": "3600"
+                        }
+                      ],
+                      "image": "ghcr.io/netcracker/qubership-monitoring-operator:main",
+                      "imagePullPolicy": "IfNotPresent",
+                      "name": "monitoring-operator",
+                      "ports": [
+                        {
+                          "containerPort": 8080,
+                          "name": "http",
+                          "protocol": "TCP"
+                        }
+                      ],
+                      "resources": {
+                        "limits": {
+                          "cpu": "100m",
+                          "ephemeral-storage": "128Mi",
+                          "memory": "256Mi"
+                        },
+                        "requests": {
+                          "cpu": "50m",
+                          "ephemeral-storage": "16Mi",
+                          "memory": "64Mi"
+                        }
+                      },
+                      "securityContext": {
+                        "allowPrivilegeEscalation": false,
+                        "capabilities": {
+                          "drop": ["ALL"]
+                        },
+                        "readOnlyRootFilesystem": true
+                      },
+                      "volumeMounts": [
+                        {
+                          "mountPath": "/tmp",
+                          "name": "tmp"
+                        }
+                      ]
+                    }
+                  ],
+                  "nodeSelector": {},
+                  "securityContext": {
+                    "fsGroup": 2000,
+                    "runAsGroup": 2000,
+                    "runAsNonRoot": true,
+                    "runAsUser": 2000,
+                    "seccompProfile": {
+                      "type": "RuntimeDefault"
+                    }
+                  },
+                  "serviceAccountName": "monitoring-operator",
+                  "tolerations": [],
+                  "volumes": [
+                    {
+                      "emptyDir": {
+                        "sizeLimit": "16Mi"
+                      },
+                      "name": "tmp"
+                    }
+                  ]
+                }
               }
-             }
-            },
-            {
-             "name": "POD_NAME",
-             "valueFrom": {
-              "fieldRef": {
-               "fieldPath": "metadata.name"
-              }
-             }
-            },
-            {
-             "name": "RECONCILIATION_INTERVAL",
-             "value": "3600"
             }
-           ],
-           "image": "ghcr.io/netcracker/qubership-monitoring-operator:main",
-           "imagePullPolicy": "IfNotPresent",
-           "name": "monitoring-operator",
-           "ports": [
-            {
-             "containerPort": 8080,
-             "name": "http",
-             "protocol": "TCP"
-            }
-           ],
-           "resources": {
-            "limits": {
-             "cpu": "100m",
-             "ephemeral-storage": "128Mi",
-             "memory": "256Mi"
-            },
-            "requests": {
-             "cpu": "50m",
-             "ephemeral-storage": "16Mi",
-             "memory": "64Mi"
-            }
-           },
-           "securityContext": {
-            "allowPrivilegeEscalation": false,
-            "capabilities": {
-             "drop": [
-              "ALL"
-             ]
-            },
-            "readOnlyRootFilesystem": true
-           },
-           "volumeMounts": [
-            {
-             "mountPath": "/tmp",
-             "name": "tmp"
-            }
-           ]
           }
-         ],
-         "nodeSelector": {},
-         "securityContext": {
-          "fsGroup": 2000,
-          "runAsGroup": 2000,
-          "runAsNonRoot": true,
-          "runAsUser": 2000,
-          "seccompProfile": {
-           "type": "RuntimeDefault"
-          }
-         },
-         "serviceAccountName": "monitoring-operator",
-         "tolerations": [],
-         "volumes": [
-          {
-           "emptyDir": {
-            "sizeLimit": "16Mi"
-           },
-           "name": "tmp"
-          }
-         ]
-        }
-       }
-      }
-     }
-    ],
-    "outcome": "ok"
-   },
-   "monitoring.coreos.com/v1/podmonitors": {
-    "items": [
-     {
-      "metadata": {
-       "labels": {
-        "app.kubernetes.io/component": "qubership-monitoring-operator",
-        "app.kubernetes.io/managed-by": "Helm",
-        "app.kubernetes.io/name": "monitoring-operator",
-        "app.kubernetes.io/part-of": "monitoring",
-        "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
-        "name": "monitoring-operator"
-       },
-       "name": "monitoring-operator",
-       "namespace": "monitoring",
-       "uid": "uid-monitoring-operator"
+        ],
+        "outcome": "ok"
       },
-      "spec": {
-       "jobLabel": "k8s-app",
-       "podMetricsEndpoints": [
-        {
-         "interval": "30s",
-         "metricRelabelings": [
+      "monitoring.coreos.com/v1/podmonitors": {
+        "items": [
           {
-           "action": "drop",
-           "regex": "controller_runtime_reconcile_time_seconds_bucket;(0.005|0.01|0.025|0.05|0.15|0.2|0.25|0.3|0.35|0.4|0.45|0.6|0.7|0.8|0.9|1.25|1.5|1.75|2.5|3|3.5|4|4.5|6|7|8|9|15|20|25|40|50)",
-           "sourceLabels": [
-            "__name__",
-            "le"
-           ]
+            "metadata": {
+              "labels": {
+                "app.kubernetes.io/component": "qubership-monitoring-operator",
+                "app.kubernetes.io/managed-by": "Helm",
+                "app.kubernetes.io/name": "monitoring-operator",
+                "app.kubernetes.io/part-of": "monitoring",
+                "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+                "name": "monitoring-operator"
+              },
+              "name": "monitoring-operator",
+              "namespace": "monitoring",
+              "uid": "uid-monitoring-operator"
+            },
+            "spec": {
+              "jobLabel": "k8s-app",
+              "podMetricsEndpoints": [
+                {
+                  "interval": "30s",
+                  "metricRelabelings": [
+                    {
+                      "action": "drop",
+                      "regex": "controller_runtime_reconcile_time_seconds_bucket;(0.005|0.01|0.025|0.05|0.15|0.2|0.25|0.3|0.35|0.4|0.45|0.6|0.7|0.8|0.9|1.25|1.5|1.75|2.5|3|3.5|4|4.5|6|7|8|9|15|20|25|40|50)",
+                      "sourceLabels": ["__name__", "le"]
+                    }
+                  ],
+                  "port": "http",
+                  "relabelings": [],
+                  "scheme": "http"
+                }
+              ],
+              "selector": {
+                "matchLabels": {
+                  "app.kubernetes.io/name": "monitoring-operator"
+                }
+              }
+            }
           }
-         ],
-         "port": "http",
-         "relabelings": [],
-         "scheme": "http"
-        }
-       ],
-       "selector": {
-        "matchLabels": {
-         "app.kubernetes.io/name": "monitoring-operator"
-        }
-       }
+        ],
+        "outcome": "ok"
+      },
+      "monitoring.netcracker.com/v1/platformmonitorings": {
+        "items": [],
+        "outcome": "ok"
       }
-     }
-    ],
-    "outcome": "ok"
-   },
-   "monitoring.netcracker.com/v1/platformmonitorings": {
-    "items": [],
-    "outcome": "ok"
-   }
+    }
   }
- }
 }

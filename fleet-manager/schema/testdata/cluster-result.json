@@ -1,7 +1,7 @@
 {
   "schemaVersion": "0.3.0",
-  "catalog": {"id": "test-catalog", "date": "2026-12-07"},
-  "cluster": {"name": "test-cluster", "context": "test-context"},
+  "catalog": { "id": "test-catalog", "date": "2026-12-07" },
+  "cluster": { "name": "test-cluster", "context": "test-context" },
   "services": [],
   "tools": [],
   "runs": [
@@ -24,8 +24,20 @@
               "value": "no selected service",
               "reason": "the monitor's namespaceSelector and selector match no Service",
               "evidence": [
-                {"resource": "v1/services", "namespace": "apps", "name": "", "field": "", "value": "none"},
-                {"resource": "v1/namespaces", "namespace": "", "name": "apps", "field": "metadata.labels", "value": {"team": "example"}}
+                {
+                  "resource": "v1/services",
+                  "namespace": "apps",
+                  "name": "",
+                  "field": "",
+                  "value": "none"
+                },
+                {
+                  "resource": "v1/namespaces",
+                  "namespace": "",
+                  "name": "apps",
+                  "field": "metadata.labels",
+                  "value": { "team": "example" }
+                }
               ]
             }
           ]

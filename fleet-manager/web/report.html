@@ -2832,9 +2832,12 @@
               }
               // neighbouring checks of one node share its header cell
               const prev = m.shown[i - 1];
-              if (
-                !(prev && !prev.checks && !prev.family && prev.node === c.node)
-              ) {
+              if (!(
+                prev &&
+                !prev.checks &&
+                !prev.family &&
+                prev.node === c.node
+              )) {
                 let k = 1;
                 while (
                   m.shown[i + k] &&

@@ -4,19 +4,19 @@
 
 Accepted
 
-#### Date
+### Date
 
 2026-12-07
 
-#### Owner
+### Owner
 
 @denifilatoff
 
-#### Participants and approvers
+### Participants and approvers
 
 - Project owner, @denifilatoff: approves how the report template is tested.
 
-#### Related ADRs
+### Related ADRs
 
 - [ADR-0004: Test Fleet Manager with unit tests and envtest scenarios only](0004-envtest-and-unit-tests.md)
 - [ADR-0007: Parse the Markdown of check descriptions in Go when the catalog loads, and render it in the report without
@@ -85,7 +85,7 @@ Positive:
 
 Negative:
 
-- The module has a second toolchain: Node 22 or newer and npm, with a 19 MB `node_modules` directory that git ignores.
+- The module has a second toolchain: Node 22 or newer and npm, with a 19 MB `node_modules` directory that Git ignores.
 - A local run needs the Chromium build of the pinned Playwright version. A Playwright update can change that build, and
   `make web-browser` downloads it.
 - Local runs use Chromium and CI runs use Google Chrome, so the two can differ in browser version.

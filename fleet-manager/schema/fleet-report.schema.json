@@ -140,7 +140,18 @@
     },
     "check": {
       "type": "object",
-      "required": ["id", "node", "title", "scope", "summary", "steps", "values", "limits", "rule", "sources"],
+      "required": [
+        "id",
+        "node",
+        "title",
+        "scope",
+        "summary",
+        "steps",
+        "values",
+        "limits",
+        "rule",
+        "sources"
+      ],
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/checkId" },
@@ -262,7 +273,11 @@
                   { "$ref": "#/$defs/inlineLiteral" },
                   {
                     "$ref": "#/$defs/inlineLink",
-                    "properties": { "content": { "items": { "$ref": "#/$defs/inlineLiteral" } } }
+                    "properties": {
+                      "content": {
+                        "items": { "$ref": "#/$defs/inlineLiteral" }
+                      }
+                    }
                   }
                 ]
               }
@@ -278,7 +293,11 @@
                   { "$ref": "#/$defs/inlineLiteral" },
                   {
                     "$ref": "#/$defs/inlineBold",
-                    "properties": { "content": { "items": { "$ref": "#/$defs/inlineLiteral" } } }
+                    "properties": {
+                      "content": {
+                        "items": { "$ref": "#/$defs/inlineLiteral" }
+                      }
+                    }
                   }
                 ]
               }
@@ -466,7 +485,10 @@
           "description": "Why the result is a limitation or was not evaluated.",
           "type": "string"
         },
-        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidence" }
+        },
         "services": {
           "description": "Per-service results of a service-scoped check.",
           "type": "array",
@@ -485,7 +507,10 @@
               "status": { "$ref": "#/$defs/status" },
               "value": { "type": "string" },
               "reason": { "type": "string" },
-              "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } }
+              "evidence": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/evidence" }
+              }
             }
           }
         }

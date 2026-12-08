@@ -70,7 +70,7 @@ ensure_proxy() {
     "${read_kubectl[@]}" proxy --port="$port" --address=127.0.0.1 --accept-hosts='^127\.0\.0\.1$' \
         >"$proxy_log" 2>&1 &
     proxy_pid=$!
-    if ! python3 - "$REQUEST_TIMEOUT" "$PROXY_TIMEOUT" "$proxy_url/version" >/dev/null 2>&1 <<'PY'; then
+    if ! python3 - "$REQUEST_TIMEOUT" "$PROXY_TIMEOUT" "$proxy_url/version" >/dev/null 2>&1 <<'PY'
 import subprocess
 import sys
 import time
@@ -97,6 +97,7 @@ while True:
 
     time.sleep(min(0.2, max(0, deadline - time.monotonic())))
 PY
+    then
         cat "$proxy_log" >&2
         fail "kubectl proxy did not become ready within ${PROXY_TIMEOUT}s on context '$KCTX'."
     fi

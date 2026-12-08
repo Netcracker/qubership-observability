@@ -713,7 +713,7 @@ Unix only. `FromDocument` takes a complete report document instead of results, s
 catalog. It validates the document against the report schema and encodes it again, so the same escaping applies.
 
 The production template is `web/report.html`, and package `web` embeds it in the binary. The report opens from disk
-without network access: the template loads no script, stylesheet, font, or image, and requests nothing. Its script
+without network access: the template loads no script, style sheet, font, or image, and requests nothing. Its script
 has two blocks. `<script id="report-model">` holds the functions that compute from the report document, such as
 catalog indexing, run selection, and the fleet statistics, and uses no page API. `<script id="report-view">` reads the
 document from the JSON block, builds the page with the model's functions, and inserts collected strings, including run
@@ -812,9 +812,12 @@ The first five checks cover the metrics backend, scrape wiring, and log collecto
 | --- | --- | --- | --- |
 | MON-020 | Monitoring / Operators and exporters / Metrics backend: Requested and materialized backend | `PlatformMonitoring` spec; `Prometheus`, `VMAgent`, `VMSingle` CRs in its namespace | VictoriaMetrics, Prometheus (`ok`); VMAgent missing, VMSingle missing, Prometheus missing, no backend requested (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
 | MON-010 | Monitoring / Operators and exporters / Monitoring operator: Self-monitor | The operator `Deployment` and the `monitoring-operator` `PodMonitor` in the `PlatformMonitoring` namespace | present (`ok`); missing, selector mismatch (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
-| MON-050 | Monitoring / Operators and exporters / Application scrape wiring: ServiceMonitor wiring | `PlatformMonitoring`, the active `Prometheus` or `VMAgent` and its converted `VMServiceScrape` objects, `ServiceMonitor`, `Service`, `EndpointSlice`, and `Namespace` | selected and structurally wired (`ok`); monitor unselected, no selected service, named port missing, no ready endpoint (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
+| MON-050 | Monitoring / Operators and exporters / Application scrape wiring: ServiceMonitor wiring | See reads below | selected and structurally wired (`ok`); monitor unselected, no selected service, named port missing, no ready endpoint (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
 | LOG-001 | Logging / Collectors: Installed collectors | `LoggingService` spec install flags | FluentD, FluentBit, FluentBit HA, FluentD; FluentBit, FluentD; FluentBit HA (`ok`); none (`problem`); unknown (`limitation`) |
 | LOG-002 | Logging / Inputs: Standard container log input | `LoggingService` `containerLogging` flags of the installed collectors; container runtime from `Node.status.nodeInfo` | Configured (`ok`); Not configured (`disabled`); Partly configured (`recorded`); unknown (`limitation`); not applicable (`not_applicable`) |
+
+MON-050 reads `PlatformMonitoring`, the active `Prometheus` or `VMAgent` and its converted `VMServiceScrape` objects,
+`ServiceMonitor`, `Service`, `EndpointSlice`, and `Namespace`.
 
 MON-010 compares only `matchLabels` of the PodMonitor selector with the Deployment's Pod template labels, checks that
 the PodMonitor's `namespaceSelector` selects the operator's namespace, and finds each endpoint's port by name, number,
@@ -900,7 +903,7 @@ passes when a successful change check skips the test jobs.
 | Collector failures | Go test with a substituted HTTP transport | A 5xx, a timeout, a dropped connection, and a list cut off in the middle of its pages become the right read outcomes, and the reads that succeeded are kept |
 | Empty lists | Go test with a substituted HTTP transport | A list with no items is written to the snapshot as `items: []`, not `null` or a missing field (section 3) |
 | Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text, in a run ID too; a result without some catalog checks renders them as `not_evaluated` |
-| Report template | Go test in `web/` | The template has exactly one `report-data` block and no reference to a remote script, stylesheet, or other resource; every report document in `web/testdata` validates and fills the template; `single-cluster.json` equals the report assembled from the `vm-backend` scenario's `result.json` |
+| Report template | Go test in `web/` | The template has exactly one `report-data` block and no reference to a remote script, style sheet, or other resource; every report document in `web/testdata` validates and fills the template; `single-cluster.json` equals the report assembled from the `vm-backend` scenario's `result.json` |
 | Credentials | Go test | A planted token, certificate, and `user:pass@` URL appear in no result, snapshot, HTML, or log |
 
 A failure envtest cannot produce (a 5xx, a timeout, a dropped connection, a list cut off before its last page) is tested
@@ -914,20 +917,82 @@ test, `cli-report.spec.mjs`, on the report the program renders; it reads the fil
 sets. Without `FLEET_REPORT`, as in `make web-test`, that test is skipped and says why. A `FLEET_REPORT` that names a
 missing file skips it locally and fails the run when `CI` is set.
 
-| What | Runs in | What it proves |
-| --- | --- | --- |
-| Model | Node, no browser | Functions of the `report-model` block, run from `web/report.html` in a `node:vm` context, give the expected values for catalog ordering, service entries, component presence as present, absent, or unknown, read from all the checks of a component that has no presence check, and a group bucket that agrees with it, the limitations a family shows apart from unknown installations, the latest attempt and the counted run of runs listed out of time order, started and observed in different orders, unobserved, a tenth of a millisecond or a UTC offset apart, moved by an offset into the year 10000, or around a leap second, the note when they differ, with or without a start time, its short form for each outcome of the latest attempt, the banner of a run the fleet does not count, and the name of a run with no start time, fleet summary rows by status and value with distinct Services, apart by namespace and by cluster, monitors without a Service counted apart, and an empty `services` array counted as an omitted one, the distinct Services of one result's entries with its monitors without a Service apart, the platform text of a result with a platform, a Kubernetes version, both, or neither, whether a cluster's runs differ in collector version, a missing version counting as one of its own, a cluster sort that computes each key once and orders ties as before, the default check columns of a catalog with 10 checks and of one with 11, the elements built from each kind of text node with a fake document, placeholder filling and shell quoting, the focused service entry, the banner label, evidence text, ages, and escaping. An evidence integer above 2^53 keeps its digits from the parsed document to the displayed text. |
-| Reports | Chromium, from `file://`, network off | Every fixture report in `web/testdata` opens and logs no page or console error and requests nothing but its own file. The fleet table, the one-row table included, shows every node and check; the cluster card selects each run and opens every check of it, or shows why a run evaluated nothing. In `single-cluster.json`, the card of each check shows its sections in order, and its summary, step titles and output, values, limits, rule source, and source links as the catalog writes them, with the cluster's value marked and its evidence listed; LOG-001's evidence lines and a MON-050 service row read as expected, MON-020's commands name namespace `'monitoring'`, and MON-050's banner reads "Problem.". A service-scoped card with no Service entries says so. The Copy button writes the displayed command, on all its lines, and reports a copy the browser refused. In `fleet.json`, stage-01's row shows its failed latest attempt and the short note, whose tooltip and accessible name are the note naming both runs' times, the counted run's age, and its place in the incomplete filter, the incomplete total, the outcome sort, and the default worst-state order, and its failed run's card names the counted run, and in a 1440 px window its note leaves its Cluster cell as wide as it is without the note, and its row, with a failed or an interrupted latest attempt, is at most twice as tall as prod-eu-01's one-line row; with a run observed in a leap second, the report opens and shows that run's minute, and the Age sort puts it after a run observed in the second before it; an observation at the epoch is shown in the row and the card, where a missing one shows "—"; MON-050's not-applicable row, whose `services` array is empty, shows 0 services and keeps stage-01 when selected; prod-us-02's row shows its completed run with no note; MON-050's summary counts a monitor without a Service apart. In `components.json`, a family cell shows an unknown installation and a limitation apart from the present ones, and a family cell with no present component says "No confirmed installations", and the family summary shows the cluster a problem affects. A run ID with markup stays the attribute value of every cell and button that carries it. `single-cluster.json` opens as its card, whose "← All clusters" link opens a one-row fleet table that a reload keeps and that Back and Forward leave and return to; `fleet.json` opens as the fleet table with no cluster selected. With no `cols` in the URL, the fleet table of `fleet.json` shows its five checks as columns, the one-row table of `single-cluster.json` shows its five after a reload, and a URL saved from `fleet.json` with its default columns opens `components.json` with its four checks, the draft included; an empty `cols` shows none, and `cols=MON-050` shows only MON-050. The About panel of `single-cluster.json` lists the renderer version, which appears nowhere else on the page, the generation time, the catalog, the schema, and the card's run with its collector; that of the `fleet.json` and `empty.json` tables lists only the report's rows, with "—" for the renderer version `empty.json` lacks; Escape closes the panel and returns the focus to its button, and only a click outside it closes it. prod-us-02's run selector, run comparison, and expanded rows name each run's collector, and the About panel the collector of the run on its card, while exporters-mixed in `components.json` and dev-03, whose runs share one version, name none. The vm-backend card names only the time its data was collected, with no age, and prod-eu-01's card adds its context, platform, and Kubernetes version, which its name in the fleet table carries as its title. A completed run's card header is the cluster name alone, and a partial or a failed run adds its outcome; the vm-backend card states its problem count once, as a heading; a problem or a limitation in All checks is its status icon, named for assistive technology, and its value; MON-050's problem row and Services section count 13 distinct Services in vm-backend, and 14 and a monitor without a Service in prod-us-02; a check summary affecting one cluster and one Service uses the singular. A document with no clusters and the bare template show their empty states, the bare template with no About button, and a report renders and switches its theme when storage access throws. The report `make report` renders from the `vm-backend` result opens with no page or console error and no request but its own file, its About panel names the renderer version the document records and the collector of each run, and the card of every check shows its sections in order. |
+The model tests load the `report-model` block from `web/report.html` in a Node `node:vm` context. They check:
+
+- Catalog ordering, service entries, and whether a component is present, absent, or unknown. Without a presence
+  check, all its checks determine presence. The group bucket agrees with that result. A family reports limitations
+  separately from unknown installations.
+- Selection of the latest attempt and counted run when input is out of order or when start and observation order
+  differ. Ordering also covers missing observations, differences of a tenth of a millisecond, UTC offsets that
+  cross into year 10000, and observations around a leap second.
+- The note when the selected runs differ, with or without a start time, and its short form for each latest-attempt
+  outcome. A run the fleet does not count shows a banner. A run with no start time has a display name.
+- Fleet summaries by status and value count distinct Services by namespace and cluster. They count monitors without
+  a Service separately and treat an empty `services` array like an omitted one. The entries of one result also count
+  distinct Services and count monitors without a Service separately.
+- Platform text with a platform, a Kubernetes version, both, or neither. When comparing collectors, a missing
+  version counts as a distinct value.
+- Cluster sorting computes each key once and preserves the order of ties. Default columns cover catalogs with 10 and
+  11 checks.
+- Rendering each type of text node with a fake document, filling placeholders, quoting shell arguments, showing the
+  focused service entry, producing banner labels and evidence text, formatting ages, and escaping text. Evidence
+  integers above 2^53 keep their digits through display.
+
+The browser tests open fixture reports in Chromium from `file://`. They check that each report opens without page or
+console errors and makes no request except for its own file. They cover these interactions:
+
+- The fleet table shows every node and check, including in the one-row table. The cluster card can select each run
+  and open each of its checks. For a run that evaluated nothing, the card shows the reason.
+- In `single-cluster.json`, each check card shows its sections in order. It displays the summary, step titles and
+  output, values, limits, rule source, and source links from the catalog, marks the cluster's value, and lists its
+  evidence. LOG-001 shows its evidence lines and MON-050 shows its service row. MON-020's commands use namespace
+  `'monitoring'`, and MON-050's banner reads "Problem.". A service-scoped card with no Service entries says so.
+  Copy writes every line of the displayed command and reports clipboard refusal.
+- In `fleet.json`, stage-01 shows its failed latest attempt, its counted run's age, its place in the incomplete
+  filter and total, and its ordering in the outcome sort and default worst-state sort. Its short note uses the
+  full note with both run times for its tooltip and accessible name. The failed run's card names the counted run.
+  At 1440 px, the note leaves the Cluster cell width unchanged. With a failed or interrupted latest attempt,
+  stage-01's row is at most twice as tall as prod-eu-01's one-line row. The Age sort places a leap-second observation
+  after the preceding second, and the report shows its minute. The row and card show an observation at the epoch
+  and use "—" for a missing one.
+- MON-050's not-applicable row shows 0 services for an empty `services` array and keeps stage-01 selected. The
+  completed prod-us-02 run has no note. MON-050's summary counts a monitor without a Service separately. Its problem
+  row and Services section show 13 distinct Services in vm-backend and 14 plus one monitor without a Service in
+  prod-us-02. A summary affecting one cluster and one Service uses the singular.
+- In `components.json`, a family cell reports unknown installations and limitations separately from present
+  components. When none are present, it says "No confirmed installations". The family summary names the cluster
+  affected by a problem. A run ID with markup remains an attribute value in every cell and button that carries it.
+- `single-cluster.json` opens at its card. The "← All clusters" link opens a one-row table whose state survives
+  reload and is restored by Back and Forward. `fleet.json` opens at the fleet table with no selection. When the URL
+  omits `cols`, both tables show five check columns, including after reload of the one-row table. A default URL
+  saved from `fleet.json` shows all four checks in `components.json`, including the draft. An empty `cols` hides all
+  check columns, and `cols=MON-050` shows only MON-050.
+- The About panel of `single-cluster.json` shows the renderer version, generation time, catalog, schema, and card's
+  run and collector. The renderer version appears only there. The fleet and empty reports list only the report's
+  rows in About, with "—" for the renderer version missing from `empty.json`. Escape closes About and returns focus
+  to its button. A click closes About only when it is outside the panel.
+- prod-us-02's run selector, comparison, and expanded rows show each run's collector. About names the collector of
+  the run on the card. exporters-mixed and dev-03 omit collector names in these views because each cluster's runs
+  share one collector version.
+- The vm-backend card shows collection time without an age. The prod-eu-01 card adds context, platform, and Kubernetes
+  version. The cluster name's title in the fleet table includes this information. A completed run's card header shows
+  only the cluster name. A partial or failed run adds its outcome. The vm-backend card states its problem count once
+  in a heading. In All checks, problems and limitations show an icon with an accessible status name and the value.
+- A document with no clusters and the bare template show their respective empty states. The bare template has no
+  About button. The report still renders and switches themes when storage access throws.
+
+The test run by `make report-test` opens the report rendered from the `vm-backend` result. It checks for page and
+console errors, requests beyond the report file, and the order of sections on every check card. It also checks that
+About shows the renderer version from the document and the collector of each run.
 
 The fixtures are `single-cluster.json`, generated from the `vm-backend` scenario; `fleet.json`, four clusters whose
 runs are completed, partial, failed, interrupted, and not started, listed out of time order; `components.json`, a
 catalog with component nodes, presence checks, and a secondary check of a component; and `empty.json`, with no
 clusters. The generated fixture uses `v0.0.0-report-fixture` as its renderer version. After a rule or scenario change,
-regenerate `single-cluster.json` and format it:
+regenerate `single-cluster.json`.
 
 ```bash
 go test ./web -run TestSingleClusterFixtureMatchesTheVMBackendScenario -update
-npx --yes prettier@3.9.8 --write web/testdata/single-cluster.json
 ```
 
 Local runs use the Chromium build of the pinned Playwright; run `make web-browser` once, and again after a Playwright
@@ -983,7 +1048,7 @@ to pass API validation under the recorded CRDs.
   vmsingles. No current check reads ConfigMaps.
 - **Access and pagination.** `collect.Run` uses pages of ten and the harness checks continuation requests for
   the large Service and EndpointSlice lists. A restricted scenario grants its impersonated user `get` and
-  `list` on current needs except those listed in `identity.deny`. The user name is derived from the scenario
+  `list` on current needs except those listed in `identity.deny`. The username is derived from the scenario
   name so the denial messages are reproducible. An admin list verifies denied objects and objects outside anchored
   reads.
 - **Read outcomes.** A read can be `unsupported` for an indexed absence and `forbidden` for a declared denial.
@@ -999,7 +1064,6 @@ Run this command to regenerate the files after a rule or recording change.
 
 ```bash
 go test ./internal/scenario -run TestScenarios -update
-npx --yes prettier@3.9.8 --write 'testdata/scenarios/*/expected/*.json' 'testdata/scenarios/*/result.json'
 ```
 
 The update writes both sets of files only after every selected replay loads, passes fidelity checks, and produces
