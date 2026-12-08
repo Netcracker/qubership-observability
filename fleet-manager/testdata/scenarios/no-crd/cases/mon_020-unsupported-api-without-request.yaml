@@ -1,0 +1,16 @@
+change: No backend is explicitly requested after the VMAgent API has been removed.
+why: A partial VictoriaMetrics uninstall can clear installation flags and remove the agent CRD before cleaning up storage.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/victoriametrics
+        value: {}
+expect:
+  MON-020:
+    status: recorded
+    value: VictoriaMetrics observed
+    reasonContains: PlatformMonitoring explicitly requests neither backend

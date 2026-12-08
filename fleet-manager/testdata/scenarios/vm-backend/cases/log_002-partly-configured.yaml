@@ -13,3 +13,4 @@ expect:
   LOG-002:
     status: recorded
     value: Partly configured
+    reasonContains: "FluentBit: Not configured; FluentD: Configured"

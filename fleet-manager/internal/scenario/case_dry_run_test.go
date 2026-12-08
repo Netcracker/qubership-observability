@@ -23,9 +23,6 @@ func (c *replayCluster) dryRunCases(t *testing.T, ctx context.Context, dir strin
 			t.Fatalf("%s: %v", test.file, err)
 		}
 		for _, object := range edited {
-			if data.crds[crdName(object.ref.Resource)] != "" {
-				continue
-			}
 			if err := c.dryRunObject(ctx, data, object, api[object.ref.Resource], uids); err != nil {
 				t.Errorf("%s: %v: %v", test.file, object.ref, err)
 			}

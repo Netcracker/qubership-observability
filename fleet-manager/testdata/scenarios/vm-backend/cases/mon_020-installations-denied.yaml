@@ -6,11 +6,11 @@ expect:
   MON-020:
     status: limitation
     value: unknown
-    reasonContains: HTTP 403
+    reasonContains: access denied (HTTP 403) when listing monitoring.netcracker.com/v1/platformmonitorings
   MON-010:
     status: limitation
     value: unknown
-    reasonContains: HTTP 403
+    reasonContains: access denied (HTTP 403) when listing monitoring.netcracker.com/v1/platformmonitorings
   MON-050:
     status: limitation
     value: unknown

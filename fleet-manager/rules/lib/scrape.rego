@@ -77,8 +77,8 @@ selection(sm) := unknown(k8s.reason(mon.platformmonitorings)) if {
 	s := vm_selection(backend_cr, backend_spec, sm)
 } else := unknown("the backend's selection of the monitor could not be evaluated")
 
-# The backend CR's spec; an absent or null spec is empty, so the operator's defaults
-# decide. Undefined for a spec that is not an object.
+# The backend CR spec. An absent or null VMAgent spec is treated as empty.
+# Prometheus requires an object spec.
 backend_spec := {} if {
 	backend == "vm"
 	object.get(backend_cr, "spec", null) == null

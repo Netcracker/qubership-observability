@@ -15,6 +15,8 @@ import (
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	crdv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apiserver/validation"
+	metavalidation "k8s.io/apimachinery/pkg/api/validation"
+	"k8s.io/apimachinery/pkg/util/validation/field"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 )
@@ -281,6 +283,10 @@ func validateCaseCR(file string, object editedObject) error {
 	}
 	if obj.GetKind() != "" && obj.GetKind() != crd.Spec.Names.Kind {
 		return fmt.Errorf("kind = %q, want %q", obj.GetKind(), crd.Spec.Names.Kind)
+	}
+	namespaced := crd.Spec.Scope == crdv1.NamespaceScoped
+	if errs := metavalidation.ValidateObjectMetaAccessor(obj, namespaced, metavalidation.NameIsDNSSubdomain, field.NewPath("metadata")); len(errs) != 0 {
+		return errs.ToAggregate()
 	}
 	var schema apiextensions.JSONSchemaProps
 	if err := crdv1.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(

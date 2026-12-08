@@ -483,7 +483,8 @@ or `not_collected`, and with all reads set to `ok` without `items`. Each run mus
 defect. The test also denies each initially readable need individually in every recorded scenario and every case
 (section 9, "Case tests"). A cluster-only verdict must become a limitation or keep its original status and value
 independently of the denied read. For a service-scoped check, the test applies that rule to each service verdict
-and verifies the summary against the worst remaining entry. A denied list that prevents service enumeration can
+and verifies the summary against the worst remaining entry. When a service entry depended on the denied read,
+another entry for the same monitor can carry the limitation. A denied list that prevents service enumeration can
 give a cluster limitation with no entries.
 
 The binary builds the check catalog each time it loads the rules. The builder reads the section tree, the check
@@ -1148,8 +1149,8 @@ to pass API validation under the recorded CRDs.
 - **Versions.** Add a scenario for a new set of component versions, a new API version of a resource the rules read,
   or a new Kubernetes version, and retain scenarios for supported versions. A case does not stand in for a scenario.
 
-The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. It sends the
-built-in objects of the scenario's cases to the API server as a dry run (see "Case tests"). It builds, validates,
+The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. It sends each
+object a case patches or adds to the API server as a dry run (see "Case tests"). It builds, validates,
 and compares `result.json` with the scenario name as both the cluster name and run
 ID, an empty context, `v0.0.0-scenario` as the collector version, and `2026-12-07T00:00:00Z` as both the start and
 observation time.
@@ -1274,8 +1275,8 @@ For each case, the test:
 2. Applies the case's `edits`, then its `deny` and `omitCRDs`.
 3. Selects the anchored reads again from the edited anchors, as the collector would (section 3). An edit that moves
    an anchor into a namespace the scenario did not record fails the test; that situation needs a new scenario.
-4. Validates each custom resource the case patches or adds against the OpenAPI schema of its CRD in the scenario's CRD
-   set, with the validation of `k8s.io/apiextensions-apiserver`.
+4. Validates each custom resource the case patches or adds against the recorded CRD's OpenAPI schema. It validates
+   object metadata with the CRD's scope, so a namespaced custom resource must name its namespace.
 5. Runs the evaluator on the embedded rules. Any evaluator defect, such as a malformed result or a `reads` key outside
    the rule's needs, fails the test even when the status and value match. The failure names the case file, the check,
    and the defect.
@@ -1285,11 +1286,10 @@ Built with no case, every scenario must give its own `expected/`. For `denied` t
 the 403 on `loggingservices`. The in-memory test keeps the recorded `default/kubernetes` Service and EndpointSlice,
 and envtest uses its own. Both give the same check results, so the comparison uses every Service entry.
 
-A built-in object that a case patches or adds is validated in the scenario test on envtest, not in the case test. After
-loading the scenario, the harness sends each such object to the API server as a server-side dry run (`dryRun=All`): a
-create for an added object and an update for a patched one. The API server validates it for the scenario's Kubernetes
-version and stores nothing. So `make unit-test` checks a case's custom resources, and `make envtest` its built-in
-objects. Each error names the case file, the object, and the field.
+After loading the scenario, envtest sends each patched or added object to the API server as a server-side dry run
+(`dryRun=All`). It updates patched objects and creates added ones. The API server validates both built-in and custom
+resources, including the recorded CRDs' CEL rules, and stores nothing. Each error names the case file, the object,
+and the field. Run `make envtest` for API server validation and `make unit-test` for the in-memory case tests.
 
 #### Comparing results
 
@@ -1319,8 +1319,7 @@ A case whose `why` names no place where the situation happens outside the test i
 added only with the project owner's approval.
 
 `make unit-test` runs the case test and the coverage test without starting envtest. `go test -short ./internal/scenario`
-runs them with the scenario coverage checks. A local run of `TestRuleCases` over four recordings and 61 cases took
-6.8 seconds while the other suites were running.
+runs them with the scenario coverage checks.
 
 ### Adding a check
 

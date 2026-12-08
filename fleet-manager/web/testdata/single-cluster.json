@@ -1064,7 +1064,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " explicitly requests Prometheus."
+                    "text": " explicitly requests Prometheus. When neither backend is explicitly requested, count an unsupported backend API as having no objects of that kind."
                   }
                 ]
               }
@@ -1435,7 +1435,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 1 shows several rows, a step is denied, or step 3 says the resource type does not exist."
+                    "text": "Step 1 shows several rows or a required list fails. An unsupported backend API gives this value only when the check needs it to verify an explicit request."
                   }
                 ]
               }

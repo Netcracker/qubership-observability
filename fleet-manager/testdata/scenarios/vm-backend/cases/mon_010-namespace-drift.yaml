@@ -15,3 +15,4 @@ expect:
   MON-010:
     status: problem
     value: selector mismatch
+    reasonContains: spec.namespaceSelector does not select namespace monitoring

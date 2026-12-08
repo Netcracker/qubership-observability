@@ -11,4 +11,4 @@ expect:
   LOG-002:
     status: limitation
     value: unknown
-    reasonContains: no container runtime reported
+    reasonContains: no container runtime reported by nodes {"fleet-manager-control-plane"}

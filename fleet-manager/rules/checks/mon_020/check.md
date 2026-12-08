@@ -49,7 +49,9 @@ values:
     meaning: The installation explicitly requests both backends.
   - value: unknown
     status: limitation
-    when: Step 1 shows several rows, a step is denied, or step 3 says the resource type does not exist.
+    when: >-
+      Step 1 shows several rows or a required list fails. An unsupported backend API gives this value only
+      when the check needs it to verify an explicit request.
     meaning: The check cannot tell whether the backend objects exist. The reason names the cause.
   - value: not applicable
     status: not_applicable
@@ -87,7 +89,8 @@ kubectl --context <context> -n <namespace> get platformmonitorings.monitoring.ne
 ```
 
 A VictoriaMetrics component with `install: true` explicitly requests VictoriaMetrics. A second line of `true`
-explicitly requests Prometheus.
+explicitly requests Prometheus. When neither backend is explicitly requested, count an unsupported backend API as
+having no objects of that kind.
 
 ### 3. VictoriaMetrics: find the agent and the storage
 

@@ -202,6 +202,7 @@ func checkServiceDenial(t *testing.T, id, key string, before, after evaluate.Res
 	// A denial can expose a problem in an entry that did not decide the original
 	// summary. Check the surviving verdicts first, then recompute the summary.
 	rank := map[string]int{"ok": 1, "limitation": 2, "problem": 3}
+	limitedMonitors := make(map[string]bool)
 	var worst evaluate.ServiceResult
 	for _, current := range after.Services {
 		ref := serviceID{current.Namespace, current.Name, current.Monitor}
@@ -212,12 +213,18 @@ func checkServiceDenial(t *testing.T, id, key string, before, after evaluate.Res
 				id, ref, key, current.Status, current.Value, prior.Status, prior.Value, prior.Reads())
 		}
 		delete(original, ref)
+		if current.Status == "limitation" {
+			limitedMonitors[current.Monitor] = true
+		}
 		if rank[current.Status] > rank[worst.Status] {
 			worst = current
 		}
 	}
-	for ref := range original {
-		t.Errorf("%s service %+v disappeared after denying %s", id, ref, key)
+	for ref, prior := range original {
+		if !slices.Contains(prior.Reads(), key) || !limitedMonitors[ref.Monitor] {
+			t.Errorf("%s service %+v disappeared after denying %s (reads %v, monitor has a limitation: %t)",
+				id, ref, key, prior.Reads(), limitedMonitors[ref.Monitor])
+		}
 	}
 	if after.Status != worst.Status || after.Value != worst.Value {
 		t.Errorf("%s summary after denying %s = %q/%q, want worst service %q/%q",

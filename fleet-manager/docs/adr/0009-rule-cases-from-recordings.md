@@ -95,8 +95,8 @@ check folders keep their Rego tests and snapshots.
 - **R7** (`tests`). A check is changed by a case when its whole result differs from the recording's `expected/`, as
   the scenario test compares them. Every changed check is listed in `expect`, every listed check is changed, and the
   result of each listed check matches its entry.
-- **R8** (`tests`). Every object a case patches or adds is validated: a custom resource against the recording's CRD
-  schema in the case test, and a built-in resource by a server-side dry run against envtest in the scenario test.
+- **R8** (`tests`). The case test checks custom resource metadata and the recorded CRD's OpenAPI schema. The scenario
+  test validates every object a case patches or adds by a server-side dry run against envtest.
 - **R9** (`tests`). The rule pack's property tests (every read unavailable, one read denied) and the test that every
   value a check's description lists occurs in some result run over the recordings and the cases.
 - **R10** (`tests`). A coverage test fails when a line of a check's rule is evaluated by no recording and no case. It
@@ -114,9 +114,9 @@ Adds no requirement. The case format, how `expect` is compared, and the test com
 A recording holds what a cluster with the Qubership operators contains, so a case inherits the `status`, the server
 metadata, and the objects the operators created, which the hand-made snapshots lacked (R3, R4). A case states only its
 difference from the recording, and its `why` says where that difference occurs, so a reviewer can judge a case from
-its file (R3, R5). Validating each changed object keeps the guarantee of ADR-0004 that test data is valid: the CRD
-schema needs no API server, and a built-in object's validation is the API server's own, run where envtest already
-runs (R8).
+its file (R3, R5). The case test can check metadata and OpenAPI schemas without starting an API server. The
+scenario test uses the API server it already starts to enforce Kubernetes validation, including the recorded CRDs'
+CEL rules (R8).
 
 Building the snapshots in memory leaves no generated file to go stale and no copy of a recording in the repository
 (R6). Starting from the recording as replayed keeps a case of `denied` or `no-crd` on the same reads as the scenario

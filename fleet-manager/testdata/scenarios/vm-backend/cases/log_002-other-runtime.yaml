@@ -12,4 +12,4 @@ expect:
   LOG-002:
     status: limitation
     value: unknown
-    reasonContains: unsupported container runtime
+    reasonContains: unsupported container runtime {"custom-cri"}

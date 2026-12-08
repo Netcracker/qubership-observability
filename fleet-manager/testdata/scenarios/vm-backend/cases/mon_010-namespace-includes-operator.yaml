@@ -1,0 +1,15 @@
+change: The PodMonitor allowlist includes the operator namespace.
+why: An administrator can use an explicit namespace allowlist to reuse the same monitor configuration across clusters.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: add
+        path: /spec/namespaceSelector
+        value:
+          matchNames:
+            - logging
+            - monitoring
+expect: {}

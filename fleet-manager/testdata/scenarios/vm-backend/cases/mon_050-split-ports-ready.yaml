@@ -1,0 +1,65 @@
+change: The monitor's ports are split between Services, and the admin endpoint is ready.
+why: >-
+  A team can expose admin metrics through a dedicated Service and reuse one ServiceMonitor for both ports.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          port: admin
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo-missing-port
+    delete: true
+  - object:
+      resource: v1/services
+    add:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: demo-admin
+        namespace: demo-app
+        labels:
+          app: demo
+      spec:
+        ports:
+          - name: admin
+            port: 9999
+  - object:
+      resource: discovery.k8s.io/v1/endpointslices
+    add:
+      apiVersion: discovery.k8s.io/v1
+      kind: EndpointSlice
+      metadata:
+        name: demo-admin-worker
+        namespace: demo-app
+        labels:
+          kubernetes.io/service-name: demo-admin
+      addressType: IPv4
+      ports:
+        - name: admin
+          port: 9999
+      endpoints:
+        - addresses:
+            - 10.244.2.20
+          conditions:
+            ready: true
+expect:
+  MON-050:
+    status: ok
+    value: selected and structurally wired
+    services:
+      - namespace: demo-app
+        name: demo-admin
+        monitor: demo-app/demo
+        status: ok
+        value: selected and structurally wired
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        removed: true
