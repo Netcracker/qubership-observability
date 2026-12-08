@@ -349,7 +349,7 @@ Across the two size intervals, MON-050 time grows by 3.88× and 4.30× per doubl
 resource scans to label matching and index lookups. The [equivalence test](../../internal/evaluate/mon050_test.go)
 compares complete Rego results with the unindexed rule at `78d71bf`, including entry order and read dependencies.
 
-**5f.** F11, F29, and F32 are settled. The [capture script](../../research/test-cluster/capture.sh) requires a new
+**5f.** F11, F29, and F32 are settled. The [capture script](../../tools/capture/capture.sh) requires a new
 directory, stops on failed enumeration or required reads, and bounds proxy startup, requests, and cleanup. It
 preserves the expected 403 and 404 bodies. The [OpenTelemetry installer](../../research/test-cluster/install-otel.sh)
 fails on required install and readiness errors and prints Pod diagnostics. Tests exercise both scripts with fake

@@ -1,4 +1,4 @@
-package testcluster
+package capture
 
 import (
 	"context"
@@ -48,7 +48,7 @@ func newLab(t *testing.T) lab {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"kubectl", "curl", "helm", "docker"} {
+	for _, name := range []string{"kubectl", "curl"} {
 		if err := os.Symlink(fake, filepath.Join(lab.bin, name)); err != nil {
 			t.Fatal(err)
 		}
@@ -421,69 +421,4 @@ func (l lab) requireProxyExited(t *testing.T) {
 	if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
 		t.Errorf("signal 0 to proxy PID %d after capture exit = %v, want ESRCH", pid, err)
 	}
-}
-
-func (l lab) prepareOTel(t *testing.T) string {
-	t.Helper()
-	for _, name := range []string{"install-otel.sh", "patch-otel-image.py"} {
-		writeFile(t, filepath.Join(l.dir, name), readFile(t, name))
-	}
-	template := filepath.Join(l.dir, "src/qubership-open-telemetry-collector/charts/open-telemetry-collector/templates/deployment.yaml")
-	writeFile(t, template, `image: {{ template "otec.image" }}`)
-	return filepath.Join(l.dir, "install-otel.sh")
-}
-
-func TestInstallOTelFailsWithDiagnostics(t *testing.T) {
-	for _, tt := range []struct {
-		fault      string
-		diagnostic string
-		events     string
-		exitCode   int
-	}{
-		{"operator-install", "OpenTelemetry Operator installation failed", "cannot describe pods in namespace opentelemetry-operator-system", 23},
-		{"collector-install", "Qubership OpenTelemetry Collector installation failed", "No resources found in otel namespace", 1},
-		{"collector-missing", "Qubership OpenTelemetry Collector rollout failed", "No resources found in otel namespace", 1},
-		{"demo-rollout", "Sample application rollout failed", "cannot describe pods in namespace demo-app", 24},
-		{"java-not-ready", "Java sample Pod readiness failed", "Warning FailedMount", 1},
-	} {
-		t.Run(tt.fault, func(t *testing.T) {
-			lab := newLab(t)
-			result := lab.run(t, tt.fault, 5*time.Second, lab.prepareOTel(t))
-			if !strings.Contains(result.output, tt.events) {
-				t.Errorf("install output = %q, want diagnostics containing %q", result.output, tt.events)
-			}
-			if result.exitCode != tt.exitCode {
-				t.Errorf("install exit status = %d, want %d", result.exitCode, tt.exitCode)
-			}
-			result.requireFailure(t, tt.diagnostic)
-		})
-	}
-	t.Run("describe leaves a detached child", func(t *testing.T) {
-		lab := newLab(t)
-		result := lab.run(t, "operator-describe-detached", 20*time.Second, lab.prepareOTel(t))
-		result.requireFailure(t, "OpenTelemetry Operator installation failed")
-		if result.exitCode != 23 {
-			t.Errorf("install exit status = %d, want Helm exit status 23", result.exitCode)
-		}
-		for _, diagnostic := range []string{
-			"Error: operator chart installation failed",
-			"Name: opentelemetry-operator",
-			"Error: events unavailable",
-		} {
-			if !strings.Contains(result.output, diagnostic) {
-				t.Errorf("install output = %q, want diagnostic %q", result.output, diagnostic)
-			}
-		}
-		started := parseTimestamp(t, strings.TrimSpace(readFile(t, lab.requestStarted)))
-		elapsed := result.endedAt.Sub(started)
-		t.Logf("elapsed after kubectl describe began = %s", elapsed)
-		if elapsed >= 4*time.Second {
-			t.Errorf("install exit after kubectl describe began = %s, want under 4s", elapsed)
-		}
-	})
-}
-
-func TestInstallOTelSucceedsWhenReady(t *testing.T) {
-	lab := newLab(t)
-	lab.run(t, "healthy", 5*time.Second, lab.prepareOTel(t)).requireSuccess(t)
 }

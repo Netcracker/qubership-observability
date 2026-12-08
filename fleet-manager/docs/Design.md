@@ -851,6 +851,7 @@ schema/                   embedded: fleet-report.schema.json
 web/                      embedded: report.html, the report template
 web/test/                 source-only: Playwright tests of the template, with package.json and its lockfile in web/
 web/testdata/             source-only: report documents the template tests render
+tools/capture/            script to record raw Kubernetes API responses
 tools/scenario/           command to regenerate scenarios from raw captures
 tools/report-fixture/     command to render report documents into HTML for the template tests
 testdata/scenarios/       recorded clusters for envtest: objects, versions, coverage, expected results
@@ -1019,10 +1020,24 @@ and 14–34 ms respectively. The sampled peak RSS across the Go test, API server
 
 ### Recording a scenario
 
-Run [`capture.sh`](../research/test-cluster/capture.sh) with a new output directory for each variant of the
-[T002](tasks/T002-test-cluster.md) kind cluster. Keep the raw captures outside git and archive them together. In
-`versions.yaml`, set `source.capture` to the variant's directory name, `source.archiveSHA256` to the archive's
-SHA-256, and `source.crds` to the separate CRD and discovery directory name if the recording uses one.
+Run [`capture.sh`](../tools/capture/capture.sh) from the module root with a new output directory for each variant of
+the [T002](tasks/T002-test-cluster.md) kind cluster. Use a new directory for retries too.
+A failed run exits nonzero and can leave a partial capture. Set `KCTX` to select the Kubernetes context. The default
+is `kind-fleet-manager`. The script requires Bash, kubectl, cURL, jq, Python 3, and GNU timeout
+(`timeout` or `gtimeout`).
+
+| Variable | Default | Scope |
+| --- | --- | --- |
+| `CAPTURE_REQUEST_TIMEOUT` | 10 seconds | Each kubectl or cURL request. Minimum 0.001 seconds. |
+| `CAPTURE_PROXY_TIMEOUT` | 4 seconds | The whole proxy readiness wait, including its last request. |
+
+Both deadlines accept fractional seconds. A timed-out kubectl process has up to 1 second to exit before termination.
+
+Keep the raw captures outside Git and archive them together. In `versions.yaml`, set `source.capture` to the input
+capture directory within the archive and `source.archiveSHA256` to the archive's SHA-256. If the scenario uses a
+separate source for CRDs and discovery, set `source.crds` to that directory. The T002 scenarios share `crds`.
+The `denied` scenario replays `prometheus-backend` with `identity.deny`, and `no-crd` replays `vm-backend` with
+`omitCRDs`.
 `FLEET_MANAGER_CAPTURES` points to the parent directory of the extracted capture variants.
 
 ```bash

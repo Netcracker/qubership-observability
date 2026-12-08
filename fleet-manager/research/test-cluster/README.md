@@ -372,7 +372,7 @@ A smaller request timeout can leave curl without a deadline. If the script repor
 A timed-out kubectl process has up to 1 second to exit before it is killed.
 
 ```bash
-./capture.sh $LAB/research/rego-feasibility/api/vm-backend
+"$LAB/tools/capture/capture.sh" $LAB/research/rego-feasibility/api/vm-backend
 ```
 
 Run this while the monitoring release is still on VictoriaMetrics. This run did.
@@ -387,7 +387,7 @@ helm --kube-context kind-fleet-manager upgrade monitoring-operator \
   --skip-crds \
   --timeout 12m --wait
 kubectl --context kind-fleet-manager -n monitoring wait --for=condition=ready pod/prometheus-k8s-0 --timeout=6m
-./capture.sh $LAB/research/rego-feasibility/api/prometheus-backend
+"$LAB/tools/capture/capture.sh" $LAB/research/rego-feasibility/api/prometheus-backend
 ```
 
 `values/monitoring-prometheus.yaml` sets `prometheus.install: true` and turns the VM
@@ -406,7 +406,7 @@ Docker VM after that was about 9.3 GiB, above the 2 GiB stop line.
 
 ```bash
 ./install-restricted.sh
-./capture.sh $LAB/research/rego-feasibility/api/denied \
+"$LAB/tools/capture/capture.sh" $LAB/research/rego-feasibility/api/denied \
   system:serviceaccount:default:fm-restricted
 ```
 
@@ -428,7 +428,7 @@ kind create cluster --name fleet-manager-bare
 That is a plain single-node kind cluster. Do not run `setup.sh` for it.
 
 ```bash
-KCTX=kind-fleet-manager-bare ./capture.sh "$LAB/research/rego-feasibility/api/no-crd" --no-crd
+KCTX=kind-fleet-manager-bare "$LAB/tools/capture/capture.sh" "$LAB/research/rego-feasibility/api/no-crd" --no-crd
 ```
 
 In `--no-crd` mode, the script requests two paths through `kubectl proxy`:

@@ -70,7 +70,7 @@ ensure_proxy() {
     "${read_kubectl[@]}" proxy --port="$port" --address=127.0.0.1 --accept-hosts='^127\.0\.0\.1$' \
         >"$proxy_log" 2>&1 &
     proxy_pid=$!
-    if ! python3 - "$REQUEST_TIMEOUT" "$PROXY_TIMEOUT" "$proxy_url/version" >/dev/null 2>&1 <<'PY'
+    if ! python3 - "$REQUEST_TIMEOUT" "$PROXY_TIMEOUT" "$proxy_url/version" >/dev/null 2>&1 <<'PY'; then
 import subprocess
 import sys
 import time
@@ -97,7 +97,6 @@ while True:
 
     time.sleep(min(0.2, max(0, deadline - time.monotonic())))
 PY
-    then
         cat "$proxy_log" >&2
         fail "kubectl proxy did not become ready within ${PROXY_TIMEOUT}s on context '$KCTX'."
     fi
@@ -151,12 +150,12 @@ fetch() {
     fi
 
     case "$code" in
-        2??)
-            [[ "$expected" != 404 ]] || fail "GET '$path' returned HTTP $code. Expected HTTP 404."
-            ;;
-        *)
-            [[ -n "$expected" && "$code" == "$expected" ]] || fail "GET '$path' returned HTTP $code."
-            ;;
+    2??)
+        [[ "$expected" != 404 ]] || fail "GET '$path' returned HTTP $code. Expected HTTP 404."
+        ;;
+    *)
+        [[ -n "$expected" && "$code" == "$expected" ]] || fail "GET '$path' returned HTTP $code."
+        ;;
     esac
 
     if [[ "$code" == 404 ]]; then
@@ -182,15 +181,15 @@ CONFIGMAP_NS=(
     demo-app demo-app-other
 )
 
-# Only these reads are denied by install-restricted.sh.
+# The restricted identity in the T002 recording lacks access to these lists.
 fetch_list() {
     local path="$1"
     local expected=""
     if [[ -n "$AS_USER" ]]; then
         case "$path" in
-            /api/v1/pods|/apis/monitoring.coreos.com/*/servicemonitors|/apis/logging.netcracker.com/*/loggingservices)
-                expected=403
-                ;;
+        /api/v1/pods | /apis/monitoring.coreos.com/*/servicemonitors | /apis/logging.netcracker.com/*/loggingservices)
+            expected=403
+            ;;
         esac
     fi
     fetch "$path?limit=500" "" "$expected"
@@ -226,7 +225,7 @@ crd_status=0
 # A detached credential plugin can hold stderr open after kubectl times out.
 kubectl_request "${admin_kubectl[@]}" get --raw "$crd_path" >"$body" 2>"$err" || crd_status=$?
 cat "$err" >&2
-if (( crd_status != 0 )); then
+if ((crd_status != 0)); then
     fail "Could not enumerate CRDs on context '$KCTX' (kubectl exit $crd_status, request timeout ${REQUEST_TIMEOUT}s)."
 fi
 jq -rs 'if length == 1 and (.[0] | type == "object" and (.items | type == "array"))
@@ -247,8 +246,8 @@ done <"$work/crds"
 fetch /api/v1
 jq -r '.groups[].versions[].groupVersion
     | if type == "string" and length > 0 then . else error("invalid groupVersion") end' \
-    "$OUT/apis.json" >"$work/groups" \
-    || fail "Could not enumerate API group versions from /apis on context '$KCTX'."
+    "$OUT/apis.json" >"$work/groups" ||
+    fail "Could not enumerate API group versions from /apis on context '$KCTX'."
 while read -r gv; do
     fetch "/apis/${gv}"
 done <"$work/groups"
