@@ -113,7 +113,7 @@ func (c *replayCluster) collectorConfig(t *testing.T, ctx context.Context, scena
 			t.Errorf("delete collector ClusterRole %s: %v", role.GetName(), err)
 		}
 	})
-	// Kubernetes includes the user name in the denial messages saved in result.json.
+	// Kubernetes includes the username in the denial messages saved in result.json.
 	user := prefix + scenario
 	binding := role.GetName()
 	bindings := c.admin.Resource(resourceGVR(rbacVersion + "/clusterrolebindings"))

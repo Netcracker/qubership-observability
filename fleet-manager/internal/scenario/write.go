@@ -251,7 +251,7 @@ func replaceFile(path string, body []byte) error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(file.Name())
+	defer func() { _ = os.Remove(file.Name()) }()
 	_, writeErr := file.Write(body)
 	chmodErr := file.Chmod(0o644)
 	if err := errors.Join(writeErr, chmodErr, file.Close()); err != nil {

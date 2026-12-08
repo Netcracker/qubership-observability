@@ -12,6 +12,8 @@ import (
 
 const descriptionPath = "checks/log_001/check.md"
 
+// The fixtures use Markdown and YAML indentation.
+// editorconfig-checker-disable
 const description = "---\n" + `title: Installed collectors
 node: logging.logging.collectors
 scope: cluster
@@ -55,6 +57,8 @@ const nodes = `nodes:
   - {id: logging.logging.zones, parent: logging.logging, name: Zones}
   - {id: logging.logging.collectors, parent: logging.logging, name: Collectors}
 `
+
+// editorconfig-checker-enable
 
 var identity = catalog.Identity{ID: "example-pack", Date: "2026-12-07"}
 

@@ -21,7 +21,7 @@ func Write(path string, r ClusterResult) error {
 	if err != nil {
 		return fmt.Errorf("create temporary file for cluster result %q: %w", path, err)
 	}
-	defer os.Remove(file.Name())
+	defer func() { _ = os.Remove(file.Name()) }()
 
 	_, writeErr := file.Write(data)
 	if err := errors.Join(writeErr, file.Close()); err != nil {

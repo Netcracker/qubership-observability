@@ -20,7 +20,7 @@ import (
 const defaultPageSize = 500
 
 // ErrDiscoveryUnavailable indicates that discovery received only HTTP 401 responses or no response at all.
-var ErrDiscoveryUnavailable = errors.New("Kubernetes discovery could not reach the API server or authenticate")
+var ErrDiscoveryUnavailable = errors.New("cannot reach or authenticate to the Kubernetes API server during discovery")
 
 // Run collects a snapshot for cluster. The context must have a deadline.
 // The rules map uses rule IDs as keys and needs validated by [snapshot.ParseNeeds] as values.
@@ -54,7 +54,7 @@ func RunTargetWithStatus(ctx context.Context, connection target.Target, rules ma
 	pageSize int64, logger *slog.Logger,
 ) (snap snapshot.Snapshot, deadlineReached bool, err error) {
 	if _, ok := ctx.Deadline(); !ok {
-		return snapshot.Snapshot{}, false, errors.New("Kubernetes collection requires a context with a deadline")
+		return snapshot.Snapshot{}, false, errors.New("collection from Kubernetes requires a context with a deadline")
 	}
 	snap = snapshot.Snapshot{
 		SnapshotVersion: snapshot.Version,

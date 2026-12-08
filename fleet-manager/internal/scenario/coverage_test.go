@@ -13,11 +13,6 @@ import (
 
 const testRecordCommand = "go run ./tools/scenario -capture $FLEET_MANAGER_CAPTURES -all"
 
-const configmapWaiver = `uncovered:
-  - resource: v1/configmaps
-    reason: This capture lists ConfigMaps by namespace.
-`
-
 func TestCoverageAcceptsWaiverWithAnotherCoveringScenario(t *testing.T) {
 	root := t.TempDir()
 	installCoverageIndex(t, root, "old", testManifest+configmapWaiver,
@@ -44,7 +39,7 @@ func TestCoverageReportsMissingSharedCRD(t *testing.T) {
 	root := t.TempDir()
 	dir := installCoverageIndex(t, root, "recorded", testManifest,
 		`{"example.com/v1/widgets":[{"scope":"cluster","crd":"crds/fixtures/widgets.example.com.json",
-		   "captureScope":"cluster","objectCount":0}]}`)
+		"captureScope":"cluster","objectCount":0}]}`)
 	writeCoverageList(t, dir, widgets, `{"apiVersion":"v1","kind":"List","items":[]}`)
 	needs := map[string][]snapshot.Need{"TEST-001": {{Resource: widgets}}}
 	requireCoverageDiagnostic(t, CoverageErrors(root, needs), "scenario recorded", "check TEST-001",
@@ -94,7 +89,7 @@ func TestCoverageReportsStaleScope(t *testing.T) {
 	root := t.TempDir()
 	dir := installCoverageIndex(t, root, "old", testManifest,
 		`{"v1/configmaps":[{"scope":"cluster","crd":"built-in","captureScope":"cluster","objectCount":0},
-		                   {"scope":"anchor:v1/services","absent":"anchor unavailable"}]}`)
+		{"scope":"anchor:v1/services","absent":"anchor unavailable"}]}`)
 	writeCoverageList(t, dir, configmaps, `{"apiVersion":"v1","kind":"List","items":[]}`)
 	needs := map[string][]snapshot.Need{"TEST-001": {{Resource: configmaps}}}
 	requireCoverageDiagnostic(t, CoverageErrors(root, needs),

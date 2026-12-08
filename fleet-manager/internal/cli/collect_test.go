@@ -120,14 +120,17 @@ func TestCollectExitCodes(t *testing.T) {
 		flags  []string
 		output string
 		want   int
+		stderr string
 	}{
 		{
 			name: "discovery unauthorized", server: unauthorized.URL,
 			output: filepath.Join(dir, "unauthorized.json"), want: 2,
+			stderr: "cannot reach or authenticate to the Kubernetes API server during discovery",
 		},
 		{
 			name: "discovery unreachable", server: unreachable.URL,
 			output: filepath.Join(dir, "unreachable.json"), want: 2,
+			stderr: "cannot reach or authenticate to the Kubernetes API server during discovery",
 		},
 		{
 			name: "unknown context", server: server.URL, flags: []string{"--context", "absent"},
@@ -161,7 +164,10 @@ func TestCollectExitCodes(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			config := writeKubeconfig(t, t.TempDir(), tc.server)
 			args := append([]string{"collect", "--kubeconfig", config, "-o", tc.output}, tc.flags...)
-			runCLI(t, tc.want, args...)
+			_, stderr := runCLI(t, tc.want, args...)
+			if !strings.Contains(string(stderr), tc.stderr) {
+				t.Errorf("stderr = %q, want it to contain %q", stderr, tc.stderr)
+			}
 			assertAbsent(t, tc.output)
 		})
 	}
@@ -364,7 +370,7 @@ func kubernetesHandler(list http.HandlerFunc) http.HandlerFunc {
 		switch r.URL.Path {
 		case "/api/v1":
 			w.Header().Set("Content-Type", "application/json")
-			io.WriteString(w, `{"groupVersion":"v1","resources":[
+			_, _ = io.WriteString(w, `{"groupVersion":"v1","resources":[
 				{"name":"nodes","namespaced":false},{"name":"namespaces","namespaced":false}]}`)
 		case "/api/v1/nodes", "/api/v1/namespaces":
 			list(w, r)
@@ -376,11 +382,13 @@ func kubernetesHandler(list http.HandlerFunc) http.HandlerFunc {
 
 func emptyCoreList(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	io.WriteString(w, `{"items":[]}`)
+	_, _ = io.WriteString(w, `{"items":[]}`)
 }
 
 func writeKubeconfig(t *testing.T, dir, server string) string {
 	t.Helper()
+	// The kubeconfig fixture uses YAML indentation.
+	// editorconfig-checker-disable
 	body := fmt.Sprintf(`apiVersion: v1
 kind: Config
 clusters:
@@ -397,6 +405,7 @@ users:
   user: {}
 current-context: demo-context
 `, server)
+	// editorconfig-checker-enable
 	return writeFile(t, dir, "kubeconfig", []byte(body))
 }
 

@@ -45,7 +45,7 @@ func Write(path string, template []byte, report Report) error {
 	if err != nil {
 		return fmt.Errorf("create temporary file for report %q: %w", path, err)
 	}
-	defer os.Remove(file.Name())
+	defer func() { _ = os.Remove(file.Name()) }()
 
 	_, writeErr := file.Write(data)
 	if err := errors.Join(writeErr, file.Close()); err != nil {

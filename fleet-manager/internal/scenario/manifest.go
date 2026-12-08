@@ -67,7 +67,7 @@ func LoadVersions(dir string) (Versions, error) {
 	if err != nil {
 		return Versions{}, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	decoder := yaml.NewDecoder(f)
 	decoder.KnownFields(true)
 	var versions Versions

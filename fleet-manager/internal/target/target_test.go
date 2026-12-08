@@ -271,7 +271,7 @@ func verifyBearerRequest(t *testing.T, config *rest.Config, wantToken string) {
 	if err != nil {
 		t.Fatal("Do() failed for the recording transport")
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if requests != 1 {
 		t.Errorf("recorded requests = %d, want 1", requests)
 	}

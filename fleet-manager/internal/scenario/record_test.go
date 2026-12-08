@@ -13,6 +13,8 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 )
 
+// The scenario manifest and waiver use YAML indentation.
+// editorconfig-checker-disable
 const testManifest = `source:
   capture: capture
   archiveSHA256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
@@ -23,6 +25,13 @@ edits:
     reason: Select the anchor for ConfigMap reads.
     patch: [{"op": "replace", "path": "/metadata/labels/track", "value": "active"}]
 `
+
+const configmapWaiver = `uncovered:
+  - resource: v1/configmaps
+    reason: This capture lists ConfigMaps by namespace.
+`
+
+// editorconfig-checker-enable
 
 const (
 	services   = "v1/services"
@@ -63,15 +72,15 @@ func TestRegenerateTrimsAfterEditsAndNamespaceSelection(t *testing.T) {
 	}
 
 	assertList(t, dir, configmaps, `{"apiVersion":"v1","kind":"List","items":[
-	  {"apiVersion":"v1","kind":"ConfigMap","metadata":{"annotations":{"keep":"value"},"name":"a","namespace":"alpha"}},
-	  {"apiVersion":"v1","kind":"ConfigMap","metadata":{"name":"z","namespace":"alpha","uid":"uid-z"},"data":{"key":"value"}}
+		{"apiVersion":"v1","kind":"ConfigMap","metadata":{"annotations":{"keep":"value"},"name":"a","namespace":"alpha"}},
+		{"apiVersion":"v1","kind":"ConfigMap","metadata":{"name":"z","namespace":"alpha","uid":"uid-z"},"data":{"key":"value"}}
 	]}`)
 	assertList(t, dir, widgets, `{"apiVersion":"v1","kind":"List","items":[
-	  {"apiVersion":"example.com/v1","kind":"Widget","metadata":{"name":"target","namespace":"alpha"}}
+		{"apiVersion":"example.com/v1","kind":"Widget","metadata":{"name":"target","namespace":"alpha"}}
 	]}`)
 	assertList(t, dir, services, `{"apiVersion":"v1","kind":"List","items":[
-	  {"apiVersion":"v1","kind":"Service","metadata":{"labels":{"track":"active"},"name":"anchor","namespace":"alpha"}},
-	  {"apiVersion":"v1","kind":"Service","metadata":{"labels":{"track":"excluded"},"name":"other","namespace":"beta"}}
+		{"apiVersion":"v1","kind":"Service","metadata":{"labels":{"track":"active"},"name":"anchor","namespace":"alpha"}},
+		{"apiVersion":"v1","kind":"Service","metadata":{"labels":{"track":"excluded"},"name":"other","namespace":"beta"}}
 	]}`)
 
 	crdDir := filepath.Join(root, "crds", "fixtures")
@@ -83,12 +92,12 @@ func TestRegenerateTrimsAfterEditsAndNamespaceSelection(t *testing.T) {
 		t.Errorf("generated CRD files = %v, want only widgets.example.com.json", crds)
 	}
 	assertJSON(t, filepath.Join(crdDir, "widgets.example.com.json"), `{
-	  "metadata":{"name":"widgets.example.com","uid":"widget-definition","annotations":{"keep":"value"}},
-	  "spec":{"group":"example.com","scope":"Namespaced","names":{"plural":"widgets","kind":"Widget"},
-	    "versions":[{"name":"v1","served":true,"storage":true,"schema":{"openAPIV3Schema":{
-	      "type":"object","properties":{"spec":{"type":"object","default":{"description":"keep default"},
-	      "properties":{"description":{"type":"string"}}}}
-	    }}}]}
+		"metadata":{"name":"widgets.example.com","uid":"widget-definition","annotations":{"keep":"value"}},
+		"spec":{"group":"example.com","scope":"Namespaced","names":{"plural":"widgets","kind":"Widget"},
+			"versions":[{"name":"v1","served":true,"storage":true,"schema":{"openAPIV3Schema":{
+				"type":"object","properties":{"spec":{"type":"object","default":{"description":"keep default"},
+				"properties":{"description":{"type":"string"}}}}
+			}}}]}
 	}`)
 	for _, resource := range []string{"v1/nodes", "example.com/v1/gadgets"} {
 		path := filepath.Join(dir, "objects", ObjectFile(resource))
@@ -159,10 +168,7 @@ func TestRegenerateUsesDiscoveryForUnservedResource(t *testing.T) {
 
 func TestRegenerateRecordsWaivedMissingList(t *testing.T) {
 	root := t.TempDir()
-	dir := installManifest(t, root, "waived", testManifest+`uncovered:
-  - resource: v1/configmaps
-    reason: This capture lists ConfigMaps by namespace.
-`)
+	dir := installManifest(t, root, "waived", testManifest+configmapWaiver)
 	needs := testRules()
 	needs["TEST-002"] = []snapshot.Need{{Resource: configmaps}}
 	if _, err := Regenerate(root, "testdata", "", needs); err != nil {

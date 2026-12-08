@@ -43,11 +43,11 @@ func (t authorizationRecorder) RoundTrip(req *http.Request) (*http.Response, err
 
 func newClient(config *rest.Config, credentials []string) (*client, error) {
 	if config == nil {
-		return nil, errors.New("Kubernetes client configuration is required")
+		return nil, errors.New("missing Kubernetes client configuration")
 	}
 	base, _, err := rest.DefaultServerUrlFor(config)
 	if err != nil || (base.Scheme != "https" && base.Scheme != "http") {
-		return nil, errors.New("Kubernetes API server address must be an HTTP or HTTPS URL")
+		return nil, errors.New("invalid Kubernetes API server address: expected an HTTP or HTTPS URL")
 	}
 	credentials = append(credentials, target.ConnectionCredentials(config, base)...)
 	target.ClearURLCredentials(base)
@@ -116,7 +116,7 @@ func (c *client) get(ctx context.Context, segments []string, query url.Values, a
 			return 0, "Kubernetes API request failed before receiving a response"
 		}
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		return resp.StatusCode, c.responseMessage(resp, authorization)

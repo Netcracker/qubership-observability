@@ -192,27 +192,27 @@ func (c check) readVerdict(label string, fields map[string]any, fallback []strin
 	status, statusOK := fields["status"].(string)
 	value, valueOK := fields["value"].(string)
 	if !statusOK || !valueOK {
-		return nil, fmt.Errorf("Rule %s must have string status and value fields", label)
+		return nil, fmt.Errorf("rule %s must have string status and value fields", label)
 	}
 	wantStatus, known := c.statuses[value]
 	if !known {
-		return nil, fmt.Errorf("Rule %s returned a value absent from the catalog", label)
+		return nil, fmt.Errorf("rule %s returned a value absent from the catalog", label)
 	}
 	if status != wantStatus {
-		return nil, fmt.Errorf("Rule %s used a status that does not match the catalog value", label)
+		return nil, fmt.Errorf("rule %s used a status that does not match the catalog value", label)
 	}
 
 	reads := fallback
 	if raw, explicit := fields["reads"]; explicit {
 		list, ok := raw.([]any)
 		if !ok {
-			return nil, fmt.Errorf("Rule %s reads must be an array of declared needs", label)
+			return nil, fmt.Errorf("rule %s reads must be an array of declared needs", label)
 		}
 		reads = make([]string, 0, len(list))
 		for _, item := range list {
 			resource, ok := item.(string)
 			if _, declared := outcomes[resource]; !ok || !declared {
-				return nil, fmt.Errorf("Rule %s reads contains a key outside its declared needs", label)
+				return nil, fmt.Errorf("rule %s reads contains a key outside its declared needs", label)
 			}
 			reads = append(reads, resource)
 		}

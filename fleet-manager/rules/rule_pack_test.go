@@ -9,8 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path"
-	"path/filepath"
-	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -96,7 +94,7 @@ func TestMON050MonitorEndpointColumns(t *testing.T) {
 }
 
 func TestRulePackCompilerEmbedFiles(t *testing.T) {
-	cmd := exec.CommandContext(t.Context(), filepath.Join(runtime.GOROOT(), "bin", "go"), "list", "-json", ".")
+	cmd := exec.CommandContext(t.Context(), "go", "list", "-json", ".")
 	output, err := cmd.Output()
 	if err != nil {
 		if exit, ok := err.(*exec.ExitError); ok {

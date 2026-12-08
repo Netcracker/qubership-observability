@@ -280,7 +280,7 @@ func markdownLiteral(data []byte) string {
 	var escaped strings.Builder
 	writer := bufio.NewWriter(&escaped)
 	goldmarkhtml.DefaultWriter.Write(writer, data)
-	writer.Flush()
+	_ = writer.Flush() // A strings.Builder write always succeeds.
 	return html.UnescapeString(escaped.String())
 }
 

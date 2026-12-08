@@ -30,7 +30,7 @@ func main() {
 
 func run(out string, documents []string) error {
 	if out == "" || len(documents) == 0 {
-		return errors.New("usage: go run ./tools/report-fixture -o <directory> <report.json>...")
+		return errors.New("usage: go run ./tools/report-fixture -o <directory> <report.json> [<report.json> ...]")
 	}
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		return err

@@ -89,7 +89,7 @@ func TestParseNeedsRejectsInvalidMetadata(t *testing.T) {
 		{"missing resource", "[{namespaces: 'anchor:v1/pods'}]", "anchor:v1/pods", "resource must have the form"},
 		{"non-string resource", "[{resource: 123}]", "123", "resource must have the form"},
 		{"empty resource", "[{resource: ''}]", "resource:", "resource must have the form"},
-		{"unknown field", "[{resource: v1/pods, namspaces: 'anchor:v1/services'}]", "v1/pods", "unknown field"},
+		{"unknown field", "[{resource: v1/pods, namespace: 'anchor:v1/services'}]", "v1/pods", "unknown field"},
 		{"bare resource", "[{resource: pods}]", "pods", "resource must have the form"},
 		{"incorrect core version", "[{resource: v2/pods}]", "v2/pods", "resource must have the form"},
 		{"empty group", "[{resource: /v1/daemons}]", "/v1/daemons", "resource must have the form"},

@@ -31,7 +31,7 @@ check card. The design is in [Design.md](../Design.md), sections 4 and 9, and
    report template with the renderer of ADR-0007, and render a report of the `vm-backend` scenario.
 7. **Collect.** Add the `collect` command for a kubeconfig context: read the cluster, evaluate the rules, and write
    the `clusterResult`, with the exit codes of Design section 1. Token and in-cluster access come with a later task.
-8. **End to end on a real cluster.** On the project owner's Mac, install kind with the Qubership monitoring and
+8. **End-to-end on a real cluster.** On the project owner's Mac, install kind with the Qubership monitoring and
    logging operators by the T002 scripts, run `fleet-manager collect` and `render` against it, and check the report
    in a browser against what is installed. The positive run is the healthy installation, where each check gives the
    value the installed configuration implies. The negative runs break the cluster on purpose, one change at a time,
@@ -50,7 +50,7 @@ parts, each a commit with its tests:
 | --- | --- | --- |
 | 5a | `internal/snapshot`: snapshot types with per-namespace reads, the parser of `needs`, and the view of the snapshot each rule reads | — |
 | 5b | `internal/evaluate`: rules from `fs.FS`, no nondeterministic built-ins, undefined results and timeouts as limitations, values and statuses against the catalog, `reads` enforcement; `reads` in the rules that need them, and the one-denied-read property test | 5a |
-| 5c | F42: a benchmark of MON-050 on generated large snapshots, and indexes in Rego where the scans dominate | 5b |
+| 5c | F42: a benchmark of MON-050 on generated large snapshots, and indices in Rego where the scans dominate | 5b |
 | 5d | `internal/collect`: discovery, two passes, pagination, metadata-only Secrets, stripping, outcomes; unit tests with a substituted transport | 5a |
 | 5e | A Go recorder that cuts a scenario from a raw capture and the current `needs`; it replaces `capture_to_snapshot.py` and `trim_snapshot.py` for scenarios and settles F10, F12, and F33 | 5a |
 | 5f | `capture.sh` and `install-otel.sh`: F11, F29, F32 | — |
@@ -62,7 +62,7 @@ names the command that cuts the scenario again from the raw capture.
 The project owner decided on 2026-12-07:
 
 - The T002 scripts are fixed, not retired: a new recording is how a check gets data that the old ones lack.
-- The raw captures stay out of git, on the VM and the owner's Mac; each scenario records the SHA-256 of the archive it
+- The raw captures stay out of Git, on the VM and the owner's Mac; each scenario records the SHA-256 of the archive it
   was cut from.
 - When a recording lacks a resource a new check reads, a scenario may carry a reviewed exception that names it, as long
   as at least one scenario carries every resource the rules read.
@@ -87,7 +87,7 @@ The project owner decided on 2026-12-07:
 
 - The template's JavaScript is tested with Playwright rather than a hand-written browser driver.
 - Step 6 builds the command-line program with `render` only. `collect` for a kubeconfig context follows as step 7,
-  so that step 8 tests the program end to end on a real cluster on the owner's Mac.
+  so that step 8 tests the program end-to-end on a real cluster on the owner's Mac.
 - The prototype stays as the frozen mockup of schema `0.2.0`; the review findings are fixed in `web/` only.
 - The exporter presence code stays, and F25 is fixed and tested on hand-made report documents, since exporter checks
   come next in the PRD.
@@ -331,7 +331,7 @@ An in-flight conversion can overrun the deadline. A follow-up run with 200,000 s
 returned both timeout results after 405 ms. The red runs reproduced stale cluster verdicts, both invalid
 catalogs loading successfully, a conversion after the deadline, and a repeated failed conversion.
 
-**5c.** F42 is settled. MON-050 indexes Services by namespace, EndpointSlices by namespace and Service label, and
+**5c.** F42 is settled. MON-050 indices Services by namespace, EndpointSlices by namespace and Service label, and
 converted VMServiceScrapes by namespace and name. Monitors with `namespaceSelector.any` still scan all Services.
 The [benchmark](../../internal/evaluate/mon050_bench_test.go) ran three iterations per case on a Linux/amd64 VM with
 four vCPUs on an AMD EPYC 7C13, Go 1.27.4, and OPA 1.23.0. Each VictoriaMetrics snapshot has 500 namespaces, one
@@ -345,7 +345,7 @@ deadlines in a temporary copy. The indexed runs use the evaluator's 10 s per che
 | 5,000 | 2,000 | 155.24 s | 3.72 s | 140.96 s | 3.81 s |
 
 Across the two size intervals, MON-050 time grows by 3.88× and 4.30× per doubling before indexing, and 1.79× and
-2.79× per doubling with indexes. The Rego profile at 500 Services shifts from repeated namespace tests and
+2.79× per doubling with indices. The Rego profile at 500 Services shifts from repeated namespace tests and
 resource scans to label matching and index lookups. The [equivalence test](../../internal/evaluate/mon050_test.go)
 compares complete Rego results with the unindexed rule at `78d71bf`, including entry order and read dependencies.
 
@@ -516,7 +516,7 @@ and columns now say "start unknown" apart from "not started". A result with `ser
 but had no summary row, so MON-050's not-applicable row in `fleet.json` was missing; an empty array now reads as an
 omitted one. A family cell with no confirmed installation and one unknown said "No exporter present"; it now says "No
 confirmed installations". Each fleet row formatted its note twice and looked its cluster up from the start of the
-fleet; `fromDoc` now keeps the note and the view indexes clusters by name once, and the new model test of the kept
+fleet; `fromDoc` now keeps the note and the view indices clusters by name once, and the new model test of the kept
 note failed with `undefined`. A new test of the default worst-state order failed when that sort took the counted run's
 outcome.
 
@@ -609,7 +609,7 @@ after each restore matched the positive result in every field except the run ID 
 | 03 missing named port | The demo ServiceMonitor's endpoint port renamed to `e2e-missing` | 0 | MON-050 `named port missing` (problem) on `demo-app/demo` only; the other checks as in 01 |
 | 04 collector off | Fluent Bit turned off in the LoggingService | 0 | LOG-001 `FluentD`; LOG-002 stays `Configured` from FluentD; the other checks as in 01 |
 | 05 denied read | A user denied the list of LoggingServices | 0 | LOG-001 and LOG-002 `unknown` (limitation) naming the HTTP 403; the monitoring checks as in 01 |
-| 06 unreachable | A kubeconfig pointing at a closed port | 2 | No result file; "Kubernetes discovery could not reach the API server or authenticate" |
+| 06 unreachable | A kubeconfig pointing at a closed port | 2 | No result file; "cannot reach or authenticate to the Kubernetes API server during discovery" |
 | 07 bad context | `--context` naming no context | 1 | No result file; "invalid Kubernetes target: kubeconfig context does not exist" |
 | 09 final positive | None, with the binary of `e2823b7` | 0 | `completed`; the whole result equals 01's apart from the run ID and times |
 

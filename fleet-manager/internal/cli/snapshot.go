@@ -39,7 +39,7 @@ func writeSnapshot(path string, snap snapshot.Snapshot) error {
 	if err != nil {
 		return fmt.Errorf("create temporary file for snapshot %q: %w", path, err)
 	}
-	defer os.Remove(file.Name())
+	defer func() { _ = os.Remove(file.Name()) }()
 	_, writeErr := file.Write(append(data, '\n'))
 	if err := errors.Join(writeErr, file.Close()); err != nil {
 		return fmt.Errorf("write temporary file for snapshot %q: %w", path, err)
