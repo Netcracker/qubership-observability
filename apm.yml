@@ -1,0 +1,9 @@
+name: qubership-observability
+version: 1.0.0
+description: Agent instructions and skills for Qubership Observability.
+targets:
+  - codex
+  - claude
+dependencies:
+  apm: []
+  mcp: []

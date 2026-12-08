@@ -1,0 +1,58 @@
+lockfile_version: '1'
+dependencies: []
+deployments:
+- kind: project-relative
+  target: claude
+  value: .claude/rules/fleet-manager-add-check.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:88f8e130a71f1f09a14e460ac4dbf43f26f60996c5430fefeabd3ddb8cfe4438
+- kind: project-relative
+  target: claude
+  value: .claude/skills/fleet-manager-add-check
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/fleet-manager-add-check/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:1082ae6307174b08924b56dbf29dc675248ed2c801d2e8e602d80fd1a9e7d64e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/fleet-manager-add-check
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/fleet-manager-add-check/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:1082ae6307174b08924b56dbf29dc675248ed2c801d2e8e602d80fd1a9e7d64e
+local_deployed_files:
+- .agents/skills/fleet-manager-add-check
+- .agents/skills/fleet-manager-add-check/SKILL.md
+- .claude/rules/fleet-manager-add-check.md
+- .claude/skills/fleet-manager-add-check
+- .claude/skills/fleet-manager-add-check/SKILL.md
+local_deployed_file_hashes:
+  .agents/skills/fleet-manager-add-check/SKILL.md: sha256:1082ae6307174b08924b56dbf29dc675248ed2c801d2e8e602d80fd1a9e7d64e
+  .claude/rules/fleet-manager-add-check.md: sha256:88f8e130a71f1f09a14e460ac4dbf43f26f60996c5430fefeabd3ddb8cfe4438
+  .claude/skills/fleet-manager-add-check/SKILL.md: sha256:1082ae6307174b08924b56dbf29dc675248ed2c801d2e8e602d80fd1a9e7d64e
