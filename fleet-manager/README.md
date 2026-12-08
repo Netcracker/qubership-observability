@@ -9,16 +9,43 @@ Fleet Manager reads the cluster through the Kubernetes API, with `get` and `list
 
 ## Status
 
-The project is in design. There is no code to build or run yet. The first MVP is a Go command-line tool that checks one
-cluster with two Monitoring and two Logging checks and renders the report from the
-[report prototype](prototype/t3-claude/report.html).
+The MVP covers Monitoring and Logging. The Go CLI's `collect` command uses read-only Kubernetes API access to run
+[three Monitoring checks and two Logging checks](docs/Design.md#7-first-checks) on one cluster and write a JSON result
+in schema `0.3.0`. The `render` command combines one or more result files into a self-contained HTML report.
 
-The planned use, from the [low-level design](docs/Design.md#1-command-line):
+Tracing and Profiling checks, fleet-wide collection, and resuming interrupted runs belong to the Fleet milestone of the
+[product requirements](docs/PRD.md). The [command-line design](docs/Design.md#1-command-line) describes the commands
+planned for them.
 
-```bash
-fleet-manager collect --context <kubeconfig-context> -o cluster.json
-fleet-manager render cluster.json -o report.html
-```
+## Build and run
+
+Use Go 1.27 or later. To collect from a cluster, use a kubeconfig context with read access to the resources the checks
+need. Run the commands from `fleet-manager/`.
+
+1. Build the CLI.
+
+   ```bash
+   go build -o fleet-manager ./cmd/fleet-manager
+   ```
+
+2. Collect from a cluster. Replace `demo-context` with your kubeconfig context name.
+
+   ```bash
+   ./fleet-manager collect --context demo-context -o cluster.json
+   ```
+
+3. Render the result and open `report.html` in your browser.
+
+   ```bash
+   ./fleet-manager render cluster.json -o report.html
+   ```
+
+To try the report without cluster access, render the saved result at `testdata/scenarios/vm-backend/result.json`.
+
+## Run the tests
+
+From `fleet-manager/`, run `make unit-test rego-test envtest web-test report-test`. See the
+[test setup and targets](docs/Design.md#9-testing) for prerequisites.
 
 ## Documents
 

@@ -23,7 +23,7 @@ The first MVP:
 
 - checks one cluster per run, from outside the cluster, through the Kubernetes API, read-only;
 - ships as one CLI binary that works with no configuration;
-- implements two Monitoring and two Logging checks;
+- implements three Monitoring checks and two Logging checks;
 - renders the report designed in the Claude prototype.
 
 The architecture also has to carry the later PRD scenarios without a rewrite: a fleet of several hundred clusters,
