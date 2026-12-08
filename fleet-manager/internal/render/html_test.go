@@ -178,7 +178,7 @@ func TestWriteCleansUpAfterARenameFailure(t *testing.T) {
 
 func buildReport(t *testing.T, inputs []Input) Report {
 	t.Helper()
-	report, err := Assemble(inputs, fixedClock)
+	report, err := Assemble(inputs, fixedClock, testRendererVersion)
 	if err != nil {
 		t.Fatalf("Assemble(): %v", err)
 	}

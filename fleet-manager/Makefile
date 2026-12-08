@@ -6,8 +6,10 @@ OPA := $(LOCALBIN)/opa-$(OPA_VERSION)
 SETUP_ENVTEST_VERSION := v0.25.3
 SETUP_ENVTEST := $(LOCALBIN)/setup-envtest-$(SETUP_ENVTEST_VERSION)
 ENVTEST_K8S_VERSION := 1.35.0
+VERSION ?=
+VERSION_SYMBOL := github.com/Netcracker/qubership-observability/fleet-manager/internal/buildversion.release
 
-.PHONY: unit-test rego-test setup-envtest envtest report report-test web-test web-browser
+.PHONY: build unit-test rego-test setup-envtest envtest report report-test web-test web-browser
 
 unit-test:
 	go test -short -race -count=1 ./...
@@ -26,9 +28,11 @@ envtest: setup-envtest
 	)"; \
 	KUBEBUILDER_ASSETS="$$kubebuilder_assets" go test -count=1 ./internal/scenario
 
-report:
+build:
 	mkdir -p "$(LOCALBIN)"
-	go build -o "$(LOCALBIN)/fleet-manager" ./cmd/fleet-manager
+	go build $(if $(VERSION),-ldflags "-X $(VERSION_SYMBOL)=$(VERSION)") -o "$(LOCALBIN)/fleet-manager" ./cmd/fleet-manager
+
+report: build
 	"./$(LOCALBIN)/fleet-manager" render testdata/scenarios/vm-backend/result.json -o "$(LOCALBIN)/vm-backend.html"
 
 # Runs the report template's tests in web/: the model unit tests in Node and the browser tests against the fixtures.

@@ -378,6 +378,45 @@ func TestValidateClusterResultRejectsLegacyVersion(t *testing.T) {
 	}
 }
 
+func TestValidateProgramVersionFields(t *testing.T) {
+	for _, field := range []struct {
+		validator, fixture, path string
+		validate                 func([]byte) error
+	}{
+		{"ValidateClusterResult", "cluster-result.json", "/runs/0/collectorVersion", schema.ValidateClusterResult},
+		{"ValidateReport", "report.json", "/report/rendererVersion", schema.ValidateReport},
+		{"ValidateReport", "report.json", "/clusters/0/runs/0/collectorVersion", schema.ValidateReport},
+	} {
+		t.Run(field.validator+field.path, func(t *testing.T) {
+			base := readFixture(t, field.fixture)
+			t.Run("one character", func(t *testing.T) {
+				value := json.RawMessage(`"v"`)
+				doc := patchFixture(t, base, patchOperation{"add", field.path, value})
+				if err := field.validate(doc); err != nil {
+					t.Errorf("%s(%s with %s = %s) = %v, want nil", field.validator, field.fixture, field.path, value, err)
+				}
+			})
+			for _, test := range []struct {
+				name, value, reason string
+			}{
+				{"empty string", `""`, "minLength: got 0, want 1"},
+				{"null", `null`, "got null, want string"},
+				{"number", `42`, "got number, want string"},
+			} {
+				t.Run(test.name, func(t *testing.T) {
+					doc := patchFixture(t, base, patchOperation{"add", field.path, json.RawMessage(test.value)})
+					err := field.validate(doc)
+					want := "at '" + field.path + "': " + test.reason
+					if err == nil || !strings.Contains(err.Error(), want) {
+						t.Errorf("%s(%s with %s = %s) = %v, want error containing %q",
+							field.validator, field.fixture, field.path, test.value, err, want)
+					}
+				})
+			}
+		})
+	}
+}
+
 func readFixture(t *testing.T, name string) []byte {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join("testdata", name))

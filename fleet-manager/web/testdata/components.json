@@ -1,6 +1,7 @@
 {
   "schemaVersion": "0.3.0",
   "report": {
+    "rendererVersion": "v0.0.0-report-fixture",
     "generatedAt": "2026-12-07T09:00:00Z",
     "collectionStart": "2026-12-07T08:00:00Z",
     "collectionEnd": "2026-12-07T08:01:00Z"
@@ -660,6 +661,7 @@
       "runs": [
         {
           "id": "exporters-mixed-older\"><img src=x onerror=\"globalThis.__xss=2\">",
+          "collectorVersion": "v0.0.0-scenario",
           "outcome": "completed",
           "started": "2026-12-07T07:00:00Z",
           "observed": "2026-12-07T07:01:00Z",
@@ -686,6 +688,7 @@
         },
         {
           "id": "exporters-mixed-run",
+          "collectorVersion": "v0.0.0-scenario",
           "outcome": "completed",
           "started": "2026-12-07T08:00:00Z",
           "observed": "2026-12-07T08:01:00Z",
@@ -728,6 +731,7 @@
       "runs": [
         {
           "id": "exporters-all-run",
+          "collectorVersion": "v0.0.0-scenario",
           "outcome": "completed",
           "started": "2026-12-07T08:00:00Z",
           "observed": "2026-12-07T08:01:00Z",

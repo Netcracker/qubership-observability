@@ -104,14 +104,14 @@ func TestAssembleMergesRunsAndUsesCollectionExtrema(t *testing.T) {
 	if !reflect.DeepEqual(runsByCluster, wantRuns) {
 		t.Errorf("Assemble() run IDs by cluster = %v, want %v", runsByCluster, wantRuns)
 	}
-	assertReportTimes(t, doc.Report, "2026-12-07T11:00:00+02:00", "2026-12-07T11:15:00Z")
+	assertReportInfo(t, doc.Report, "2026-12-07T11:00:00+02:00", "2026-12-07T11:15:00Z")
 }
 
 func TestAssembleReportsBothSourcesOfADuplicateRun(t *testing.T) {
 	dir := t.TempDir()
 	first := seed(t, dir, "original.json", clusterFixture)
 	second := seed(t, dir, "copy.json", clusterFixture)
-	_, err := Assemble(load(t, first, second), fixedClock)
+	_, err := Assemble(load(t, first, second), fixedClock, testRendererVersion)
 	requireErrorParts(t, "Assemble", err, `duplicate run "collect" for cluster "prod"`, first, second)
 }
 
@@ -187,7 +187,7 @@ func TestAssembleRejectsAnInvalidReport(t *testing.T) {
 	inputs := load(t, seed(t, t.TempDir(), "run.json", clusterFixture))
 	inputs[0].doc.SchemaVersion = "0.2.0"
 
-	report, err := Assemble(inputs, fixedClock)
+	report, err := Assemble(inputs, fixedClock, testRendererVersion)
 	if report.data != nil {
 		t.Errorf("Assemble() returned a %d-byte report, want no report", len(report.data))
 	}
@@ -206,14 +206,14 @@ func TestAssembleFallsBackToGenerationTimeForEachMissingBound(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			input := strings.Replace(clusterFixture, `"started":null,"observed":null`, tt.times, 1)
 			doc := assemble(t, load(t, seed(t, t.TempDir(), "run.json", input)))
-			assertReportTimes(t, doc.Report, tt.start, tt.end)
+			assertReportInfo(t, doc.Report, tt.start, tt.end)
 		})
 	}
 }
 
 func TestAssembleUsesGenerationTimeForAnEmptyFleet(t *testing.T) {
 	doc := assemble(t, nil)
-	assertReportTimes(t, doc.Report, "2026-12-07T12:00:00Z", "2026-12-07T12:00:00Z")
+	assertReportInfo(t, doc.Report, "2026-12-07T12:00:00Z", "2026-12-07T12:00:00Z")
 	if doc.Clusters == nil || len(doc.Clusters) != 0 {
 		t.Errorf("Assemble(nil) clusters = %#v, want an empty array", doc.Clusters)
 	}
@@ -232,8 +232,10 @@ func TestAssemblePreservesLeapSecondsAndSubNanosecondPrecision(t *testing.T) {
 	).Replace(clusterFixture))
 
 	doc := assemble(t, load(t, leap, earlier))
-	assertReportTimes(t, doc.Report, "2026-12-31T23:59:59.9999999991Z", "2026-12-31T23:59:60Z")
+	assertReportInfo(t, doc.Report, "2026-12-31T23:59:59.9999999991Z", "2026-12-31T23:59:60Z")
 }
+
+const testRendererVersion = "v0.0.0-report-test"
 
 func fixedClock() time.Time {
 	return time.Date(2026, 12, 7, 13, 0, 0, 0, time.FixedZone("UTC+1", 3600))
@@ -264,10 +266,13 @@ func onlyRun(t *testing.T, doc document) run {
 	return doc.Clusters[0].Runs[0]
 }
 
-func assertReportTimes(t *testing.T, got reportInfo, start, end string) {
+func assertReportInfo(t *testing.T, got reportInfo, start, end string) {
 	t.Helper()
-	want := reportInfo{GeneratedAt: fixedClock().UTC(), CollectionStart: start, CollectionEnd: end}
+	want := reportInfo{
+		GeneratedAt: fixedClock().UTC(), RendererVersion: testRendererVersion,
+		CollectionStart: start, CollectionEnd: end,
+	}
 	if got != want {
-		t.Errorf("Assemble() report times = %+v, want %+v", got, want)
+		t.Errorf("Assemble() report metadata = %+v, want %+v", got, want)
 	}
 }

@@ -188,7 +188,10 @@ func TestScenarios(t *testing.T) {
 				Catalog:  runner.Catalog(),
 				Snapshot: snap,
 				Results:  results,
-				Run:      result.RunInfo{ID: name, Outcome: "completed", Started: replayedAt, Observed: replayedAt},
+				Run: result.RunInfo{
+					ID: name, CollectorVersion: "v0.0.0-scenario", Outcome: "completed",
+					Started: replayedAt, Observed: replayedAt,
+				},
 			})
 			if err != nil {
 				t.Fatal(err)

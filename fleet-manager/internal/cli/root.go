@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/buildversion"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/collect"
 )
 
@@ -38,9 +39,11 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 }
 
 func newRootCommand(logs *logOptions) *cobra.Command {
+	build := buildversion.Current()
 	root := &cobra.Command{
 		Use:           "fleet-manager",
 		Short:         "Check Kubernetes observability installations and build reports",
+		Version:       build.Version,
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		CompletionOptions: cobra.CompletionOptions{
@@ -55,7 +58,7 @@ func newRootCommand(logs *logOptions) *cobra.Command {
 	flags := root.PersistentFlags()
 	flags.StringVar(&logs.level, "log-level", "info", "Minimum log level (debug, info, warn, error)")
 	flags.StringVar(&logs.format, "log-format", "text", "Log format (text, json)")
-	root.AddCommand(newCollectCommand(logs), newRenderCommand())
+	root.AddCommand(newCollectCommand(logs, build.Version), newRenderCommand(build.Version), newVersionCommand(build))
 	return root
 }
 

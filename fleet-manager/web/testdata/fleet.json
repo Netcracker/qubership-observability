@@ -1,6 +1,7 @@
 {
   "schemaVersion": "0.3.0",
   "report": {
+    "rendererVersion": "v0.0.0-report-fixture",
     "generatedAt": "2026-12-07T09:00:00Z",
     "collectionStart": "2026-12-05T08:20:00Z",
     "collectionEnd": "2026-12-07T08:41:00Z"
@@ -2164,6 +2165,7 @@
         },
         {
           "id": "prod-us-02-new",
+          "collectorVersion": "v0.2.0",
           "outcome": "completed",
           "started": "2026-12-07T08:20:00Z",
           "observed": "2026-12-07T08:23:00Z",
@@ -2384,6 +2386,7 @@
         },
         {
           "id": "prod-us-02-old",
+          "collectorVersion": "v0.1.0",
           "outcome": "partial",
           "started": "2026-12-06T08:20:00Z",
           "observed": "2026-12-06T08:24:00Z",
@@ -2575,6 +2578,7 @@
       "runs": [
         {
           "id": "stage-01-a",
+          "collectorVersion": "v0.1.0",
           "outcome": "completed",
           "started": "2026-12-07T07:00:00Z",
           "observed": "2026-12-07T07:03:00Z",
@@ -2680,6 +2684,7 @@
         },
         {
           "id": "stage-01-b",
+          "collectorVersion": "v0.2.0",
           "outcome": "failed",
           "started": "2026-12-07T08:30:00Z",
           "observed": "2026-12-07T08:30:20Z",

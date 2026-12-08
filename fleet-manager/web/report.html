@@ -1719,6 +1719,7 @@
           tools: d.tools,
           runs: d.runs.map((r) => ({
             id: r.id,
+            collectorVersion: r.collectorVersion,
             outcome: r.outcome.replace("_", " "),
             started: ms(r.started),
             observed: ms(r.observed),
@@ -2127,7 +2128,8 @@
         }
         const id = DOC.catalog.catalog;
         $("#meta").innerHTML =
-          `<span title="${esc(`Report generated ${fmtTime(REPORT_TIME)} · check catalog ${id.id} ${id.date} · result schema ${DOC.schemaVersion} · Kubernetes API reads only`)}">Collected <b>${fmtTime(COLLECT_START).slice(0, 16)}–${fmtTime(COLLECT_END).slice(11)}</b></span>`;
+          `<span title="${esc(`Report generated ${fmtTime(REPORT_TIME)} · check catalog ${id.id} ${id.date} · result schema ${DOC.schemaVersion} · Kubernetes API reads only`)}">Collected <b>${fmtTime(COLLECT_START).slice(0, 16)}–${fmtTime(COLLECT_END).slice(11)}</b></span>
+          <span>Rendered by Fleet Manager <b>${esc(DOC.report.rendererVersion ?? "—")}</b></span>`;
       }
       $("#nav-toggle").addEventListener("click", () => {
         if (state.view === "cluster") state.navCard = !state.navCard;
@@ -2683,7 +2685,10 @@
           !isRun && cl.note
             ? `<div class="small muted attempt-note" data-attempt="${esc(cl.name)}"></div>`
             : "";
-        let h = `<tr class="${isRun ? "run" : ""}"><td class="sticky">${name}${note}</td><td>${outcomeChip((isRun ? run : cl.attempt).outcome, true)}</td><td>${obs}</td>`;
+        const collector = state.expandRuns[cl.name]
+          ? `<div class="small muted">Collector ${esc(run.collectorVersion ?? "—")}</div>`
+          : "";
+        let h = `<tr class="${isRun ? "run" : ""}"><td class="sticky">${name}${note}</td><td>${outcomeChip((isRun ? run : cl.attempt).outcome, true)}</td><td>${obs}${collector}</td>`;
         if (CHECKS.every((c) => run.results[c.id].s === "none")) {
           const why = run.error || "The run stopped before this cluster.";
           return (
@@ -2943,13 +2948,15 @@
           h += `<div class="crumbs"><a data-back>← All clusters</a></div>`;
         h += `<div class="chead"><h2>${esc(cl.name)}</h2>${outcomeChip(run.outcome, true)} ${countsHtml(rc, false)}</div>
   <div class="kv"><span class="mono">${esc(cl.context)}</span><span>${esc(cl.platform)} ${esc(cl.k8s)}</span><span>${cl.services.length} services</span>
-  <span title="${run.observed != null ? fmtAge(run.observed, REPORT_TIME) + " before the report" : ""}">Observed <b>${run.observed != null ? fmtTime(run.observed) : "—"}</b></span></div>
+  <span title="${run.observed != null ? fmtAge(run.observed, REPORT_TIME) + " before the report" : ""}">Observed <b>${run.observed != null ? fmtTime(run.observed) : "—"}</b></span>
+  <span>Run <b class="mono">${esc(run.id)}</b></span>
+  <span>Collector <b>${esc(run.collectorVersion ?? "—")}</b></span></div>
   <div class="toollinks">${toolLinks(cl)}</div>`;
         if (cl.runs.length > 1) {
           const differing = CHECKS.filter((c) =>
             changedAcross(cl, c.id),
           ).length;
-          h += `<div class="toolbar"><div class="seg">${cl.runs.map((r) => `<button data-run="${esc(r.id)}" class="${r === run ? "on" : ""}" title="${r === cl.counted ? "Counted in the fleet totals" : "Not counted in the fleet totals"}">${r === cl.counted ? "● " : ""}${runLabel(r)} · ${esc(r.outcome)}</button>`).join("")}</div>
+          h += `<div class="toolbar"><div class="seg">${cl.runs.map((r) => `<button data-run="${esc(r.id)}" class="${r === run ? "on" : ""}" title="${r === cl.counted ? "Counted in the fleet totals" : "Not counted in the fleet totals"}">${r === cl.counted ? "● " : ""}${runLabel(r)} · ${esc(r.outcome)} · Collector ${esc(r.collectorVersion ?? "—")}</button>`).join("")}</div>
       <label class="tg"><input type="checkbox" id="cmpRuns" ${state.cmpRuns ? "checked" : ""}> Compare runs (${differing} differ)</label></div>`;
         }
         if (run.error)
@@ -3050,7 +3057,7 @@
         const cmp = state.cmpRuns && cl.runs.length > 1;
         const shown = cmp ? list.filter((c) => changedAcross(cl, c.id)) : list;
         if (cmp)
-          h += `<div class="body" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="padding-left:12px">Check</th>${cl.runs.map((r) => `<th>${runLabel(r)}${r === cl.counted ? " ●" : ""}</th>`).join("")}</tr></thead><tbody>
+          h += `<div class="body" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="padding-left:12px">Check</th>${cl.runs.map((r) => `<th>${runLabel(r)}${r === cl.counted ? " ●" : ""}<br />Collector ${esc(r.collectorVersion ?? "—")}</th>`).join("")}</tr></thead><tbody>
     ${
       shown
         .map(

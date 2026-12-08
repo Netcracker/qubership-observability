@@ -42,6 +42,11 @@
       "additionalProperties": false,
       "properties": {
         "generatedAt": { "$ref": "#/$defs/timestamp" },
+        "rendererVersion": {
+          "description": "Program version of the executable that rendered the report.",
+          "type": "string",
+          "minLength": 1
+        },
         "collectionStart": { "$ref": "#/$defs/timestamp" },
         "collectionEnd": { "$ref": "#/$defs/timestamp" }
       }
@@ -396,6 +401,11 @@
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string" },
+        "collectorVersion": {
+          "description": "Program version of the executable that collected or replayed this run.",
+          "type": "string",
+          "minLength": 1
+        },
         "outcome": {
           "enum": [
             "completed",

@@ -34,7 +34,7 @@ type collectOptions struct {
 	fromSnapshot string
 }
 
-func newCollectCommand(logs *logOptions) *cobra.Command {
+func newCollectCommand(logs *logOptions, version string) *cobra.Command {
 	var options collectOptions
 	cmd := &cobra.Command{
 		Use:   "collect",
@@ -51,7 +51,7 @@ func newCollectCommand(logs *logOptions) *cobra.Command {
 			if flags.Changed("dump-snapshot") && options.dumpSnapshot == "" {
 				return errors.New("--dump-snapshot requires a path")
 			}
-			return options.run(cmd.Context(), cmd.OutOrStdout(), logs.active)
+			return options.run(cmd.Context(), cmd.OutOrStdout(), logs.active, version)
 		},
 	}
 	flags := cmd.Flags()
@@ -66,7 +66,7 @@ func newCollectCommand(logs *logOptions) *cobra.Command {
 	return cmd
 }
 
-func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.Logger) error {
+func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.Logger, version string) error {
 	if o.timeout <= 0 {
 		return fmt.Errorf("--timeout %s must be greater than zero", o.timeout)
 	}
@@ -100,7 +100,9 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 		return fmt.Errorf("load embedded checks: %w", err)
 	}
 
-	run := result.RunInfo{ID: rand.Text(), Outcome: "completed", Started: time.Now()}
+	run := result.RunInfo{
+		ID: rand.Text(), CollectorVersion: version, Outcome: "completed", Started: time.Now(),
+	}
 	if o.fromSnapshot == "" {
 		readCtx, cancel := context.WithTimeout(ctx, o.timeout)
 		var deadlineReached bool

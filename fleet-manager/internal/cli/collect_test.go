@@ -18,6 +18,7 @@ import (
 
 	"k8s.io/klog/v2"
 
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/buildversion"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/cli"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
@@ -32,6 +33,9 @@ func TestCollectWritesResultAndSnapshot(t *testing.T) {
 
 	runCLI(t, 0, "collect", "--kubeconfig", config, "--dump-snapshot", "snapshot.json")
 	doc := decodeResult(t, readFile(t, "demo-context.json"))
+	if got, want := doc.Runs[0].CollectorVersion, buildversion.Current().Version; got != want {
+		t.Errorf("collect result runs[0].collectorVersion = %q, want %q", got, want)
+	}
 	if got := doc.Cluster.Name; got != "demo-context" {
 		t.Errorf("result cluster name = %q, want %q", got, "demo-context")
 	}
@@ -251,6 +255,9 @@ func TestCollectFromSnapshotWithoutClusterAccess(t *testing.T) {
 	stdout, _ := runCLI(t, 0, "collect", "--from-snapshot", saved,
 		"--kubeconfig", filepath.Join(dir, "unavailable-kubeconfig"), "-o", "-")
 	doc := decodeResult(t, stdout)
+	if got, want := doc.Runs[0].CollectorVersion, buildversion.Current().Version; got != want {
+		t.Errorf("collect result runs[0].collectorVersion = %q, want %q", got, want)
+	}
 	if got := doc.Cluster.Name; got != "replay" {
 		t.Errorf("result cluster name = %q, want %q", got, "replay")
 	}

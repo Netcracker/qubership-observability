@@ -30,6 +30,7 @@ type document struct {
 
 type reportInfo struct {
 	GeneratedAt     time.Time `json:"generatedAt"`
+	RendererVersion string    `json:"rendererVersion,omitempty"`
 	CollectionStart string    `json:"collectionStart"`
 	CollectionEnd   string    `json:"collectionEnd"`
 }
@@ -44,16 +45,17 @@ type clusterResult struct {
 }
 
 type run struct {
-	ID             string          `json:"id"`
-	Outcome        string          `json:"outcome"`
-	Started        *string         `json:"started"`
-	Observed       *string         `json:"observed"`
-	Error          *string         `json:"error,omitempty"`
-	ResumedFrom    *string         `json:"resumedFrom,omitempty"`
-	KeptObservedAt *string         `json:"keptObservedAt,omitempty"`
-	Limitations    []string        `json:"limitations"`
-	Results        map[string]any  `json:"results"`
-	Workloads      json.RawMessage `json:"workloads,omitempty"`
+	ID               string          `json:"id"`
+	CollectorVersion string          `json:"collectorVersion,omitempty"`
+	Outcome          string          `json:"outcome"`
+	Started          *string         `json:"started"`
+	Observed         *string         `json:"observed"`
+	Error            *string         `json:"error,omitempty"`
+	ResumedFrom      *string         `json:"resumedFrom,omitempty"`
+	KeptObservedAt   *string         `json:"keptObservedAt,omitempty"`
+	Limitations      []string        `json:"limitations"`
+	Results          map[string]any  `json:"results"`
+	Workloads        json.RawMessage `json:"workloads,omitempty"`
 }
 
 type clusterGroup struct {
@@ -70,7 +72,8 @@ type clusterGroup struct {
 // determines the source.
 // Clusters and runs follow input order.
 // A repeated run ID within a cluster is an error. now must return the generation time.
-func Assemble(inputs []Input, now func() time.Time) (Report, error) {
+// rendererVersion identifies the executable that generates the report.
+func Assemble(inputs []Input, now func() time.Time, rendererVersion string) (Report, error) {
 	pack, err := catalog.Build(rules.Embedded(), catalog.Identity{ID: rules.CatalogID, Date: rules.CatalogDate})
 	if err != nil {
 		return Report{}, fmt.Errorf("build report catalog: %w", err)
@@ -123,6 +126,7 @@ func Assemble(inputs []Input, now func() time.Time) (Report, error) {
 	generated := now().UTC()
 	doc.Report = reportInfo{
 		GeneratedAt:     generated,
+		RendererVersion: rendererVersion,
 		CollectionStart: cmp.Or(earliest.text, generated.Format(time.RFC3339Nano)),
 		CollectionEnd:   cmp.Or(latest.text, generated.Format(time.RFC3339Nano)),
 	}

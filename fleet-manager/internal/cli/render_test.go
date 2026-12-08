@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/buildversion"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
 	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
 )
@@ -30,9 +31,15 @@ func TestRenderWritesReport(t *testing.T) {
 	if err := schema.ValidateReport(data); err != nil {
 		t.Fatalf("report-data does not validate: %v", err)
 	}
-	var report struct{ Clusters []result.ClusterResult }
+	var report struct {
+		Report   struct{ RendererVersion string }
+		Clusters []result.ClusterResult
+	}
 	if err := json.Unmarshal(data, &report); err != nil {
 		t.Fatal(err)
+	}
+	if got, want := report.Report.RendererVersion, buildversion.Current().Version; got != want {
+		t.Errorf("render report.rendererVersion = %q, want %q", got, want)
 	}
 	if got := len(report.Clusters); got != 1 {
 		t.Fatalf("report cluster count = %d, want 1", got)

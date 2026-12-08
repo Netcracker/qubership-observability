@@ -32,6 +32,27 @@ Global flags, accepted by every command:
 | `--log-level` | `info` | `debug`, `info`, `warn`, `error` |
 | `--log-format` | `text` | `text` for a person, `json` for a log collector; diagnostics always go to stderr |
 
+### `version`
+
+`fleet-manager version` prints the program version on the first line. If Go embeds VCS settings, the following lines
+show the full `Revision`, the `Commit time` in UTC, and `Modified` (`true` for a dirty tree, `false` for a clean tree).
+The last two lines give the `Schema` version and the `Catalog` ID and date. The root flag `fleet-manager --version`
+prints `fleet-manager version <version>` on one line. Both forms write to stdout and exit with code 0 on success.
+
+The executable uses the release version set at link time, if supplied, then the main module version from Go's build
+info if it has one other than `(devel)`. A development build uses `0.0.0-dev`, adds `+<revision>` with the first 12
+characters of the embedded Git commit when available, and adds `-dirty` when Go reports that the tree was modified.
+A build with no version or VCS metadata reports `0.0.0-dev`.
+
+Build a release with `make build VERSION=v0.1.0` from the module directory, substituting the release tag. The target
+writes `bin/fleet-manager`. `VERSION` defaults to empty so a local build uses the embedded build info.
+The equivalent Go command is:
+
+```bash
+go build -ldflags '-X github.com/Netcracker/qubership-observability/fleet-manager/internal/buildversion.release=v0.1.0' \
+  -o bin/fleet-manager ./cmd/fleet-manager
+```
+
 ### `collect`
 
 Checks one cluster and writes one result. A run that reaches the cluster writes a result even when every check ends
@@ -612,7 +633,9 @@ The top-level `services` array lists distinct namespace and name pairs from serv
 namespace and name. Each entry requires a non-empty Service name. The `tools` array is empty in the MVP.
 
 The caller supplies the run ID, outcome, start time, and observation time. Both times are written in UTC as RFC 3339.
-The run carries the evaluator's results keyed by check ID.
+The run's `collectorVersion` records the [program version](#version) of the `collect` executable. With
+`--from-snapshot` it identifies the executable that replayed the snapshot. The schema accepts earlier runs that omit
+the field. The run carries the evaluator's results keyed by check ID.
 The run's `limitations` array contains a sorted, distinct line for each unavailable snapshot read. Each line names
 the resource, the namespace for a namespace-scoped read, the outcome, and any diagnostic retained by the collector.
 Rule defects stay in the check result's `reason` and the evaluator log. Services and limitations use empty arrays
@@ -668,7 +691,12 @@ The report uses the embedded rules' catalog. A check missing from a run gets sta
 `not evaluated`, and a reason that names the catalog ID and date recorded in the source result. The renderer drops
 results for checks absent from the embedded catalog and lists their IDs in a run limitation. It sets `generatedAt`
 from the caller's clock. `collectionStart` is the earliest run start and `collectionEnd` is the latest run observation.
-Each bound falls back to `generatedAt` when no run supplies it. The assembled document is validated against the root of
+Each bound falls back to `generatedAt` when no run supplies it. `report.rendererVersion` records the program version
+of the `render` executable. The HTML header shows that version once. The cluster card shows the collector version
+beside the selected run's ID and observation time. The run selector and comparison table show each run's own
+collector version. Expanding a cluster in the fleet table shows the collector version beside each observation time,
+including the observations counted for that cluster when a later attempt supplies its outcome. An omitted version
+appears as “—”. The assembled document is validated against the root of
 [the report schema](../schema/fleet-report.schema.json).
 
 The renderer takes HTML template bytes with exactly one
@@ -775,6 +803,7 @@ The MVP `ClusterRole` grants `get` and `list` on the union of the five checks' d
 ```text
 cmd/fleet-manager/        main: builds the Cobra root command
 internal/cli/             commands: flags only, then calls the packages below
+internal/buildversion/    executable version from the release tag or Go build metadata
 internal/target/          connection flags, kubeconfig, token, in-cluster → rest.Config and cluster name
 internal/collect/         API group version discovery, need scope validation, paginated reads, and snapshot assembly
 internal/snapshot/        snapshot JSON, rule needs, merged read plan, and per-rule input
@@ -861,7 +890,8 @@ missing file skips it locally and fails the run when `CI` is set.
 The fixtures are `single-cluster.json`, generated from the `vm-backend` scenario; `fleet.json`, four clusters whose
 runs are completed, partial, failed, interrupted, and not started, listed out of time order; `components.json`, a
 catalog with component nodes, presence checks, and a secondary check of a component; and `empty.json`, with no
-clusters. After a rule or scenario change, regenerate `single-cluster.json` and format it:
+clusters. The generated fixture uses `v0.0.0-report-fixture` as its renderer version. After a rule or scenario change,
+regenerate `single-cluster.json` and format it:
 
 ```bash
 go test ./web -run TestSingleClusterFixtureMatchesTheVMBackendScenario -update
@@ -932,8 +962,8 @@ to pass API validation under the recorded CRDs.
 
 The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. It also
 builds, validates, and compares `result.json` with the scenario name as both the cluster name and run ID, an empty
-context, and `2026-12-07T00:00:00Z` as both the start and observation time. Run this command to regenerate the
-files after a rule or recording change.
+context, `v0.0.0-scenario` as the collector version, and `2026-12-07T00:00:00Z` as both the start and observation time.
+Run this command to regenerate the files after a rule or recording change.
 
 ```bash
 go test ./internal/scenario -run TestScenarios -update

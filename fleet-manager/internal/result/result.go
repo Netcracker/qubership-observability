@@ -15,12 +15,13 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
 )
 
-// RunInfo holds the caller's run outcome and collection times.
+// RunInfo holds the run outcome, collector version, and collection times.
 type RunInfo struct {
-	ID       string
-	Outcome  string
-	Started  time.Time
-	Observed time.Time
+	ID               string
+	CollectorVersion string
+	Outcome          string
+	Started          time.Time
+	Observed         time.Time
 }
 
 // Input holds a snapshot and the results evaluated against it with Catalog.
@@ -68,12 +69,13 @@ type Tool struct {
 
 // Run records the outcome and observations of one collection.
 type Run struct {
-	ID          string                     `json:"id"`
-	Outcome     string                     `json:"outcome"`
-	Started     time.Time                  `json:"started"`
-	Observed    time.Time                  `json:"observed"`
-	Limitations []string                   `json:"limitations"`
-	Results     map[string]evaluate.Result `json:"results"`
+	ID               string                     `json:"id"`
+	CollectorVersion string                     `json:"collectorVersion,omitempty"`
+	Outcome          string                     `json:"outcome"`
+	Started          time.Time                  `json:"started"`
+	Observed         time.Time                  `json:"observed"`
+	Limitations      []string                   `json:"limitations"`
+	Results          map[string]evaluate.Result `json:"results"`
 }
 
 // Build assembles a single-run document and validates it against the cluster result schema.
@@ -94,12 +96,13 @@ func Build(in Input) (ClusterResult, error) {
 		Services: reportedServices(in.Catalog.Checks, in.Results),
 		Tools:    []Tool{},
 		Runs: []Run{{
-			ID:          in.Run.ID,
-			Outcome:     in.Run.Outcome,
-			Started:     in.Run.Started.UTC(),
-			Observed:    in.Run.Observed.UTC(),
-			Limitations: readLimitations(in.Snapshot),
-			Results:     in.Results,
+			ID:               in.Run.ID,
+			CollectorVersion: in.Run.CollectorVersion,
+			Outcome:          in.Run.Outcome,
+			Started:          in.Run.Started.UTC(),
+			Observed:         in.Run.Observed.UTC(),
+			Limitations:      readLimitations(in.Snapshot),
+			Results:          in.Results,
 		}},
 	}
 	if _, err := marshal(doc); err != nil {

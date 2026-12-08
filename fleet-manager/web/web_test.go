@@ -109,7 +109,7 @@ func vmBackendReport(t *testing.T) []byte {
 	}
 	report, err := render.Assemble(inputs, func() time.Time {
 		return time.Date(2026, 12, 7, 9, 5, 0, 0, time.UTC)
-	})
+	}, "v0.0.0-report-fixture")
 	if err != nil {
 		t.Fatal(err)
 	}

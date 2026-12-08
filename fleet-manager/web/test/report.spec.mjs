@@ -313,6 +313,81 @@ test("a fleet row shows its latest attempt's outcome beside the counted run's ob
   expect(problems).toEqual([]);
 });
 
+test("a report without a renderer version shows an unknown version in the header", async ({
+  page,
+}) => {
+  await open(page, reportFile("empty.json"));
+  await expect(
+    page.locator("#meta").getByText(/^Rendered by Fleet Manager /),
+  ).toHaveText(["Rendered by Fleet Manager —"]);
+});
+
+test("the run comparison, selector, and selected card identify each collector", async ({
+  page,
+}) => {
+  const name = "prod-us-02";
+  const { runs } = readFixture("fleet.json").clusters.find(
+    (cluster) => cluster.cluster.name === name,
+  );
+  await open(page, reportFile("fleet.json"));
+  await showState(page, { c: name, run: "prod-us-02-new" });
+  await page.locator("#cmpRuns").check();
+  const headers = page.locator("#allchecks thead th");
+
+  for (const run of runs) {
+    const start = run.started.slice(5, 16).replace("T", " ");
+    const collector = `Collector ${run.collectorVersion ?? "—"}`;
+    const selector = page.locator(`button[data-run=${JSON.stringify(run.id)}]`);
+    await expect
+      .soft(headers.filter({ hasText: start }), `${run.id} comparison column`)
+      .toContainText(collector);
+    await expect.soft(selector, `${run.id} selector`).toContainText(collector);
+  }
+
+  for (const run of runs) {
+    await page.locator(`button[data-run=${JSON.stringify(run.id)}]`).click();
+    await expect
+      .soft(page.locator(".card .kv").getByText(/^Collector /), `${run.id} card`)
+      .toHaveText(`Collector ${run.collectorVersion ?? "—"}`);
+  }
+});
+
+test("expanded fleet rows identify the collectors of their observations", async ({
+  page,
+}) => {
+  await open(page, reportFile("fleet.json"));
+  for (const [cluster, observations] of [
+    [
+      "prod-us-02",
+      [
+        ["2026-12-07 08:23 UTC", "v0.2.0"],
+        ["2026-12-06 08:24 UTC", "v0.1.0"],
+        ["2026-12-05 08:20 UTC", "—"],
+      ],
+    ],
+    [
+      "stage-01",
+      [
+        ["2026-12-07 07:03 UTC", "v0.1.0"],
+        ["2026-12-07 08:30 UTC", "v0.2.0"],
+      ],
+    ],
+  ]) {
+    await page.locator(`[data-runs="${cluster}"]`).click();
+    for (const [observed, version] of observations) {
+      const row = page.locator("tbody tr", {
+        has: page.locator(`.age[title="${observed}"]`),
+      });
+      await expect
+        .soft(
+          row.getByText(/^Collector /),
+          `${cluster} observations at ${observed}`,
+        )
+        .toHaveText(`Collector ${version}`);
+    }
+  }
+});
+
 test("the fleet summary of MON-050 counts Services and monitors without one apart", async ({
   page,
 }) => {
@@ -511,7 +586,7 @@ test("an observation at the epoch is shown, and a missing one is not", async ({
   const unobserved = page.locator("tr.run", {
     has: page.locator('[data-run="dev-03-c"]'),
   });
-  await expect(unobserved.locator("td").nth(2)).toHaveText("—");
+  await expect(unobserved.locator("td:nth-child(3) > span")).toHaveText("—");
 
   await showState(page, { c: "prod-eu-01" });
   await expect(page.locator("#main")).toContainText(

@@ -53,6 +53,9 @@ test("the report the CLI renders opens offline and shows the card of every check
   const doc = reportDocument(file);
   const { url, problems, requests } = await open(page, file);
 
+  await expect
+    .soft(page.locator("#meta").getByText(/^Rendered by Fleet Manager /))
+    .toHaveText([`Rendered by Fleet Manager ${doc.report.rendererVersion}`]);
   expect(doc.clusters).toHaveLength(1);
   const [cluster] = doc.clusters;
   expect(cluster.runs.map((run) => run.id)).toEqual(sourceRuns);
@@ -62,6 +65,9 @@ test("the report the CLI renders opens offline and shows the card of every check
   for (const run of cluster.runs) {
     await showState(page, { run: run.id });
     await expect(page.locator(".chead h2")).toHaveText(cluster.cluster.name);
+    await expect
+      .soft(page.locator(".card .kv").first())
+      .toContainText("Collector v0.0.0-scenario");
     expect(await expandEveryCheck(page), `open checks of run ${run.id}`).toBe(
       sourceChecks.length,
     );

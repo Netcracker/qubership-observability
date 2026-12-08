@@ -9,7 +9,7 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/web"
 )
 
-func newRenderCommand() *cobra.Command {
+func newRenderCommand(version string) *cobra.Command {
 	var output string
 	cmd := &cobra.Command{
 		Use:   "render [result file or directory]...",
@@ -20,7 +20,7 @@ func newRenderCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			report, err := render.Assemble(inputs, time.Now)
+			report, err := render.Assemble(inputs, time.Now, version)
 			if err != nil {
 				return err
 			}
