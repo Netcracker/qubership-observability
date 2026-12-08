@@ -305,8 +305,15 @@ test("a fleet row shows its latest attempt's outcome beside the counted run's ob
     page.locator("tbody tr", {
       has: page.locator(`.cname[data-open="${name}"]`),
     });
-  await expect(row("stage-01").locator(".attempt-note")).toHaveText(
-    "Latest attempt failed at 2026-12-07 08:30 UTC; showing observations from 2026-12-07 07:03 UTC.",
+  const full =
+    "Latest attempt failed at 2026-12-07 08:30 UTC; showing observations from 2026-12-07 07:03 UTC.";
+  const brief = row("stage-01")
+    .locator(".attempt-note")
+    .getByText("Latest attempt failed", { exact: true });
+  await expect(brief).toBeVisible();
+  await expect(brief).toHaveAttribute("title", full);
+  await expect(row("stage-01").locator("td.sticky")).toHaveAccessibleName(
+    `stage-01▸ 2 runs ${full}`,
   );
   await expect(row("stage-01").locator("td").nth(1)).toHaveText("✕Failed");
   // prod-us-02 lists its partial run of the day before after its completed one
@@ -315,7 +322,7 @@ test("a fleet row shows its latest attempt's outcome beside the counted run's ob
   expect(problems).toEqual([]);
 });
 
-test("the latest-attempt note wraps inside the Cluster column and leaves its width as it is without the note", async ({
+test("the latest-attempt note leaves the Cluster column as wide as it is without the note", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -338,6 +345,41 @@ test("the latest-attempt note wraps inside the Cluster column and leaves its wid
   expect(withNote, "width of stage-01's Cluster cell in px").toBe(withoutNote);
   expect(problems).toEqual([]);
 });
+
+// "Latest attempt interrupted" is the longest short note
+for (const [outcome, replacements] of [
+  ["failed", []],
+  [
+    "interrupted",
+    [['"observed":"2026-12-07T08:30:20Z","outcome":"failed"', '"outcome":"interrupted"']],
+  ],
+]) {
+  test(`stage-01's row with the note "Latest attempt ${outcome}" is at most twice as tall as a one-line row in a 1440 px window`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const file = editedFleetReport(testInfo, `${outcome}.html`, replacements);
+    const { problems } = await open(page, file);
+    const row = (name) =>
+      page.locator("tbody tr", {
+        has: page.locator(`.cname[data-open="${name}"]`),
+      });
+    const height = (name) =>
+      row(name).evaluate((tr) => tr.getBoundingClientRect().height);
+    await expect(
+      row("stage-01")
+        .locator(".attempt-note")
+        .getByText(`Latest attempt ${outcome}`, { exact: true }),
+    ).toBeVisible();
+    // prod-eu-01 has one run, no note, and a one-line cell in every column
+    const [noted, plain] = [await height("stage-01"), await height("prod-eu-01")];
+    expect(
+      noted,
+      `height of stage-01's row in px, against ${plain} px of prod-eu-01's`,
+    ).toBeLessThanOrEqual(2 * plain);
+    expect(problems).toEqual([]);
+  });
+}
 
 /** Returns the term and the description of every row of the About panel, in order. */
 const aboutRows = (page) =>
@@ -529,7 +571,7 @@ for (const [fixture, state, items] of [
   [
     "single-cluster.json",
     { run: "vm-backend" },
-    ["Observed 2026-12-07 00:00 UTC, 9 h before this report"],
+    ["Data collected 2026-12-07 00:00 UTC"],
   ],
   [
     "fleet.json",
@@ -537,7 +579,7 @@ for (const [fixture, state, items] of [
     [
       "fm-reader@prod-eu-01",
       "OpenShift 4.16, Kubernetes 1.31.2",
-      "Observed 2026-12-07 08:12 UTC, 48 min before this report",
+      "Data collected 2026-12-07 08:12 UTC",
     ],
   ],
 ]) {
@@ -907,10 +949,10 @@ test("an observation at the epoch is shown, and a missing one is not", async ({
 
   await showState(page, { c: "prod-eu-01" });
   await expect(page.locator("#main")).toContainText(
-    "Observed 1970-01-01 00:00 UTC",
+    "Data collected 1970-01-01 00:00 UTC",
   );
   await showState(page, { c: "dev-03", run: "dev-03-c" });
-  await expect(page.locator("#main")).toContainText("Observed —");
+  await expect(page.locator("#main")).toContainText("Data collected —");
   expect(problems).toEqual([]);
 });
 

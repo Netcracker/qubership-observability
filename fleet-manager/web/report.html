@@ -805,11 +805,18 @@
       .cname:hover {
         text-decoration: underline;
       }
-      /* the note takes the width the rest of the sticky Cluster column sets, and wraps in it */
+      /* the short note stays on one line, and widens the Cluster column where it is the longest line */
       .attempt-note {
-        white-space: normal;
-        width: 0;
-        min-width: 100%;
+        white-space: nowrap;
+      }
+      /* text for assistive technology only: out of the layout and clipped to nothing */
+      .vh {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .runs {
         font-size: 11px;
@@ -1846,6 +1853,7 @@
         cl.attempt = attempt;
         cl.counted = counted;
         cl.note = attemptNote(cl);
+        cl.noteBrief = attemptBrief(cl);
         return cl;
       }
       /**
@@ -1907,8 +1915,9 @@
       }
 
       /**
-       * Returns the line a fleet row shows when the cluster's latest attempt is not the run
-       * the fleet counts, naming both, or `null` when they are the same run.
+       * Returns the note on a cluster whose latest attempt is not the run the fleet counts,
+       * naming both runs, or `null` when they are the same run. A fleet row shows it as the
+       * tooltip of `attemptBrief`, and assistive technology reads it in that line's place.
        */
       function attemptNote(cl) {
         if (cl.attempt === cl.counted) return null;
@@ -1925,6 +1934,15 @@
             ? ` at ${fmtTime(a.started)}`
             : "";
         return `Latest attempt ${what}${when}; showing observations from ${fmtTime(cl.counted.observed)}.`;
+      }
+      /**
+       * Returns the short form of `attemptNote` that a fleet row shows under the cluster
+       * name: the latest attempt's outcome alone, as in "Latest attempt failed", or `null`
+       * when the attempt is the counted run.
+       */
+      function attemptBrief(cl) {
+        if (cl.attempt === cl.counted) return null;
+        return `Latest attempt ${cl.attempt.outcome}`;
       }
       /**
        * Returns the short name of a run: its start time, "not started" for a run whose
@@ -2581,12 +2599,14 @@
         html += renderTable(fleet);
         $("#main").innerHTML = html;
         const byName = new Map(fleet.map((cl) => [cl.name, cl]));
-        document
-          .querySelectorAll("#main [data-attempt]")
-          .forEach(
-            (note) =>
-              (note.textContent = byName.get(note.dataset.attempt).note),
+        // the row shows the short note, and the full one is its tooltip and what a screen reader reads
+        document.querySelectorAll("#main [data-attempt]").forEach((note) => {
+          const cl = byName.get(note.dataset.attempt);
+          note.replaceChildren(
+            el("span", { "aria-hidden": "true", title: cl.note }, cl.noteBrief),
+            el("span", { class: "vh" }, cl.note),
           );
+        });
         stickHeader();
         bindFleet();
       }
@@ -3122,7 +3142,7 @@
         const outcome = OUTCOME_NOTE[run.outcome];
         const platform = platformText(cl);
         h += `<div class="chead"><h2>${esc(cl.name)}</h2>${outcome ? `<span class="st ${outcome[0]} outcome">${outcome[1]}</span>` : ""}</div>
-  <div class="kv">${cl.context ? `<span class="mono">${esc(cl.context)}</span>` : ""}${platform ? `<span>${esc(platform)}</span>` : ""}<span>Observed <b>${run.observed != null ? fmtTime(run.observed) + "</b>, " + fmtAge(run.observed, REPORT_TIME) + " before this report" : "—</b>"}</span></div>
+  <div class="kv">${cl.context ? `<span class="mono">${esc(cl.context)}</span>` : ""}${platform ? `<span>${esc(platform)}</span>` : ""}<span>Data collected <b>${run.observed != null ? fmtTime(run.observed) : "—"}</b></span></div>
   <div class="toollinks">${toolLinks(cl)}</div>`;
         if (cl.runs.length > 1) {
           const differing = CHECKS.filter((c) =>

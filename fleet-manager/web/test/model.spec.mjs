@@ -859,6 +859,68 @@ test.describe("attemptNote without a start time", () => {
   }
 });
 
+test.describe("attemptBrief names only the outcome of a latest attempt that is not counted", () => {
+  const T1 = "2026-12-06T08:00:00Z";
+  const T1end = "2026-12-06T08:03:00Z";
+  const T2 = "2026-12-07T08:00:00Z";
+  for (const [name, runs, want] of [
+    [
+      "a failed attempt",
+      [
+        ["done", "completed", T1, T1end],
+        ["broke", "failed", T2, null],
+      ],
+      "Latest attempt failed",
+    ],
+    [
+      "a partial attempt with no observation",
+      [
+        ["done", "completed", T1, T1end],
+        ["cut", "partial", T2, null],
+      ],
+      "Latest attempt partial",
+    ],
+    [
+      "an interrupted attempt with no observation",
+      [
+        ["done", "completed", T1, T1end],
+        ["stopped", "interrupted", T2, null],
+      ],
+      "Latest attempt interrupted",
+    ],
+    [
+      "a completed attempt with no observation",
+      [
+        ["done", "completed", T1, T1end],
+        ["blank", "completed", T2, null],
+      ],
+      "Latest attempt completed",
+    ],
+    [
+      // with no start times the first run listed is the attempt
+      "an attempt that did not start",
+      [
+        ["skip", "not_started", null, null],
+        ["done", "completed", null, T1end],
+      ],
+      "Latest attempt not started",
+    ],
+    [
+      "an attempt that is the counted run gets no note",
+      [
+        ["done", "completed", T1, T1end],
+        ["redo", "completed", T2, "2026-12-07T08:03:00Z"],
+      ],
+      null,
+    ],
+  ]) {
+    test(name, () => {
+      const { fromDoc, attemptBrief } = loadModel("fromDoc", "attemptBrief");
+      expect(attemptBrief(fromDoc(clusterDoc(...runs)))).toBe(want);
+    });
+  }
+});
+
 test("fromDoc keeps the attempt note of each cluster, so the view formats it once", () => {
   const { fromDoc } = loadModel("fromDoc");
   const fleet = readFixture("fleet.json").clusters.map(fromDoc);
