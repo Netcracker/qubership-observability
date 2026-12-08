@@ -1,0 +1,16 @@
+# The capture tool records HTTP response bodies for the scenario tests.
+fleet-manager/internal/scenario/testdata/capture/
+# The scenario generator writes these lists from captured API responses.
+fleet-manager/testdata/scenarios/*/objects/
+# The scenario generator writes the CRDs used by envtest.
+fleet-manager/testdata/scenarios/crds/
+# The scenario generator writes each scenario's resource index.
+fleet-manager/testdata/scenarios/*/needs.json
+# Envtest regenerates the expected outputs from its replay.
+fleet-manager/testdata/scenarios/*/expected/
+# Envtest regenerates each scenario's cluster result.
+fleet-manager/testdata/scenarios/*/result.json
+# The report tests regenerate this fixture from the vm-backend result.
+fleet-manager/web/testdata/single-cluster.json
+# npm generates the dependency lockfile.
+fleet-manager/web/package-lock.json
