@@ -31,8 +31,10 @@ for (const fixture of fixtures) {
     if (doc.clusters.length === 0) {
       await expect(page.locator("#main")).toContainText("No results.");
     }
-    if (doc.clusters.length > 1) {
+    if (doc.clusters.length > 0) {
       // Every node and check as a column, then the fleet summary of each, exercises every cell and summary.
+      // A report with one cluster opens as its card and marks its fleet table with view=fleet.
+      const fleetView = doc.clusters.length === 1 ? { view: "fleet" } : {};
       const ids = [
         ...doc.catalog.nodes
           .filter((n) => n.id.split(".").length > 2)
@@ -40,7 +42,7 @@ for (const fixture of fixtures) {
         ...doc.catalog.checks.map((c) => c.id),
       ];
       for (const id of ids) {
-        await showState(page, { check: id, cols: ids.join(",") });
+        await showState(page, { ...fleetView, check: id, cols: ids.join(",") });
         await expect(page.locator(".fs h3")).toBeVisible();
       }
       const runToggles = page.locator("[data-runs]");
@@ -310,6 +312,30 @@ test("a fleet row shows its latest attempt's outcome beside the counted run's ob
   // prod-us-02 lists its partial run of the day before after its completed one
   await expect(row("prod-us-02").locator("td").nth(1)).toHaveText("✓");
   await expect(row("prod-us-02").locator(".attempt-note")).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test("the latest-attempt note wraps inside the Cluster column and leaves its width as it is without the note", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { problems } = await open(
+    page,
+    reportFile("fleet.json"),
+    "cols=MON-010,MON-020,MON-050,LOG-001,LOG-002",
+  );
+  const row = page.locator("tbody tr", {
+    has: page.locator('.cname[data-open="stage-01"]'),
+  });
+  await expect(row.locator(".attempt-note")).toBeVisible();
+  const [withNote, withoutNote] = await row
+    .locator("td.sticky")
+    .evaluate((td) => {
+      const width = td.getBoundingClientRect().width;
+      td.querySelector(".attempt-note").style.display = "none";
+      return [width, td.getBoundingClientRect().width];
+    });
+  expect(withNote, "width of stage-01's Cluster cell in px").toBe(withoutNote);
   expect(problems).toEqual([]);
 });
 
@@ -667,6 +693,119 @@ test.describe("a run ID with markup in it stays the attribute value", () => {
     }
     expect(await page.locator("img").count()).toBe(0);
     expect(await page.evaluate(() => globalThis.__xss)).toBeUndefined();
+    expect(problems).toEqual([]);
+  });
+});
+
+/** Locates the name of each cluster row in the fleet table, in the order the table lists them. */
+const clusterRows = (page) => page.locator("tbody tr:not(.run) .cname");
+
+test.describe("a report with one cluster", () => {
+  test("opens as the cluster's card, with a link to the fleet table", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("single-cluster.json"));
+    await expect(page.locator(".chead h2")).toHaveText("vm-backend");
+    await expect(page.locator("[data-back]")).toHaveText("← All clusters");
+    expect(problems).toEqual([]);
+  });
+
+  test("keeps the fleet table its card links to open across a reload", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("single-cluster.json"));
+    await page.locator("[data-back]").click();
+    await expect(clusterRows(page)).toHaveText(["vm-backend"]);
+    await page.reload();
+    await expect(clusterRows(page)).toHaveText(["vm-backend"]);
+    await expect(page.locator("thead th.chkcol .cid")).toHaveText([
+      "MON-010",
+      "MON-020",
+      "MON-050",
+      "LOG-001",
+      "LOG-002",
+    ]);
+    await expect(page.locator(".chead")).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test("goes from the fleet table back to the card and forward again through the browser history", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("single-cluster.json"));
+    await page.locator("[data-back]").click();
+    await expect(clusterRows(page)).toHaveText(["vm-backend"]);
+    await page.goBack();
+    await expect(page.locator(".chead h2")).toHaveText("vm-backend");
+    await page.goForward();
+    await expect(clusterRows(page)).toHaveText(["vm-backend"]);
+    expect(problems).toEqual([]);
+  });
+});
+
+test("a report with several clusters opens as the fleet table with no cluster selected", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("fleet.json"));
+  await expect(clusterRows(page)).toHaveText([
+    "stage-01",
+    "prod-us-02",
+    "dev-03",
+    "prod-eu-01",
+  ]);
+  await expect(page.locator(".chead")).toHaveCount(0);
+  expect(
+    new URLSearchParams(new URL(page.url()).hash.slice(1)).get("c"),
+  ).toBeNull();
+  expect(problems).toEqual([]);
+});
+
+test.describe("the check columns of the fleet table", () => {
+  test("are every check of a small catalog when the URL has no cols parameter", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("fleet.json"));
+    await expect(page.locator("thead th.chkcol .cid")).toHaveText([
+      "MON-010",
+      "MON-020",
+      "MON-050",
+      "LOG-001",
+      "LOG-002",
+    ]);
+    expect(problems).toEqual([]);
+  });
+
+  test("are those of the report a URL opens when the URL was saved while another report showed its default columns", async ({
+    page,
+  }) => {
+    await open(page, reportFile("fleet.json"));
+    await expect(page.locator("thead th.chkcol")).toHaveCount(5);
+    const saved = new URL(page.url()).hash.slice(1);
+    // components.json, a catalog of other checks, stands for the same report rendered again with a changed catalog
+    const { problems } = await open(page, reportFile("components.json"), saved);
+    await expect(page.locator("thead th.chkcol .cid")).toHaveText([
+      "EXP-001",
+      "EXP-004",
+      "EXP-002",
+      "EXP-003",
+    ]);
+    expect(problems).toEqual([]);
+  });
+
+  test("are none when the URL names an empty list", async ({ page }) => {
+    const { problems } = await open(page, reportFile("fleet.json"), "cols=");
+    await expect(clusterRows(page)).toHaveCount(4);
+    await expect(page.locator("thead th.chkcol")).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test("are the checks the URL names", async ({ page }) => {
+    const { problems } = await open(
+      page,
+      reportFile("fleet.json"),
+      "cols=MON-050",
+    );
+    await expect(page.locator("thead th.chkcol .cid")).toHaveText(["MON-050"]);
     expect(problems).toEqual([]);
   });
 });

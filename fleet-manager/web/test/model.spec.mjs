@@ -52,6 +52,48 @@ test("indexCatalog orders checks by the catalog's node order, not by the order o
   expect(index.AREAS.map((a) => a.key)).toEqual(["MON", "LOG"]);
 });
 
+test.describe("defaultColumns", () => {
+  const catalogOf = (ids) => ids.map((id) => ({ id }));
+
+  test("shows every check of a catalog with 10 checks, in the order given", () => {
+    const { defaultColumns } = loadModel("defaultColumns");
+    const ids = [
+      "MON-010",
+      "MON-020",
+      "MON-030",
+      "MON-040",
+      "MON-050",
+      "LOG-001",
+      "LOG-002",
+      "LOG-003",
+      "LOG-004",
+      "LOG-005",
+    ];
+    expect(defaultColumns(catalogOf(ids))).toEqual(ids);
+  });
+
+  test("shows no check of a catalog with 11 checks", () => {
+    const { defaultColumns } = loadModel("defaultColumns");
+    expect(
+      defaultColumns(
+        catalogOf([
+          "MON-010",
+          "MON-020",
+          "MON-030",
+          "MON-040",
+          "MON-050",
+          "LOG-001",
+          "LOG-002",
+          "LOG-003",
+          "LOG-004",
+          "LOG-005",
+          "LOG-006",
+        ]),
+      ),
+    ).toEqual([]);
+  });
+});
+
 test("fromDoc keeps the monitor, status, and reason of each service entry", () => {
   const { fromDoc } = loadModel("fromDoc");
   const cluster = fromDoc(readFixture("single-cluster.json").clusters[0]);

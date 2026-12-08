@@ -765,6 +765,12 @@
       .cname:hover {
         text-decoration: underline;
       }
+      /* the note takes the width the rest of the sticky Cluster column sets, and wraps in it */
+      .attempt-note {
+        white-space: normal;
+        width: 0;
+        min-width: 100%;
+      }
       .runs {
         font-size: 11px;
         color: var(--accent);
@@ -1396,6 +1402,21 @@
         };
       }
 
+      /**
+       * Largest number of checks, drafts included, that the fleet table shows as columns when the URL has no `cols`
+       * parameter. With more checks it shows no check column, and the reader picks them in the check navigator.
+       */
+      const ALL_COLUMNS_MAX = 10;
+
+      /**
+       * Returns the IDs of the check columns the fleet table shows when the URL has no `cols` parameter: every check of
+       * `checks`, drafts included, in their order, when there are at most {@link ALL_COLUMNS_MAX} of them, and none
+       * otherwise.
+       */
+      function defaultColumns(checks) {
+        return checks.length <= ALL_COLUMNS_MAX ? checks.map((c) => c.id) : [];
+      }
+
       const nodeHasDraftsOnly = (n) =>
         n.checks.length && n.checks.every((c) => c.draft);
       /**
@@ -1965,8 +1986,10 @@
         GROUP_BY_ID,
       } = indexCatalog(DOC ? DOC.catalog : { nodes: [], checks: [] });
       const FLEET = DOC ? DOC.clusters.map(fromDoc) : [];
-      // One cluster opens as its card; any other number opens as the fleet table.
+      // One cluster opens as its card, and its fleet table is reached through the card's link; any other number of
+      // clusters opens as the fleet table.
       const SINGLE = FLEET.length === 1;
+      const DEFAULT_COLS = defaultColumns(CHECKS_DFS);
       const REPORT_TIME = DOC ? ms(DOC.report.generatedAt) : 0;
       const COLLECT_START = DOC ? ms(DOC.report.collectionStart) : 0;
       const COLLECT_END = DOC ? ms(DOC.report.collectionEnd) : 0;
@@ -2020,7 +2043,7 @@
         value: null,
         q: "",
         filter: "all",
-        cols: [],
+        cols: DEFAULT_COLS,
         flash: null,
         navQ: "",
         navOpen: {},
@@ -2046,29 +2069,37 @@
           state.check = null;
           state.value = null;
         }
-        if (p.get("cols") !== null)
+        // with no `cols` parameter the URL shows the default columns of the report it opens
+        if (p.get("cols") === null) state.cols = DEFAULT_COLS;
+        else
           state.cols = p.get("cols")
             ? p
                 .get("cols")
                 .split(",")
                 .filter((id) => BY_ID[id] || GROUP_BY_ID[id])
             : [];
+        // the URL of a one-cluster report names no cluster, and `view=fleet` marks its fleet table
         if (SINGLE) {
-          state.view = "cluster";
-          state.cluster = FLEET[0].name;
+          state.view = p.get("view") === "fleet" ? "fleet" : "cluster";
+          state.cluster = state.view === "cluster" ? FLEET[0].name : null;
         }
       }
       function writeHash(push) {
         const p = new URLSearchParams();
         if (state.view === "cluster" && !SINGLE) p.set("c", state.cluster);
+        if (state.view === "fleet" && SINGLE) p.set("view", "fleet");
         if (state.run) p.set("run", state.run);
         if (state.check) p.set("check", state.check);
         if (state.value) p.set("value", state.value);
-        p.set("cols", state.cols.join(","));
-        const h = "#" + p.toString();
+        if (state.cols.join(",") !== DEFAULT_COLS.join(","))
+          p.set("cols", state.cols.join(","));
+        const q = p.toString();
+        const h = q ? "#" + q : "";
         if (h !== location.hash) {
-          if (push) history.pushState(null, "", h);
-          else history.replaceState(null, "", h);
+          // an empty fragment is written as the URL without one
+          const url = h || location.pathname + location.search;
+          if (push) history.pushState(null, "", url);
+          else history.replaceState(null, "", url);
         }
       }
       function go(patch, push = true) {
@@ -2939,13 +2970,10 @@
       function renderCluster() {
         const cl = currentCluster();
         const run = currentRun();
-        const single = SINGLE;
         const rc = runCounts(CHECKS, run);
         const needs = CHECKS.filter((c) => run.results[c.id].s === "prob");
         const limits = CHECKS.filter((c) => run.results[c.id].s === "lim");
-        let h = `<div class="card">`;
-        if (!single)
-          h += `<div class="crumbs"><a data-back>← All clusters</a></div>`;
+        let h = `<div class="card"><div class="crumbs"><a data-back>← All clusters</a></div>`;
         h += `<div class="chead"><h2>${esc(cl.name)}</h2>${outcomeChip(run.outcome, true)} ${countsHtml(rc, false)}</div>
   <div class="kv"><span class="mono">${esc(cl.context)}</span><span>${esc(cl.platform)} ${esc(cl.k8s)}</span><span>${cl.services.length} services</span>
   <span title="${run.observed != null ? fmtAge(run.observed, REPORT_TIME) + " before the report" : ""}">Observed <b>${run.observed != null ? fmtTime(run.observed) : "—"}</b></span>

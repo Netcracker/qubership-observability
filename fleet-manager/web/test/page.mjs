@@ -15,10 +15,10 @@ export function offline() {
 }
 
 /**
- * Opens `file` and records page errors, console errors, and the URL of every request
- * the page makes.
+ * Opens `file`, with `hash` as its URL fragment when given, and records page errors,
+ * console errors, and the URL of every request the page makes.
  */
-export async function open(page, file) {
+export async function open(page, file, hash) {
   const problems = [];
   const requests = [];
   page.on("pageerror", (error) =>
@@ -30,7 +30,7 @@ export async function open(page, file) {
   });
   page.on("request", (request) => requests.push(request.url()));
   const url = pathToFileURL(file).href;
-  await page.goto(url);
+  await page.goto(hash === undefined ? url : `${url}#${hash}`);
   return { url, problems, requests };
 }
 
