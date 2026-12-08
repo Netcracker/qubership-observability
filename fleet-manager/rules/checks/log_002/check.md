@@ -17,7 +17,10 @@ values:
       collected.
   - value: Partly configured
     status: recorded
-    when: Step 1 shows `true` for one installed collector and `false` or an empty line for the other.
+    when: >-
+      Step 1 shows `true` for at least one installed collector and `false` or an empty line for at least one other.
+      If Fluent Bit is among the enabled collectors, step 2 lists at least one node, and every node reports
+      containerd, cri-o, or docker.
     meaning: >-
       One collector is configured to read the container logs and the other is not; the reason names each collector's
       state.
@@ -34,9 +37,9 @@ values:
     meaning: There is no collector whose input could be checked.
 sources:
   - text: qubership-logging-operator, chart values fluentd.containerLogging, fluentbit.containerLogging
-    url: https://github.com/Netcracker/qubership-logging-operator/blob/main/charts/qubership-logging-operator/values.yaml
+    url: https://github.com/Netcracker/qubership-logging-operator/blob/v14.33.0/charts/qubership-logging-operator/values.yaml
   - text: Fluent Bit container inputs per runtime
-    url: https://github.com/Netcracker/qubership-logging-operator/tree/main/internal/controllers/fluentbit/fluentbit.configmap/conf.d/inputs
+    url: https://github.com/Netcracker/qubership-logging-operator/blob/v14.33.0/controllers/fluentbit/fluentbit.configmap/conf.d/fluent-bit.conf#L42-L48
 ---
 
 ## What it checks

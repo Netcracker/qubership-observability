@@ -552,7 +552,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " for one installed collector and "
+                    "text": " for at least one installed collector and "
                   },
                   {
                     "type": "code",
@@ -560,7 +560,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " or an empty line for the other."
+                    "text": " or an empty line for at least one other. If Fluent Bit is among the enabled collectors, step 2 lists at least one node, and every node reports containerd, cri-o, or docker."
                   }
                 ]
               }
@@ -680,11 +680,11 @@
         "sources": [
           {
             "text": "qubership-logging-operator, chart values fluentd.containerLogging, fluentbit.containerLogging",
-            "url": "https://github.com/Netcracker/qubership-logging-operator/blob/main/charts/qubership-logging-operator/values.yaml"
+            "url": "https://github.com/Netcracker/qubership-logging-operator/blob/v14.33.0/charts/qubership-logging-operator/values.yaml"
           },
           {
             "text": "Fluent Bit container inputs per runtime",
-            "url": "https://github.com/Netcracker/qubership-logging-operator/tree/main/internal/controllers/fluentbit/fluentbit.configmap/conf.d/inputs"
+            "url": "https://github.com/Netcracker/qubership-logging-operator/blob/v14.33.0/controllers/fluentbit/fluentbit.configmap/conf.d/fluent-bit.conf#L42-L48"
           }
         ]
       },
