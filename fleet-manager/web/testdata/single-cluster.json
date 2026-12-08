@@ -1026,30 +1026,14 @@
         "steps": [
           {
             "title": "Find the PlatformMonitoring",
-            "command": "kubectl --context \u003ccontext\u003e get platformmonitorings.monitoring.netcracker.com -A",
+            "command": "kubectl --context \u003ccontext\u003e get platformmonitorings.monitoring.netcracker.com -A \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\" \"}{.metadata.uid}{\"\\n\"}{end}'",
             "shows": [
               {
                 "type": "paragraph",
                 "content": [
                   {
                     "type": "text",
-                    "text": "One row per installation; its namespace and name are the "
-                  },
-                  {
-                    "type": "code",
-                    "text": "\u003cnamespace\u003e"
-                  },
-                  {
-                    "type": "text",
-                    "text": " and "
-                  },
-                  {
-                    "type": "code",
-                    "text": "\u003cname\u003e"
-                  },
-                  {
-                    "type": "text",
-                    "text": " below."
+                    "text": "One row per installation with its namespace, name, and UID. Use its namespace and name in the following commands."
                   }
                 ]
               }
@@ -1088,38 +1072,22 @@
           },
           {
             "title": "VictoriaMetrics: find the agent and the storage",
-            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get vmagents.operator.victoriametrics.com,vmsingles.operator.victoriametrics.com \\\n  -o jsonpath='{range .items[*]}{.kind}{\" \"}{.metadata.name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].kind}{\"/\"}{.metadata.ownerReferences[?(@.controller==true)].name}{\"\\n\"}{end}'",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get vmagents.operator.victoriametrics.com,vmsingles.operator.victoriametrics.com \\\n  -o jsonpath='{range .items[*]}{.kind}{\" \"}{.metadata.name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].kind}{\"/\"}{.metadata.ownerReferences[?(@.controller==true)].name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].uid}{\"\\n\"}{end}'",
             "shows": [
               {
                 "type": "paragraph",
                 "content": [
                   {
                     "type": "text",
-                    "text": "One line per "
+                    "text": "Each line shows the backend's kind and name, followed by its controller's kind, name, and UID. A matching controller has kind "
                   },
                   {
                     "type": "code",
-                    "text": "VMAgent"
+                    "text": "PlatformMonitoring"
                   },
                   {
                     "type": "text",
-                    "text": " and "
-                  },
-                  {
-                    "type": "code",
-                    "text": "VMSingle"
-                  },
-                  {
-                    "type": "text",
-                    "text": ": its kind, its name, and the kind and name of its controller. The operator creates them with the PlatformMonitoring as the controller, "
-                  },
-                  {
-                    "type": "code",
-                    "text": "PlatformMonitoring/\u003cname\u003e"
-                  },
-                  {
-                    "type": "text",
-                    "text": "; an object with another controller, or none, belongs to something else."
+                    "text": " and the name and UID from step 1."
                   }
                 ]
               }
@@ -1127,14 +1095,14 @@
           },
           {
             "title": "Prometheus: find the Prometheus object",
-            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get prometheuses.monitoring.coreos.com \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].kind}{\"/\"}{.metadata.ownerReferences[?(@.controller==true)].name}{\"\\n\"}{end}'",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get prometheuses.monitoring.coreos.com \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].kind}{\"/\"}{.metadata.ownerReferences[?(@.controller==true)].name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].uid}{\"\\n\"}{end}'",
             "shows": [
               {
                 "type": "paragraph",
                 "content": [
                   {
                     "type": "text",
-                    "text": "One line per Prometheus: its name, and the kind and name of its controller, as in step 3."
+                    "text": "Each line shows a Prometheus name followed by its controller's kind, name, and UID. Match the controller as in step 3."
                   }
                 ]
               }
@@ -1425,11 +1393,11 @@
         "sources": [
           {
             "text": "qubership-monitoring-operator, IsInstall() of Prometheus and the VictoriaMetrics components",
-            "url": "https://github.com/Netcracker/qubership-monitoring-operator/blob/main/api/v1/platformmonitoring_types.go"
+            "url": "https://github.com/Netcracker/qubership-monitoring-operator/blob/v0.88.1/api/v1/platformmonitoring_types.go"
           },
           {
             "text": "qubership-monitoring-operator, CreateResource, which sets the PlatformMonitoring as the controller of the objects it creates",
-            "url": "https://github.com/Netcracker/qubership-monitoring-operator/blob/main/controllers/utils/common.go"
+            "url": "https://github.com/Netcracker/qubership-monitoring-operator/blob/v0.88.1/controllers/utils/common.go"
           }
         ]
       },

@@ -109,3 +109,16 @@ test_reads_only_the_requested_backend_objects_needed_for_the_verdict if {
 		result_of(name).reads == reads
 	}
 }
+
+test_vmagent_controller_uid_must_match_the_installation if {
+	uid_path := sprintf("%s/0/uid", [vmagent_owners])
+	matching := json.patch(fixture("vm-materialized"), [{
+		"op": "add", "path": uid_path, "value": "uid-platformmonitoring",
+	}])
+	stale := json.patch(matching, [{"op": "replace", "path": uid_path, "value": "uid-previous-installation"}])
+
+	current := mon_020.result with input as matching
+	[current.status, current.value] == ["ok", "VictoriaMetrics"]
+	previous := mon_020.result with input as stale
+	[previous.status, previous.value] == ["problem", "VMAgent missing"]
+}

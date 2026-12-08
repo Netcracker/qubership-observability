@@ -41,11 +41,11 @@ values:
     meaning: The Qubership monitoring operator is not installed.
 sources:
   - text: qubership-monitoring-operator, IsInstall() of Prometheus and the VictoriaMetrics components
-    url: https://github.com/Netcracker/qubership-monitoring-operator/blob/main/api/v1/platformmonitoring_types.go
+    url: https://github.com/Netcracker/qubership-monitoring-operator/blob/v0.88.1/api/v1/platformmonitoring_types.go
   - text: >-
       qubership-monitoring-operator, CreateResource, which sets the PlatformMonitoring as the controller of the objects
       it creates
-    url: https://github.com/Netcracker/qubership-monitoring-operator/blob/main/controllers/utils/common.go
+    url: https://github.com/Netcracker/qubership-monitoring-operator/blob/v0.88.1/controllers/utils/common.go
 ---
 
 ## What it checks
@@ -59,10 +59,11 @@ though the operator runs.
 ### 1. Find the PlatformMonitoring
 
 ```bash
-kubectl --context <context> get platformmonitorings.monitoring.netcracker.com -A
+kubectl --context <context> get platformmonitorings.monitoring.netcracker.com -A \
+  -o jsonpath='{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.metadata.uid}{"\n"}{end}'
 ```
 
-One row per installation; its namespace and name are the `<namespace>` and `<name>` below.
+One row per installation with its namespace, name, and UID. Use its namespace and name in the following commands.
 
 ### 2. See which backend it asks for
 
@@ -78,21 +79,20 @@ both are asked for, the operator keeps VictoriaMetrics and turns Prometheus off.
 
 ```bash
 kubectl --context <context> -n <namespace> get vmagents.operator.victoriametrics.com,vmsingles.operator.victoriametrics.com \
-  -o jsonpath='{range .items[*]}{.kind}{" "}{.metadata.name}{" "}{.metadata.ownerReferences[?(@.controller==true)].kind}{"/"}{.metadata.ownerReferences[?(@.controller==true)].name}{"\n"}{end}'
+  -o jsonpath='{range .items[*]}{.kind}{" "}{.metadata.name}{" "}{.metadata.ownerReferences[?(@.controller==true)].kind}{"/"}{.metadata.ownerReferences[?(@.controller==true)].name}{" "}{.metadata.ownerReferences[?(@.controller==true)].uid}{"\n"}{end}'
 ```
 
-One line per `VMAgent` and `VMSingle`: its kind, its name, and the kind and name of its controller. The operator
-creates them with the PlatformMonitoring as the controller, `PlatformMonitoring/<name>`; an object with another
-controller, or none, belongs to something else.
+Each line shows the backend's kind and name, followed by its controller's kind, name, and UID. A matching controller
+has kind `PlatformMonitoring` and the name and UID from step 1.
 
 ### 4. Prometheus: find the Prometheus object
 
 ```bash
 kubectl --context <context> -n <namespace> get prometheuses.monitoring.coreos.com \
-  -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.metadata.ownerReferences[?(@.controller==true)].kind}{"/"}{.metadata.ownerReferences[?(@.controller==true)].name}{"\n"}{end}'
+  -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.metadata.ownerReferences[?(@.controller==true)].kind}{"/"}{.metadata.ownerReferences[?(@.controller==true)].name}{" "}{.metadata.ownerReferences[?(@.controller==true)].uid}{"\n"}{end}'
 ```
 
-One line per Prometheus: its name, and the kind and name of its controller, as in step 3.
+Each line shows a Prometheus name followed by its controller's kind, name, and UID. Match the controller as in step 3.
 
 ## Limits
 
