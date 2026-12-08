@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Not started |
+| Status | In review |
 | Starts | Ready: the decisions and the scenarios it builds on exist |
 | Lands in | Pull request #384, branch `feat/fleet-manager` |
 
@@ -135,4 +135,73 @@ too.
 
 ## Result
 
-Not started.
+The four scenario recordings and 61 derived cases replace the 66 hand-made snapshots. The case test validates
+patched and added custom resources against the recorded CRD schemas. Envtest dry-runs built-in edits. The four
+recordings produce their expected results in both test paths, including LOG-001's 403 in `denied` and the
+`default/kubernetes` service entry. Existing workflow path filters cover the case directories.
+
+`TestRulePackValues`, `TestRulePackUnavailableReads`, and `TestRulePackOneDeniedRead` run on the recordings
+and their cases. MON-050 summarizes
+its service entries, so a denied read can leave an independent problem in the summary even if other entries
+become limitations. The denial test checks the service verdicts against their own declared reads and checks
+the summary against the worst remaining entry.
+
+The migration dispositions by check are:
+
+| Inputs | Disposition |
+| --- | --- |
+| LOG-001 (10) | The combined collectors and denied and omitted API reads are recordings. Cases cover the other collector combinations and installation counts. |
+| LOG-002 (9) | The denied recording covers missing access. Cases cover collector choices, input flags, and Node runtime conditions. |
+| MON-010 (9) | Recordings cover the present PodMonitor. Cases cover the missing installation, Deployment and PodMonitor, list failures, selector drift, expressions, and endpoint ports. |
+| MON-020 (10) | Recordings cover explicit materialized backends and the omitted VMAgent API. Cases cover missing objects, ownership, denied reads, and the explicit and observed request outcomes. The no-backend-requested problem is superseded by the recorded findings below. |
+| MON-050 (28) | The VM recording covers its wiring and missing port. Cases cover Prometheus after cleanup, target selection, readiness, missing objects, and denials. Two malformed list inputs moved to the evaluator test. The removed and deferred inputs are listed below. |
+
+On 2026-12-08 the owner approved using `recorded` when neither backend is explicitly requested and the cluster
+shows which backend objects exist. `recorded` is a regular outcome for a check that reports an observed value.
+The owner also approved removing `no-spec`, `no-selector`, and `prometheus-without-spec` because the recorded CRD
+schemas require those fields. The `unselected-monitor-without-selector` input used the same rejected ServiceMonitor
+shape as `no-selector`. The ServiceMonitor selector fallback and the missing Prometheus spec default are gone.
+
+MON-050 reports a limitation on the Prometheus switch recording because the installation still owns both
+Prometheus and VMAgent. The Prometheus-only case covers cleanup. The unindexed MON-050 rule from `78d71bf`
+was rerun with the new backend library and the required ServiceMonitor selector. Four
+`TestMON050PreservesScanResults` baselines gained the read of the other backend, which establishes that the
+active backend is unique. All five indexed outputs match the scan outputs.
+
+### Red runs
+
+| Test | Reverted mutation and diagnostic |
+| --- | --- |
+| `TestRulePackFiles` | Add `checks/mon_020/unexpected.txt`. The test reports `unexpected check folder entry`. |
+| `TestRuleCases/vm-backend` | Remove the PodMonitor case's `why`. The test reports `why is required`. |
+| `TestRuleCases/vm-backend/mon_050-selector-typo.yaml` | Replace `spec.endpoints` with an object. CRD validation reports `spec.endpoints in body must be of type array`. |
+| `TestRuleCases/vm-backend/mon_010-no-podmonitor.yaml` | Add the unchanged LOG-001 verdict to `expect`. The test reports `LOG-001 listed in expect but result did not change`. |
+| `TestRuleCases/vm-backend/mon_010-no-podmonitor.yaml` | Remove the MON-010 expectation. The test reports `MON-010 changed without an expect entry`. |
+| `TestRuleCases/vm-backend/mon_050-no-ready-condition.yaml` | Omit the removed `demo-missing-port` service entry. The test reports that it `was removed without an expect entry`. |
+| `TestRuleCases/vm-backend/mon_020-vmagent-denied.yaml` | Return an undeclared read with the same `limitation/unknown` verdict. The test reports the MON-020 evaluator defect `reads contains a key outside its declared needs`. |
+| `TestRuleCoverage` | Remove the selector typo case. OPA reports the MON-050 invalid-selector branch at `checks/mon_050/rule.rego:106`. |
+| `TestScenarios/vm-backend` | Set the demo Service's `spec.type` to `Bogus`. The API server rejects the dry-run update and names the case, Service, and field. |
+
+### Awaiting the owner
+
+- Confirm `recorded / no backend observed` when the installation has no explicit request and no owned backend
+  objects. An explicitly requested backend still uses the missing-object and read-limitation findings.
+- Confirm `recorded / both backends requested` when both install requests are explicit. This reports both
+  requests without assigning precedence.
+- Choose dispositions for `vmagent-without-spec`, `vmagent-null-spec`, `invalid-backend-spec`, `null-select-all`,
+  `invalid-select-all`, `null-match-labels`, and `null-match-names`. No real occurrence was established for these
+  forms. The invalid field types conflict with the recorded schemas, and the related optional null fields lack
+  a nullable declaration. The four other unapproved inputs have cases with cluster explanations:
+  `empty-match-names`, `no-ready-condition`, `no-endpoint-conditions`, and `endpoint-without-port`.
+- Decide whether to retain the LOG-002 fallback for a non-boolean `containerLogging`. Both collector fields
+  have boolean schemas. No scenario or approved case can reach [the non-boolean branch](../../rules/checks/log_002/rule.rego#L58).
+  `TestRuleCoverage` still reports that line. Coverage checks only the check modules. Defensive branches that
+  handle invalid backend specs or invalid `selectAllByDefault` are in the shared scrape library.
+
+### Verification
+
+`TestRuleCases` passed on the four recordings and 61 cases. One local run took 6.8 seconds while the other
+suites were running. `make unit-test` and `make envtest` fail on the uncovered LOG-002 line. The envtest replay
+and built-in dry runs pass. `make rego-test` passed all 28 cases. `make web-test` passed 168 browser tests,
+with the CLI-rendered report test skipped by that target. `go vet` passed. APM 0.35.0 reproduced the committed
+root instructions and deployed skills from a fresh local clone. CI remains pending for the coordinated push.

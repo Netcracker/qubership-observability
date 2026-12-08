@@ -424,9 +424,6 @@ versions" below). The tests of a check are the recorded scenarios and their case
 ([ADR-0009](adr/0009-rule-cases-from-recordings.md); section 9, "Case tests"). The folder's name is the only place the
 ID is written; the Rego package repeats it, because it follows the folder.
 
-Until [T005](tasks/T005-rule-cases-from-recordings.md) is done, each check folder also holds `rule_test.rego` and the
-hand-made inputs of those tests, `testdata/<case>/data.json`. T005 turns those inputs into cases and removes both.
-
 The Rego package of a rule or library file is its path under `rules/`, as the Regal linter's
 `directory-package-mismatch` rule expects: `rules/checks/log_001/rule.rego` is `package checks.log_001`. A library file
 `rules/lib/<name>.rego` is `package lib.<name>`, and its tests, `rules/lib/<name>_test.rego`, are
@@ -484,21 +481,21 @@ array containing the resource keys from the rule's `needs` that its conclusion d
 The rule pack test runs each rule through the evaluator with all reads set to `forbidden`, `unsupported`, `failed`,
 or `not_collected`, and with all reads set to `ok` without `items`. Each run must return a limitation without a rule
 defect. The test also denies each initially readable need individually in every recorded scenario and every case
-(section 9, "Case tests"). The changed result must be a limitation or keep the original status and value with the
-denied key absent from the original result's reads. Until T005 is done, the test denies the needs in the hand-made
-inputs of the check folders instead.
+(section 9, "Case tests"). A cluster-only verdict must become a limitation or keep its original status and value
+independently of the denied read. For a service-scoped check, the test applies that rule to each service verdict
+and verifies the summary against the worst remaining entry. A denied list that prevents service enumeration can
+give a cluster limitation with no entries.
 
 The binary builds the check catalog each time it loads the rules. The builder reads the section tree, the check
 descriptions, and their rule sources from a single `fs.FS` rooted at `rules/`. It validates the catalog against schema
 `0.3.0` before returning it. The caller supplies the rule pack's ID and date (`YYYY-MM-DD`), so loading the same pack
 with the same identity produces the same catalog.
 
-The `rules` package exposes the shipped rule pack as an `fs.FS`. Rego test modules, and until T005 the hand-made test
-inputs, are excluded from that filesystem. `--rules-dir`, a later feature, becomes a second `fs.FS` layered over the
-shipped one.
+The `rules` package exposes the shipped rule pack as an `fs.FS`. Rego test modules and scenario data stay outside
+that filesystem. `--rules-dir`, a later feature, becomes a second `fs.FS` layered over the shipped one.
 
-Helper functions are Rego in `rules/lib/`: label selectors, YAML inside ConfigMaps, and owner references. T005 adds the
-choice of a served API version (see "API versions"). [T001](tasks/T001-rego-feasibility.md) found no check that needs
+Helper functions in `rules/lib/` cover label selectors, YAML inside ConfigMaps, owner references, and the choice of
+a served API version (see "API versions"). [T001](tasks/T001-rego-feasibility.md) found no check that needs
 a custom built-in written in Go; one is added and registered with the evaluator only when a check cannot be written
 without it.
 
@@ -514,13 +511,11 @@ without it.
   installation can change.
 - A rule reads what an operator did, not how it decides: what the installation's object explicitly sets, and which
   objects the operator created for it. A rule does not copy an operator's defaulting
-  ([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1). MON-020 and MON-050 still copy it; T005 changes
-  them (section 7).
+  ([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1). See MON-020 and MON-050 in section 7.
 
 ### API versions
 
-This subsection is the target design of [T005](tasks/T005-rule-cases-from-recordings.md), which adds
-`served_version`. No current check reads a resource in more than one API version.
+No current check reads a resource in more than one API version.
 
 Rules follow [ADR-0005](adr/0005-rule-variants-by-component-version.md): a rule decides how to read from what the
 cluster serves, not from a component version. A rule declares in `needs` every API version it knows of each resource it
@@ -694,6 +689,9 @@ The embedded catalog ID is `qubership-fleet-manager`. Update its date whenever a
 `rules/nodes.yaml` changes. The cluster name defaults to the kubeconfig context. The `context` field is present even
 when empty, as with token or in-cluster access. Node and namespace counts appear only for successful cluster-wide
 lists of those resources. A successful empty list gives a count of zero.
+
+Use `recorded` for a finding that reports an observed value, such as a configuration parameter or backend identity,
+without grading it. This is a regular check outcome.
 
 The top-level `services` array lists distinct namespace and name pairs from service-scoped checks, sorted by
 namespace and name. Each entry requires a non-empty Service name. The `tools` array is empty in the MVP.
@@ -876,7 +874,7 @@ The first five checks cover the metrics backend, scrape wiring, and log collecto
 
 | Check | Report row | Reads | Values (status) |
 | --- | --- | --- | --- |
-| MON-020 | Monitoring / Operators and exporters / Metrics backend: Requested and materialized backend | `PlatformMonitoring` spec; `Prometheus`, `VMAgent`, `VMSingle` CRs in its namespace | VictoriaMetrics, Prometheus (`ok`); VMAgent missing, VMSingle missing, Prometheus missing, no backend requested (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
+| MON-020 | Monitoring / Operators and exporters / Metrics backend: Requested and materialized backend | `PlatformMonitoring` spec; `Prometheus`, `VMAgent`, `VMSingle` CRs in its namespace | VictoriaMetrics, Prometheus (`ok`); VMAgent missing, VMSingle missing, Prometheus missing (`problem`); VictoriaMetrics observed, Prometheus observed, both backends observed, no backend observed, both backends requested (`recorded`); unknown (`limitation`); not applicable (`not_applicable`) |
 | MON-010 | Monitoring / Operators and exporters / Monitoring operator: Self-monitor | The operator `Deployment` and the `monitoring-operator` `PodMonitor` in the `PlatformMonitoring` namespace | present (`ok`); missing, selector mismatch (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
 | MON-050 | Monitoring / Operators and exporters / Application scrape wiring: ServiceMonitor wiring | See reads below | selected and structurally wired (`ok`); monitor unselected, no selected service, named port missing, no ready endpoint (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
 | LOG-001 | Logging / Collectors: Installed collectors | `LoggingService` spec install flags | FluentD, FluentBit, FluentBit HA, FluentD; FluentBit, FluentD; FluentBit HA (`ok`); none (`problem`); unknown (`limitation`) |
@@ -885,23 +883,23 @@ The first five checks cover the metrics backend, scrape wiring, and log collecto
 MON-050 reads `PlatformMonitoring`, the active `Prometheus` or `VMAgent` and its converted `VMServiceScrape` objects,
 `ServiceMonitor`, `Service`, `EndpointSlice`, and `Namespace`.
 
-The MVP rules of MON-020 and MON-050 copy the monitoring operator's `IsInstall()` and its in-memory defaulting to find
-the requested backend (`rules/lib/monitoring.rego`). [T005](tasks/T005-rule-cases-from-recordings.md) replaces that
-logic, as [ADR-0005](adr/0005-rule-variants-by-component-version.md) R1 requires:
+MON-020 and MON-050 use the installation's explicit settings and owned objects
+([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1).
 
-- MON-020 treats a backend as requested only when the `PlatformMonitoring` sets `install: true` for it:
-  `spec.prometheus.install` for Prometheus, and the `install` of the VictoriaMetrics components under
-  `spec.victoriametrics` for VictoriaMetrics. The Qubership monitoring chart writes these explicitly, as the
-  `vm-backend` and `prometheus-backend` scenarios show.
-- MON-020 compares that request with the backend objects whose controller is the `PlatformMonitoring`. A requested
-  backend whose objects exist gives `VictoriaMetrics` or `Prometheus` (`ok`), and a requested backend with an object
-  missing gives `VMAgent missing`, `VMSingle missing`, or `Prometheus missing` (`problem`).
-- When the `PlatformMonitoring` requests no backend explicitly, MON-020 names the backend whose objects exist, with no
-  verdict on the request; the proposed status is `recorded`. T005 settles with the project owner the values for this
-  branch, for a cluster where no backend object exists, and for a `PlatformMonitoring` that requests both backends.
-  These replace `no backend requested`.
-- MON-050 takes the active backend from the same library: the backend whose object the operator created for the
-  `PlatformMonitoring`.
+- MON-020 identifies an explicit request through `spec.prometheus.install: true` or an `install: true` on a component
+  under `spec.victoriametrics`. The monitoring chart writes these flags in the recordings.
+- With one backend requested, MON-020 checks for objects of that backend whose controller is the
+  `PlatformMonitoring`. A successful list with an object missing gives `VMAgent missing`, `VMSingle missing`, or
+  `Prometheus missing`. An unavailable required read gives a limitation.
+- With neither backend requested explicitly, MON-020 reports which backend objects the installation owns. It reports
+  `VictoriaMetrics observed` for an owned VMAgent or VMSingle, `Prometheus observed` for an owned Prometheus, or
+  `both backends observed` when it finds both kinds of backend. All three are `recorded`.
+- Two further `recorded` values await confirmation in [T005](tasks/T005-rule-cases-from-recordings.md#result).
+  `no backend observed` reports an installation with neither an explicit request nor any owned backend object.
+  `both backends requested` reports two explicit requests.
+- MON-050 uses the one Prometheus or VMAgent whose controller is the `PlatformMonitoring`. It reports a limitation
+  when there is no unique scrape backend or an unavailable read prevents that determination. The
+  `prometheus-backend` recording has both backend objects after a switch, and a case covers removing the old agent.
 
 MON-010 compares only `matchLabels` of the PodMonitor selector with the Deployment's Pod template labels, checks that
 the PodMonitor's `namespaceSelector` selects the operator's namespace, and finds each endpoint's port by name, number,
@@ -926,14 +924,14 @@ internal/buildversion/    executable version from the release tag or Go build me
 internal/target/          connection flags, kubeconfig, token, in-cluster → rest.Config and cluster name
 internal/collect/         API group version discovery, need scope validation, paginated reads, and snapshot assembly
 internal/snapshot/        snapshot JSON, rule needs, merged read plan, and per-rule input
-internal/scenario/        capture reader, scenario recorder, coverage checks, and the case test (T005)
+internal/scenario/        capture reader, scenario recorder, coverage checks, and case tests
 internal/catalog/         builds and validates the catalog from the rule pack filesystem
 internal/evaluate/        compiles Rego from fs.FS, evaluates scoped snapshots, enforces catalog and read outcomes
 internal/result/          Go types for the schema, validation, atomic write
 internal/render/          report document assembly, filling the HTML template
 internal/fleet/           targets file, run directory, child processes (fleet step)
 rules/                    embedded rule pack filesystem: nodes.yaml, lib/*.rego, check descriptions and rules
-                          source-only: lib/*_test.rego; until T005, also the checks' rule_test.rego and testdata/
+                          source-only: lib/*_test.rego
 schema/                   embedded: fleet-report.schema.json
 web/                      embedded: report.html, the report template
 web/test/                 source-only: Playwright tests of the template, with package.json and its lockfile in web/
@@ -941,7 +939,7 @@ web/testdata/             source-only: report documents the template tests rende
 tools/capture/            script to record raw Kubernetes API responses
 tools/scenario/           command to regenerate scenarios from raw captures
 tools/report-fixture/     command to render report documents into HTML for the template tests
-testdata/scenarios/       recorded clusters: objects, versions, coverage, expected results, and cases (T005)
+testdata/scenarios/       recorded clusters: objects, versions, coverage, expected results, and cases
 testdata/scenarios/crds/  shared CRD sets for the recorded clusters
 docs/                     project documents: PRD, architecture, design, ADRs, tasks, meetings
 research/                 reference material behind decisions
@@ -960,10 +958,6 @@ levels:
 | Scenario replays on envtest | "Scenario tests on envtest" |
 | Rego tests of the helper library in `rules/lib/` | "Unit tests" |
 | Playwright tests of the report template (ADR-0008) | "Report template tests" |
-
-The case tests are the target design of [T005](tasks/T005-rule-cases-from-recordings.md) and
-[ADR-0009](adr/0009-rule-cases-from-recordings.md). Until T005 is done, each check is tested by its `rule_test.rego`
-over the hand-made inputs in its folder, and the Go rule pack tests run over those inputs.
 
 Run these targets from `fleet-manager/`. Make installs the test tools and Kubernetes binaries under `bin/`.
 
@@ -990,26 +984,16 @@ passes when a successful change check skips the test jobs.
 
 | What | Tool | What it proves |
 | --- | --- | --- |
-| Each rule | `opa test rules/` | Every value of the check, from snapshot inputs, including denied and unsupported reads |
+| Rego helpers | `make rego-test` | Selectors, read outcomes, and preferred API versions with inline inputs |
 | All reads unavailable | Go test over the rule pack | Every rule returns `limitation` without a rule defect for denied, unsupported, failed, or `not_collected` reads and for `ok` without `items`. The test uses each rule's declared needs. |
-| Single denied read | Go test over the rule pack | Denying a read in each fixture yields a limitation or preserves the verdict when the original result did not declare that read. |
+| Single denied read | Go test over the rule pack | Denying each initially readable need preserves independent verdicts or yields limitations in the recordings and cases. |
 | Evaluator enforcement | Go test with synthetic rule packs | Compilation rejects each built-in OPA marks nondeterministic. The evaluator limits undefined, malformed, failing, and timed-out results and checks the declared reads of the cluster result and service entries. |
-| Rule pack | Go test with the embedded rules | All five checks are in the catalog. The binary embeds every rule, description, and node tree and leaves out test files. Rego packages follow their paths. Fixture outputs validate against the result schema and cover all described values. |
+| Rule pack | Go test with the embedded rules | All five checks are in the catalog. The binary embeds every rule, description, and node tree and leaves out test files. Rego packages follow their paths. Scenario and case outputs cover all described values. Check folders contain only rule modules and descriptions. |
 | Collector failures | Go test with a substituted HTTP transport | A 5xx, a timeout, a dropped connection, and a list cut off in the middle of its pages become the right read outcomes, and the reads that succeeded are kept |
 | Empty lists | Go test with a substituted HTTP transport | A list with no items is written to the snapshot as `items: []`, not `null` or a missing field (section 3) |
 | Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text, in a run ID too; a result without some catalog checks renders them as `not_evaluated` |
 | Report template | Go test in `web/` | The template has exactly one `report-data` block and no reference to a remote script, style sheet, or other resource; every report document in `web/testdata` validates and fills the template; `single-cluster.json` equals the report assembled from the `vm-backend` scenario's `result.json` |
 | Credentials | Go test | A planted token, certificate, and `user:pass@` URL appear in no result, snapshot, HTML, or log |
-
-T005 changes these unit tests:
-
-- `opa test rules/` runs only the tests of `rules/lib/`, with inputs written inline. The test of `served_version`
-  covers each row of the table in "API versions" and a rule that prefers the older of two served versions.
-- The single-denied-read test and the rule pack's check of described values run over the recorded scenarios and the
-  cases instead of the hand-made inputs.
-- A check folder test fails when a check folder holds anything but `check.md`, `rule.rego`, and
-  `since_<release>/rule.rego`.
-- The case test and the rule coverage test are added (see "Case tests").
 
 A failure envtest cannot produce (a 5xx, a timeout, a dropped connection, a list cut off before its last page) is tested
 here, by substituting the transport. A denied read is simpler to test in a scenario, against envtest's own RBAC.
@@ -1106,8 +1090,7 @@ browser.
 
 ### Scenario tests on envtest
 
-Each scenario in `testdata/scenarios/<name>/` has five parts. T005 adds a sixth, `cases/`, which the envtest replay
-does not read (see "Case tests").
+Each scenario in `testdata/scenarios/<name>/` records the inputs and results of one replay. Cases are optional.
 
 | File | Contents |
 | --- | --- |
@@ -1116,7 +1099,7 @@ does not read (see "Case tests").
 | `objects/<group>_<version>_<resource>.json` | Generated Kubernetes Lists with their objects and status. The group is empty for core resources, as in `_v1_namespaces.json`. |
 | `expected/<CHECK-ID>.json` | Generated result of each check |
 | `result.json` | Generated cluster result with one completed run, used as input to `render` |
-| `cases/<check_id>-<situation>.yaml` | Hand-written cases derived from the scenario (T005) |
+| `cases/<check_id>-<situation>.yaml` | Hand-written cases derived from the scenario |
 
 Each index entry has a `scope`. A present entry has `crd` (a path relative to `testdata/scenarios/` or `built-in`),
 `captureScope` (`cluster` or `namespaces`), and `objectCount` for that scope. An absent entry has an `absent` reason
@@ -1165,9 +1148,9 @@ to pass API validation under the recorded CRDs.
 - **Versions.** Add a scenario for a new set of component versions, a new API version of a resource the rules read,
   or a new Kubernetes version, and retain scenarios for supported versions. A case does not stand in for a scenario.
 
-The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. With T005,
-it also sends the built-in objects of the scenario's cases to the API server as a dry run (see "Case tests"). The
-harness also builds, validates, and compares `result.json` with the scenario name as both the cluster name and run
+The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. It sends the
+built-in objects of the scenario's cases to the API server as a dry run (see "Case tests"). It builds, validates,
+and compares `result.json` with the scenario name as both the cluster name and run
 ID, an empty context, `v0.0.0-scenario` as the collector version, and `2026-12-07T00:00:00Z` as both the start and
 observation time.
 Run this command to regenerate the files after a rule or recording change.
@@ -1237,9 +1220,6 @@ new capture. An older version set can carry a reviewed `uncovered` entry with it
 
 ### Case tests
 
-This section is the target design of [T005](tasks/T005-rule-cases-from-recordings.md), which builds the test
-([ADR-0009](adr/0009-rule-cases-from-recordings.md)).
-
 A case describes one situation as a change to a recorded scenario. It is a YAML file in
 `testdata/scenarios/<scenario>/cases/`, named `<check_id>-<situation>.yaml` after the check it was written for, and its
 scenario is the folder it is in. This case in `testdata/scenarios/vm-backend/cases/mon_010-no-podmonitor.yaml` removes
@@ -1302,8 +1282,8 @@ For each case, the test:
 6. Compares the results with `expected/` and `expect`.
 
 Built with no case, every scenario must give its own `expected/`. For `denied` this includes LOG-001's limitation for
-the 403 on `loggingservices`. T005 settles how this comparison treats the API server's own `default/kubernetes` Service
-and EndpointSlice, which a replay reads from envtest.
+the 403 on `loggingservices`. The in-memory test keeps the recorded `default/kubernetes` Service and EndpointSlice,
+and envtest uses its own. Both give the same check results, so the comparison uses every Service entry.
 
 A built-in object that a case patches or adds is validated in the scenario test on envtest, not in the case test. After
 loading the scenario, the harness sends each such object to the API server as a server-side dry run (`dryRun=All`): a
@@ -1338,13 +1318,15 @@ line it reports needs a case, or is dead code to remove once it is shown to be u
 A case whose `why` names no place where the situation happens outside the test is a corner case. A corner case is
 added only with the project owner's approval.
 
-`make unit-test` runs the case test and the coverage test; they need no envtest. `go test -short ./internal/scenario`
-runs them together with the scenario coverage checks.
+`make unit-test` runs the case test and the coverage test without starting envtest. `go test -short ./internal/scenario`
+runs them with the scenario coverage checks. A local run of `TestRuleCases` over four recordings and 61 cases took
+6.8 seconds while the other suites were running.
 
 ### Adding a check
 
-These steps are the record of how a check is added. The "add a check" skill of the repository's APM package, which
-T005 adds at the repository root, walks an agent through them and links here instead of repeating them.
+Run `apm install` and `apm compile` from the repository root to deploy the
+[Fleet Manager check authoring skill](../../.apm/skills/fleet-manager-add-check/SKILL.md) and render the root agent
+instructions.
 
 1. Write `rule.rego` with its `needs`, and `check.md` from the template (see "Check descriptions"). Declare every API
    version of each resource the rule reads, and read it through `served_version` (see "API versions"). Read what the
@@ -1362,6 +1344,3 @@ T005 adds at the repository root, walks an agent through them and links here ins
    version, or component version needs a new scenario recorded on kind (see "Recording a scenario"). A corner case
    needs the project owner's approval.
 6. Run `make unit-test` until the case test, the described values, and the rule coverage pass.
-
-Until T005 is done, `served_version` does not exist, and steps 5 and 6 are replaced by a `rule_test.rego` with its
-inputs in the check's `testdata/`.
