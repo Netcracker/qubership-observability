@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Rules | [log_001](../checks/log_001.rego), [log_002](../checks/log_002.rego), [mon_010](../checks/mon_010.rego), [mon_020](../checks/mon_020.rego), with [lib/](../lib/) |
-| Tests | Unit tests per rule on fixtures rendered from the charts; [tests/captured_test.rego](../tests/captured_test.rego) on the real captures |
+| Rules | `log_001`, `log_002`, `mon_010`, and `mon_020` in [rules/checks](../../../rules/checks/), with the shared [rule libraries](../../../rules/lib/) |
+| Tests | Unit tests and chart fixtures next to each rule. The captured-snapshot tests preceded the [envtest scenarios](../../../testdata/scenarios/). |
 | Data | Fixtures from `helm template` of the Qubership charts; the T002 captures `vm-backend`, `prometheus-backend`, `denied`, `no-crd` |
 | Verdict | Simple checks fit Rego; the findings below shaped the design's rule libraries, result format, and version handling |
 
@@ -43,9 +43,9 @@ Findings 1 to 10 come from fixtures rendered from the charts; 11 to 15 from the 
    Either the catalog lists value patterns, or a value becomes structured (a list of collectors, a per-collector state)
    and the catalog lists its parts.
 
-   Later the descriptions in `checks/` listed each of these as a fixed value, LOG-002 reports one collector configured
-   and another not as `Partly configured`, and `tests/test_described_values.py` checks every value the rules return on
-   the fixtures against the descriptions ([T001](../../../docs/tasks/T001-rego-feasibility.md), D23).
+   The [rule pack descriptions](../../../rules/checks/) list fixed values. LOG-002 reports `Partly configured` when
+   only one collector is configured. `TestRulePackValues` in [rule_pack_test.go](../../../rules/rule_pack_test.go)
+   checks fixture results against the descriptions ([T001](../../../docs/tasks/T001-rego-feasibility.md), D23).
 5. **Some catalog values cannot be reached from the cluster.** MON-010's `intentionally absent` depends on the Helm
    value `monitoringOperator.podMonitor.install`, which leaves no trace in any object; an absent PodMonitor can only be
    reported as `missing`.

@@ -1,73 +1,25 @@
 # Rego on Kubernetes API responses
 
-Working material for [T001](../../docs/tasks/T001-rego-feasibility.md): Rego rules for Fleet Manager checks, their
-inputs, and what writing them showed about the design. The task's result section holds the conclusions; this page
-describes the material and the interim findings.
+[T001](../../docs/tasks/T001-rego-feasibility.md) tested whether Fleet Manager could evaluate checks in Rego using
+Kubernetes list responses. The rules covered simple installation checks and checks that follow selectors, owner
+references, or an active collector configuration. The [T001 result](../../docs/tasks/T001-rego-feasibility.md#result)
+records the changes those checks required in the design.
 
-## Layout
+## Inputs
 
-| Path | Contents |
-| --- | --- |
-| `lib/kubernetes.rego` | Reads of the Kubernetes part of the snapshot, read outcomes, `limitation_for`, evidence entries, fields read with `null` as absent, `matchLabels` selectors |
-| `lib/selectors.rego` | Full Kubernetes label selectors: `matchLabels` and `matchExpressions` with `In`, `NotIn`, `Exists`, `DoesNotExist` |
-| `lib/logging.rego`, `lib/monitoring.rego` | Facts several checks share: the installed collectors, the one `PlatformMonitoring`, the requested backend, the objects the operator created for it |
-| `lib/property_test.rego` | Runs every check over snapshots where every read is forbidden, unsupported, or failed, or is `ok` without `items`; fails on any result other than a limitation, no result included |
-| `checks/<check>.rego`, `checks/<check>_test.rego` | One rule per check, and its tests |
-| `tests/captured_test.rego` | The MVP checks over snapshots of the real test cluster |
-| `tests/test_described_values.py` | Builds the catalog entries from the check descriptions and fails on a value or status a rule returns on a fixture that its description does not list |
-| `testdata/<check>/<case>/data.json` | Snapshots built from rendered charts, loaded as `data.testdata["<check>"]["<case>"].snapshot` |
-| `testdata/captured/<variant>/data.json` | Snapshots built from the real API responses, trimmed to the reads the rules declare |
-| `api/<variant>/` | Raw API responses from the test cluster ([T002](../../docs/tasks/T002-test-cluster.md)): `vm-backend`, `prometheus-backend`, `denied`, `no-crd`. Not in the repository: 27 MB, most of it CRD definitions and objects no rule reads |
-| `tools/build_fixtures.py` | Builds `testdata/<check>/` from `helm template` of the Qubership charts |
-| `tools/capture_to_snapshot.py` | Builds a snapshot from one `api/<variant>/` folder, optionally with another laid over it |
-| `tools/trim_snapshot.py` | Keeps in a snapshot only the reads the rules declare in `needs`, scoped to their anchor namespaces |
-| `tools/evaluate.sh` | Prints every check's result for one snapshot |
-| `checks/<CHECK-ID>.md` | Check descriptions in the format of [docs/Design.md](../../docs/Design.md), section 4 |
-| `tools/build_catalog.py` | Builds catalog entries from the check descriptions |
-| `check-card-mockup.html` | The check card rendered from those entries and from results on the test cluster |
+- The study used OPA v1.23.0. The rule fixtures came from `helm template` on the
+  [monitoring chart at `45a26a4`][monitoring-chart] and the [logging chart at `5c2646f`][logging-chart].
+  Fixtures for runtime objects such as VMAgent, VMSingle, and collector DaemonSets were written by hand.
+  The [rule pack](../../rules/checks/) holds those fixtures under each check's `testdata/`.
+- The other inputs were trimmed snapshots of the four [T002 lab captures](../test-cluster/README.md).
+  The [envtest scenarios](../../testdata/scenarios/) come from the same raw archive, kept outside Git.
+  The archive SHA-256 is `850e4765facc398d79374ba1d6244c20140f16da4d3199f1cdcc58eb6466cc6a`.
+  Trimming kept only the reads the rules declared, scoped to anchor namespaces where required.
 
-## Running the tests
+[monitoring-chart]: https://github.com/Netcracker/qubership-monitoring-operator/tree/45a26a4838a43c84ac8e431e9acbc8f737c8fdfb/charts/qubership-monitoring-operator
+[logging-chart]: https://github.com/Netcracker/qubership-logging-operator/tree/5c2646f05372d61ef7b9a4a88f2e050dbb500320/charts/qubership-logging-operator
 
-```bash
-opa check --strict --ignore api .
-opa test --ignore api .
-```
-
-OPA v1.23.0 runs them. `opa test` takes the folder as its root, so the fixtures load under `data.testdata`; `--ignore
-api` keeps the raw responses out of `data`.
-
-To check that every value the described checks return on the fixtures is listed in their descriptions, with PyYAML
-installed and `opa` on the `PATH`:
-
-```bash
-python3 -m unittest discover -s tests
-```
-
-To rebuild the captured snapshots from a capture of the test cluster and see every check's result on one of them:
-
-```bash
-python3 tools/capture_to_snapshot.py api/vm-backend > /tmp/vm-backend.json
-python3 tools/capture_to_snapshot.py api/vm-backend api/no-crd > /tmp/no-crd.json
-python3 tools/trim_snapshot.py checks /tmp/vm-backend.json /tmp/no-crd.json
-tools/evaluate.sh /tmp/vm-backend.json
-```
-
-A trimmed snapshot holds what the collector would read. A rule that reads a resource or a namespace it does not
-declare finds nothing there, so its tests on the captured snapshots fail.
-
-To rebuild the fixtures, render the charts from local clones of the two operator repositories:
-
-```bash
-python3 tools/build_fixtures.py \
-  <qubership-monitoring-operator>/charts/qubership-monitoring-operator \
-  <qubership-logging-operator>/charts/qubership-logging-operator \
-  testdata
-```
-
-The current fixtures come from `qubership-monitoring-operator` at `45a26a4` and `qubership-logging-operator` at
-`5c2646f`.
-
-## Snapshot format
+## T001 snapshot format
 
 ```json
 {
@@ -81,24 +33,52 @@ The current fixtures come from `qubership-monitoring-operator` at `45a26a4` and 
 
 The key is `<group>/<version>/<resource>`, or `<version>/<resource>` for the core group. `outcome` is `ok`,
 `forbidden`, `unsupported`, or `failed`. Items have the shape of a list response: no `kind` or `apiVersion` per item.
-An `ok` read always carries `items` as an array; `lib/kubernetes.rego` treats an `ok` read without one as `failed`.
+An `ok` read carries `items` as an array. The Kubernetes rule library treated an `ok` read without that array as
+`failed`. See the [Design, section 3](../../docs/Design.md#3-collector) for the current format.
 
 ## Rules written
 
-| Check | Rule, lines of code | Tests | Fixtures |
-| --- | --- | --- | --- |
-| LOG-001 Installed collectors | 49 | 13 | 10 |
-| LOG-002 Standard container log input | 93 | 14 | 9 |
-| MON-020 Requested and materialized backend | 81 | 13 | 9 |
-| MON-010 Monitoring operator self-monitor | 104 | 16 | 9 |
-| Shared libraries | 109 | 5 property tests, 4 on read outcomes | all |
-| Label selector helper | 49 | 17 | none |
-| MON-050 ServiceMonitor wiring | 114, plus 119 in `lib/scrape.rego` | 25 on a snapshot built-in the tests, 6 on real snapshots | captured only |
-| TRC-009 Active configuration and pipelines | 148 | 22 on a snapshot built-in the tests, 3 on real snapshots | captured only, two patched in tests |
+| Check | Rule lines | Tests | Fixtures | Repository path |
+| --- | --- | --- | --- | --- |
+| LOG-001 Installed collectors | 49 | 13 | 10 | [LOG-001](../../rules/checks/log_001/) |
+| LOG-002 Standard container log input | 93 | 14 | 9 | [LOG-002](../../rules/checks/log_002/) |
+| MON-020 Requested and materialized backend | 81 | 13 | 9 | [MON-020](../../rules/checks/mon_020/) |
+| MON-010 Monitoring operator self-monitor | 104 | 16 | 9 | [MON-010](../../rules/checks/mon_010/) |
+| Shared libraries | 109 | 5 property tests, 4 on read outcomes | all | [Rule libraries](../../rules/lib/) |
+| Label selector helper | 49 | 17 | none | [Rule libraries](../../rules/lib/) |
+| MON-050 ServiceMonitor wiring | 114, plus 119 in the scrape library | 25 on snapshots built in tests, 6 on captures | captures only | [MON-050](../../rules/checks/mon_050/) |
+| TRC-009 Active configuration and pipelines | 148 | 22 on snapshots built in tests, 3 on captures | captures only, two patched in tests | [TRC-009 analysis](analyses/TRC-009.md) |
 
-Lines of code exclude comments and empty lines.
+The counts reflect the rules after the T001 fixes. The rule totals exclude comments and empty lines.
+
+The [reference TRC-009 rule](checks/trc_009.rego) and [unit tests](checks/trc_009_test.rego) stay with the study.
+The analysis preserves the three captured-snapshot tests as excerpts. No build, test target, or CI job executes
+them. The rule counted a mode marker only when a pipeline used it. It checked `sentryreceiver` before the
+`spanmetrics` connector and reported `problem` with the value `no pipeline` when no usable pipeline remained.
+
+## Where the study's artifacts led
+
+| Research artifact | Current implementation |
+| --- | --- |
+| Rule files, unit tests, and descriptions | [Rule pack](../../rules/) |
+| Property and described-values tests | [Rule pack tests](../../rules/rule_pack_test.go) |
+| Captured-snapshot tests | [Scenario harness](../../internal/scenario/) and [recorded scenarios](../../testdata/scenarios/) |
+| Snapshot conversion and trimming | [Scenario recorder](../../tools/scenario/) |
+| Catalog builder and rule evaluation | [Catalog loader](../../internal/catalog/) and [rule evaluator](../../internal/evaluate/) |
+
+## Check card drafts
+
+Four drafts removed duplicated text from the cards. The card no longer repeated the cluster name in a heading,
+explained the value both under the value and in the catalog list, or repeated the manual steps as decision rules.
+The reported value summarized the outcome, and the evidence showed the fields behind it.
+[Design section 4](../../docs/Design.md#4-rules) and the
+[description template](../../docs/templates/check-description.md) record the format.
+
+The mockup passed the output of the CDN build of [marked 12.0.2][marked] to `innerHTML` without sanitizing it.
+[ADR-0007](../../docs/adr/0007-own-markdown-subset-renderer.md) records the renderer decision.
+
+[marked]: https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js
 
 ## Analyses
 
-The results on the real cluster and what each check showed about the design are in [analyses/](analyses/), one file
-per check.
+The [analyses](analyses/README.md) record the results on the test cluster and what each check showed about the design.

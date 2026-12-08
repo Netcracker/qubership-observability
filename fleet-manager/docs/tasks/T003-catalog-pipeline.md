@@ -133,8 +133,8 @@ Done: all eight steps are done, and every item under "Done when" is met.
 
 ### Step 1: envtest probe
 
-The probe is [research/envtest-probe/](../../research/envtest-probe/main.go). It starts envtest with the recorded CRDs
-and creates every object of a snapshot, namespaces first. Where a recorded object has a status and its resource has a
+The Go probe started envtest with the recorded CRDs and created every object of a snapshot, namespaces first.
+The scenario harness in `internal/scenario` took over replay. If an object has a status and its resource has a
 `status` subresource, the probe writes the status right after creating the object. The namespaces envtest creates
 itself (`default`, `kube-system`, `kube-public`, `kube-node-lease`) get the recorded labels and annotations written over
 theirs. The probe then lists every resource of the snapshot cluster-wide and matches the listed items with the recorded
@@ -224,12 +224,12 @@ of the prototype's `report.html`, in the same order and with the same fields. Re
 block's `nodes` list. In the block, every node a check names is a leaf, and every leaf has a check. The prototype keeps
 its own copy as sample data, since it opens without a build; the file is the source from now on.
 
-The rules start over in `rules/`, copied from [research/rego-feasibility](../../research/rego-feasibility/), which stays
-as T001 left it. Each check is a folder, `rules/checks/<check_id>/`, with `rule.rego`, `rule_test.rego`, `check.md`,
-and `testdata/`, as the project owner chose; section 4 of the design describes the layout. The copy holds the four
+The rules start over in `rules/`, copied from the [T001 feasibility study](../../research/rego-feasibility/README.md).
+Each check sits in `rules/checks/<check_id>/` with `rule.rego`, `rule_test.rego`, `check.md`, and `testdata/`.
+Section 4 of the design describes the layout. The copy holds the four
 MVP checks with their descriptions, MON-050 without one yet, `lib/`, and the inputs of the rule tests; `opa test rules`
-passes 107 tests. TRC-009 is outside this task and stays in the research folder. The captured snapshots and their tests
-stay there too, since step 5 replaces them with envtest scenarios.
+passes 107 tests. TRC-009 remains in the study as reference material. The envtest scenarios of step 5 replace the
+captured snapshots and their tests.
 
 The copy differs from the research files only where the layout or the left-out files require it:
 
@@ -351,10 +351,9 @@ compares complete Rego results with the unindexed rule at `78d71bf`, including e
 
 **5f.** F11, F29, and F32 are settled. The [capture script](../../tools/capture/capture.sh) requires a new
 directory, stops on failed enumeration or required reads, and bounds proxy startup, requests, and cleanup. It
-preserves the expected 403 and 404 bodies. The [OpenTelemetry installer](../../research/test-cluster/install-otel.sh)
-fails on required install and readiness errors and prints Pod diagnostics. Tests exercise both scripts with fake
-cluster commands. Each regression test was run to failure against the baseline scripts or with a deliberate
-regression. No CI job runs Go tests for this module yet; adding one is outside this task.
+preserves the expected 403 and 404 bodies. The lab's OpenTelemetry installer stopped on required install and
+readiness errors and printed Pod diagnostics. Tests exercised both scripts with fake cluster commands. Each regression
+test failed against the baseline scripts or with a deliberate regression. The capture tests run under `make unit-test`.
 
 **5d.** The [collector](../../internal/collect) uses the HTTP transport from `rest.Config` to discover each needed API
 group version and to retain the HTTP status and a bounded diagnostic for non-JSON errors. It returns a typed error

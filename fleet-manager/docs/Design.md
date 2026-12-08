@@ -857,7 +857,7 @@ tools/report-fixture/     command to render report documents into HTML for the t
 testdata/scenarios/       recorded clusters for envtest: objects, versions, coverage, expected results
 testdata/scenarios/crds/  shared CRD sets for the recorded clusters
 docs/                     project documents: PRD, architecture, design, ADRs, tasks, meetings
-research/                 research that informs decisions
+research/                 reference material behind decisions
 prototype/                UI mockups of the report
 ```
 
@@ -978,8 +978,8 @@ to pass API validation under the recorded CRDs.
 - **Fidelity.** The harness matches objects by resource, namespace, and name. It excludes server metadata,
   stripped finalizers, the contents of the API server's Service and EndpointSlice, and Secret `type`. It keeps
   recorded Node taints and ignores an appended `node.kubernetes.io/not-ready:NoSchedule` taint if admission
-  added it. The recorder already removes empty annotation maps. The harness and the research probe share a JSON
-  comparator that preserves number precision. Fidelity errors show the path and both values, with
+  added it. The recorder already removes empty annotation maps. The harness compares JSON with a comparator that
+  preserves number precision (`internal/jsondiff`). Fidelity errors show the path and both values, with
   `<absent>` for a missing key and `null` for JSON null. Scoped lists cover deployments, podmonitors, and
   vmsingles. No current check reads ConfigMaps.
 - **Access and pagination.** `collect.Run` uses pages of ten and the harness checks continuation requests for
@@ -1021,7 +1021,7 @@ and 14–34 ms respectively. The sampled peak RSS across the Go test, API server
 ### Recording a scenario
 
 Run [`capture.sh`](../tools/capture/capture.sh) from the module root with a new output directory for each variant of
-the [T002](tasks/T002-test-cluster.md) kind cluster. Use a new directory for retries too.
+the kind cluster in the [T002 lab report](../research/test-cluster/README.md). Use a new directory for retries too.
 A failed run exits nonzero and can leave a partial capture. Set `KCTX` to select the Kubernetes context. The default
 is `kind-fleet-manager`. The script requires Bash, kubectl, cURL, jq, Python 3, and GNU timeout
 (`timeout` or `gtimeout`).

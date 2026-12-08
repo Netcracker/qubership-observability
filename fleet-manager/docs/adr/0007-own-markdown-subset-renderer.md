@@ -36,12 +36,12 @@ Facts that bear on the choice:
 - The descriptions are Markdown files next to the rules, and the project owner edits them by hand. `--rules-dir`, a
   later feature, will load descriptions from a directory the user supplies, and the text then comes from outside the
   repository ([Design, section 4](../Design.md#4-rules)).
-- The four descriptions written so far use paragraphs and inline code in their prose fields ([research
-  descriptions](../../research/rego-feasibility/checks/)).
-- The research mockup of the check card renders the text with `marked` loaded from a CDN and puts the result into the
-  page with `innerHTML`, with no sanitizer
-  ([check-card-mockup.html](../../research/rego-feasibility/check-card-mockup.html)). It works only online, and a link
-  or an HTML tag in a description reaches the page as it is.
+- The four descriptions written for the study use paragraphs and inline code in their prose fields
+  ([LOG-001](../../rules/checks/log_001/check.md), [LOG-002](../../rules/checks/log_002/check.md),
+  [MON-010](../../rules/checks/mon_010/check.md), [MON-020](../../rules/checks/mon_020/check.md)).
+- The research mockup loaded [marked 12.0.2 from a CDN](https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js).
+  It assigned the output of `marked.parse` to `innerHTML` without sanitizing it. The CDN required a network
+  connection, and both links and HTML tags in descriptions reached the page.
 - The minified builds of `marked` 12.0.2 and DOMPurify 3.2.6, a common pair for this, are 35 KB and 22 KB.
 - Fleet Manager's tests are Go unit tests and envtest scenarios ([ADR-0004](0004-envtest-and-unit-tests.md)). The
   project has no JavaScript test setup.

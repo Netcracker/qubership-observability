@@ -104,8 +104,7 @@ which return the API server's plain-text `404 page not found`, not a JSON `Statu
 - `kubectl get --raw` 1.36 cannot set an `Accept` header and drops the body of a 403 or of an unknown API group;
   `capture.sh` uses `kubectl proxy` for those requests.
 
-**In this repository.** The protocol, scripts, values, and logs are in `research/test-cluster/`, and snapshots built
-from the captures, trimmed to the reads the rules declare, in `research/rego-feasibility/testdata/captured/`. The raw
-captures (27 MB) and the Qubership repository clones are left out; `capture.sh` writes the captures again, and the
-protocol clones the repositories at the recorded tags. A second capture added the 67 CRD definitions and the discovery documents of all 47 API group versions to
-`research/rego-feasibility/api/crds/`; `capture.sh` now writes them on every run.
+The [test-cluster report](../../research/test-cluster/README.md) records the lab versions, settings, and variants.
+[The capture script](../../tools/capture/capture.sh) records the responses, including CRD definitions and discovery.
+The recordings used in tests are in [testdata/scenarios](../../testdata/scenarios/). The 27 MB raw archive
+(SHA-256 `850e4765facc398d79374ba1d6244c20140f16da4d3199f1cdcc58eb6466cc6a`) is kept outside the repository.

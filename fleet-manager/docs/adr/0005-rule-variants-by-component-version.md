@@ -49,7 +49,7 @@ What a rule reads changes at different rates:
   defaults, the names of the objects it creates. The test cluster met such changes: the monitoring chart has
   `certExporter` where the catalog names `sslExporter`, and the operators' image tags differ in their `v` prefix
   ([T002](../tasks/T002-test-cluster.md)). MON-020 copies the monitoring operator's defaulting logic, so it depends on
-  the operator version ([rego-feasibility findings](../../research/rego-feasibility/README.md#interim-findings)).
+  the operator version ([rego-feasibility findings](../../research/rego-feasibility/analyses/MVP-checks.md#findings)).
 
 ## Decision
 

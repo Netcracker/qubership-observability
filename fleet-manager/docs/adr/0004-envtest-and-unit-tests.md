@@ -30,7 +30,7 @@ assessment, section
 The project then built a kind cluster with the Qubership components on a Mac and recorded its API
 responses ([T002](../tasks/T002-test-cluster.md)). The cluster needed a Docker VM with 20 GiB of memory and about an
 hour to install. The Rego rules ran unchanged on those responses
-([rego-feasibility research](../../research/rego-feasibility/README.md)).
+([Rego feasibility findings](../../research/rego-feasibility/analyses/MVP-checks.md#findings)).
 
 The discussion that led to this record compared three ways to run tests against Kubernetes data: a kind cluster with
 the real components, a mock API server that serves the recorded responses, and envtest (a real `kube-apiserver` and

@@ -133,10 +133,9 @@ On December 1, 2026, the rules for LOG-001, MON-050, and TRC-009 and their libra
 versions were run over the same inputs: 46 snapshots (the 41 in `testdata/`, two TRC-009 variants, and three where every
 read is denied, unsupported, or failed) and 579 snapshots edited from them, with fields removed, set to `null`, or
 emptied, invalid selectors, and unusual YAML. On every unedited snapshot the two versions agree. On the edited ones, the
-Rego rules are wrong in the cases below. The port and the comparison tools are in
-[research/env-checker/python-port/](../../research/env-checker/python-port/); a single case can also be reproduced by
-copying the `snapshot` object of a captured `testdata/captured/<variant>/data.json` into a file of its own, editing one
-field, and running `tools/evaluate.sh` on that file.
+Rego rules are wrong in the cases below. The
+[env-checker study](../../research/env-checker/README.md#5-rule-engine-rego-or-python) records the results and
+the [measurement method](../../research/env-checker/README.md#8-how-it-was-measured).
 
 ### Defects
 
@@ -169,10 +168,27 @@ field, and running `tools/evaluate.sh` on that file.
 D11 and D12 were found by reading the rule; the Python port has the same behavior, so the comparison did not show them.
 D14 and D15 were found by a review of these fixes: they are D8 and D4 in libraries the first pass did not reach. D16 to
 D23 were found by the review of [pull request #384](https://github.com/Netcracker/qubership-observability/pull/384) and
-checked against the operators' source: `api/v1/loggingservice_types.go` and
-`internal/controllers/loggingservice_controller.go` of qubership-logging-operator, `controllers/utils/common.go` of
-qubership-monitoring-operator, `pkg/prometheus/promcfg.go` of prometheus-operator, and
-`templates/metrics_collector_config.yaml` of the OpenTelemetry collector chart.
+checked against these sources:
+
+- Logging Operator v14.33.0
+  [LoggingService types][loggingservice-types]
+  and
+  [LoggingService controller][loggingservice-controller].
+- Monitoring Operator v0.88.1
+  [common helpers][common-helpers]
+  and
+  [PlatformMonitoring types][platformmonitoring-types].
+- Prometheus Operator v0.90.1
+  [configuration generation][configuration-generation].
+- Qubership OpenTelemetry Collector v1.4.0
+  [metrics collector template][otel-metrics-template].
+
+[loggingservice-types]: https://github.com/Netcracker/qubership-logging-operator/blob/v14.33.0/api/v1/loggingservice_types.go
+[loggingservice-controller]: https://github.com/Netcracker/qubership-logging-operator/blob/v14.33.0/controllers/loggingservice_controller.go
+[common-helpers]: https://github.com/Netcracker/qubership-monitoring-operator/blob/v0.88.1/controllers/utils/common.go
+[platformmonitoring-types]: https://github.com/Netcracker/qubership-monitoring-operator/blob/v0.88.1/api/v1/platformmonitoring_types.go
+[configuration-generation]: https://github.com/prometheus-operator/prometheus-operator/blob/v0.90.1/pkg/prometheus/promcfg.go
+[otel-metrics-template]: https://github.com/Netcracker/qubership-open-telemetry-collector/blob/v1.4.0/charts/open-telemetry-collector/templates/metrics_collector_config.yaml
 
 ### Fixed when
 
@@ -268,3 +284,7 @@ succeeded. Before, a check that returned no result passed them, because they fai
 Python port was changed the same way where it shared a defect (D5, D11, D12, D14) and where the Rego rules now decide
 differently (D1, D6, D7, D20, D21, D22, a pipeline written as a bare key); it has no port of LOG-002, MON-010, or
 MON-020. Its 38 tests pass, and `python3 -m tools.diff_vs_opa` finds 0 mismatches over the 646 snapshots.
+
+The LOG-001, LOG-002, MON-010, MON-020, and MON-050 rules and unit tests moved to [the rule pack](../../rules/).
+The cross-check tests moved to [rule_pack_test.go](../../rules/rule_pack_test.go). The
+[TRC-009 analysis](../../research/rego-feasibility/analyses/TRC-009.md) links to the reference rule and tests.

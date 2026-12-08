@@ -6,7 +6,8 @@ The question is whether Fleet Manager should be built on env-checker instead of 
 a Kubernetes cluster and produce a report, so the overlap had to be measured rather than assumed. The decision based on
 this study is [ADR-0006](../../docs/adr/0006-standalone-binary-not-env-checker.md).
 
-The study was run on December 1, 2026, against env-checker at commit `05ed051` (`v1.0.3-209-g05ed051`) and the image
+The study ran on December 1, 2026, with [env-checker at `05ed051`][env-checker-revision]
+(`v1.0.3-209-g05ed051`) and the image
 `ghcr.io/netcracker/qubership-env-checker@sha256:879351ace07fcb0394b2b0296915d29e0ff6d722f12920976ec7835969224876`. The
 experiments used Docker and a throwaway kind cluster on a Linux host.
 
@@ -71,7 +72,8 @@ With env-checker installed in each cluster, its production mode already runs a J
 `ENVIRONMENT_CHECKER_JOB_COMMAND`, fetches notebooks from Git (`--git`), uploads results to S3 (`-r s3`), and pushes
 three gauges to Prometheus through remote write (`envchecker_solution_correctness_status`, `_last_run`,
 `_last_duration`). This is Fleet Manager's
-[deployment variant 7.3](../../docs/Architecture.md#73-collect-runs-as-a-job-in-each-cluster), already rolled out. Fleet Manager on its own would need a chart and a rollout for the same result.
+[deployment variant 7.3](../../docs/Architecture.md#73-collect-runs-as-a-job-in-each-cluster), already rolled out.
+Fleet Manager on its own would need a chart and a rollout for the same result.
 
 A notebook updated in Git reaches every cluster at the next run, with no redeployment.
 
@@ -157,16 +159,15 @@ clusters from outside both.
 
 Building on env-checker means writing the checks in Python, because a notebook runs Python. To measure what that
 changes, the Rego rules for LOG-001, MON-050, and TRC-009 from [T001](../../docs/tasks/T001-rego-feasibility.md) and
-their libraries were ported to Python. The port is in [python-port/](python-port/), and section 8 says how to run it.
+their libraries were ported to Python. Section 8 describes the measurements.
 
-Both versions ran over 625 snapshots: 46 from the repository (the 41 in `rego-feasibility/testdata/`, two TRC-009
-variants, and three where every read is denied, unsupported, or failed) and 579 made from them by removing fields,
+Both versions ran over 625 snapshots: 46 from the repository (37 rendered-chart fixtures, four captured snapshots, two
+TRC-009 variants, and three where every read is denied, unsupported, or failed) and 579 made by removing fields,
 setting them to `null` or empty, breaking selectors, and writing unusual YAML.
 
 ### Size and speed
 
-Non-blank lines without comments and docstrings, counted by `python-port/tools/count_lines.py` before the fixes of
-T001:
+Non-blank lines without comments and docstrings, counted before the T001 fixes.
 
 | | Rego | Python |
 | --- | --- | --- |
@@ -181,7 +182,7 @@ tests took 0.27 s with `opa test` and 0.35 s with `unittest`. One evaluation of 
 snapshot took 16.6 ms in OPA (`opa bench`) and 11.9 ms in Python, each from a single run.
 
 The line counts, the timings, and the 15 and 53 wrong results below were measured on the rules as T001's result left
-them. The repository holds the fixed rules, so a rerun of section 8 counts the fixed rules and finds no difference.
+them.
 
 ### Results
 
@@ -195,7 +196,7 @@ On the 46 snapshots from the repository, the two versions agree on every field. 
   [T001](../../docs/tasks/T001-rego-feasibility.md#defects-found-after-the-result), which also records their fixes;
   after the fixes, both versions agree on all 625 snapshots. The worst: MON-050 returned `ok` when the backend object
   had no `spec`, and a ServiceMonitor without a selector disappeared from the result.
-- A review of the pull request found D16 to D23. Their fixes added 21 snapshots to `tools/cases.py`, and the two
+- A review of the pull request found D16 to D23. Their fixes added 21 edited snapshots, and the two
   versions agree on all 646.
 
 ### What each language gives
@@ -218,7 +219,7 @@ worth keeping whatever the language.
 
 | | env-checker | Fleet Manager |
 | --- | --- | --- |
-| In a cluster | A Pod with 100m CPU and 1 Gi memory requested, 1000m and 2 Gi limits, as a Deployment (UI), a Job, or a CronJob; three `emptyDir` volumes up to 512 Mi, 100 Mi, and 100 Mi ([env-checker sizing](https://github.com/Netcracker/qubership-env-checker/blob/main/docs/HardwareEstimationAndSizing.md)). With env-checker already installed, a check adds no Pod | A process that holds one snapshot: 2.2 MB for all reads of the test cluster ([T001](../../docs/tasks/T001-rego-feasibility.md#result)). Memory and CPU are not measured yet |
+| In a cluster | A Pod with 100m CPU and 1 Gi memory requested, 1000m and 2 Gi limits, as a Deployment (UI), a Job, or a CronJob; three `emptyDir` volumes up to 512 Mi, 100 Mi, and 100 Mi ([env-checker sizing](https://github.com/Netcracker/qubership-env-checker/blob/05ed051a4baeeea7dcfccc8ee4aa1fe6beda99be/docs/HardwareEstimationAndSizing.md)). With env-checker already installed, a check adds no Pod | A process that holds one snapshot: 2.2 MB for all reads of the test cluster ([T001](../../docs/tasks/T001-rego-feasibility.md#result)). Memory and CPU are not measured yet |
 | Outside a cluster | Docker and a 3.54 GB image | One executable; its size is not known yet |
 
 ## 7. Using both
@@ -241,16 +242,14 @@ too, so that S3 prefixes do not mix, the ClusterRole from section 3, a shared S3
 access to wherever the executable comes from. Every cluster then holds write credentials to the shared bucket. A
 person who wants a fresh result now still runs the executable from a laptop or CI.
 
-## 8. Reproducing the measurements
+## 8. How it was measured
 
-From `research/env-checker/python-port/`, with Python 3 and PyYAML, and `opa` on the `PATH`:
+The port used Python 3 and PyYAML. The Rego runs used OPA v1.23.0. A script counted nonblank lines, excluding comments
+and docstrings. The speed comparison used `opa bench` and timed the same evaluation in Python.
 
-```bash
-python3 -m unittest discover -s tests -t .
-python3 -m tools.diff_vs_opa
-python3 -m tools.classify
-```
+The comparison evaluated both implementations on each of the 46 input snapshots and on 579 edits that removed fields,
+set them to `null` or empty values, broke selectors, or included unusual YAML. The final run included 600 edits. The
+script compared results field by field, and a second script grouped the differences by cause. Each comparison took
+about 75 seconds, mostly in `opa eval`.
 
-`python3 tools/count_lines.py <files>` prints the line counts of section 5. `diff_vs_opa` evaluates both versions over
-every case of `tools/cases.py` and writes the differences to `out/diff.json`; `classify` groups them by cause. The run
-takes about 75 seconds, most of it in `opa eval`.
+[env-checker-revision]: https://github.com/Netcracker/qubership-env-checker/tree/05ed051a4baeeea7dcfccc8ee4aa1fe6beda99be
