@@ -24,6 +24,11 @@ still validate existing results and report documents. A renderer built before T0
 its embedded schema. New collections write `runs[].collectorVersion`, and rendering writes `report.rendererVersion`.
 The [version command](../Design.md#version) documents the build version format and the release build command.
 
+The display described here moved after this task. The header and the cluster card no longer show versions: the
+renderer version and the collector of the run on the card appear in the report's About panel. The run selector, the
+run comparison, and the expanded fleet rows show collector versions only when a cluster's runs differ in one.
+[Renderer](../Design.md#6-renderer) describes the current display.
+
 The documented regeneration commands updated the four scenario results and the single-cluster report fixture.
 The individual check results in `expected/` regenerated to identical files. Scenario replays use
 `v0.0.0-scenario` and the generated report fixture uses `v0.0.0-report-fixture`.

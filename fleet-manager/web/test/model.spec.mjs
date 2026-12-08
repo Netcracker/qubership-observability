@@ -1207,3 +1207,81 @@ test.describe("sortClusters", () => {
     });
   }
 });
+
+test.describe("collectorsDiffer", () => {
+  for (const [name, versions, want] of [
+    ["is false for runs by one known version", ["v0.1.0", "v0.1.0"], false],
+    [
+      "is false for runs that all lack a version",
+      [undefined, undefined],
+      false,
+    ],
+    ["is true for two known versions", ["v0.1.0", "v0.2.0"], true],
+    [
+      "is true for a known version beside a missing one",
+      ["v0.1.0", undefined],
+      true,
+    ],
+    ["is false for a single run", ["v0.1.0"], false],
+  ]) {
+    test(name, () => {
+      const { collectorsDiffer } = loadModel("collectorsDiffer");
+      const runs = versions.map((collectorVersion) => ({ collectorVersion }));
+      expect(collectorsDiffer(runs)).toBe(want);
+    });
+  }
+});
+
+test.describe("serviceTally", () => {
+  const entry = (ns, svc) => ({ ns, svc, monitor: `${ns}/m` });
+  for (const [name, entries, want] of [
+    [
+      "counts an empty list as no Services and no monitors",
+      [],
+      { services: [], monitors: 0 },
+    ],
+    [
+      "counts a Service that several monitors select once",
+      [entry("apps", "api"), entry("apps", "api")],
+      { services: ["apps/api"], monitors: 0 },
+    ],
+    [
+      "counts one Service name in two namespaces twice",
+      [entry("apps", "api"), entry("web", "api")],
+      { services: ["apps/api", "web/api"], monitors: 0 },
+    ],
+    [
+      "counts an entry with an empty name as a monitor without a Service",
+      [entry("apps", "api"), entry("orders", "")],
+      { services: ["apps/api"], monitors: 1 },
+    ],
+  ]) {
+    test(name, () => {
+      const { serviceTally } = loadModel("serviceTally");
+      const tally = serviceTally(entries);
+      expect({
+        services: tally.services.map((x) => `${x.ns}/${x.svc}`),
+        monitors: tally.monitors,
+      }).toEqual(want);
+    });
+  }
+});
+
+test.describe("platformText", () => {
+  for (const [name, platform, k8s, want] of [
+    [
+      "names a platform and a Kubernetes version",
+      "OpenShift 4.16",
+      "1.31.2",
+      "OpenShift 4.16, Kubernetes 1.31.2",
+    ],
+    ["names a platform alone", "OpenShift 4.16", "", "OpenShift 4.16"],
+    ["names a Kubernetes version alone", "", "1.31.2", "Kubernetes 1.31.2"],
+    ["is empty for a result that records neither", "", "", ""],
+  ]) {
+    test(name, () => {
+      const { platformText } = loadModel("platformText");
+      expect(platformText({ platform, k8s })).toBe(want);
+    });
+  }
+});

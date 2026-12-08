@@ -70,14 +70,24 @@ export const textsOf = (locator) =>
 
 /**
  * Returns the section titles the card of `check` shows, in order, for its `result` as the
- * report document holds it.
+ * report document holds it. The Services section counts distinct Services by namespace and
+ * name, so a Service that several monitors select counts once and a monitor that selects
+ * none, an entry with an empty name, does not count.
  */
 export const cardSections = (check, result) => [
   "What it checks",
   "How to check it (read-only)",
   "Result",
   ...(check.scope === "service"
-    ? [`Services (${(result.services || []).length})`]
+    ? [
+        `Services (${
+          new Set(
+            (result.services || [])
+              .filter((s) => s.name)
+              .map((s) => `${s.namespace}/${s.name}`),
+          ).size
+        })`,
+      ]
     : []),
   "Limits",
   "Automation",

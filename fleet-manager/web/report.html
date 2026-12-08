@@ -198,6 +198,46 @@
       .spacer {
         flex: 1;
       }
+      /* the About panel: build and run details kept out of the page itself */
+      .about {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 16px;
+        z-index: 40;
+        min-width: 280px;
+        max-width: calc(100vw - 32px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+        padding: 10px 14px;
+        font-size: 12.5px;
+      }
+      .about h4 {
+        margin: 6px 0 4px;
+        font-size: 11.5px;
+        font-weight: 650;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .about h4:first-child {
+        margin-top: 0;
+      }
+      .about dl {
+        display: grid;
+        /* one label width for both lists, so their values line up */
+        grid-template-columns: 7.5em minmax(0, 1fr);
+        gap: 2px 14px;
+        margin: 0;
+      }
+      .about dt {
+        color: var(--muted);
+      }
+      .about dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
 
       /* status chips: icon + text, never colour alone */
       .st {
@@ -997,6 +1037,15 @@
         white-space: nowrap;
         max-width: 320px;
       }
+      .chrow .val .t.prob {
+        color: var(--prob);
+      }
+      .chrow .val .t.lim {
+        color: var(--lim);
+      }
+      .chrow .val .t.none {
+        color: var(--none);
+      }
       .detail {
         padding: 4px 14px 14px 36px;
         display: grid;
@@ -1150,7 +1199,7 @@
       }
       @media (max-width: 900px) {
         header.top {
-          position: static;
+          position: relative;
         }
         :root {
           --hdr: 0px;
@@ -1216,12 +1265,29 @@
       <div class="spacer"></div>
       <button
         class="btn sm"
+        id="about-btn"
+        title="About this report"
+        aria-label="About this report"
+        aria-expanded="false"
+        aria-controls="about"
+      >
+        ⓘ
+      </button>
+      <button
+        class="btn sm"
         id="theme-btn"
         title="Switch day or night theme"
         aria-label="Switch day or night theme"
       >
         ☾
       </button>
+      <div
+        class="about"
+        id="about"
+        role="dialog"
+        aria-label="About this report"
+        hidden
+      ></div>
     </header>
     <div class="wrap" id="wrap">
       <aside class="nav" id="nav"></aside>
@@ -1732,7 +1798,7 @@
         const cl = {
           name: d.cluster.name,
           context: d.cluster.context,
-          platform: d.cluster.platform || "Kubernetes",
+          platform: d.cluster.platform || "",
           k8s: d.cluster.kubernetesVersion || "",
           nodes: d.cluster.nodeCount,
           namespaces: d.cluster.namespaceCount,
@@ -1781,6 +1847,36 @@
         cl.counted = counted;
         cl.note = attemptNote(cl);
         return cl;
+      }
+      /**
+       * Returns the platform and the Kubernetes version a cluster's result records, as in
+       * "OpenShift 4.16, Kubernetes 1.31.2", or an empty string when it records neither.
+       */
+      const platformText = (cl) =>
+        [cl.platform, cl.k8s && "Kubernetes " + cl.k8s]
+          .filter(Boolean)
+          .join(", ");
+      /**
+       * Returns whether the runs of one cluster were collected by more than one Fleet Manager
+       * version. A run that records no version counts as a version of its own, so a run with
+       * a version beside one without differs.
+       */
+      const collectorsDiffer = (runs) =>
+        new Set(runs.map((r) => r.collectorVersion ?? null)).size > 1;
+      /**
+       * Returns the distinct Services among the service entries of one result, by namespace
+       * and name in the order they first appear, and apart from them the number of entries
+       * whose monitor selects no Service, which have an empty name. A Service that several
+       * monitors select has an entry for each and counts once.
+       */
+      function serviceTally(entries) {
+        const services = new Map();
+        let monitors = 0;
+        for (const x of entries) {
+          if (x.svc) services.set(x.ns + "\u0000" + x.svc, x);
+          else monitors++;
+        }
+        return { services: [...services.values()], monitors };
       }
       /**
        * Chooses two runs of a cluster by time, whatever order the runs are listed in. The
@@ -2003,8 +2099,9 @@
 
       /* ---------- helpers ---------- */
       const $ = (s) => document.querySelector(s);
+      // a chip with no text still names its status to assistive technology
       const chip = (s, text) =>
-        `<span class="st ${s}" title="${esc(STATUS[s].label)}"><i>${STATUS[s].icon}</i>${esc(text ?? STATUS[s].label)}</span>`;
+        `<span class="st ${s}" title="${esc(STATUS[s].label)}"${text === "" ? ` role="img" aria-label="${esc(STATUS[s].label)}"` : ""}><i>${STATUS[s].icon}</i>${esc(text ?? STATUS[s].label)}</span>`;
       function toast(msg) {
         const t = $("#toast");
         t.textContent = msg;
@@ -2121,32 +2218,14 @@
         // clusters with a problem or a limitation for this check
         return `<span class="cnts" title="Clusters: ${o.prob} problem, ${o.lim} limitation, ${o.none} not evaluated">${o.prob ? `<span class="st prob"><i>✕</i>${o.prob}</span>` : ""}${o.lim ? `<span class="st lim"><i>?</i>${o.lim}</span>` : ""}</span>`;
       }
-      function countsHtml(o, compact) {
+      function countsHtml(o) {
         const parts = [];
-        (compact
-          ? ["prob", "lim", "none"]
-          : ["prob", "lim", "none", "off"]
-        ).forEach((s) => {
-          if (o[s])
-            parts.push(
-              chip(
-                s,
-                compact
-                  ? String(o[s])
-                  : o[s] +
-                      " " +
-                      ({ prob: "problem", lim: "limitation" }[s]
-                        ? { prob: "problem", lim: "limitation" }[s] +
-                          (o[s] > 1 ? "s" : "")
-                        : STATUS[s].label.toLowerCase()),
-              ),
-            );
+        ["prob", "lim", "none"].forEach((s) => {
+          if (o[s]) parts.push(chip(s, String(o[s])));
         });
         if (!parts.length)
           parts.push(
-            compact
-              ? `<span class="st ok" title="No problems, limitations, or unevaluated checks. ${o.off} disabled, ${o.na} not applicable."><i>✓</i></span>`
-              : chip("ok", "no problems"),
+            `<span class="st ok" title="No problems, limitations, or unevaluated checks. ${o.off} disabled, ${o.na} not applicable."><i>✓</i></span>`,
           );
         return `<span class="cnts">${parts.join("")}</span>`;
       }
@@ -2157,11 +2236,64 @@
           $("#meta").textContent = "";
           return;
         }
-        const id = DOC.catalog.catalog;
         $("#meta").innerHTML =
-          `<span title="${esc(`Report generated ${fmtTime(REPORT_TIME)} · check catalog ${id.id} ${id.date} · result schema ${DOC.schemaVersion} · Kubernetes API reads only`)}">Collected <b>${fmtTime(COLLECT_START).slice(0, 16)}–${fmtTime(COLLECT_END).slice(11)}</b></span>
-          <span>Rendered by Fleet Manager <b>${esc(DOC.report.rendererVersion ?? "—")}</b></span>`;
+          `<span>Collected <b>${fmtTime(COLLECT_START).slice(0, 16)}–${fmtTime(COLLECT_END).slice(11)}</b></span>`;
       }
+      /** Returns how a report names a Fleet Manager version, "—" standing for one not recorded. */
+      const fmVersion = (v) => `Fleet Manager ${v ?? "—"}`;
+      /**
+       * Fills the About panel: the version that rendered the report, its generation time,
+       * catalog, and schema, and, on a cluster card, the run the card shows and the version
+       * that collected it. The panel stays hidden
+       * until its button opens it.
+       */
+      function renderAbout() {
+        $("#about-btn").hidden = !DOC;
+        if (!DOC) return;
+        const id = DOC.catalog.catalog;
+        const rows = (pairs) =>
+          el(
+            "dl",
+            {},
+            pairs.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]),
+          );
+        const parts = [
+          el("h4", {}, "This report"),
+          rows([
+            ["Rendered by", fmVersion(DOC.report.rendererVersion)],
+            ["Generated", fmtTime(REPORT_TIME)],
+            ["Check catalog", `${id.id} ${id.date}`],
+            ["Result schema", DOC.schemaVersion],
+          ]),
+        ];
+        if (state.view === "cluster") {
+          const run = currentRun();
+          parts.push(
+            el("h4", {}, "This run"),
+            rows([
+              ["Run ID", run.id],
+              ["Collected by", fmVersion(run.collectorVersion)],
+            ]),
+          );
+        }
+        $("#about").replaceChildren(...parts);
+      }
+      function setAbout(open) {
+        $("#about").hidden = !open;
+        $("#about-btn").setAttribute("aria-expanded", String(open));
+        $("#about-btn").classList.toggle("on", open);
+      }
+      $("#about-btn").addEventListener("click", () =>
+        setAbout($("#about").hidden),
+      );
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#about, #about-btn")) setAbout(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || $("#about").hidden) return;
+        setAbout(false);
+        $("#about-btn").focus();
+      });
       $("#nav-toggle").addEventListener("click", () => {
         if (state.view === "cluster") state.navCard = !state.navCard;
         else state.navFleet = !state.navFleet;
@@ -2245,7 +2377,7 @@
               ? `<span class="small muted">${familyState(run, n).present.length}/${n.components.length} present${familyState(run, n).unknown.length ? `, ${familyState(run, n).unknown.length} unknown` : ""}</span>`
               : st.bucket === "absent"
                 ? '<span class="faint small">absent</span>'
-                : countsHtml(st.o, true)
+                : countsHtml(st.o)
             : (() => {
                 const k = probClusters(n);
                 return k
@@ -2289,7 +2421,7 @@
           const bs = {};
           ORDER.forEach((s) => (bs[s] = 0));
           if (single) list.forEach((c) => bs[run.results[c.id].s]++);
-          html += `<div class="area ${open ? "open" : ""}" data-area="${a.key}"><div class="areahead"><span class="caret">▸</span>${esc(a.name)} <span class="faint small">${list.length}</span>${selBadge(a.node, open)}<span class="cnt">${single ? countsHtml(bs, true) : ""}</span></div>`;
+          html += `<div class="area ${open ? "open" : ""}" data-area="${a.key}"><div class="areahead"><span class="caret">▸</span>${esc(a.name)} <span class="faint small">${list.length}</span>${selBadge(a.node, open)}<span class="cnt">${single ? countsHtml(bs) : ""}</span></div>`;
           a.node.children.forEach((n) => (html += nodeHtml(n, 0)));
           html += `</div>`;
         });
@@ -2366,7 +2498,7 @@
             " " +
             cl.context +
             " " +
-            cl.platform +
+            platformText(cl) +
             " " +
             cl.services.map((s) => s.name).join(" ")
           )
@@ -2469,6 +2601,20 @@
           ),
         );
       }
+      /** The status class and the card header text of each outcome but `completed`. */
+      const OUTCOME_NOTE = {
+        partial: ["lim", "Collection partial"],
+        interrupted: ["none", "Collection interrupted"],
+        failed: ["prob", "Collection failed"],
+        "not started": ["none", "Collection not started"],
+      };
+      /**
+       * Returns the Fleet Manager version that collected run `r`, for the places that show
+       * several runs of one cluster side by side. Those places show it only when
+       * `collectorsDiffer` is true for the cluster's runs.
+       */
+      const collectorHtml = (r) =>
+        `<span class="ver" title="Fleet Manager version that collected this run">${esc(fmVersion(r.collectorVersion))}</span>`;
       function outcomeChip(o, quiet) {
         if (quiet && o === "completed")
           return '<span class="st ok" title="Collection completed"><i>✓</i></span>';
@@ -2558,7 +2704,7 @@
         ).length;
         return `<div class="fs"><div class="fshead">
       <div style="flex:1;min-width:0"><h3><span class="mono muted" style="font-size:12px;font-weight:500">${c.id}</span> ${esc(c.row)} <span class="small muted" style="font-weight:400">${esc(c.group)}${c.scope === "service" ? " · per service" : ""}</span></h3>
-      <div class="small muted" style="margin-top:2px">${expected.length ? `Expected ${expected.map((v) => `<b class="exp">${esc(v)}</b>`).join(" or ")} · ` : ""}<b>${prob}</b> affected clusters${c.scope === "service" ? ` · <b>${st.affectedSvc}</b> affected services` : ""}</div></div>
+      <div class="small muted" style="margin-top:2px">${expected.length ? `Expected ${expected.map((v) => `<b class="exp">${esc(v)}</b>`).join(" or ")} · ` : ""}<b>${prob}</b> ${prob === 1 ? "affected cluster" : "affected clusters"}${c.scope === "service" ? ` · <b>${st.affectedSvc}</b> ${st.affectedSvc === 1 ? "affected service" : "affected services"}` : ""}</div></div>
       ${state.cols.includes(c.id) ? `<button class="btn sm" data-rmcol="${c.id}">Remove column</button>` : `<button class="btn sm" data-addcol="${c.id}">Add column</button>`}
       <button class="btn sm" id="fsClose" title="Close">✕</button></div>
     <table class="dist"><tbody>${st.rows
@@ -2666,12 +2812,9 @@
               }
               // neighbouring checks of one node share its header cell
               const prev = m.shown[i - 1];
-              if (!(
-                prev &&
-                !prev.checks &&
-                !prev.family &&
-                prev.node === c.node
-              )) {
+              if (
+                !(prev && !prev.checks && !prev.family && prev.node === c.node)
+              ) {
                 let k = 1;
                 while (
                   m.shown[i + k] &&
@@ -2706,7 +2849,7 @@
         const ref = isRun ? cl.counted : null; // run rows are compared with the counted run shown above them
         const name = isRun
           ? `<span class="muted" title="Not counted in the fleet totals">↳ ${runLabel(run)}</span>`
-          : `<span class="cname" data-open="${esc(cl.name)}" title="${esc(cl.platform + " " + cl.k8s + " · " + cl.context)}">${esc(cl.name)}</span>${cl.runs.length > 1 ? `<span class="runs" data-runs="${esc(cl.name)}" title="Show the other runs in the same columns">${state.expandRuns[cl.name] ? "▾" : "▸"} ${cl.runs.length} runs</span>` : ""}`;
+          : `<span class="cname" data-open="${esc(cl.name)}"${cl.context || platformText(cl) ? ` title="${esc([cl.context, platformText(cl)].filter(Boolean).join(" · "))}"` : ""}>${esc(cl.name)}</span>${cl.runs.length > 1 ? `<span class="runs" data-runs="${esc(cl.name)}" title="Show the other runs in the same columns">${state.expandRuns[cl.name] ? "▾" : "▸"} ${cl.runs.length} runs</span>` : ""}`;
         const obs =
           run.observed != null
             ? `<span class="age ${run.observed < COLLECT_START ? "stale" : ""}" title="${fmtTime(run.observed)}${run.keptObserved != null ? " · results kept from " + fmtTime(run.keptObserved) : ""}">${fmtAge(run.observed, REPORT_TIME)}${run.keptObserved != null ? " *" : ""}</span>`
@@ -2716,9 +2859,10 @@
           !isRun && cl.note
             ? `<div class="small muted attempt-note" data-attempt="${esc(cl.name)}"></div>`
             : "";
-        const collector = state.expandRuns[cl.name]
-          ? `<div class="small muted">Collector ${esc(run.collectorVersion ?? "—")}</div>`
-          : "";
+        const collector =
+          state.expandRuns[cl.name] && collectorsDiffer(cl.runs)
+            ? `<div class="small muted">${collectorHtml(run)}</div>`
+            : "";
         let h = `<tr class="${isRun ? "run" : ""}"><td class="sticky">${name}${note}</td><td>${outcomeChip((isRun ? run : cl.attempt).outcome, true)}</td><td>${obs}${collector}</td>`;
         if (CHECKS.every((c) => run.results[c.id].s === "none")) {
           const why = run.error || "The run stopped before this cluster.";
@@ -2738,7 +2882,7 @@
                   differs(ref.results[c.id], run.results[c.id]),
               ).length
             : 0;
-          h += `<td class="cellchk areastart ${ch ? "changed" : ""}" ${ch ? `title="${ch} checks differ from the counted run"` : ""} data-open="${esc(cl.name)}" data-area="${a.key}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${o.none && !o.prob && !o.lim && !o.ok && !o.info && !o.off ? '<span class="faint" title="Not evaluated: collection stopped before this area">—</span>' : countsHtml(o, true)}</td>`;
+          h += `<td class="cellchk areastart ${ch ? "changed" : ""}" ${ch ? `title="${ch} checks differ from the counted run"` : ""} data-open="${esc(cl.name)}" data-area="${a.key}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${o.none && !o.prob && !o.lim && !o.ok && !o.info && !o.off ? '<span class="faint" title="Not evaluated: collection stopped before this area">—</span>' : countsHtml(o)}</td>`;
           m.shown.forEach((c) => {
             if (c.family) {
               // family cell: how many exporters are present, plus problems
@@ -2762,7 +2906,7 @@
                   ? '<span class="faint" title="Not installed or not applicable on this cluster">absent</span>'
                   : st.bucket === "none"
                     ? '<span class="faint" title="Not evaluated">—</span>'
-                    : countsHtml(st.o, true);
+                    : countsHtml(st.o);
               h += `<td class="cellchk grpcol ${state.check === c.id ? "focus" : ""} ${ch ? "changed" : ""}" data-open="${esc(cl.name)}" data-grp="${c.id}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${body}</td>`;
               return;
             }
@@ -2974,17 +3118,18 @@
         const needs = CHECKS.filter((c) => run.results[c.id].s === "prob");
         const limits = CHECKS.filter((c) => run.results[c.id].s === "lim");
         let h = `<div class="card"><div class="crumbs"><a data-back>← All clusters</a></div>`;
-        h += `<div class="chead"><h2>${esc(cl.name)}</h2>${outcomeChip(run.outcome, true)} ${countsHtml(rc, false)}</div>
-  <div class="kv"><span class="mono">${esc(cl.context)}</span><span>${esc(cl.platform)} ${esc(cl.k8s)}</span><span>${cl.services.length} services</span>
-  <span title="${run.observed != null ? fmtAge(run.observed, REPORT_TIME) + " before the report" : ""}">Observed <b>${run.observed != null ? fmtTime(run.observed) : "—"}</b></span>
-  <span>Run <b class="mono">${esc(run.id)}</b></span>
-  <span>Collector <b>${esc(run.collectorVersion ?? "—")}</b></span></div>
+        // the header names the outcome only when collection did not complete; the counts are the sections' headings
+        const outcome = OUTCOME_NOTE[run.outcome];
+        const platform = platformText(cl);
+        h += `<div class="chead"><h2>${esc(cl.name)}</h2>${outcome ? `<span class="st ${outcome[0]} outcome">${outcome[1]}</span>` : ""}</div>
+  <div class="kv">${cl.context ? `<span class="mono">${esc(cl.context)}</span>` : ""}${platform ? `<span>${esc(platform)}</span>` : ""}<span>Observed <b>${run.observed != null ? fmtTime(run.observed) + "</b>, " + fmtAge(run.observed, REPORT_TIME) + " before this report" : "—</b>"}</span></div>
   <div class="toollinks">${toolLinks(cl)}</div>`;
         if (cl.runs.length > 1) {
           const differing = CHECKS.filter((c) =>
             changedAcross(cl, c.id),
           ).length;
-          h += `<div class="toolbar"><div class="seg">${cl.runs.map((r) => `<button data-run="${esc(r.id)}" class="${r === run ? "on" : ""}" title="${r === cl.counted ? "Counted in the fleet totals" : "Not counted in the fleet totals"}">${r === cl.counted ? "● " : ""}${runLabel(r)} · ${esc(r.outcome)} · Collector ${esc(r.collectorVersion ?? "—")}</button>`).join("")}</div>
+          const versions = collectorsDiffer(cl.runs);
+          h += `<div class="toolbar"><div class="seg">${cl.runs.map((r) => `<button data-run="${esc(r.id)}" class="${r === run ? "on" : ""}" title="${r === cl.counted ? "Counted in the fleet totals" : "Not counted in the fleet totals"}">${r === cl.counted ? "● " : ""}${runLabel(r)} · ${esc(r.outcome)}${versions ? ` · ${collectorHtml(r)}` : ""}</button>`).join("")}</div>
       <label class="tg"><input type="checkbox" id="cmpRuns" ${state.cmpRuns ? "checked" : ""}> Compare runs (${differing} differ)</label></div>`;
         }
         if (run.error)
@@ -3006,7 +3151,7 @@
           return;
         }
         // needs attention
-        h += `<div class="sec"><h3>${needs.length ? chip("prob", needs.length + (needs.length === 1 ? " problem" : " problems")) : chip("ok", "No problems")}</h3>`;
+        h += `<div class="sec"><h3>${needs.length ? plural(needs.length, "problem", "problems") : "No problems"}</h3>`;
         if (needs.length)
           h += `<div class="body" style="padding:0"><table class="t stack"><thead><tr><th style="padding-left:12px">Check</th><th>Value</th><th>Where</th></tr></thead><tbody>${needs
             .map((c) => {
@@ -3024,10 +3169,7 @@
               return `<tr class="clk" data-goto="${c.id}"><td style="padding-left:12px"><b>${esc(c.row)}</b><div class="small muted"><span class="mono">${c.id}</span> · ${esc(c.signal)} / ${esc(c.group)}</div></td>
       <td class="act">${esc(bad && bad.length ? bad[0].v : r.v)}${
         bad && bad.length
-          ? `<div class="small muted" style="font-weight:400">${bad.length} of ${r.svc.length} services: ${bad
-              .slice(0, 4)
-              .map((x) => esc(x.ns + "/" + x.svc))
-              .join(", ")}${bad.length > 4 ? " …" : ""}</div>`
+          ? `<div class="small muted" style="font-weight:400">${serviceProblems(r.svc, bad)}</div>`
           : ""
       }</td>
       <td class="small"><span class="mono">${esc(where)}</span></td></tr>`;
@@ -3037,7 +3179,7 @@
 
         // limitations
         if (limits.length || rc.none) {
-          h += `<div class="sec"><h3>${limits.length ? chip("lim", limits.length + (limits.length === 1 ? " limitation" : " limitations")) : ""} ${rc.none ? chip("none", rc.none + " not evaluated") : ""}</h3><div class="body">
+          h += `<div class="sec"><h3>${[limits.length ? plural(limits.length, "limitation", "limitations") : "", rc.none ? rc.none + " not evaluated" : ""].filter(Boolean).join(" · ")}</h3><div class="body">
       <table class="t"><tbody>${limits
         .slice(0, 50)
         .map((c) => {
@@ -3070,7 +3212,7 @@
 </h3>
     <div class="areatabs">${AREAS.map((a) => {
       const o = areaCounts(CHECKS, run, a.key);
-      return `<button data-tab="${a.key}" class="${state.areaTab === a.key ? "on" : ""}">${esc(areaLabel(a.key))} ${countsHtml(o, true)}</button>`;
+      return `<button data-tab="${a.key}" class="${state.areaTab === a.key ? "on" : ""}">${esc(areaLabel(a.key))} ${countsHtml(o)}</button>`;
     }).join(
       "",
     )}<button data-tab="all" class="${state.areaTab === "all" || state.areaTab === "needs" ? "on" : ""}">All areas</button></div>`;
@@ -3085,7 +3227,7 @@
         const cmp = state.cmpRuns && cl.runs.length > 1;
         const shown = cmp ? list.filter((c) => changedAcross(cl, c.id)) : list;
         if (cmp)
-          h += `<div class="body" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="padding-left:12px">Check</th>${cl.runs.map((r) => `<th>${runLabel(r)}${r === cl.counted ? " ●" : ""}<br />Collector ${esc(r.collectorVersion ?? "—")}</th>`).join("")}</tr></thead><tbody>
+          h += `<div class="body" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="padding-left:12px">Check</th>${cl.runs.map((r) => `<th>${runLabel(r)}${r === cl.counted ? " ●" : ""}${collectorsDiffer(cl.runs) ? `<br />${collectorHtml(r)}` : ""}</th>`).join("")}</tr></thead><tbody>
     ${
       shown
         .map(
@@ -3143,12 +3285,34 @@
             renderCluster();
           };
       }
+      /**
+       * Returns the line of a service-scoped problem that counts the distinct Services with a
+       * problem among all the result's Services, names up to four of them, and counts apart
+       * the monitors with a problem that select no Service.
+       */
+      function serviceProblems(entries, bad) {
+        const all = serviceTally(entries).services.length;
+        const { services, monitors } = serviceTally(bad);
+        const parts = [];
+        if (services.length)
+          parts.push(
+            `${services.length} of ${plural(all, "service", "services")}: ${services
+              .slice(0, 4)
+              .map((x) => esc(x.ns + "/" + x.svc))
+              .join(", ")}${services.length > 4 ? " …" : ""}`,
+          );
+        if (monitors)
+          parts.push(
+            `${plural(monitors, "monitor", "monitors")} without a Service`,
+          );
+        return parts.join(" · ");
+      }
       function checkRow(cl, run, c) {
         const r = run.results[c.id];
         const open = !!state.openChecks[c.id];
         return `<div class="chrow ${open ? "open" : ""}" id="chk-${c.id}"><div class="sum" data-toggle="${c.id}"><span class="caret">▸</span><span class="mono small muted">${c.id}</span>
     <span><b>${esc(c.row)}</b> <span class="grpl">${c.scope === "service" ? "per service" : ""}</span></span>
-    <span class="val">${["prob", "lim", "none"].includes(r.s) ? chip(r.s) : chip(r.s, "")}<span class="t" title="${esc(r.v)}">${esc(r.v)}</span></span></div>
+    <span class="val">${chip(r.s, "")}<span class="t ${r.s}" title="${esc(r.v)}">${esc(r.v)}</span></span></div>
     ${open ? `<div data-card="${c.id}"></div>` : ""}</div>`;
       }
       /**
@@ -3347,7 +3511,7 @@
         if (entries)
           card.append(
             section(
-              `Services (${entries.length})`,
+              `Services (${serviceTally(entries).services.length})`,
               entries.length === 0
                 ? el("div", { class: "box muted small" }, "No Service entries.")
                 : el(
@@ -3536,6 +3700,7 @@
       window.addEventListener("resize", setHdr);
       function render() {
         renderMeta();
+        renderAbout();
         setHdr();
         if (!DOC) {
           // the template as committed: render has not filled the report-data block

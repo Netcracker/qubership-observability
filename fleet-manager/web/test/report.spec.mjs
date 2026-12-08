@@ -339,16 +339,94 @@ test("the latest-attempt note wraps inside the Cluster column and leaves its wid
   expect(problems).toEqual([]);
 });
 
-test("a report without a renderer version shows an unknown version in the header", async ({
+/** Returns the term and the description of every row of the About panel, in order. */
+const aboutRows = (page) =>
+  page
+    .locator("#about dt")
+    .evaluateAll((terms) =>
+      terms.map((dt) => [dt.textContent, dt.nextElementSibling.textContent]),
+    );
+
+test("the About panel of a card lists the report's details and the run on the card", async ({
   page,
 }) => {
-  await open(page, reportFile("empty.json"));
-  await expect(
-    page.locator("#meta").getByText(/^Rendered by Fleet Manager /),
-  ).toHaveText(["Rendered by Fleet Manager —"]);
+  const { problems } = await open(page, reportFile("single-cluster.json"));
+  await expect(page.locator("#about")).toBeHidden();
+  await page.locator("#about-btn").click();
+  await expect(page.locator("#about")).toBeVisible();
+  await expect(page.locator("#about-btn")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  expect(await aboutRows(page)).toEqual([
+    ["Rendered by", "Fleet Manager v0.0.0-report-fixture"],
+    ["Generated", "2026-12-07 09:05 UTC"],
+    ["Check catalog", "qubership-fleet-manager 2026-12-07"],
+    ["Result schema", "0.3.0"],
+    ["Run ID", "vm-backend"],
+    ["Collected by", "Fleet Manager v0.0.0-scenario"],
+  ]);
+  // the panel is the one place that names the renderer
+  await expect(page.getByText("v0.0.0-report-fixture")).toHaveCount(1);
+  expect(problems).toEqual([]);
 });
 
-test("the run comparison, selector, and selected card identify each collector", async ({
+for (const [fixture, rows] of [
+  [
+    "fleet.json",
+    [
+      ["Rendered by", "Fleet Manager v0.0.0-report-fixture"],
+      ["Generated", "2026-12-07 09:00 UTC"],
+      ["Check catalog", "qubership-fleet-manager 2026-12-07"],
+      ["Result schema", "0.3.0"],
+    ],
+  ],
+  [
+    "empty.json",
+    [
+      ["Rendered by", "Fleet Manager —"],
+      ["Generated", "2026-12-07 09:00 UTC"],
+      ["Check catalog", "exporter-fixture 2026-12-07"],
+      ["Result schema", "0.3.0"],
+    ],
+  ],
+]) {
+  test(`the About panel of the ${fixture} fleet table lists only the report's details`, async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile(fixture));
+    await page.locator("#about-btn").click();
+    expect(await aboutRows(page)).toEqual(rows);
+    expect(problems).toEqual([]);
+  });
+}
+
+test("Escape closes the About panel and returns the focus to its button", async ({
+  page,
+}) => {
+  await open(page, reportFile("single-cluster.json"));
+  const button = page.locator("#about-btn");
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#about")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#about")).toBeHidden();
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+});
+
+test("a click closes the About panel only when it lands outside the panel", async ({
+  page,
+}) => {
+  await open(page, reportFile("single-cluster.json"));
+  await page.locator("#about-btn").click();
+  await page.locator("#about dd").first().click();
+  await expect(page.locator("#about")).toBeVisible();
+  await page.locator(".chead h2").click();
+  await expect(page.locator("#about")).toBeHidden();
+});
+
+test("the About panel names the run and collector of each run the card shows", async ({
   page,
 }) => {
   const name = "prod-us-02";
@@ -356,29 +434,50 @@ test("the run comparison, selector, and selected card identify each collector", 
     (cluster) => cluster.cluster.name === name,
   );
   await open(page, reportFile("fleet.json"));
-  await showState(page, { c: name, run: "prod-us-02-new" });
-  await page.locator("#cmpRuns").check();
-  const headers = page.locator("#allchecks thead th");
-
   for (const run of runs) {
-    const start = run.started.slice(5, 16).replace("T", " ");
-    const collector = `Collector ${run.collectorVersion ?? "—"}`;
-    const selector = page.locator(`button[data-run=${JSON.stringify(run.id)}]`);
-    await expect
-      .soft(headers.filter({ hasText: start }), `${run.id} comparison column`)
-      .toContainText(collector);
-    await expect.soft(selector, `${run.id} selector`).toContainText(collector);
-  }
-
-  for (const run of runs) {
-    await page.locator(`button[data-run=${JSON.stringify(run.id)}]`).click();
-    await expect
-      .soft(page.locator(".card .kv").getByText(/^Collector /), `${run.id} card`)
-      .toHaveText(`Collector ${run.collectorVersion ?? "—"}`);
+    await showState(page, { c: name, run: run.id });
+    await page.locator("#about-btn").click();
+    expect.soft((await aboutRows(page)).slice(4), `${run.id} card`).toEqual([
+      ["Run ID", run.id],
+      ["Collected by", `Fleet Manager ${run.collectorVersion ?? "—"}`],
+    ]);
+    await page.keyboard.press("Escape");
   }
 });
 
-test("expanded fleet rows identify the collectors of their observations", async ({
+for (const [fixture, cluster, versions] of [
+  // runs listed failed, new, old: unknown, v0.2.0, v0.1.0
+  [
+    "fleet.json",
+    "prod-us-02",
+    ["Fleet Manager —", "Fleet Manager v0.2.0", "Fleet Manager v0.1.0"],
+  ],
+  // both runs by v0.0.0-scenario
+  ["components.json", "exporters-mixed", []],
+]) {
+  test(`the run selector and comparison of ${cluster} name collectors only when its runs differ in one`, async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile(fixture));
+    await showState(page, { c: cluster });
+    await page.locator("#cmpRuns").check();
+    expect
+      .soft(
+        await textsOf(page.locator(".toolbar .seg button .ver")),
+        "selector",
+      )
+      .toEqual(versions);
+    expect
+      .soft(
+        await textsOf(page.locator("#allchecks thead th .ver")),
+        "comparison",
+      )
+      .toEqual(versions);
+    expect(problems).toEqual([]);
+  });
+}
+
+test("expanded fleet rows tie each observation to its collector", async ({
   page,
 }) => {
   await open(page, reportFile("fleet.json"));
@@ -386,16 +485,16 @@ test("expanded fleet rows identify the collectors of their observations", async 
     [
       "prod-us-02",
       [
-        ["2026-12-07 08:23 UTC", "v0.2.0"],
-        ["2026-12-06 08:24 UTC", "v0.1.0"],
-        ["2026-12-05 08:20 UTC", "—"],
+        ["2026-12-07 08:23 UTC", "Fleet Manager v0.2.0"],
+        ["2026-12-06 08:24 UTC", "Fleet Manager v0.1.0"],
+        ["2026-12-05 08:20 UTC", "Fleet Manager —"],
       ],
     ],
     [
       "stage-01",
       [
-        ["2026-12-07 07:03 UTC", "v0.1.0"],
-        ["2026-12-07 08:30 UTC", "v0.2.0"],
+        ["2026-12-07 07:03 UTC", "Fleet Manager v0.1.0"],
+        ["2026-12-07 08:30 UTC", "Fleet Manager v0.2.0"],
       ],
     ],
   ]) {
@@ -405,13 +504,205 @@ test("expanded fleet rows identify the collectors of their observations", async 
         has: page.locator(`.age[title="${observed}"]`),
       });
       await expect
-        .soft(
-          row.getByText(/^Collector /),
-          `${cluster} observations at ${observed}`,
-        )
-        .toHaveText(`Collector ${version}`);
+        .soft(row.locator(".ver"), `${cluster} observations at ${observed}`)
+        .toHaveText(version);
     }
   }
+});
+
+test("expanded fleet rows name no collector for a cluster whose runs share one", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("fleet.json"));
+  // dev-03 records no version for any of its three runs; prod-us-02 is the control
+  await page.locator('[data-runs="dev-03"]').click();
+  await page.locator('[data-runs="prod-us-02"]').click();
+  expect(await textsOf(page.locator("tbody .ver"))).toEqual([
+    "Fleet Manager v0.2.0",
+    "Fleet Manager v0.1.0",
+    "Fleet Manager —",
+  ]);
+  expect(problems).toEqual([]);
+});
+
+for (const [fixture, state, items] of [
+  [
+    "single-cluster.json",
+    { run: "vm-backend" },
+    ["Observed 2026-12-07 00:00 UTC, 9 h before this report"],
+  ],
+  [
+    "fleet.json",
+    { c: "prod-eu-01" },
+    [
+      "fm-reader@prod-eu-01",
+      "OpenShift 4.16, Kubernetes 1.31.2",
+      "Observed 2026-12-07 08:12 UTC, 48 min before this report",
+    ],
+  ],
+]) {
+  test(`the card of ${state.c ?? "vm-backend"} names only the context, platform, and observation its result records`, async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile(fixture));
+    await showState(page, state);
+    expect(await textsOf(page.locator(".card .kv > span"))).toEqual(items);
+    expect(problems).toEqual([]);
+  });
+}
+
+test("a cluster name in the fleet table carries the context and platform its result records as its title", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("fleet.json"));
+  const title = (name) =>
+    page.locator(`.cname[data-open="${name}"]`).getAttribute("title");
+  expect
+    .soft(await title("prod-eu-01"), "prod-eu-01")
+    .toBe("fm-reader@prod-eu-01 · OpenShift 4.16, Kubernetes 1.31.2");
+  expect
+    .soft(await title("prod-us-02"), "prod-us-02")
+    .toBe("fm-reader@prod-us-02");
+  expect.soft(await title("dev-03"), "dev-03").toBeNull();
+  expect(problems).toEqual([]);
+});
+
+for (const [fixture, state, where, section] of [
+  [
+    "single-cluster.json",
+    { run: "vm-backend" },
+    // demo-app/demo is selected by three monitors and counts once among 13 Services
+    "1 of 13 services: demo-app/demo",
+    "Services (13)",
+  ],
+  [
+    "fleet.json",
+    { c: "prod-us-02", run: "prod-us-02-new" },
+    // 17 entries: 14 Services, demo-app/demo among them three times, and a monitor that selects none
+    "2 of 14 services: demo-app/demo, port/port-api · 1 monitor without a Service",
+    "Services (14)",
+  ],
+]) {
+  test(`the card of ${state.c ?? "vm-backend"} counts MON-050's distinct Services`, async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile(fixture));
+    await showState(page, state);
+    await expect
+      .soft(
+        page.locator('#main table.stack tr[data-goto="MON-050"] .act .small'),
+      )
+      .toHaveText(where);
+    await page.locator('[data-toggle="MON-050"]').click();
+    await expect
+      .soft(page.locator("#chk-MON-050 .detail h4", { hasText: /^Services / }))
+      .toHaveText(section);
+    expect(problems).toEqual([]);
+  });
+}
+
+for (const [fixture, state, header] of [
+  ["single-cluster.json", { run: "vm-backend" }, ["vm-backend"]],
+  [
+    "fleet.json",
+    { c: "prod-us-02", run: "prod-us-02-old" },
+    ["prod-us-02", "Collection partial"],
+  ],
+  [
+    "fleet.json",
+    { c: "stage-01", run: "stage-01-b" },
+    ["stage-01", "Collection failed"],
+  ],
+  [
+    "fleet.json",
+    { c: "dev-03", run: "dev-03-a" },
+    ["dev-03", "Collection interrupted"],
+  ],
+  [
+    "fleet.json",
+    { c: "dev-03", run: "dev-03-c" },
+    ["dev-03", "Collection not started"],
+  ],
+]) {
+  test(`the card header of ${state.run} names the outcome only of a run that did not complete`, async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile(fixture));
+    await showState(page, state);
+    expect(await textsOf(page.locator(".chead > *"))).toEqual(header);
+    expect(problems).toEqual([]);
+  });
+}
+
+test("the card states its problem count once, as the heading of its problems", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("single-cluster.json"));
+  await expect(page.locator("#main .sec > h3").first()).toHaveText("1 problem");
+  await expect(page.locator("#main").getByText(/1 problem/)).toHaveCount(1);
+  expect(problems).toEqual([]);
+});
+
+test("a problem in All checks is its status icon and its value in the problem color", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("single-cluster.json"));
+  const value = page.locator("#chk-MON-050 .val");
+  await expect(value).toHaveText("✕named port missing");
+  await expect(value.locator(".st")).toHaveAttribute("aria-label", "Problem");
+  await expect(value.locator(".t")).toHaveCSS("color", "rgb(180, 35, 24)");
+  expect(problems).toEqual([]);
+});
+
+test("a limitation in All checks is its status icon and its value, under a plain count", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("fleet.json"));
+  await showState(page, { c: "prod-us-02", run: "prod-us-02-old" });
+  await expect(page.locator("#main .sec > h3").nth(1)).toHaveText(
+    "2 limitations",
+  );
+  const value = page.locator("#chk-LOG-001 .val");
+  await expect(value).toHaveText("?unknown");
+  await expect(value.locator(".st")).toHaveAttribute(
+    "aria-label",
+    "Limitation",
+  );
+  await expect(value.locator(".t")).toHaveCSS("color", "rgb(138, 90, 0)");
+  expect(problems).toEqual([]);
+});
+
+test("a check not evaluated in All checks is its status icon and its value, under a plain count", async ({
+  page,
+}) => {
+  const { problems } = await open(page, reportFile("fleet.json"));
+  // the interrupted run evaluated two of its five checks
+  await showState(page, { c: "dev-03", run: "dev-03-a" });
+  await expect(page.locator("#main .sec > h3").nth(1)).toHaveText(
+    "3 not evaluated",
+  );
+  const value = page.locator("#chk-LOG-001 .val");
+  await expect(value).toHaveText("○not evaluated");
+  await expect(value.locator(".st")).toHaveAttribute(
+    "aria-label",
+    "Not evaluated",
+  );
+  await expect(value.locator(".t")).toHaveCSS("color", "rgb(107, 79, 163)");
+  expect(problems).toEqual([]);
+});
+
+test("the summary of a check affecting one cluster and one Service uses the singular", async ({
+  page,
+}) => {
+  const { problems } = await open(
+    page,
+    reportFile("single-cluster.json"),
+    "view=fleet&check=MON-050",
+  );
+  await expect(page.locator(".fs .fshead div.small")).toHaveText(
+    "Expected selected and structurally wired · 1 affected cluster · 1 affected service",
+  );
+  expect(problems).toEqual([]);
 });
 
 test("the fleet summary of MON-050 counts Services and monitors without one apart", async ({
@@ -837,6 +1128,8 @@ test("the template as committed says it holds no report data", async ({
 }) => {
   const { url, problems, requests } = await open(page, templatePath);
   await expect(page.locator("#main")).toContainText("No report data.");
+  // with no report there is nothing to tell about it
+  await expect(page.locator("#about-btn")).toBeHidden();
   expect(problems).toEqual([]);
   expect(requests).toEqual([url]);
 });
