@@ -1,19 +1,8 @@
 # METADATA
 # description: |
-#   The chain: the active backend selects the monitor (lib/scrape.rego); the monitor's
-#   namespaceSelector and selector select the Service; every endpoint port names a
-#   Service port; an EndpointSlice of the Service has a ready endpoint on that port. The
-#   cluster result is the worst entry.
-#
-#   A monitor gets one of two kinds of entries:
-#
-#   - One entry per selected Service that has every endpoint port, with that Service's
-#     name. When no selected Service has the ports, every selected Service gets an entry
-#     instead, so that the result can report "named port missing" for each.
-#   - One entry with an empty name when the monitor selects no Service, an invalid or
-#     absent selector included. It carries the backend's verdict when the backend does
-#     not select the monitor or cannot be evaluated; otherwise "the monitor's selector
-#     is invalid" (a limitation) or "no selected service" (a problem).
+#   For each selected monitor, check readiness on the named ports each selected Service
+#   exposes. Report ports absent from every selected Service on each selected Service.
+#   Report a monitor without any selected Service separately. The cluster result is the worst entry.
 # custom:
 #   scope: service
 #   needs:
@@ -78,22 +67,29 @@ entries := [e |
 
 # --- Which Services a monitor selects ------------------------------------------------
 
-# A Service without the endpoint ports is not a scrape target: the backend builds
-# targets only from selected Services that have the named port. Such a Service is left
-# out, and "named port missing" is reported only when no selected Service has the ports.
-monitor_entries(sm) := [entry(sm, svc) | some svc in wired_services(sm)] if {
-	count(wired_services(sm)) > 0
+monitor_entries(sm) := service_entries(sm, selected) if {
+	selected := selected_services(sm)
+	count(selected) > 0
 }
 
-monitor_entries(sm) := [entry(sm, svc) | some svc in selected_services(sm)] if {
-	count(selected_services(sm)) > 0
-	count(wired_services(sm)) == 0
+service_entries(sm, selected) := entries_for_ports(sm, selected, matches, ports) if {
+	ports := endpoint_ports(sm)
+	matches := [[svc, matching] |
+		some svc in selected
+		matching := ports & service_port_names(svc)
+		count(matching) > 0
+	]
 }
 
-wired_services(sm) := [svc |
-	some svc in selected_services(sm)
-	count(missing_ports(sm, svc)) == 0
-]
+entries_for_ports(sm, selected, matches, ports) := [entry(sm, svc, ports) | some svc in selected] if {
+	count(matches) == 0
+} else := [entry(sm, svc, missing) | some svc in selected] if {
+	not backend_verdict(sm)
+	not has_unnamed_port(sm)
+	offered := {port | some match in matches; some port in match[1]}
+	missing := ports - offered
+	count(missing) > 0
+} else := [entry(sm, svc, matching) | some [svc, matching] in matches]
 
 # A monitor that selects no Service gets one entry with an empty name. An invalid
 # selector selects no Service, because selectors.matches is undefined for it.
@@ -156,30 +152,31 @@ candidate_services(sm) := [k8s.items(services)[i] |
 
 # --- One monitor and one Service -------------------------------------------------------
 
-entry(sm, svc) := object.union(
+entry(sm, svc, ports) := object.union(
 	{"namespace": svc.metadata.namespace, "name": svc.metadata.name, "monitor": monitor_id(sm)},
-	verdict(sm, svc),
+	verdict(sm, svc, ports),
 )
 
-verdict(sm, svc) := v if {
+verdict(sm, svc, ports) := v if {
 	v := backend_verdict(sm)
 } else := {"status": "limitation", "value": "unknown", "reason": "an endpoint uses targetPort, which this rule does not evaluate"} if {
-	some ep in sm.spec.endpoints
-	not ep.port
+	has_unnamed_port(sm)
 } else := {
 	"status": "problem", "value": "named port missing",
-	"reason": sprintf("ports %v are not named ports of the Service", [missing_ports(sm, svc)]),
+	"reason": sprintf("ports %v are not named ports of the Service", [missing]),
 	"reads": target_reads,
 } if {
-	count(missing_ports(sm, svc)) > 0
+	missing := ports - service_port_names(svc)
+	count(missing) > 0
 } else := k8s.limitation_for(endpointslices) if {
 	not k8s.readable(endpointslices)
 } else := {
 	"status": "problem", "value": "no ready endpoint",
-	"reason": sprintf("no ready endpoint on ports %v", [not_ready_ports(sm, svc)]),
+	"reason": sprintf("no ready endpoint on ports %v", [not_ready]),
 	"reads": endpoint_reads,
 } if {
-	count(not_ready_ports(sm, svc)) > 0
+	not_ready := ports - ready_ports(svc)
+	count(not_ready) > 0
 } else := {"status": "ok", "value": ok_value, "reads": endpoint_reads}
 
 # The backend's verdict on the monitor; undefined when the backend selects it.
@@ -204,7 +201,10 @@ endpoint_ports(sm) := {ep.port | some ep in sm.spec.endpoints; ep.port}
 
 service_port_names(svc) := {p.name | some p in svc.spec.ports; p.name}
 
-missing_ports(sm, svc) := endpoint_ports(sm) - service_port_names(svc)
+has_unnamed_port(sm) if {
+	some ep in sm.spec.endpoints
+	not ep.port
+}
 
 # A port is ready when an EndpointSlice of the Service lists it and has a ready endpoint.
 ready_ports(svc) := {p.name |
@@ -232,8 +232,6 @@ ready(e) if e.conditions.ready == true
 ready(e) if not has_ready_condition(e)
 
 has_ready_condition(e) if e.conditions.ready != null
-
-not_ready_ports(sm, svc) := endpoint_ports(sm) - ready_ports(svc)
 
 monitor_id(sm) := sprintf("%s/%s", [sm.metadata.namespace, sm.metadata.name])
 

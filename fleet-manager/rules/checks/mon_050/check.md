@@ -6,8 +6,9 @@ values:
   - value: selected and structurally wired
     status: ok
     when: >-
-      The backend selects the monitor. Every endpoint in step 1 has a named `port`, the selected Service in
-      step 6 has each of those ports, and step 7 shows a ready endpoint for each.
+      The backend selects the monitor. Every endpoint in step 1 has a named `port` that at least one selected
+      Service exposes in step 6. The Service in this entry exposes at least one of those ports, and step 7
+      shows a ready endpoint for every matching port.
     meaning: The backend has the objects it needs to build scrape targets for the Service.
   - value: monitor unselected
     status: problem
@@ -30,14 +31,15 @@ values:
     status: problem
     when: >-
       The backend selects the monitor and every endpoint in step 1 has a named `port`. Step 6 finds selected
-      Services, but none has all those ports. This verdict comes before the EndpointSlice read in step 7.
+      Services, but at least one endpoint port is absent from all of them. Each selected Service gets an entry
+      naming the missing ports, even when the EndpointSlice read in step 7 is unavailable.
     meaning: The monitor and its Services disagree on the port names to scrape.
   - value: no ready endpoint
     status: problem
     when: >-
-      The backend selects the monitor, every endpoint in step 1 has a named `port`, and the selected Service in
-      step 6 has each of those ports. Step 7 succeeds but, for at least one of the ports, finds no slice with
-      both that port and a ready endpoint. An unset ready condition counts as ready.
+      The backend selects the monitor. Every endpoint in step 1 has a named `port` that at least one selected
+      Service exposes in step 6. The Service in this entry exposes at least one of those ports. Step 7 succeeds
+      but finds no slice with a ready endpoint for at least one matching port. An unset ready condition counts as ready.
     meaning: At least one configured scrape port has no ready Service endpoint.
   - value: unknown
     status: limitation
@@ -45,25 +47,30 @@ values:
       Step 1 or 6 is unavailable, or the active backend, conversion, or monitor selection in steps 2–5 cannot
       be established. If the backend selects the monitor, an invalid Service selector also gives this value.
       If there is a selected Service, this value applies when an endpoint in step 1 has no named `port` or
-      when the Service has all named ports but the EndpointSlice read in step 7 is unavailable.
+      when all named ports are present across the selected Services, this Service exposes a matching port,
+      and the EndpointSlice read in step 7 is unavailable.
     meaning: The check cannot establish the scrape wiring.
   - value: not applicable
     status: not_applicable
     when: Step 1 succeeds and lists no monitors, and the Service read in step 6 succeeds.
     meaning: There is no ServiceMonitor to check.
 sources:
-  - text: Prometheus Operator, ServiceMonitor namespace selection and scrape configuration
-    url: https://github.com/prometheus-operator/prometheus-operator/blob/main/pkg/prometheus/promcfg.go
-  - text: VictoriaMetrics Operator, conversion from ServiceMonitor to VMServiceScrape
-    url: https://docs.victoriametrics.com/operator/integrations/prometheus/
+  - text: Prometheus Operator v0.90.1, ServiceMonitor port matching
+    url: https://github.com/prometheus-operator/prometheus-operator/blob/v0.90.1/pkg/prometheus/promcfg.go#L1971-L1982
+  - text: Prometheus Operator v0.90.1, target namespace selection
+    url: https://github.com/prometheus-operator/prometheus-operator/blob/v0.90.1/pkg/prometheus/promcfg.go#L2236-L2248
+  - text: VictoriaMetrics Operator v0.68.4, VMServiceScrape port matching
+    url: https://github.com/VictoriaMetrics/operator/blob/v0.68.4/internal/controller/operator/factory/vmagent/servicescrape.go#L81-L102
+  - text: VictoriaMetrics Operator v0.68.4, conversion from ServiceMonitor to VMServiceScrape
+    url: https://github.com/VictoriaMetrics/operator/blob/v0.68.4/internal/controller/operator/converter/apis.go#L104-L124
   - text: Kubernetes EndpointSlice API, port names and endpoint readiness
     url: https://kubernetes.io/docs/reference/kubernetes-api/discovery/endpoint-slice-v1/
 ---
 
 ## What it checks
 
-Whether the active metrics backend selects a ServiceMonitor and the monitor points to a Service with the named ports
-and ready endpoints. A broken link leaves the backend without a target for application metrics.
+Whether the active metrics backend selects a ServiceMonitor and whether ready endpoints exist for each named port on
+the Services that expose it. The scrape endpoints of one monitor can target different Services.
 
 ## How to check it
 
@@ -136,8 +143,8 @@ beside each endpoint's addresses.
 ## Limits
 
 The cluster result takes the worst entry, with problems ahead of limitations and limitations ahead of healthy
-entries. Read the reason on the corresponding service entry, which can have an empty Service name. An unavailable
-monitor or Service list has its reason on the cluster result.
+entries. Read the reason on the corresponding service entry. The Service name is empty when the monitor selects no
+Service. An unavailable monitor or Service list has its reason on the cluster result.
 
 The check covers ServiceMonitors and named endpoint ports. It does not evaluate endpoints configured by
 `targetPort` alone, query the backend's target list, or show that a scrape succeeds or metrics arrive.

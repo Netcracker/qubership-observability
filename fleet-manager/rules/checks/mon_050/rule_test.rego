@@ -148,3 +148,88 @@ test_reads_follow_the_active_backend_and_the_service_verdict if {
 		}
 	}
 }
+
+test_named_ports_can_be_split_across_selected_services if {
+	snapshot := snapshot_with_admin_port({"demo-admin": true})
+	r := mon_050.result with input as snapshot
+	[r.status, r.value] == ["ok", "selected and structurally wired"]
+	service_verdicts(r) == {
+		["demo", "ok", "selected and structurally wired"],
+		["demo-admin", "ok", "selected and structurally wired"],
+	}
+}
+
+test_unready_partial_match_is_reported_beside_a_fully_wired_service if {
+	snapshot := snapshot_with_admin_port({"demo": true, "demo-admin": false})
+	r := mon_050.result with input as snapshot
+	[r.status, r.value] == ["problem", "no ready endpoint"]
+	service_verdicts(r) == {
+		["demo", "ok", "selected and structurally wired"],
+		["demo-admin", "problem", "no ready endpoint"],
+	}
+	r.services[_].reason == `no ready endpoint on ports {"admin"}`
+}
+
+test_a_missing_port_is_reported_on_the_only_selected_service if {
+	snapshot := snapshot_with_admin_port({})
+	r := mon_050.result with input as snapshot
+	[r.status, r.value] == ["problem", "named port missing"]
+	service_findings(r) == [
+		["demo-app", "demo", "demo-app/demo", "problem", "named port missing", `ports {"admin"} are not named ports of the Service`],
+	]
+}
+
+test_a_missing_port_is_reported_on_both_selected_services if {
+	base := snapshot_with_admin_port({})
+	snapshot := json.patch(base, [{
+		"op": "add", "path": "/kubernetes/v1~1services/items/-", "value": {
+			"metadata": {"namespace": "demo-app", "name": "demo-web", "labels": {"app": "demo"}},
+			"spec": {"ports": [{"name": "web", "port": 8080}]},
+		},
+	}])
+	r := mon_050.result with input as snapshot
+	[r.status, r.value] == ["problem", "named port missing"]
+	service_findings(r) == [
+		["demo-app", "demo", "demo-app/demo", "problem", "named port missing", `ports {"admin"} are not named ports of the Service`],
+		["demo-app", "demo-web", "demo-app/demo", "problem", "named port missing", `ports {"admin"} are not named ports of the Service`],
+	]
+}
+
+service_findings(result) := sort([[e.namespace, e.name, e.monitor, e.status, e.value, object.get(e, "reason", "")] |
+	some e in result.services
+])
+
+service_verdicts(result) := {[e.name, e.status, e.value] | some e in result.services}
+
+snapshot_with_admin_port(admin_port_readiness) := snapshot if {
+	base := fixtures["prometheus-wired"].snapshot
+	admin := {"name": "admin", "port": 9999}
+	new_endpoint := {
+		"op": "add",
+		"path": "/kubernetes/monitoring.coreos.com~1v1~1servicemonitors/items/0/spec/endpoints/-",
+		"value": {"port": "admin"},
+	}
+	demo_patches := [patch |
+		admin_port_readiness.demo
+		some patch in [
+			{"op": "add", "path": "/kubernetes/v1~1services/items/0/spec/ports/-", "value": admin},
+			{"op": "add", "path": "/kubernetes/discovery.k8s.io~1v1~1endpointslices/items/0/ports/-", "value": admin},
+		]
+	]
+	admin_patches := [patch |
+		ready := admin_port_readiness["demo-admin"]
+		some patch in [
+			{"op": "add", "path": "/kubernetes/v1~1services/items/-", "value": {
+				"metadata": {"namespace": "demo-app", "name": "demo-admin", "labels": {"app": "demo"}},
+				"spec": {"ports": [admin]},
+			}},
+			{"op": "add", "path": "/kubernetes/discovery.k8s.io~1v1~1endpointslices/items/-", "value": {
+				"metadata": {"namespace": "demo-app", "name": "demo-admin-abc", "labels": {"kubernetes.io/service-name": "demo-admin"}},
+				"ports": [admin],
+				"endpoints": [{"conditions": {"ready": ready}}],
+			}},
+		]
+	]
+	patches := array.concat([new_endpoint], demo_patches)
+	snapshot := json.patch(base, array.concat(patches, admin_patches))
+}
