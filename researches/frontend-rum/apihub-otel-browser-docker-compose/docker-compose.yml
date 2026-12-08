@@ -2,7 +2,7 @@ version: '3.9'
 services:
   ################################################# APIHUB components ################################################
   qubership-apihub-backend:
-    image: ghcr.io/netcracker/qubership-apihub-backend:dev@sha256:26c6c6876af0bfcc4fda25c1224a3d7fe86abb44d882e27fc798f120e221be17
+    image: ghcr.io/netcracker/qubership-apihub-backend:dev@sha256:bf05c0391e1f1858d3cea35a1886ff443d001de0bd3a322a778d99736b56df18
     #image: localhost/netcracker/qubership-apihub-backend:latest
     container_name: qubership-apihub-backend
     ports:
