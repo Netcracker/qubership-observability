@@ -1,4 +1,4 @@
-change: A customized PodMonitor selector can lag behind a Deployment label change.
+change: The PodMonitor still selects an old operator label.
 why: A customized PodMonitor selector can lag behind a Deployment label change.
 edits:
   - object:

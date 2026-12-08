@@ -1,4 +1,4 @@
-change: A PodMonitor retained from an older chart can use the deprecated targetPort field.
+change: The PodMonitor specifies the operator port as a numeric targetPort.
 why: A PodMonitor retained from an older chart can use the deprecated targetPort field.
 edits:
   - object:

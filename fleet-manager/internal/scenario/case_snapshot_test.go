@@ -109,6 +109,9 @@ func caseObjects(data replayData, c ruleCase) (map[string]snapshot.Entry, []edit
 			return nil, nil, fmt.Errorf("edit %v: %w", edit.Object, err)
 		}
 		if modified.item != nil {
+			modified.added = modified.added || !slices.ContainsFunc(data.objects.Kubernetes[key].Cluster.Items, func(item any) bool {
+				return objectRef(key, item) == modified.ref
+			})
 			edited = append(edited, modified)
 		}
 		entry.Cluster.Items = items

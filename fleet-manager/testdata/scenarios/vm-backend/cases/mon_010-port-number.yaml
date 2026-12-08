@@ -1,4 +1,4 @@
-change: A PodMonitor can select a numeric container port even when port names vary across pods.
+change: The PodMonitor specifies the operator port by number.
 why: A PodMonitor can select a numeric container port even when port names vary across pods.
 edits:
   - object:

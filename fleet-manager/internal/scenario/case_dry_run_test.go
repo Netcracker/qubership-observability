@@ -6,7 +6,6 @@ import (
 	"reflect"
 	"testing"
 
-	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
@@ -51,32 +50,29 @@ func (c *replayCluster) dryRunObject(ctx context.Context, data replayData, edit 
 	dryRun := []string{metav1.DryRunAll}
 	if !edit.added {
 		current, err := resource.Get(ctx, edit.ref.Name, metav1.GetOptions{})
-		switch {
-		case err == nil:
-			obj.SetResourceVersion(current.GetResourceVersion())
-			obj.SetUID(current.GetUID())
-			if edit.ref.Resource == "v1/services" {
-				restoreAllocatedIPs(data, edit.ref, obj, current)
-			}
-			options := metav1.UpdateOptions{DryRun: dryRun}
-			_, err = resource.Update(ctx, obj, options)
-			if err != nil {
-				return fmt.Errorf("dry-run update: %w", err)
-			}
-			if api.status && !reflect.DeepEqual(obj.Object["status"], current.Object["status"]) {
-				if status, found := obj.Object["status"]; found {
-					current.Object["status"] = status
-				} else {
-					delete(current.Object, "status")
-				}
-				if _, err := resource.UpdateStatus(ctx, current, options); err != nil {
-					return fmt.Errorf("dry-run status update: %w", err)
-				}
-			}
-			return nil
-		case !apierrors.IsNotFound(err):
+		if err != nil {
 			return err
 		}
+		obj.SetResourceVersion(current.GetResourceVersion())
+		obj.SetUID(current.GetUID())
+		if edit.ref.Resource == "v1/services" {
+			restoreAllocatedIPs(data, edit.ref, obj, current)
+		}
+		options := metav1.UpdateOptions{DryRun: dryRun}
+		if _, err := resource.Update(ctx, obj, options); err != nil {
+			return fmt.Errorf("dry-run update: %w", err)
+		}
+		if api.status && !reflect.DeepEqual(obj.Object["status"], current.Object["status"]) {
+			if status, found := obj.Object["status"]; found {
+				current.Object["status"] = status
+			} else {
+				delete(current.Object, "status")
+			}
+			if _, err := resource.UpdateStatus(ctx, current, options); err != nil {
+				return fmt.Errorf("dry-run status update: %w", err)
+			}
+		}
+		return nil
 	}
 	if _, err := resource.Create(ctx, obj, metav1.CreateOptions{DryRun: dryRun}); err != nil {
 		return fmt.Errorf("dry-run create: %w", err)

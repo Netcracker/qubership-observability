@@ -1,6 +1,4 @@
-change:
-  Renaming a container port in the Deployment leaves a separately managed PodMonitor pointing at the old
-  name.
+change: The PodMonitor names a port absent from the operator containers.
 why: Renaming a container port in the Deployment leaves a separately managed PodMonitor pointing at the old name.
 edits:
   - object:

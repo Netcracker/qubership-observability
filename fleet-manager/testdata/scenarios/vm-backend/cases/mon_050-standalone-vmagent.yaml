@@ -11,5 +11,5 @@ edits:
         name: standalone
       spec:
         remoteWrite:
-          - url: http://vmsingle-k8s.monitoring.svc:8428/api/v1/write
+          - url: http://standalone-storage.monitoring.svc:8428/api/v1/write
 expect: {}

@@ -1,4 +1,4 @@
-change: The demo monitor does not specify a port or targetPort.
+change: The demo monitor has an extra endpoint without a port or targetPort.
 why: A ServiceMonitor author can specify a scrape path while leaving both optional port fields unset.
 edits:
   - object:
@@ -6,8 +6,10 @@ edits:
       namespace: demo-app
       name: demo
     patch:
-      - op: remove
-        path: /spec/endpoints/0/port
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          path: /metrics/extra
 expect:
   MON-050:
     status: problem

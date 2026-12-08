@@ -42,6 +42,55 @@ func TestRulePackValues(t *testing.T) {
 	}
 }
 
+func TestRulePackUnavailableReads(t *testing.T) {
+	runner := caseEvaluator(t)
+	forEachCase(t, runner, func(t *testing.T, _ string, _ ruleCase, snap snapshot.Snapshot) {
+		for _, test := range []struct {
+			name string
+			read snapshot.Read
+		}{
+			{"forbidden", snapshot.Read{Outcome: snapshot.Forbidden}},
+			{"unsupported", snapshot.Read{Outcome: snapshot.Unsupported}},
+			{"failed", snapshot.Read{Outcome: snapshot.Failed}},
+			{"not_collected", snapshot.Read{Outcome: snapshot.NotCollected}},
+			{"ok without items", snapshot.Read{Outcome: snapshot.OK}},
+		} {
+			t.Run(test.name, func(t *testing.T) {
+				unavailable := snap
+				unavailable.Kubernetes = maps.Clone(snap.Kubernetes)
+				for key, entry := range snap.Kubernetes {
+					unavailable.Kubernetes[key] = replaceCaseRead(entry, test.read)
+				}
+				results, defects := runner.Run(t.Context(), unavailable)
+				if len(defects) > 0 {
+					t.Fatalf("all reads %s yield evaluator defects %+v, want none", test.name, defects)
+				}
+				for id, result := range results {
+					if result.Status != "limitation" || result.Value != "unknown" {
+						t.Errorf("%s with all reads %s = %q/%q, want limitation/unknown",
+							id, test.name, result.Status, result.Value)
+					}
+					for _, service := range result.Services {
+						if service.Status != "limitation" || service.Value != "unknown" {
+							t.Errorf("%s service %s/%s (monitor %s) with all reads %s = %q/%q, want limitation/unknown",
+								id, service.Namespace, service.Name, service.Monitor, test.name, service.Status, service.Value)
+						}
+					}
+				}
+			})
+		}
+	})
+}
+
+func replaceCaseRead(entry snapshot.Entry, read snapshot.Read) snapshot.Entry {
+	entry.Cluster = read
+	entry.Namespaces = maps.Clone(entry.Namespaces)
+	for ns := range entry.Namespaces {
+		entry.Namespaces[ns] = read
+	}
+	return entry
+}
+
 func TestRulePackOneDeniedRead(t *testing.T) {
 	runner := caseEvaluator(t)
 	needsByID := runner.Needs()
@@ -63,13 +112,7 @@ func TestRulePackOneDeniedRead(t *testing.T) {
 			t.Run(key, func(t *testing.T) {
 				denied := snap
 				denied.Kubernetes = maps.Clone(snap.Kubernetes)
-				read := denied.Kubernetes[key]
-				read.Cluster = snapshot.Read{Outcome: snapshot.Forbidden}
-				read.Namespaces = maps.Clone(read.Namespaces)
-				for ns := range read.Namespaces {
-					read.Namespaces[ns] = snapshot.Read{Outcome: snapshot.Forbidden}
-				}
-				denied.Kubernetes[key] = read
+				denied.Kubernetes[key] = replaceCaseRead(snap.Kubernetes[key], snapshot.Read{Outcome: snapshot.Forbidden})
 				results, defects := runner.Run(t.Context(), denied)
 				if len(defects) > 0 {
 					t.Fatalf("denying %s yields evaluator defects %+v, want none", key, defects)
@@ -93,9 +136,14 @@ func TestRulePackOneDeniedRead(t *testing.T) {
 
 func TestMON050MonitorEndpointColumns(t *testing.T) {
 	runner := caseEvaluator(t)
-	dir := filepath.Join(scenarioRoot, "prometheus-backend")
+	dir := filepath.Join(scenarioRoot, "vm-backend")
 	const resource = "monitoring.coreos.com/v1/servicemonitors"
-	recording, err := readObjectList(dir, resource)
+	demo := ObjectRef{Resource: resource, Namespace: "demo-app", Name: "demo"}
+	recording, err := readReplay(dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	withUnnamedPort, err := readCase(filepath.Join(dir, "cases", "mon_050-endpoint-without-port.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,23 +156,37 @@ func TestMON050MonitorEndpointColumns(t *testing.T) {
 		if !found || !strings.HasSuffix(expression, "'") {
 			t.Fatalf("MON-050 step %q: command = %q, want a JSONPath argument", step.Title, step.Command)
 		}
-		output := jsonpath.New(step.Title).AllowMissingKeys(true)
-		if err := output.Parse(strings.TrimSuffix(expression, "'")); err != nil {
-			t.Fatal(err)
-		}
-		var rendered bytes.Buffer
-		if err := output.Execute(&rendered, map[string]any{"items": recording.Cluster.Items}); err != nil {
-			t.Fatal(err)
-		}
-		lines := strings.Split(strings.TrimSpace(rendered.String()), "\n")
-		if len(lines) != len(recording.Cluster.Items) {
-			t.Errorf("JSONPath returned %d rows for %d recorded monitors", len(lines), len(recording.Cluster.Items))
-		}
-		for _, line := range lines {
-			columns := strings.SplitN(line, "\t", 5)
-			if len(columns) != 5 || !strings.HasPrefix(columns[4], "[") || !strings.HasSuffix(columns[4], "]") {
-				t.Errorf("JSONPath row = %q, want five columns ending with endpoint port pairs", line)
-			}
+		for _, test := range []struct {
+			name string
+			data ruleCase
+			want string
+		}{
+			{"recorded named endpoint", ruleCase{}, "[http,]\n"},
+			{"additional endpoint without a port", withUnnamedPort, "[http,][,]\n"},
+		} {
+			t.Run(test.name, func(t *testing.T) {
+				objects, _, err := caseObjects(recording, test.data)
+				if err != nil {
+					t.Fatal(err)
+				}
+				items := objects[resource].Cluster.Items
+				index := slices.IndexFunc(items, func(item any) bool { return objectRef(resource, item) == demo })
+				if index < 0 {
+					t.Fatalf("recorded ServiceMonitor %v is missing", demo)
+				}
+				output := jsonpath.New(step.Title).AllowMissingKeys(true)
+				if err := output.Parse(strings.TrimSuffix(expression, "'")); err != nil {
+					t.Fatal(err)
+				}
+				var rendered bytes.Buffer
+				if err := output.Execute(&rendered, map[string]any{"items": []any{items[index]}}); err != nil {
+					t.Fatal(err)
+				}
+				columns := strings.SplitN(rendered.String(), "\t", 5)
+				if len(columns) != 5 || columns[4] != test.want {
+					t.Errorf("JSONPath row = %q, want five columns ending with %q", rendered.String(), test.want)
+				}
+			})
 		}
 		return
 	}

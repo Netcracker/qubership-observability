@@ -1,4 +1,4 @@
-change: Reusing a PodMonitor from another namespace can leave a stale namespaceSelector.
+change: The PodMonitor searches the logging namespace for the operator pods.
 why: Reusing a PodMonitor from another namespace can leave a stale namespaceSelector.
 edits:
   - object:

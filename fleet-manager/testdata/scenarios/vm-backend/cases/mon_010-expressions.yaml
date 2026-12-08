@@ -1,6 +1,4 @@
-change:
-  An administrator can replace the fixed label selector with a matchExpressions selector during a label
-  migration.
+change: The PodMonitor selects the operator pods through a match expression.
 why: An administrator can replace the fixed label selector with a matchExpressions selector during a label migration.
 edits:
   - object:

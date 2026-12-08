@@ -2,23 +2,18 @@ package rules_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
-	"github.com/Netcracker/qubership-observability/fleet-manager/internal/evaluate"
-	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
-	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
 )
 
 func TestRulePackFiles(t *testing.T) {
@@ -145,69 +140,6 @@ func TestRegoPackagesFollowPaths(t *testing.T) {
 	}
 }
 
-func TestRulePackUnavailableReads(t *testing.T) {
-	runner := loadEvaluator(t)
-	for id, needs := range runner.Needs() {
-		t.Run(id, func(t *testing.T) {
-			for _, unavailable := range []struct {
-				name string
-				read snapshot.Read
-			}{
-				{"forbidden", snapshot.Read{Outcome: snapshot.Forbidden, Items: []any{}}},
-				{"unsupported", snapshot.Read{Outcome: snapshot.Unsupported, Items: []any{}}},
-				{"failed", snapshot.Read{Outcome: snapshot.Failed, Items: []any{}}},
-				{"not_collected", snapshot.Read{Outcome: snapshot.NotCollected, Items: []any{}}},
-				{"ok without items", snapshot.Read{Outcome: snapshot.OK}},
-			} {
-				t.Run(unavailable.name, func(t *testing.T) {
-					snap := snapshot.Snapshot{
-						Cluster: "fixture-unavailable-reads", Kubernetes: make(map[string]snapshot.Entry, len(needs)),
-					}
-					for _, need := range needs {
-						snap.Kubernetes[need.Resource] = snapshot.Entry{Scope: snapshot.Cluster, Cluster: unavailable.read}
-					}
-					result, defects := evaluateCheck(t, runner, id, snap)
-					if len(defects) > 0 {
-						t.Errorf("Run(all reads %s) defects = %v, want none", unavailable.name, defects)
-					}
-					for _, entry := range resultEntries(result) {
-						if entry.status != "limitation" || entry.value != "unknown" {
-							t.Errorf("Run(all reads %s) %s = %q/%q, want limitation/unknown",
-								unavailable.name, entry.name, entry.status, entry.value)
-						}
-					}
-				})
-			}
-		})
-	}
-}
-
-func loadEvaluator(t *testing.T) *evaluate.Evaluator {
-	t.Helper()
-	runner, err := evaluate.Load(t.Context(), rules.Embedded(), catalog.Identity{ID: "test-pack", Date: "2026-12-07"}, nil)
-	if err != nil {
-		t.Fatalf("load embedded evaluator: %v", err)
-	}
-	return runner
-}
-
-func evaluateCheck(t *testing.T, runner *evaluate.Evaluator, id string, snap snapshot.Snapshot) (evaluate.Result, []evaluate.Defect) {
-	t.Helper()
-	results, defects := runner.Run(t.Context(), snap)
-	result, ok := results[id]
-	if !ok {
-		t.Fatalf("Run(%s) = %v, want a result for %s", snap.Cluster, results, id)
-	}
-	data, err := json.Marshal(result)
-	if err != nil {
-		t.Fatalf("marshal %s result %+v: %v", id, result, err)
-	}
-	if err := schema.ValidateResult(data); err != nil {
-		t.Fatalf("ValidateResult(%s) for %s = %v, want nil", data, id, err)
-	}
-	return result, slices.DeleteFunc(defects, func(defect evaluate.Defect) bool { return defect.CheckID != id })
-}
-
 func buildCatalog(t *testing.T) *catalog.Catalog {
 	t.Helper()
 	pack, err := catalog.Build(rules.Embedded(), catalog.Identity{ID: "test-pack", Date: "2026-12-07"})
@@ -241,43 +173,4 @@ func loadModules(t *testing.T, files fs.FS) map[string]*ast.Module {
 		t.Fatal(err)
 	}
 	return modules
-}
-
-func TestResultEntriesIdentifyServiceAndMonitor(t *testing.T) {
-	result := evaluate.Result{Services: []evaluate.ServiceResult{
-		{Namespace: "apps", Name: "demo", Monitor: "observability/demo-metrics"},
-		{Namespace: "apps", Monitor: "apps/unmatched"},
-		{Status: "limitation", Value: "unknown"},
-	}}
-	var names []string
-	for _, entry := range resultEntries(result) {
-		names = append(names, entry.name)
-	}
-	want := []string{
-		"cluster result",
-		`service "apps"/"demo" (monitor "observability/demo-metrics")`,
-		`service "apps"/"" (monitor "apps/unmatched")`,
-		"service 2",
-	}
-	if !slices.Equal(names, want) {
-		t.Errorf("result entry names = %q, want %q", names, want)
-	}
-}
-
-type resultEntry struct {
-	name   string
-	status string
-	value  string
-}
-
-func resultEntries(result evaluate.Result) []resultEntry {
-	entries := []resultEntry{{"cluster result", result.Status, result.Value}}
-	for i, service := range result.Services {
-		identity := "service " + strconv.Itoa(i)
-		if service.Namespace != "" || service.Name != "" || service.Monitor != "" {
-			identity = fmt.Sprintf("service %q/%q (monitor %q)", service.Namespace, service.Name, service.Monitor)
-		}
-		entries = append(entries, resultEntry{identity, service.Status, service.Value})
-	}
-	return entries
 }
