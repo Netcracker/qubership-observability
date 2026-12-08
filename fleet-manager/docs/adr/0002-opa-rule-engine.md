@@ -19,6 +19,10 @@ Accepted
 ### Related ADRs
 
 - [ADR-0001: Ship Fleet Manager as one Go command-line binary built with Cobra](0001-go-cli-binary.md)
+- [ADR-0005: Decide from the cluster's contents, and split a check by component version only as an approved
+  exception](0005-rule-variants-by-component-version.md)
+- [ADR-0006: Build Fleet Manager as its own executable, not on env-checker](0006-standalone-binary-not-env-checker.md)
+- [ADR-0009: Test checks on cases derived from recordings, not hand-made snapshots](0009-rule-cases-from-recordings.md)
 
 ## Context
 
@@ -76,17 +80,19 @@ module.
 
 ### Implementation notes
 
-Adds no requirement. Prepare each query once with `rego.PrepareForEval` and evaluate it per snapshot. Keep each check's
-tests next to it as `<check-id>_test.rego`, run by `opa test`. Helpers that Rego expresses badly, such as Kubernetes
-label-selector matching, become custom built-ins under R4; [T001](../tasks/T001-rego-feasibility.md)
-decides which.
+Adds no requirement. Prepare each query once with `rego.PrepareForEval` and evaluate it per snapshot. Test each check
+through the evaluator, on recordings and on cases derived from them ([ADR-0009](0009-rule-cases-from-recordings.md)).
+That test is the target of [T005](../tasks/T005-rule-cases-from-recordings.md); once T005 removes each check's
+`rule_test.rego`, `opa test` runs only the tests of the helper library in `rules/lib/`. Helpers that Rego expresses
+badly, such as Kubernetes label-selector matching, become custom built-ins under R4;
+[T001](../tasks/T001-rego-feasibility.md) decides which.
 
 ### Justification
 
 Rego is a language agents write reliably, and rules as data can later be loaded from outside the binary without a
 rebuild (R1, R2). Keeping outcomes in Rego gives each check one place to read and review (R3). Pure built-ins and the
-removed nondeterministic built-ins make the same snapshot give the same result, which fixture tests need (R4, R5). The
-undefined-is-not-false risk is handled outside the rules, by the evaluator
+removed nondeterministic built-ins make the same snapshot give the same result, which tests on recorded data need
+(R4, R5). The undefined-is-not-false risk is handled outside the rules, by the evaluator
 ([low-level design, section 4](../Design.md#4-rules)).
 
 ### Alternatives considered
@@ -104,7 +110,8 @@ undefined-is-not-false risk is handled outside the rules, by the evaluator
 
 Positive:
 
-- A rule can be developed and tested with the standard `opa` tooling, outside Fleet Manager.
+- A rule can be evaluated with the standard `opa` tooling, outside Fleet Manager, and the helper library is tested
+  with `opa test`.
 
 Negative:
 

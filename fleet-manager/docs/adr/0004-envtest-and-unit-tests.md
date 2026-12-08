@@ -16,6 +16,15 @@ Accepted
 
 - Project owner, @denifilatoff: approves the test strategy.
 
+### Related ADRs
+
+- [ADR-0005: Decide from the cluster's contents, and split a check by component version only as an approved
+  exception](0005-rule-variants-by-component-version.md)
+- [ADR-0007: Parse the Markdown of check descriptions in Go when the catalog loads, and render it in the report
+  without a library](0007-own-markdown-subset-renderer.md)
+- [ADR-0008: Test the report template's JavaScript with Playwright](0008-playwright-for-report-tests.md)
+- [ADR-0009: Test checks on cases derived from recordings, not hand-made snapshots](0009-rule-cases-from-recordings.md)
+
 ## Context
 
 Fleet Manager reads Kubernetes objects and evaluates Rego rules over them. Its tests have to show that the rules give
@@ -44,8 +53,12 @@ unit test otherwise.
 
 ### Terms
 
+- **Unit test**: a test that starts no Kubernetes API server: a Go test, a Rego test, or a Playwright test of the
+  report template.
 - **Scenario**: a recorded cluster under `testdata/scenarios/<name>/`: CRD definitions, objects with their status, a
   `versions.yaml` with the component versions and any hand edits, and `expected/` with the result of every check.
+- **Case**: a situation derived from a scenario by a change to its objects, its reads, or its CRDs, and evaluated in
+  memory by a unit test ([ADR-0009](0009-rule-cases-from-recordings.md)).
 - **Failure**: an answer of the API that is not a successful response or a statement that the API is not served: HTTP
   403, other 4xx and 5xx responses, a timeout, a dropped connection, and a list cut off before its last page.
 
@@ -66,8 +79,10 @@ unit test otherwise.
   server sets (`uid`, `resourceVersion`, and timestamps).
 - **R4** (`tests`). A new set of component versions gets a new scenario. A scenario of an older set of versions is not
   replaced or deleted while that set is supported.
-- **R5** (`tests`). Every hand edit of a recorded object is listed in the scenario's `versions.yaml`, and the edited
-  object loads into envtest under the scenario's CRDs.
+- **R5** (`tests`). Every hand edit of a recorded object is listed in the scenario's `versions.yaml` or in a case of
+  the scenario. An object edited in `versions.yaml` loads into envtest under the scenario's CRDs. A custom resource
+  that a case patches or adds passes validation against the scenario's CRD schema in the case test. A built-in resource
+  that a case patches or adds passes a server-side dry run against envtest in the scenario test.
 
 ### Implementation notes
 
@@ -89,9 +104,12 @@ declare. A `-update` flag that rewrites `expected/` lets a rule change show its 
 | Failures | Hard to provoke | Easy to serve | A 403 from real RBAC; a 5xx, a timeout, or a cut-off list cannot be produced, so a unit test covers them |
 
 envtest gives the collector the real API at a cost a CI run can pay on every commit, and it checks the recorded data
-against the CRDs (R1, R3, R5). A denial comes from the API server's own RBAC, while a 5xx, a timeout, or a cut-off list
-needs a control over the connection that only a substituted transport gives (R2). Keeping old scenarios keeps every
-supported version tested, and the set of scenarios is the set of versions the checks are known to work on (R4).
+against the CRDs (R1, R3, R5). A case is evaluated without envtest, so the case test validates its custom resources
+against the CRD schemas in Go, and the scenario test sends its built-in objects to envtest as a dry run, which applies
+the API server's own validation for the scenario's Kubernetes version (R5). A denial comes from the API server's own
+RBAC, while a 5xx, a timeout, or a cut-off list needs a control over the connection that only a substituted transport
+gives (R2). Keeping old scenarios keeps every supported version tested, and the set of scenarios is the set of
+versions the checks are known to work on (R4).
 
 ### Alternatives considered
 

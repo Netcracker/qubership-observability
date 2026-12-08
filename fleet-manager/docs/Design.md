@@ -418,15 +418,20 @@ which copy a whole earlier version of an object.
 Rules follow ADR-0002.
 
 Each check is a folder, `rules/checks/<check_id>/`, named by the check ID in lower case with an underscore:
-`log_001` for LOG-001. The folder holds the rule, `rule.rego`; its tests, `rule_test.rego`; the description for people,
-`check.md`; and the inputs of the tests, `testdata/<case>/data.json`. The folder's name is the only place the ID is
-written; the Rego package repeats it, because it follows the folder.
+`log_001` for LOG-001. The folder holds the rule, `rule.rego`, and the description for people, `check.md`. A variant
+of [ADR-0005](adr/0005-rule-variants-by-component-version.md) adds `since_<release>/rule.rego` (see "Component
+versions" below). The tests of a check are the recorded scenarios and their cases, not files in its folder
+([ADR-0009](adr/0009-rule-cases-from-recordings.md); section 9, "Case tests"). The folder's name is the only place the
+ID is written; the Rego package repeats it, because it follows the folder.
 
-The Rego package of a check's files is the folder's path under `rules/`, as the Regal linter's
-`directory-package-mismatch` rule expects: `rules/checks/log_001/rule.rego` is `package checks.log_001`, and its tests
-are `package checks.log_001_test`. A library file `rules/lib/<name>.rego` is `package lib.<name>`:
-`rules/lib/kubernetes.rego` is `package lib.kubernetes`. The rule pack test checks both conventions. `opa test rules/`
-sees a check's test inputs as `data.checks.log_001.testdata`.
+Until [T005](tasks/T005-rule-cases-from-recordings.md) is done, each check folder also holds `rule_test.rego` and the
+hand-made inputs of those tests, `testdata/<case>/data.json`. T005 turns those inputs into cases and removes both.
+
+The Rego package of a rule or library file is its path under `rules/`, as the Regal linter's
+`directory-package-mismatch` rule expects: `rules/checks/log_001/rule.rego` is `package checks.log_001`. A library file
+`rules/lib/<name>.rego` is `package lib.<name>`, and its tests, `rules/lib/<name>_test.rego`, are
+`package lib.<name>_test`: `rules/lib/kubernetes.rego` is `package lib.kubernetes`. The rule pack test checks both
+conventions.
 
 The rule's `# METADATA` block declares the resources the rule needs; the collector and the `rbac` command read these
 declarations.
@@ -478,20 +483,24 @@ array containing the resource keys from the rule's `needs` that its conclusion d
 
 The rule pack test runs each rule through the evaluator with all reads set to `forbidden`, `unsupported`, `failed`,
 or `not_collected`, and with all reads set to `ok` without `items`. Each run must return a limitation without a rule
-defect. The test also denies each initially readable need individually in every fixture. The changed result must
-be a limitation or keep the original status and value with the denied key absent from the original result's reads.
+defect. The test also denies each initially readable need individually in every recorded scenario and every case
+(section 9, "Case tests"). The changed result must be a limitation or keep the original status and value with the
+denied key absent from the original result's reads. Until T005 is done, the test denies the needs in the hand-made
+inputs of the check folders instead.
 
 The binary builds the check catalog each time it loads the rules. The builder reads the section tree, the check
 descriptions, and their rule sources from a single `fs.FS` rooted at `rules/`. It validates the catalog against schema
 `0.3.0` before returning it. The caller supplies the rule pack's ID and date (`YYYY-MM-DD`), so loading the same pack
 with the same identity produces the same catalog.
 
-The `rules` package exposes the shipped rule pack as an `fs.FS`. Test modules and fixtures are excluded from that
-filesystem. `--rules-dir`, a later feature, becomes a second `fs.FS` layered over the shipped one.
+The `rules` package exposes the shipped rule pack as an `fs.FS`. Rego test modules, and until T005 the hand-made test
+inputs, are excluded from that filesystem. `--rules-dir`, a later feature, becomes a second `fs.FS` layered over the
+shipped one.
 
-Helper functions are Rego in `rules/lib/`: label selectors, YAML inside ConfigMaps, owner references, and component
-versions. [T001](tasks/T001-rego-feasibility.md) found no check that needs a custom built-in written in Go; one is
-added and registered with the evaluator only when a check cannot be written without it.
+Helper functions are Rego in `rules/lib/`: label selectors, YAML inside ConfigMaps, and owner references. T005 adds the
+choice of a served API version (see "API versions"). [T001](tasks/T001-rego-feasibility.md) found no check that needs
+a custom built-in written in Go; one is added and registered with the evaluator only when a check cannot be written
+without it.
 
 ### Writing rules
 
@@ -503,11 +512,55 @@ added and registered with the evaluator only when a check cannot be written with
   first step that fails decides the result.
 - A workload is tied to its installation through `ownerReferences` where the operator sets them, not through names an
   installation can change.
+- A rule reads what an operator did, not how it decides: what the installation's object explicitly sets, and which
+  objects the operator created for it. A rule does not copy an operator's defaulting
+  ([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1). MON-020 and MON-050 still copy it; T005 changes
+  them (section 7).
+
+### API versions
+
+This subsection is the target design of [T005](tasks/T005-rule-cases-from-recordings.md), which adds
+`served_version`. No current check reads a resource in more than one API version.
+
+Rules follow [ADR-0005](adr/0005-rule-variants-by-component-version.md): a rule decides how to read from what the
+cluster serves, not from a component version. A rule declares in `needs` every API version it knows of each resource it
+reads, one entry per resource key. The function `served_version` of `rules/lib/kubernetes.rego` takes the keys of one
+resource in the rule's order of preference and returns the first key whose read is not `unsupported`. The order is
+newest first unless the rule prefers another, and then `check.md` gives the reason in the step that reads the resource.
+
+The rule reads only the key `served_version` returns. A definite verdict lists only that key in the `reads` of its
+cluster result and its service entries; a verdict without `reads` depends on every declared need, so the unserved
+version would turn it into a limitation. With LOG-001 declaring `LoggingService` `v2` and `v1`, newest first:
+
+| The cluster | `served_version` returns | LOG-001's result |
+| --- | --- | --- |
+| Serves `v1` only | the `v1` key | A verdict from `v1`, with `reads` naming the `v1` key |
+| Serves `v2` only | the `v2` key | A verdict from `v2`, with `reads` naming the `v2` key |
+| Serves both | the `v2` key | A verdict from `v2`; `v1` is not read |
+| Serves neither | the `v2` key | `limitation_for` the `v2` key: the cluster does not serve it |
+| Serves both, `v2` forbidden | the `v2` key | `limitation_for` the `v2` key: access denied; no fallback to `v1` |
+
+A served version whose read is `forbidden`, `failed`, or `not_collected` stays the chosen one, and the rule reports
+that limitation; an older version is read only when the newer one is not served. A result of `limitation_for` carries no
+`reads`, and the evaluator keeps a limitation as the rule returned it.
+
+Every declared version needs a recorded scenario that serves it, because the scenario coverage test requires a list of
+every declared scope in at least one scenario (see "Adding a check"). A cluster that serves two versions at once is
+tested by the Rego test of `served_version`, with its inputs written inline; no scenario records that state.
+
+An anchored need names one anchor key (section 3). A rule cannot anchor on a resource it declares in several versions;
+the task that adds the first such rule extends the `needs` syntax and the collector.
 
 ### Component versions
 
-Rules follow [ADR-0005](adr/0005-rule-variants-by-component-version.md): a rule runs on every version of its
-component until a release breaks it. A rule names its component in `# METADATA`:
+A check is split into variants bounded by component version only for a change that the cluster's contents do not show:
+the same API version, the same fields, and the same objects created, with a different meaning. The reason goes into
+`check.md`, in the step the difference affects, and the project owner approves the split
+([ADR-0005](adr/0005-rule-variants-by-component-version.md), R3). No check has variants. The catalog builder rejects a
+`since_*` folder with `<folder>: rule variants are not supported yet`; the first approved split builds what this
+subsection describes.
+
+A variant names its component and bounds in `# METADATA`:
 
 ```rego
 # METADATA
@@ -516,15 +569,28 @@ component until a release breaks it. A rule names its component in `# METADATA`:
 #   until: 15.0.0
 ```
 
-A check with one variant has neither `since` nor `until`, and its rule is the folder's `rule.rego`. When a release
-breaks the check, the variant that has no `until` gets `until: <release>`, and a new variant gets `since: <release>` in
-a subfolder of its own, `since_<release>/rule.rego` with dots turned into underscores:
+A check with one variant has neither `since` nor `until`, and its rule is the folder's `rule.rego`. When a split is
+approved, the variant that has no `until` gets `until: <release>`, and a new variant gets `since: <release>` in a
+subfolder of its own, `since_<release>/rule.rego` with dots turned into underscores:
 `rules/checks/log_002/since_15_0_0/rule.rego`, `package checks.log_002.since_15_0_0`. A variant needs its own package
-because each variant defines `result`. All variants keep the check's one `check.md`.
+because each variant defines `result`. All variants keep the check's one `check.md`, and every variant with bounds has
+a scenario recorded on a version within them. A later split at 17.0.0 gives the 15.0.0 variant `until: 17.0.0` and adds
+`since_17_0_0/rule.rego`. The evaluator then runs one variant per cluster:
 
-How to find a component's version is written once per component, in `rules/lib/components.rego`, as Rego over the
-snapshot, usually the image tag of the component's operator Deployment. The collector reads what it needs as for any
-other rule, and the evaluator compares the version with the bounds of each variant.
+| Version found | Variant that runs |
+| --- | --- |
+| `14.33.0` | `log_002` |
+| `15.0.0-rc.1` | `log_002`: a prerelease sorts before its release |
+| `15.0.0`, `16.4.2` | `log_002.since_15_0_0` |
+| `17.0.0`, `v17.3.1` | `log_002.since_17_0_0`; the `v` prefix is ignored |
+| None: tag `main` or `latest`, or a digest | None; a `limitation`, "component version not identified" |
+
+A component's version is found by a library rule over the snapshot, one per component in `rules/lib/components.rego`,
+written for a component when its first split is approved. The collector reads what that rule declares in its needs, as
+for any other rule. The rule reads the `app.kubernetes.io/version` label of the operator Deployment first, then the
+image tag of the operator container, chosen by name (`operator` in the logging operator's Deployment). It does not take
+the first container, because a workload can start with a sidecar: the Fluent Bit DaemonSet's first container is
+`configmap-reload`.
 
 ### Check descriptions
 
@@ -819,6 +885,24 @@ The first five checks cover the metrics backend, scrape wiring, and log collecto
 MON-050 reads `PlatformMonitoring`, the active `Prometheus` or `VMAgent` and its converted `VMServiceScrape` objects,
 `ServiceMonitor`, `Service`, `EndpointSlice`, and `Namespace`.
 
+The MVP rules of MON-020 and MON-050 copy the monitoring operator's `IsInstall()` and its in-memory defaulting to find
+the requested backend (`rules/lib/monitoring.rego`). [T005](tasks/T005-rule-cases-from-recordings.md) replaces that
+logic, as [ADR-0005](adr/0005-rule-variants-by-component-version.md) R1 requires:
+
+- MON-020 treats a backend as requested only when the `PlatformMonitoring` sets `install: true` for it:
+  `spec.prometheus.install` for Prometheus, and the `install` of the VictoriaMetrics components under
+  `spec.victoriametrics` for VictoriaMetrics. The Qubership monitoring chart writes these explicitly, as the
+  `vm-backend` and `prometheus-backend` scenarios show.
+- MON-020 compares that request with the backend objects whose controller is the `PlatformMonitoring`. A requested
+  backend whose objects exist gives `VictoriaMetrics` or `Prometheus` (`ok`), and a requested backend with an object
+  missing gives `VMAgent missing`, `VMSingle missing`, or `Prometheus missing` (`problem`).
+- When the `PlatformMonitoring` requests no backend explicitly, MON-020 names the backend whose objects exist, with no
+  verdict on the request; the proposed status is `recorded`. T005 settles with the project owner the values for this
+  branch, for a cluster where no backend object exists, and for a `PlatformMonitoring` that requests both backends.
+  These replace `no backend requested`.
+- MON-050 takes the active backend from the same library: the backend whose object the operator created for the
+  `PlatformMonitoring`.
+
 MON-010 compares only `matchLabels` of the PodMonitor selector with the Deployment's Pod template labels, checks that
 the PodMonitor's `namespaceSelector` selects the operator's namespace, and finds each endpoint's port by name, number,
 or `targetPort` among the container ports. A selector that uses `matchExpressions` gives `unknown`.
@@ -842,14 +926,14 @@ internal/buildversion/    executable version from the release tag or Go build me
 internal/target/          connection flags, kubeconfig, token, in-cluster → rest.Config and cluster name
 internal/collect/         API group version discovery, need scope validation, paginated reads, and snapshot assembly
 internal/snapshot/        snapshot JSON, rule needs, merged read plan, and per-rule input
-internal/scenario/        capture reader, scenario recorder, and coverage checks
+internal/scenario/        capture reader, scenario recorder, coverage checks, and the case test (T005)
 internal/catalog/         builds and validates the catalog from the rule pack filesystem
 internal/evaluate/        compiles Rego from fs.FS, evaluates scoped snapshots, enforces catalog and read outcomes
 internal/result/          Go types for the schema, validation, atomic write
 internal/render/          report document assembly, filling the HTML template
 internal/fleet/           targets file, run directory, child processes (fleet step)
 rules/                    embedded rule pack filesystem: nodes.yaml, lib/*.rego, check descriptions and rules
-                          source-only: *_test.rego and testdata/
+                          source-only: lib/*_test.rego; until T005, also the checks' rule_test.rego and testdata/
 schema/                   embedded: fleet-report.schema.json
 web/                      embedded: report.html, the report template
 web/test/                 source-only: Playwright tests of the template, with package.json and its lockfile in web/
@@ -857,7 +941,7 @@ web/testdata/             source-only: report documents the template tests rende
 tools/capture/            script to record raw Kubernetes API responses
 tools/scenario/           command to regenerate scenarios from raw captures
 tools/report-fixture/     command to render report documents into HTML for the template tests
-testdata/scenarios/       recorded clusters for envtest: objects, versions, coverage, expected results
+testdata/scenarios/       recorded clusters: objects, versions, coverage, expected results, and cases (T005)
 testdata/scenarios/crds/  shared CRD sets for the recorded clusters
 docs/                     project documents: PRD, architecture, design, ADRs, tasks, meetings
 research/                 reference material behind decisions
@@ -865,10 +949,21 @@ research/                 reference material behind decisions
 
 ## 9. Testing
 
-Fleet Manager has two kinds of tests: unit tests, and scenario tests against envtest
-([ADR-0004](adr/0004-envtest-and-unit-tests.md)). The report template's JavaScript is tested with Playwright
-([ADR-0008](adr/0008-playwright-for-report-tests.md)), in Node for its model and in a browser for the page. None of
-them needs a running cluster.
+Fleet Manager has two kinds of tests: unit tests, which start no Kubernetes API server, and scenario tests against
+envtest ([ADR-0004](adr/0004-envtest-and-unit-tests.md)). None of them needs a running cluster. They run at five
+levels:
+
+| Level | Section |
+| --- | --- |
+| Go unit tests of the program's packages | "Unit tests" |
+| Case tests: each check on the recorded scenarios and their cases, in memory | "Case tests" |
+| Scenario replays on envtest | "Scenario tests on envtest" |
+| Rego tests of the helper library in `rules/lib/` | "Unit tests" |
+| Playwright tests of the report template (ADR-0008) | "Report template tests" |
+
+The case tests are the target design of [T005](tasks/T005-rule-cases-from-recordings.md) and
+[ADR-0009](adr/0009-rule-cases-from-recordings.md). Until T005 is done, each check is tested by its `rule_test.rego`
+over the hand-made inputs in its folder, and the Go rule pack tests run over those inputs.
 
 Run these targets from `fleet-manager/`. Make installs the test tools and Kubernetes binaries under `bin/`.
 
@@ -905,6 +1000,16 @@ passes when a successful change check skips the test jobs.
 | Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text, in a run ID too; a result without some catalog checks renders them as `not_evaluated` |
 | Report template | Go test in `web/` | The template has exactly one `report-data` block and no reference to a remote script, style sheet, or other resource; every report document in `web/testdata` validates and fills the template; `single-cluster.json` equals the report assembled from the `vm-backend` scenario's `result.json` |
 | Credentials | Go test | A planted token, certificate, and `user:pass@` URL appear in no result, snapshot, HTML, or log |
+
+T005 changes these unit tests:
+
+- `opa test rules/` runs only the tests of `rules/lib/`, with inputs written inline. The test of `served_version`
+  covers each row of the table in "API versions" and a rule that prefers the older of two served versions.
+- The single-denied-read test and the rule pack's check of described values run over the recorded scenarios and the
+  cases instead of the hand-made inputs.
+- A check folder test fails when a check folder holds anything but `check.md`, `rule.rego`, and
+  `since_<release>/rule.rego`.
+- The case test and the rule coverage test are added (see "Case tests").
 
 A failure envtest cannot produce (a 5xx, a timeout, a dropped connection, a list cut off before its last page) is tested
 here, by substituting the transport. A denied read is simpler to test in a scenario, against envtest's own RBAC.
@@ -1001,7 +1106,8 @@ browser.
 
 ### Scenario tests on envtest
 
-Each scenario in `testdata/scenarios/<name>/` has five parts.
+Each scenario in `testdata/scenarios/<name>/` has five parts. T005 adds a sixth, `cases/`, which the envtest replay
+does not read (see "Case tests").
 
 | File | Contents |
 | --- | --- |
@@ -1010,6 +1116,7 @@ Each scenario in `testdata/scenarios/<name>/` has five parts.
 | `objects/<group>_<version>_<resource>.json` | Generated Kubernetes Lists with their objects and status. The group is empty for core resources, as in `_v1_namespaces.json`. |
 | `expected/<CHECK-ID>.json` | Generated result of each check |
 | `result.json` | Generated cluster result with one completed run, used as input to `render` |
+| `cases/<check_id>-<situation>.yaml` | Hand-written cases derived from the scenario (T005) |
 
 Each index entry has a `scope`. A present entry has `crd` (a path relative to `testdata/scenarios/` or `built-in`),
 `captureScope` (`cluster` or `namespaces`), and `objectCount` for that scope. An absent entry has an `absent` reason
@@ -1055,11 +1162,14 @@ to pass API validation under the recorded CRDs.
   The harness fails if a read disagrees with the scenario. An uncovered scope must resolve to an unavailable
   read. If envtest still serves a waived resource, the replay needs an explicit denial to prevent an empty
   successful read from standing in for missing data.
-- **Versions.** Add a scenario for a new set of component versions and retain scenarios for supported versions.
+- **Versions.** Add a scenario for a new set of component versions, a new API version of a resource the rules read,
+  or a new Kubernetes version, and retain scenarios for supported versions. A case does not stand in for a scenario.
 
-The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. It also
-builds, validates, and compares `result.json` with the scenario name as both the cluster name and run ID, an empty
-context, `v0.0.0-scenario` as the collector version, and `2026-12-07T00:00:00Z` as both the start and observation time.
+The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. With T005,
+it also sends the built-in objects of the scenario's cases to the API server as a dry run (see "Case tests"). The
+harness also builds, validates, and compares `result.json` with the scenario name as both the cluster name and run
+ID, an empty context, `v0.0.0-scenario` as the collector version, and `2026-12-07T00:00:00Z` as both the start and
+observation time.
 Run this command to regenerate the files after a rule or recording change.
 
 ```bash
@@ -1125,9 +1235,120 @@ An unknown capture filename stops regeneration. A response body that is not JSON
 names the file, and leaves other reads available. A missing or too narrow list for a served resource requires a
 new capture. An older version set can carry a reviewed `uncovered` entry with its `resource` and `reason`.
 
+### Case tests
+
+This section is the target design of [T005](tasks/T005-rule-cases-from-recordings.md), which builds the test
+([ADR-0009](adr/0009-rule-cases-from-recordings.md)).
+
+A case describes one situation as a change to a recorded scenario. It is a YAML file in
+`testdata/scenarios/<scenario>/cases/`, named `<check_id>-<situation>.yaml` after the check it was written for, and its
+scenario is the folder it is in. This case in `testdata/scenarios/vm-backend/cases/mon_010-no-podmonitor.yaml` removes
+the monitoring operator's PodMonitor:
+
+```yaml
+change: The monitoring operator has no PodMonitor.
+why: >-
+  Installing the monitoring chart with monitoringOperator.podMonitor.install set to false creates no PodMonitor for
+  the operator (research/rego-feasibility/analyses/MVP-checks.md, findings, item 5).
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    delete: true
+expect:
+  MON-010:
+    status: problem
+    value: missing
+```
+
+A case has these fields, and at least one of `edits`, `deny`, and `omitCRDs`:
+
+- `change`, required: the change to the scenario, in one sentence.
+- `why`, required: where the situation happens in real life, such as a chart value, a line of operator code, an
+  incident, or a break reproduced on kind. The test fails when `why` is missing or empty.
+- `edits`: changes to objects, applied in order.
+- `deny`: resource keys whose reads become `forbidden`, as `identity.deny` makes them in `versions.yaml`.
+- `omitCRDs`: CRD names, `<plural>.<group>`, whose resources become `unsupported` with no objects, as `omitCRDs` makes
+  them in `versions.yaml`.
+- `expect`, required: the result of every check the case changes (see "Comparing results" below).
+
+Each item of `edits` changes one object:
+
+- `object` (`resource`, `namespace`, `name`) with `patch`, a list of JSON patch operations, patches a recorded object.
+- `object` with `delete: true` deletes a recorded object.
+- `object` with only `resource`, and `add`, a whole object, adds an object; its namespace and name come from its
+  `metadata`.
+
+An item fails the test when it patches or deletes an object the scenario does not hold, adds one it already holds, or
+names a resource that the scenario's `needs.json` does not list as present. A resource or API version the scenario
+lacks needs a new scenario.
+
+#### Building a case
+
+For each case, the test:
+
+1. Builds the scenario's snapshot in memory exactly as the scenario test replays it: each present scope is `ok` with
+   its objects, the scenario's own `identity.deny` and `omitCRDs` apply, and each absence in `needs.json` gets the
+   outcome the replay gives it (see "Read outcomes" under "Scenario tests on envtest").
+2. Applies the case's `edits`, then its `deny` and `omitCRDs`.
+3. Selects the anchored reads again from the edited anchors, as the collector would (section 3). An edit that moves
+   an anchor into a namespace the scenario did not record fails the test; that situation needs a new scenario.
+4. Validates each custom resource the case patches or adds against the OpenAPI schema of its CRD in the scenario's CRD
+   set, with the validation of `k8s.io/apiextensions-apiserver`.
+5. Runs the evaluator on the embedded rules. Any evaluator defect, such as a malformed result or a `reads` key outside
+   the rule's needs, fails the test even when the status and value match. The failure names the case file, the check,
+   and the defect.
+6. Compares the results with `expected/` and `expect`.
+
+Built with no case, every scenario must give its own `expected/`. For `denied` this includes LOG-001's limitation for
+the 403 on `loggingservices`. T005 settles how this comparison treats the API server's own `default/kubernetes` Service
+and EndpointSlice, which a replay reads from envtest.
+
+A built-in object that a case patches or adds is validated in the scenario test on envtest, not in the case test. After
+loading the scenario, the harness sends each such object to the API server as a server-side dry run (`dryRun=All`): a
+create for an added object and an update for a patched one. The API server validates it for the scenario's Kubernetes
+version and stores nothing. So `make unit-test` checks a case's custom resources, and `make envtest` its built-in
+objects. Each error names the case file, the object, and the field.
+
+#### Comparing results
+
+A check is changed by a case when its result differs from `expected/<CHECK-ID>.json` as the scenario test compares
+them: both are decoded with `internal/jsondiff`, which keeps the precision of numbers, and compared as whole JSON
+values, `reason` and `evidence` included. The test fails when a changed check is missing from `expect`, when a check
+listed in `expect` is not changed, and when a listed check's result does not match its entry.
+
+An entry of `expect` gives the `status` and `value` of the check's cluster result, and optionally `reasonContains`, a
+text its `reason` must contain. For a service-scoped check, the entry lists under `services` every service entry the
+case adds, changes, or removes. Each is identified by `namespace`, `name`, and `monitor` where the check has one. An
+added or changed entry gives its `status` and `value`, and optionally `reasonContains`; a removed entry gives
+`removed: true`. Every service entry not listed must equal its entry in `expected/`.
+
+`expect` is written by hand. `-update` rewrites the scenarios' `expected/`, not a case; after a rule change, review
+each failing case and edit its `expect`.
+
+#### Rule coverage
+
+The rule coverage test runs the evaluator over every scenario and case with OPA's coverage tracer, the
+`github.com/open-policy-agent/opa/v1/cover` package behind `opa test --coverage`. It adds up the lines evaluated in
+each check's `rule.rego` and `since_<release>/rule.rego`. A line no run evaluates fails the test with its file and line.
+The test leaves out only the `default result` line of each rule, which a run reaches only on a rule defect. Any other
+line it reports needs a case, or is dead code to remove once it is shown to be unreachable.
+
+A case whose `why` names no place where the situation happens outside the test is a corner case. A corner case is
+added only with the project owner's approval.
+
+`make unit-test` runs the case test and the coverage test; they need no envtest. `go test -short ./internal/scenario`
+runs them together with the scenario coverage checks.
+
 ### Adding a check
 
-1. Write the rule with its `needs`, its check description, and its rule fixtures.
+These steps are the record of how a check is added. The "add a check" skill of the repository's APM package, which
+T005 adds at the repository root, walks an agent through them and links here instead of repeating them.
+
+1. Write `rule.rego` with its `needs`, and `check.md` from the template (see "Check descriptions"). Declare every API
+   version of each resource the rule reads, and read it through `served_version` (see "API versions"). Read what the
+   operator created, not its defaulting (see "Writing rules").
 2. Run `go test -short ./tools/scenario ./internal/scenario`. Coverage checks run without envtest. They verify the
    recorded lists, object counts for each scope, and referenced CRD files. Missing coverage and stale entries name
    the scenario, resource, scope, applicable checks, and recorder command. An omission, unserved API, or reviewed
@@ -1136,3 +1357,11 @@ new capture. An older version set can carry a reviewed `uncovered` entry with it
    The tests also require one expected file per catalog check in each scenario.
 3. Run the recorder against the raw captures. Review the diff for the new reads, objects, and CRDs.
 4. Run the envtest scenario test with `-update` and review the resulting check outputs.
+5. For each value in `check.md` that no scenario gives, find where it happens in real life and write a case for it in
+   the scenario closest to that situation (see "Case tests"). A situation that needs another API version, Kubernetes
+   version, or component version needs a new scenario recorded on kind (see "Recording a scenario"). A corner case
+   needs the project owner's approval.
+6. Run `make unit-test` until the case test, the described values, and the rule coverage pass.
+
+Until T005 is done, `served_version` does not exist, and steps 5 and 6 are replaced by a `rule_test.rego` with its
+inputs in the check's `testdata/`.
