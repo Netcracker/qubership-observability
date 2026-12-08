@@ -26,3 +26,27 @@ test_an_ok_read_with_empty_items_is_readable if {
 test_items_in_is_undefined_for_a_read_without_items if {
 	not k8s.items_in(services, "default") with input as {"kubernetes": {services: {"outcome": "ok"}}}
 }
+
+test_served_version[key] if {
+	some row in [
+		[["new", "old"], {"new": "unsupported", "old": "ok"}, "old", ""],
+		[["new", "old"], {"new": "ok", "old": "unsupported"}, "new", ""],
+		[["new", "old"], {"new": "ok", "old": "ok"}, "new", ""],
+		[["old", "new"], {"new": "ok", "old": "ok"}, "old", ""],
+		[["new", "old"], {"new": "unsupported", "old": "unsupported"}, "new", "the cluster does not serve new"],
+		[["new", "old"], {"new": "forbidden", "old": "ok"}, "new", "access denied (HTTP 403) when listing new"],
+		[["new", "old"], {"new": "failed", "old": "ok"}, "new", "the request for new failed"],
+	]
+	[keys, outcomes, want, reason] := row
+	key := [keys, outcomes]
+	reads := {resource: {"outcome": outcome, "items": []} | some resource, outcome in outcomes}
+	chosen := k8s.served_version(keys) with input.kubernetes as reads
+	chosen == want
+	served_version_reason(chosen, reads) == reason
+}
+
+served_version_reason(key, reads) := "" if k8s.readable(key) with input.kubernetes as reads
+
+else := verdict.reason if {
+	verdict := k8s.limitation_for(key) with input.kubernetes as reads
+}
