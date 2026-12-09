@@ -1,4 +1,5 @@
 ---
+title: Fleet Manager
 description: Fleet Manager project instructions and check authoring workflow.
 applyTo: "**"
 ---

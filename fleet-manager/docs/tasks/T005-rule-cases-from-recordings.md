@@ -121,7 +121,7 @@ too.
   - a rule whose status and value match `expect` but which produces an evaluator defect.
 - The envtest scenario test passes. Red runs show the API server rejecting `spec.type: Bogus` on a Service and an
   incompatible Prometheus update strategy under the recorded CRD's CEL rules.
-- Each scenario built in memory without a case gives its `expected/`; for `denied`, LOG-001 is the limitation for the
+- Each scenario evaluated in memory without a case gives its `expected/`; for `denied`, LOG-001 is the limitation for the
   403 on `loggingservices`.
 - Every value in each `check.md` is given by a scenario or a case, and the rule coverage test passes. A red run shows
   the coverage test failing when the only case that reaches a branch is removed.
@@ -149,15 +149,40 @@ the summary against the worst remaining entry. An entry can disappear when it de
 another entry for the same monitor reports the limitation. The two-Service missing-port case exercises this path.
 
 The migration audit compared every test in the five check-local Rego suites at `7db525f` with the recordings
-and cases. In the table, case names omit the check prefix and the `.yaml` suffix.
+and cases. Case names below omit the check prefix and the `.yaml` suffix.
 
-| Check | Coverage of the old Rego assertions |
-| --- | --- |
-| LOG-001 | The recordings keep the combined collector finding, the exact 403 reason, and the unsupported API limitation. Collector-only and HA cases keep the other combinations, and `neither-collector`, `no-installation`, and `two-installations` keep the empty and multiple-installation distinctions. `fluentbit-only` uses an explicit false aggregator flag, and `aggregator-omitted` exercises the default without an aggregator. The CRD requires `install` in an aggregator object, so the old null flag cannot be recorded in that shape. `TestLOG001AggregatorEvidence` checks the field and object named in the HA evidence. |
-| LOG-002 | The denied recording and the two collector-only cases keep the denied read and positive controls. The disabled, partly configured, and no-collector cases keep distinct values, including the per-collector reason for mixed inputs. `other-runtime`, `nodes-denied`, `node-joining`, and `no-nodes` check runtime limitations. Both omitted-flag cases check the unset behavior, including the absent field a non-nullable optional flag yields after null is pruned. The boolean schema excludes the old non-boolean input. `TestRuleCaseReadDependencies` checks the Node dependency for the five old input shapes. |
-| MON-010 | The recordings keep the present verdict and a selector with no `matchExpressions`, the form read after null is pruned. Cases keep the missing PodMonitor, Deployment, and installation, unavailable PodMonitor, mismatched labels and named port, and unsupported expressions distinct. `namespace-drift` and `namespace-includes-operator` test a non-empty allowlist without and with the installation namespace. The positive numeric port cases and both numeric mismatch cases distinguish exposed and unexposed numbers for `portNumber` and `targetPort`. `port-name-precedence` keeps the named-port verdict when the numeric field disagrees. |
-| MON-020 | The recordings keep explicit materialized backends and the omitted VMAgent API with an explicit request. Cases keep missing VMAgent, VMSingle, and Prometheus, absence of the installation, a denied installation or agent read, and the ownership checks for an ownerless agent, a different controller name, and a stale UID. `TestRuleCaseReadDependencies` checks the six old explicit-request read sets. The old null-install and null-image assertions modeled operator defaults, which step 8 supersedes. The implicit cases check observed objects, including when a backend API is unsupported. |
-| MON-050 | The VM recording and Prometheus cleanup case keep the two wired controls. The cases keep the namespace, readiness, missing selector match, unnamed endpoint, other-owner, no-monitor, and denial findings. `unselected-without-target` and `denied-backend-without-service` check that the backend verdict takes precedence over the absence of a Service. `port-absent-from-all-services` and `port-absent-from-two-services` check a missing port on one and two Services, and `endpointslices-denied` preserves the known missing-port problem. `split-ports-ready` and `admin-service-unready` check split ports and readiness per Service. `TestRuleCaseReadDependencies` checks backend, namespace, and EndpointSlice read dependencies. The malformed list cases moved to `TestMON050MalformedReadsRemainLimitations`. The owner decisions below record the removed and approved shapes. |
+- **LOG-001.** The recordings keep the combined collector finding, the exact 403 reason, and the unsupported API
+  limitation. Collector-only and HA cases keep the other combinations, and `neither-collector`, `no-installation`, and
+  `two-installations` keep the empty and multiple-installation distinctions. `fluentbit-only` uses an explicit false
+  aggregator flag, and `aggregator-omitted` exercises the default without an aggregator. The CRD requires `install` in
+  an aggregator object, so the old null flag cannot be recorded in that shape. `TestLOG001AggregatorEvidence` checks the
+  field and object named in the HA evidence.
+- **LOG-002.** The denied recording and the two collector-only cases keep the denied read and positive controls. The
+  disabled, partly configured, and no-collector cases keep distinct values, including the per-collector reason for mixed
+  inputs. `other-runtime`, `nodes-denied`, `node-joining`, and `no-nodes` check runtime limitations. Both omitted-flag
+  cases check the unset behavior, including the absent field a non-nullable optional flag yields after null is pruned.
+  The boolean schema excludes the old non-boolean input. `TestRuleCaseReadDependencies` checks the Node dependency for
+  the five old input shapes.
+- **MON-010.** The recordings keep the present verdict and a selector with no `matchExpressions`, the form read after
+  null is pruned. Cases keep the missing PodMonitor, Deployment, and installation, unavailable PodMonitor, mismatched
+  labels and named port, and unsupported expressions distinct. `namespace-drift` and `namespace-includes-operator` test
+  a non-empty allowlist without and with the installation namespace. The positive numeric port cases and both numeric
+  mismatch cases distinguish exposed and unexposed numbers for `portNumber` and `targetPort`. `port-name-precedence`
+  keeps the named-port verdict when the numeric field disagrees.
+- **MON-020.** The recordings keep explicit materialized backends and the omitted VMAgent API with an explicit request.
+  Cases keep missing VMAgent, VMSingle, and Prometheus, absence of the installation, a denied installation or agent
+  read, and the ownership checks for an ownerless agent, a different controller name, and a stale UID.
+  `TestRuleCaseReadDependencies` checks the six old explicit-request read sets. The old null-install and null-image
+  assertions modeled operator defaults, which step 8 supersedes. The implicit cases check observed objects, including
+  when a backend API is unsupported.
+- **MON-050.** The VM recording and Prometheus cleanup case keep the two wired controls. The cases keep the namespace,
+  readiness, missing selector match, unnamed endpoint, other-owner, no-monitor, and denial findings.
+  `unselected-without-target` and `denied-backend-without-service` check that the backend verdict takes precedence over
+  the absence of a Service. `port-absent-from-all-services` and `port-absent-from-two-services` check a missing port on
+  one and two Services, and `endpointslices-denied` preserves the known missing-port problem. `split-ports-ready` and
+  `admin-service-unready` check split ports and readiness per Service. `TestRuleCaseReadDependencies` checks backend,
+  namespace, and EndpointSlice read dependencies. The malformed list cases moved to
+  `TestMON050MalformedReadsRemainLimitations`. The owner decisions below record the removed and approved shapes.
 
 MON-050 reports a limitation on the Prometheus switch recording because the installation still owns both
 Prometheus and VMAgent. The Prometheus-only case covers cleanup. The unindexed MON-050 rule from `78d71bf`
