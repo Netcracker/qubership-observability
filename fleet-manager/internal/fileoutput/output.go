@@ -19,7 +19,11 @@ func CheckPaths(inputs []string, outputs ...string) error {
 			}
 		}
 		for _, other := range outputs[:i] {
-			if samePath(other, output) {
+			alias, err := outputAliases(other, output)
+			if err != nil {
+				return err
+			}
+			if alias {
 				return fmt.Errorf("output paths %q and %q refer to the same file (choose different output paths)", output, other)
 			}
 		}
@@ -27,11 +31,51 @@ func CheckPaths(inputs []string, outputs ...string) error {
 	return nil
 }
 
+func outputAliases(a, b string) (bool, error) {
+	if samePath(a, b) {
+		return true, nil
+	}
+	if _, err := os.Lstat(a); !errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	if _, err := os.Lstat(b); !errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	aDir, bDir := filepath.Dir(a), filepath.Dir(b)
+	aInfo, aErr := os.Stat(aDir)
+	bInfo, bErr := os.Stat(bDir)
+	if aErr != nil || bErr != nil || !os.SameFile(aInfo, bInfo) {
+		return false, nil
+	}
+
+	// The filesystem may equate case or Unicode spellings before either output exists.
+	probe, err := os.MkdirTemp(aDir, ".fleet-path-check-*")
+	if err != nil {
+		return false, fmt.Errorf("check output names in %q: %w", aDir, err)
+	}
+	defer func() { _ = os.RemoveAll(probe) }()
+	if err := os.WriteFile(filepath.Join(probe, filepath.Base(a)), nil, 0o600); err != nil {
+		return false, fmt.Errorf("check output name %q: %w", a, err)
+	}
+	if _, err := os.Stat(filepath.Join(probe, filepath.Base(b))); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return false, nil
+		}
+		return false, fmt.Errorf("check output name %q: %w", b, err)
+	}
+	return true, nil
+}
+
 func samePath(a, b string) bool {
 	aInfo, aErr := os.Stat(a)
 	bInfo, bErr := os.Stat(b)
 	if aErr == nil && bErr == nil {
 		return os.SameFile(aInfo, bInfo)
+	}
+	aLink, aErr := os.Lstat(a)
+	bLink, bErr := os.Lstat(b)
+	if aErr == nil && bErr == nil {
+		return os.SameFile(aLink, bLink)
 	}
 	return canonicalPath(a) == canonicalPath(b)
 }

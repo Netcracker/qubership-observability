@@ -38,10 +38,10 @@ func run(out string, documents []string) error {
 		name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)) + ".html"
 		destinations = append(destinations, filepath.Join(out, name))
 	}
-	if err := fileoutput.CheckPaths(documents, destinations...); err != nil {
+	if err := os.MkdirAll(out, 0o755); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(out, 0o755); err != nil {
+	if err := fileoutput.CheckPaths(documents, destinations...); err != nil {
 		return err
 	}
 	for i, path := range documents {
