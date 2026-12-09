@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In review |
+| Status | Done |
 | Starts | Ready: the decisions and the scenarios it builds on exist |
 | Lands in | Pull request #384, branch `feat/fleet-manager` |
 
@@ -77,7 +77,7 @@ check.
 11. **Documents.** Remove from Design.md the "until T005" statements and the target-design notes, and update section
     9's measurements if the case test adds noticeable time.
 
-### Corner cases for the owner's review
+### Corner cases submitted for review
 
 These MON-050 inputs test a missing, null, or invalid field. Each needs a `why` that names where the field takes that
 form in a real cluster; otherwise it is a corner case, which the project owner approves or rejects. When a rejected
@@ -154,16 +154,10 @@ and cases. In the table, case names omit the check prefix and the `.yaml` suffix
 | Check | Coverage of the old Rego assertions |
 | --- | --- |
 | LOG-001 | The recordings keep the combined collector finding, the exact 403 reason, and the unsupported API limitation. Collector-only and HA cases keep the other combinations, and `neither-collector`, `no-installation`, and `two-installations` keep the empty and multiple-installation distinctions. `fluentbit-only` uses an explicit false aggregator flag, and `aggregator-omitted` exercises the default without an aggregator. The CRD requires `install` in an aggregator object, so the old null flag cannot be recorded in that shape. `TestLOG001AggregatorEvidence` checks the field and object named in the HA evidence. |
-| LOG-002 | The denied recording and the two collector-only cases keep the denied read and positive controls. The disabled, partly configured, and no-collector cases keep distinct values, including the per-collector reason for mixed inputs. `other-runtime`, `nodes-denied`, `node-joining`, and `no-nodes` check runtime limitations. Both omitted-flag cases check the unset behavior, including the absent field a non-nullable optional flag yields after null is pruned. The invalid non-boolean flag awaits the owner. `TestRuleCaseReadDependencies` checks the Node dependency for the five old input shapes. |
+| LOG-002 | The denied recording and the two collector-only cases keep the denied read and positive controls. The disabled, partly configured, and no-collector cases keep distinct values, including the per-collector reason for mixed inputs. `other-runtime`, `nodes-denied`, `node-joining`, and `no-nodes` check runtime limitations. Both omitted-flag cases check the unset behavior, including the absent field a non-nullable optional flag yields after null is pruned. The boolean schema excludes the old non-boolean input. `TestRuleCaseReadDependencies` checks the Node dependency for the five old input shapes. |
 | MON-010 | The recordings keep the present verdict and a selector with no `matchExpressions`, the form read after null is pruned. Cases keep the missing PodMonitor, Deployment, and installation, unavailable PodMonitor, mismatched labels and named port, and unsupported expressions distinct. `namespace-drift` and `namespace-includes-operator` test a non-empty allowlist without and with the installation namespace. The positive numeric port cases and both numeric mismatch cases distinguish exposed and unexposed numbers for `portNumber` and `targetPort`. `port-name-precedence` keeps the named-port verdict when the numeric field disagrees. |
 | MON-020 | The recordings keep explicit materialized backends and the omitted VMAgent API with an explicit request. Cases keep missing VMAgent, VMSingle, and Prometheus, absence of the installation, a denied installation or agent read, and the ownership checks for an ownerless agent, a different controller name, and a stale UID. `TestRuleCaseReadDependencies` checks the six old explicit-request read sets. The old null-install and null-image assertions modeled operator defaults, which step 8 supersedes. The implicit cases check observed objects, including when a backend API is unsupported. |
-| MON-050 | The VM recording and Prometheus cleanup case keep the two wired controls. The cases keep the namespace, readiness, missing selector match, unnamed endpoint, other-owner, no-monitor, and denial findings. `unselected-without-target` and `denied-backend-without-service` check that the backend verdict takes precedence over the absence of a Service. `port-absent-from-all-services` and `port-absent-from-two-services` check a missing port on one and two Services, and `endpointslices-denied` preserves the known missing-port problem. `split-ports-ready` and `admin-service-unready` check split ports and readiness per Service. `TestRuleCaseReadDependencies` checks backend, namespace, and EndpointSlice read dependencies. The malformed list cases moved to `TestMON050MalformedReadsRemainLimitations`. The removed and deferred shapes are listed below. |
-
-On 2026-12-08 the owner approved using `recorded` when neither backend is explicitly requested and the cluster
-shows which backend objects exist. `recorded` is a regular outcome for a check that reports an observed value.
-The owner also approved removing `no-spec`, `no-selector`, and `prometheus-without-spec` because the recorded CRD
-schemas require those fields. The `unselected-monitor-without-selector` input used the same rejected ServiceMonitor
-shape as `no-selector`. The ServiceMonitor selector fallback and the missing Prometheus spec default are gone.
+| MON-050 | The VM recording and Prometheus cleanup case keep the two wired controls. The cases keep the namespace, readiness, missing selector match, unnamed endpoint, other-owner, no-monitor, and denial findings. `unselected-without-target` and `denied-backend-without-service` check that the backend verdict takes precedence over the absence of a Service. `port-absent-from-all-services` and `port-absent-from-two-services` check a missing port on one and two Services, and `endpointslices-denied` preserves the known missing-port problem. `split-ports-ready` and `admin-service-unready` check split ports and readiness per Service. `TestRuleCaseReadDependencies` checks backend, namespace, and EndpointSlice read dependencies. The malformed list cases moved to `TestMON050MalformedReadsRemainLimitations`. The owner decisions below record the removed and approved shapes. |
 
 MON-050 reports a limitation on the Prometheus switch recording because the installation still owns both
 Prometheus and VMAgent. The Prometheus-only case covers cleanup. The unindexed MON-050 rule from `78d71bf`
@@ -200,40 +194,32 @@ active backend is unique. All five indexed outputs match the scan outputs.
 | `TestRulePackOneDeniedRead/vm-backend/mon_050-port-absent-from-two-services.yaml` | Run the restored case against the previous denial assertion. It reports that `demo-web` disappeared after denying backend reads, even though `demo-app/demo` retains a limitation for the same monitor. |
 | `TestSingleClusterFixtureMatchesTheVMBackendScenario` | Leave the generated report fixture at the previous MON-020 wording. The fixture test reports changed catalog text in step 2 and the `unknown` value. Regenerate the fixture from `vm-backend`. |
 
-### Awaiting the owner
+### Owner decisions
 
-- Confirm `recorded / no backend observed` when the installation has no explicit request and no owned backend
-  objects. An explicitly requested backend still uses the missing-object and read-limitation findings.
-- Confirm `recorded / both backends requested` when both install requests are explicit. This reports both
-  requests without assigning precedence.
-- Choose dispositions for `vmagent-without-spec`, `vmagent-null-spec`, `invalid-backend-spec`, `null-select-all`,
-  `invalid-select-all`, `null-match-labels`, and `null-match-names`. No real occurrence was established for these
-  forms. The invalid field types conflict with the recorded schemas, and the related optional null fields lack
-  a nullable declaration.
-- Approve the `why` for each of the four cases below. The corner-case approval criterion is pending.
-  - `empty-match-names` — “A chart that templates a namespace allowlist can render an empty list when its values
-    supply no namespaces.”
-  - `no-ready-condition` — “A custom EndpointSlice controller for a selectorless Service can publish serving
-    without providing ready.”
-  - `no-endpoint-conditions` — “An operator exposing a static external metrics endpoint with a selectorless Service
-    can publish just the endpoint address.”
-  - `endpoint-without-port` — “A ServiceMonitor author can specify a scrape path while leaving both optional port
-    fields unset.”
-- Decide whether to retain the LOG-002 fallback for a non-boolean `containerLogging`. Both collector fields
-  have boolean schemas. No scenario or approved case can reach [the non-boolean branch](../../rules/checks/log_002/rule.rego#L58).
-  `TestRuleCoverage` still reports that line. Coverage checks only the check modules. Defensive branches that
-  handle invalid backend specs or invalid `selectAllByDefault` are in the shared scrape library.
+- **2026-12-08.** The owner approved `recorded` for observed backends when neither backend is explicitly requested.
+  The owner also approved removing `no-spec`, `no-selector`, `prometheus-without-spec`, and
+  `unselected-monitor-without-selector`. The recorded CRDs require the Prometheus spec and the ServiceMonitor spec
+  and selector.
+- **2026-12-09.** The owner confirmed `recorded / no backend observed` when the installation has neither an explicit
+  request nor an owned backend object, and `recorded / both backends requested` when it explicitly asks for both.
+  The check gives neither request precedence.
+- **2026-12-09.** The owner rejected the seven MON-050 candidates `vmagent-without-spec`, `vmagent-null-spec`,
+  `invalid-backend-spec`, `null-select-all`, `invalid-select-all`, `null-match-labels`, and `null-match-names`.
+  These candidates had already been left out of the committed cases. The recorded CRDs reject wrong types, and the
+  API server prunes nulls from these non-nullable fields. The recorded VMAgent CRD permits an omitted `spec`, as
+  confirmed by an envtest dry run. The rule still defaults absent VMAgent selector fields. When `spec` is present,
+  that CRD requires `remoteWrite`.
+- **2026-12-09.** The owner approved the existing `why` for `empty-match-names`, `no-ready-condition`,
+  `no-endpoint-conditions`, and `endpoint-without-port`.
+- **2026-12-09.** The owner approved removing the non-boolean LOG-002 branch because the recorded LoggingService CRD
+  requires a boolean `containerLogging` when the field is present.
 
 ### Verification
 
-`TestRuleCases` passed on the four recordings and 74 cases. The envtest replay and all case dry runs pass.
-`go test ./internal/scenario/... ./rules/...`, `make unit-test`, and `make envtest` fail on the same known line.
+The case test and envtest pass on four recordings and 74 cases. `TestRuleCoverage` passes with the existing
+`default result` exclusion. The scenario `expected/` verdicts are unchanged. The replay result documents carry the
+new catalog date. The generated web report also carries the updated check descriptions and LOG-002 source.
 
-```text
---- FAIL: TestRuleCoverage
-    case_results_test.go:247: checks/log_002/rule.rego:58: no recording or case evaluates this line
-```
-
-`make rego-test` passed all 28 cases. Before the final-review fixes, `make web-test` passed 168 browser tests,
-with the CLI-rendered report test skipped by that target. `go vet` passed. APM 0.35.0 reproduced the committed
-root instructions and deployed skills from a fresh local clone. CI remains pending for the coordinated push.
+`make unit-test`, `make rego-test` (27 tests), `make envtest`, `make web-test`, and `go vet ./...` passed locally.
+`gofmt` reported no differences. APM 0.35.0 reproduced the committed root instructions and deployed skills from a
+fresh local clone. CI verification awaits the coordinated push.

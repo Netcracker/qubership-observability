@@ -46,7 +46,7 @@ values:
   - value: both backends requested
     status: recorded
     when: Step 2 shows install flags set to true for both backends.
-    meaning: The installation explicitly requests both backends.
+    meaning: The installation explicitly requests both backends. The check gives both requests equal weight.
   - value: unknown
     status: limitation
     when: >-

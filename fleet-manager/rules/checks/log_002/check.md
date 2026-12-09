@@ -27,9 +27,8 @@ values:
   - value: unknown
     status: limitation
     when: >-
-      With Fluent Bit installed and `true` in step 1, step 2 shows no node, a node with an empty runtime, or a runtime
-      other than containerd, cri-o, or docker; step 1 shows a value other than `true` or `false`; LOG-001 finds several
-      LoggingServices; or a step is denied.
+      Step 1 is unavailable or LOG-001 finds several LoggingServices. With Fluent Bit enabled in step 1, step 2 is
+      unavailable, shows no nodes, or shows a node with an empty or unsupported runtime.
     meaning: The check cannot tell whether the container input is configured. The reason names the cause.
   - value: not applicable
     status: not_applicable

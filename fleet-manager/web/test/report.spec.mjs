@@ -403,7 +403,7 @@ test("the About panel of a card lists the report's details and the run on the ca
   expect(await aboutRows(page)).toEqual([
     ["Rendered by", "Fleet Manager v0.0.0-report-fixture"],
     ["Generated", "2026-12-07 09:05 UTC"],
-    ["Check catalog", "qubership-fleet-manager 2026-12-08"],
+    ["Check catalog", "qubership-fleet-manager 2026-12-09"],
     ["Result schema", "0.3.0"],
     ["Run ID", "vm-backend"],
     ["Collected by", "Fleet Manager v0.0.0-scenario"],

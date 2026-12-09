@@ -55,15 +55,12 @@ result := combine(states) if {
 # Per collector: "Configured", "Not configured", or "Unknown: <reason>".
 state(svc, c) := "Not configured" if {
 	flag(svc, c) == false
-} else := "Unknown: containerLogging is not a boolean" if {
-	not is_boolean(flag(svc, c))
 } else := "Configured" if {
 	c == "FluentD"
 } else := runtime_state
 
-# spec.<section>.containerLogging. The operator reads it into a Go bool, so an absent or
-# null flag is false and the collector gets no container input.
-flag(svc, c) := k8s.field(svc.spec[logging.section[c]], "containerLogging", false)
+# An omitted spec.<section>.containerLogging flag leaves the collector input disabled.
+flag(svc, c) := object.get(svc.spec[logging.section[c]], "containerLogging", false)
 
 # Every node must report a runtime in fluentbit_runtimes; a node that reports none
 # leaves the answer open.

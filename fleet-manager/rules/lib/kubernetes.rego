@@ -76,11 +76,10 @@ field(obj, key, fallback) := v if {
 labels(obj) := field(obj.metadata, "labels", {})
 
 # A label selector with matchLabels only. Undefined when the selector also has
-# matchExpressions, which this library does not evaluate yet. A null or empty
-# matchExpressions, and a null matchLabels, are absent.
+# matchExpressions. A null or empty matchExpressions is read as absent.
 match_labels_selects(selector, obj_labels) if {
 	match_labels_only(selector)
-	every k, v in field(selector, "matchLabels", {}) {
+	every k, v in object.get(selector, "matchLabels", {}) {
 		obj_labels[k] == v
 	}
 }

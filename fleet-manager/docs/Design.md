@@ -895,9 +895,8 @@ MON-020 and MON-050 use the installation's explicit settings and owned objects
 - With neither backend requested explicitly, MON-020 reports which backend objects the installation owns. It reports
   `VictoriaMetrics observed` for an owned VMAgent or VMSingle, `Prometheus observed` for an owned Prometheus, or
   `both backends observed` when it finds both kinds of backend. All three are `recorded`.
-- Two further `recorded` values await confirmation in [T005](tasks/T005-rule-cases-from-recordings.md#result).
-  `no backend observed` reports an installation with neither an explicit request nor any owned backend object.
-  `both backends requested` reports two explicit requests.
+- `no backend observed` reports an installation with neither an explicit request nor any owned backend object.
+  `both backends requested` reports two explicit requests without assigning precedence. Both values are `recorded`.
 - MON-050 uses the one Prometheus or VMAgent whose controller is the `PlatformMonitoring`. It reports a limitation
   when there is no unique scrape backend or an unavailable read prevents that determination. The
   `prometheus-backend` recording has both backend objects after a switch, and a case covers removing the old agent.
@@ -965,7 +964,7 @@ Run these targets from `fleet-manager/`. Make installs the test tools and Kubern
 | Target | Tests |
 | --- | --- |
 | `make unit-test` | Runs all Go packages in short mode with the race detector. |
-| `make rego-test` | Installs OPA v1.23.0 and runs `opa test rules/`. |
+| `make rego-test` | Installs OPA v1.23.0 and runs `opa test rules/lib/`. |
 | `make setup-envtest` | Installs the pinned tool that downloads Kubernetes binaries for envtest. |
 | `make envtest` | Runs the scenario package with `KUBEBUILDER_ASSETS` set to the Kubernetes 1.35.0 binaries. |
 | `make report` | Builds `bin/fleet-manager` and renders the saved `vm-backend` result to `bin/vm-backend.html`. |

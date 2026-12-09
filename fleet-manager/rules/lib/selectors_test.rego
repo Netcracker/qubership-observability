@@ -43,8 +43,6 @@ test_in_without_values_is_invalid if not selectors.valid({"matchExpressions": [{
 test_exists_with_values_is_invalid if not selectors.valid({"matchExpressions": [{"key": "tier", "operator": "Exists", "values": ["x"]}]})
 
 # The API server drops null from a selector field, so the selector reads it as absent.
-test_null_match_labels_is_read_as_absent if selectors.selects({"matchLabels": null}, app)
-
 test_null_match_expressions_is_read_as_absent if selectors.selects({"matchExpressions": null}, app)
 
 test_null_values_of_exists_is_read_as_absent if {

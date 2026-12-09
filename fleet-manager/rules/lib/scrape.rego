@@ -67,24 +67,13 @@ selection(sm) := unknown(k8s.reason(mon.platformmonitorings)) if {
 	count(owned_backends) > 1
 } else := unknown(sprintf("no single %s owned by PlatformMonitoring %s/%s", [backend_resource, mon.namespace, mon.the_installation.metadata.name])) if {
 	not backend_cr
-} else := unknown(sprintf("%s %s/%s has a spec that is not an object", [backend_resource, backend_cr.metadata.namespace, backend_cr.metadata.name])) if {
-	not backend_spec
 } else := s if {
 	backend == "prometheus"
-	s := prometheus_selection(backend_cr, backend_spec, sm)
+	s := prometheus_selection(backend_cr, sm)
 } else := s if {
 	backend == "vm"
-	s := vm_selection(backend_cr, backend_spec, sm)
+	s := vm_selection(backend_cr, sm)
 } else := unknown("the backend's selection of the monitor could not be evaluated")
-
-# The backend CR spec. An absent or null VMAgent spec is treated as empty.
-# Prometheus requires an object spec.
-backend_spec := {} if {
-	backend == "vm"
-	object.get(backend_cr, "spec", null) == null
-}
-
-backend_spec := backend_cr.spec if is_object(backend_cr.spec)
 
 # A definite selection verdict uses the active backend and, when its namespace
 # selector is set, the Namespace labels. VMAgent also uses the converted monitor.
@@ -96,33 +85,33 @@ backend_reads := array.concat(mon.observed_reads(scrape_backends), [vmservicescr
 
 namespace_selector_field := {"prometheus": "serviceMonitorNamespaceSelector", "vm": "serviceScrapeNamespaceSelector"}
 
-namespace_selector(spec, backend_kind) := object.get(spec, namespace_selector_field[backend_kind], null)
+namespace_selector(backend_obj, backend_kind) := object.get(backend_obj, ["spec", namespace_selector_field[backend_kind]], null)
 
-namespace_reads := [namespaces] if namespace_selector(backend_spec, backend) != null
+namespace_reads := [namespaces] if namespace_selector(backend_cr, backend) != null
 
 else := []
 
 # Prometheus ---------------------------------------------------------------------
 
-prometheus_selection(prom, spec, sm) := s if {
-	ns_state := namespace_state(prom, namespace_selector(spec, "prometheus"), sm.metadata.namespace)
-	s := combine(ns_state, label_state(object.get(spec, "serviceMonitorSelector", null), sm, false))
+prometheus_selection(prom, sm) := s if {
+	ns_state := namespace_state(prom, namespace_selector(prom, "prometheus"), sm.metadata.namespace)
+	s := combine(ns_state, label_state(object.get(prom.spec, "serviceMonitorSelector", null), sm, false))
 }
 
 # VictoriaMetrics -----------------------------------------------------------------
 
-vm_selection(_, _, _) := unknown(k8s.reason(vmservicescrapes)) if not k8s.readable(vmservicescrapes)
+vm_selection(_, _) := unknown(k8s.reason(vmservicescrapes)) if not k8s.readable(vmservicescrapes)
 
-vm_selection(_, _, sm) := unknown(sprintf("no VMServiceScrape %s/%s converted from the ServiceMonitor", [sm.metadata.namespace, sm.metadata.name])) if {
+vm_selection(_, sm) := unknown(sprintf("no VMServiceScrape %s/%s converted from the ServiceMonitor", [sm.metadata.namespace, sm.metadata.name])) if {
 	k8s.readable(vmservicescrapes)
 	not converted(sm)
 }
 
-vm_selection(agent, spec, sm) := s if {
+vm_selection(agent, sm) := s if {
 	scrape := converted(sm)
-	sel := object.get(spec, "serviceScrapeSelector", null)
-	nsel := namespace_selector(spec, "vm")
-	s := vm_rule(agent, scrape, sel, nsel, k8s.field(spec, "selectAllByDefault", false))
+	sel := object.get(agent, ["spec", "serviceScrapeSelector"], null)
+	nsel := namespace_selector(agent, "vm")
+	s := vm_rule(agent, scrape, sel, nsel, object.get(agent, ["spec", "selectAllByDefault"], false))
 }
 
 converted(sm) := converted_scrapes[[sm.metadata.namespace, sm.metadata.name]][_]
@@ -143,10 +132,6 @@ vm_rule(_, _, null, null, true) := {"state": "selected", "reason": "selectAllByD
 
 vm_rule(_, _, null, null, false) := {"state": "unselected", "reason": "no selectors and selectAllByDefault is false"}
 
-vm_rule(agent, _, null, null, all_default) := unknown(sprintf("selectAllByDefault of VMAgent %s/%s is not a boolean", [agent.metadata.namespace, agent.metadata.name])) if {
-	not is_boolean(all_default)
-}
-
 vm_rule(agent, scrape, sel, nsel, _) := s if {
 	not all_null(sel, nsel)
 	ns_state := namespace_state(agent, nsel, scrape.metadata.namespace)
@@ -160,25 +145,21 @@ all_null(null, null)
 # Whether a ServiceMonitor or PodMonitor scrapes targets in namespace ns. It reads
 # spec.namespaceSelector as prometheus-operator's getNamespacesFromNamespaceSelector
 # (pkg/prometheus/promcfg.go) does: any selects every namespace, matchNames lists them,
-# and an absent, null, or empty matchNames means the monitor's own namespace.
+# and an absent or empty matchNames means the monitor's own namespace.
 target_namespace(monitor, _) if all_target_namespaces(monitor)
 
 target_namespace(monitor, ns) if ns in named_target_namespaces(monitor)
 
 all_target_namespaces(monitor) if monitor.spec.namespaceSelector.any == true
 
-# Test for empty values directly so boolean and numeric matchNames yield an empty
-# set even when OPA treats built-in errors as fatal.
 named_target_namespaces(monitor) := {monitor.metadata.namespace} if {
 	not all_target_namespaces(monitor)
-	match_names(monitor) in [[], {}, "", set()]
+	match_names(monitor) == []
 } else := {ns | some ns in match_names(monitor)} if {
 	not all_target_namespaces(monitor)
 }
 
-match_names(monitor) := k8s.field(monitor.spec.namespaceSelector, "matchNames", []) if {
-	is_object(monitor.spec.namespaceSelector)
-} else := []
+match_names(monitor) := object.get(monitor.spec, ["namespaceSelector", "matchNames"], [])
 
 # Shared ------------------------------------------------------------------------------
 

@@ -10,7 +10,7 @@ import (
 const CatalogID = "qubership-fleet-manager"
 
 // CatalogDate dates the embedded rule pack. Update it when changing a check, its description, or nodes.yaml.
-const CatalogDate = "2026-12-08"
+const CatalogDate = "2026-12-09"
 
 //go:embed nodes.yaml checks/*/rule.rego checks/*/check.md
 //go:embed lib/kubernetes.rego lib/logging.rego lib/monitoring.rego lib/scrape.rego lib/selectors.rego

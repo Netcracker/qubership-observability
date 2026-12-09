@@ -4,8 +4,8 @@
 #   matchLabels and matchExpressions are ANDed, and an empty selector selects
 #   everything. A selector with an unknown operator, or with In/NotIn and no values, is
 #   invalid: selects() is then undefined and valid() is false, so a rule reports a
-#   limitation rather than guessing. Inside the object, a null matchLabels,
-#   matchExpressions, or values is read as absent, as the API server does.
+#   limitation rather than guessing. A null matchExpressions or values field
+#   is read as absent.
 #
 #   valid() is false for anything that is not an object, null included. What a null or
 #   absent selector field means is decided by the rule that reads the field: in
@@ -16,7 +16,7 @@ package lib.selectors
 import data.lib.kubernetes as k8s
 import rego.v1
 
-match_labels(selector) := k8s.field(selector, "matchLabels", {})
+match_labels(selector) := object.get(selector, "matchLabels", {})
 
 match_expressions(selector) := k8s.field(selector, "matchExpressions", [])
 
