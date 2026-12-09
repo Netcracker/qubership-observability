@@ -70,6 +70,41 @@ func TestRenderRejectsInvalidInputs(t *testing.T) {
 	}
 }
 
+func TestRenderPreservesResultInputs(t *testing.T) {
+	for _, source := range []string{"direct", "directory", "hard link", "default destination"} {
+		t.Run(source, func(t *testing.T) {
+			dir := t.TempDir()
+			path := vmBackendResult(t, dir)
+			t.Chdir(dir)
+			want := readFile(t, path)
+			input, dest := path, path
+			switch source {
+			case "directory":
+				input = dir
+			case "hard link":
+				dest = filepath.Join(dir, "alias.html")
+				if err := os.Link(path, dest); err != nil {
+					t.Fatal(err)
+				}
+			case "default destination":
+				path = writeFile(t, dir, "report.html", want)
+				input, dest = path, ""
+			}
+			args := []string{"render", input}
+			if dest != "" {
+				args = append(args, "-o", dest)
+			}
+			code, _, stderr := invokeCLI(t, args...)
+			if code != 1 {
+				t.Errorf("render exit code = %d, want 1; stderr: %s", code, stderr)
+			}
+			if got := readFile(t, path); !bytes.Equal(got, want) {
+				t.Errorf("render changed the input %q (%d bytes, want the original %d bytes)", path, len(got), len(want))
+			}
+		})
+	}
+}
+
 func vmBackendResult(t *testing.T, dir string) string {
 	t.Helper()
 	var report struct{ Clusters []json.RawMessage }

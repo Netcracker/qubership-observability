@@ -8,8 +8,6 @@ import (
 	"io"
 	"log/slog"
 	"math"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -18,6 +16,7 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/collect"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/evaluate"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/fileoutput"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/target"
@@ -121,12 +120,19 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 	if output == "" {
 		output = clusterFilename.Replace(snap.Cluster) + ".json"
 	}
+	inputs := connection.InputPaths()
+	if o.fromSnapshot != "" {
+		inputs = append(inputs, o.fromSnapshot)
+	}
+	var destinations []string
 	if output != "-" {
-		for _, path := range []string{o.dumpSnapshot, o.fromSnapshot} {
-			if path != "" && samePath(output, path) {
-				return fmt.Errorf("result path %q and snapshot path %q refer to the same file", output, path)
-			}
-		}
+		destinations = append(destinations, output)
+	}
+	if o.dumpSnapshot != "" {
+		destinations = append(destinations, o.dumpSnapshot)
+	}
+	if err := fileoutput.CheckPaths(inputs, destinations...); err != nil {
+		return err
 	}
 
 	results, _ := runner.Run(ctx, snap)
@@ -149,20 +155,3 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 }
 
 var clusterFilename = strings.NewReplacer("%", "%25", "/", "%2F", "\\", "%5C")
-
-func samePath(a, b string) bool {
-	aInfo, aErr := os.Stat(a)
-	bInfo, bErr := os.Stat(b)
-	if aErr == nil && bErr == nil {
-		return os.SameFile(aInfo, bInfo)
-	}
-	aDir, aErr := filepath.EvalSymlinks(filepath.Dir(a))
-	bDir, bErr := filepath.EvalSymlinks(filepath.Dir(b))
-	if aErr == nil && bErr == nil {
-		a = filepath.Join(aDir, filepath.Base(a))
-		b = filepath.Join(bDir, filepath.Base(b))
-	}
-	aAbs, aErr := filepath.Abs(a)
-	bAbs, bErr := filepath.Abs(b)
-	return aErr == nil && bErr == nil && aAbs == bAbs
-}

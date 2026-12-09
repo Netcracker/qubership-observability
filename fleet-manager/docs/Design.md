@@ -82,6 +82,10 @@ fleet-manager collect --server https://api.prod:6443 --token-file ./token \
 
 `--from-snapshot` makes rule work independent of a cluster: an agent writing a rule, a test, and
 [T001](tasks/T001-rego-feasibility.md) all run the real evaluator over a file.
+Use separate paths for the result, snapshot, kubeconfig, and credential files. `collect` rejects an output path that
+refers to any of its inputs or to the other output. `render` rejects an output path that refers to a result it reads,
+including a result found in an input directory.
+
 Replay uses the snapshot's cluster name unless `--cluster-name` is set. Its result has an empty kubeconfig context
 and records the replay time. Replay ignores connection flags. Use `--dump-snapshot` with a live collection. Give the
 snapshot and the result separate paths. If both paths resolve to the same file, `collect` exits with code 1 and reports

@@ -1,11 +1,11 @@
 package result
 
 import (
-	"errors"
+	"bytes"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
+
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/fileoutput"
 )
 
 // Write validates the document and replaces path with its JSON. It writes a
@@ -17,17 +17,7 @@ func Write(path string, r ClusterResult) error {
 	if err != nil {
 		return fmt.Errorf("write cluster result to %q: %w", path, err)
 	}
-	file, err := os.CreateTemp(filepath.Dir(path), ".cluster-result-*")
-	if err != nil {
-		return fmt.Errorf("create temporary file for cluster result %q: %w", path, err)
-	}
-	defer func() { _ = os.Remove(file.Name()) }()
-
-	_, writeErr := file.Write(data)
-	if err := errors.Join(writeErr, file.Close()); err != nil {
-		return fmt.Errorf("write temporary file for cluster result %q: %w", path, err)
-	}
-	return os.Rename(file.Name(), path)
+	return fileoutput.Replace(path, ".cluster-result-*", "cluster result", bytes.NewReader(data))
 }
 
 // WriteTo validates r and writes its JSON followed by a newline to w.

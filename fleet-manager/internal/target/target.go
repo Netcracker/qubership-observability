@@ -45,11 +45,17 @@ type Target struct {
 	ClusterName string
 	ContextName string
 	credentials []string
+	inputPaths  []string
 }
 
 // Credentials returns a copy of the input credential values to mask in diagnostics.
 func (t Target) Credentials() []string {
 	return slices.Clone(t.credentials)
+}
+
+// InputPaths returns the kubeconfig and credential files used for this target.
+func (t Target) InputPaths() []string {
+	return slices.Clone(t.inputPaths)
 }
 
 // Resolve reads the Kubernetes connection settings for one target.
@@ -154,11 +160,23 @@ func (o *Options) Resolve() (Target, error) {
 	name = RedactClusterName(name, credentials)
 	ClearURLCredentials(endpoint)
 	config.Host = endpoint.String()
+	var inputPaths []string
+	for _, path := range rules.GetLoadingPrecedence() {
+		if _, err := os.Stat(path); err == nil {
+			inputPaths = append(inputPaths, path)
+		}
+	}
+	for _, path := range []string{o.tokenFile, config.BearerTokenFile, config.CAFile, config.CertFile, config.KeyFile} {
+		if path != "" {
+			inputPaths = append(inputPaths, path)
+		}
+	}
 	return Target{
 		Config:      NonInteractiveConfig(config),
 		ClusterName: name,
 		ContextName: RedactClusterName(contextName, credentials),
 		credentials: credentials,
+		inputPaths:  inputPaths,
 	}, nil
 }
 

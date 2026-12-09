@@ -5,6 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/fileoutput"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/render"
 	"github.com/Netcracker/qubership-observability/fleet-manager/web"
 )
@@ -18,6 +19,13 @@ func newRenderCommand(version string) *cobra.Command {
 		RunE: func(_ *cobra.Command, paths []string) error {
 			inputs, err := render.Load(paths...)
 			if err != nil {
+				return err
+			}
+			sources := make([]string, 0, len(inputs))
+			for _, input := range inputs {
+				sources = append(sources, input.Path())
+			}
+			if err := fileoutput.CheckPaths(sources, output); err != nil {
 				return err
 			}
 			report, err := render.Assemble(inputs, time.Now, version)

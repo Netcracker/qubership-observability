@@ -1,14 +1,14 @@
 package cli
 
 import (
+	"bytes"
 	"cmp"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/fileoutput"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/target"
 )
@@ -35,14 +35,5 @@ func writeSnapshot(path string, snap snapshot.Snapshot) error {
 	if err != nil {
 		return fmt.Errorf("encode snapshot for %q: %w", path, err)
 	}
-	file, err := os.CreateTemp(filepath.Dir(path), ".fleet-snapshot-*")
-	if err != nil {
-		return fmt.Errorf("create temporary file for snapshot %q: %w", path, err)
-	}
-	defer func() { _ = os.Remove(file.Name()) }()
-	_, writeErr := file.Write(append(data, '\n'))
-	if err := errors.Join(writeErr, file.Close()); err != nil {
-		return fmt.Errorf("write temporary file for snapshot %q: %w", path, err)
-	}
-	return os.Rename(file.Name(), path)
+	return fileoutput.Replace(path, ".fleet-snapshot-*", "snapshot", bytes.NewReader(append(data, '\n')))
 }

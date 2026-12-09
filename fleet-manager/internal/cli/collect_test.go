@@ -3,6 +3,7 @@ package cli_test
 import (
 	"bytes"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
@@ -359,6 +360,67 @@ func TestCollectReplayKeepsDefaultOutputInWorkingDirectory(t *testing.T) {
 		if entry.Name() != "work" {
 			t.Errorf("unexpected entry %q in working directory's parent", entry.Name())
 		}
+	}
+}
+
+func TestCollectPreservesKubeconfigInputs(t *testing.T) {
+	server := serveKubernetes(t, emptyCoreList)
+	for _, source := range []string{"explicit config", "environment config", "snapshot destination"} {
+		t.Run(source, func(t *testing.T) {
+			dir := t.TempDir()
+			t.Chdir(dir)
+			oldPath := writeKubeconfig(t, dir, server.URL)
+			path := filepath.Join(dir, "demo-context.json")
+			if err := os.Rename(oldPath, path); err != nil {
+				t.Fatal(err)
+			}
+			want := readFile(t, path)
+			args := []string{"collect"}
+			switch source {
+			case "explicit config":
+				args = append(args, "--kubeconfig", path)
+			case "environment config":
+				t.Setenv("KUBECONFIG", path)
+			case "snapshot destination":
+				alias := filepath.Join(dir, "snapshot.json")
+				if err := os.Symlink(path, alias); err != nil {
+					t.Fatal(err)
+				}
+				args = append(args, "--kubeconfig", path, "--dump-snapshot", alias, "-o", "-")
+			}
+			code, stdout, stderr := invokeCLI(t, args...)
+			if code != 1 || len(stdout) != 0 {
+				t.Errorf("collect exit code and stdout size = (%d, %d), want (1, 0); stderr: %s", code, len(stdout), stderr)
+			}
+			if got := readFile(t, path); !bytes.Equal(got, want) {
+				t.Errorf("collect changed kubeconfig %q (%d bytes, want the original %d bytes)", path, len(got), len(want))
+			}
+		})
+	}
+}
+
+func TestCollectPreservesCredentialFiles(t *testing.T) {
+	server := httptest.NewTLSServer(kubernetesHandler(emptyCoreList))
+	t.Cleanup(server.Close)
+	dir := t.TempDir()
+	config := writeKubeconfig(t, dir, server.URL)
+	token := writeFile(t, dir, "token", []byte("test-bearer-token"))
+	pemCA := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw})
+	ca := writeFile(t, dir, "ca.crt", pemCA)
+	for _, credential := range []struct{ name, path string }{{"bearer token", token}, {"certificate authority", ca}} {
+		t.Run(credential.name, func(t *testing.T) {
+			before := readFile(t, credential.path)
+			for _, options := range [][]string{{"-o", credential.path}, {"-o", "-", "--dump-snapshot", credential.path}} {
+				args := append([]string{"collect", "--kubeconfig", config, "--token-file", token, "--certificate-authority", ca}, options...)
+				stdout, stderr := runCLI(t, 1, args...)
+				if len(stdout) != 0 || !strings.Contains(string(stderr), "refer to the same file") {
+					t.Errorf("collect %q stdout length and stderr = %d, %q; want no result and a path collision diagnostic", options, len(stdout), stderr)
+				}
+				if got := readFile(t, credential.path); !bytes.Equal(got, before) {
+					t.Errorf("collect changed the %s file", credential.name)
+				}
+			}
+		})
 	}
 }
 

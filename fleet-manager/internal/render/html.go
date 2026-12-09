@@ -2,10 +2,9 @@ package render
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
+
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/fileoutput"
 )
 
 const (
@@ -41,15 +40,5 @@ func Write(path string, template []byte, report Report) error {
 	if err != nil {
 		return fmt.Errorf("write report to %q: %w", path, err)
 	}
-	file, err := os.CreateTemp(filepath.Dir(path), ".fleet-report-*")
-	if err != nil {
-		return fmt.Errorf("create temporary file for report %q: %w", path, err)
-	}
-	defer func() { _ = os.Remove(file.Name()) }()
-
-	_, writeErr := file.Write(data)
-	if err := errors.Join(writeErr, file.Close()); err != nil {
-		return fmt.Errorf("write temporary file for report %q: %w", path, err)
-	}
-	return os.Rename(file.Name(), path)
+	return fileoutput.Replace(path, ".fleet-report-*", "report", bytes.NewReader(data))
 }

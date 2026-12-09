@@ -17,6 +17,9 @@ type Input struct {
 	doc  clusterResult
 }
 
+// Path returns the source file of this result, including files found in a directory.
+func (i Input) Path() string { return i.path }
+
 // Load reads schema-valid cluster results from files and directories in argument order.
 // It reads only regular .json files directly in each directory, in filename order.
 func Load(paths ...string) ([]Input, error) {

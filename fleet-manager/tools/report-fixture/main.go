@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/fileoutput"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/render"
 	"github.com/Netcracker/qubership-observability/fleet-manager/web"
 )
@@ -32,10 +33,18 @@ func run(out string, documents []string) error {
 	if out == "" || len(documents) == 0 {
 		return errors.New("usage: go run ./tools/report-fixture -o <directory> <report.json> [<report.json> ...]")
 	}
+	destinations := make([]string, 0, len(documents))
+	for _, path := range documents {
+		name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)) + ".html"
+		destinations = append(destinations, filepath.Join(out, name))
+	}
+	if err := fileoutput.CheckPaths(documents, destinations...); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		return err
 	}
-	for _, path := range documents {
+	for i, path := range documents {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			return err
@@ -44,8 +53,7 @@ func run(out string, documents []string) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}
-		name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)) + ".html"
-		if err := render.Write(filepath.Join(out, name), web.Template(), report); err != nil {
+		if err := render.Write(destinations[i], web.Template(), report); err != nil {
 			return err
 		}
 	}
