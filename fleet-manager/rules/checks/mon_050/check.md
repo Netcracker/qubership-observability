@@ -115,11 +115,11 @@ kind, both kinds, or several objects of the same kind for that installation.
 
 ```bash
 kubectl --context <context> get vmservicescrapes.operator.victoriametrics.com -A \
-  -o jsonpath='{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{"\t"}{.metadata.labels}{"\t"}{.spec.namespaceSelector}{"\t"}{.spec.selector}{"\t"}{.spec.endpoints[*].port}{"\n"}{end}'
+  -o jsonpath='{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{"\t"}{.metadata.labels}{"\t"}{.spec.namespaceSelector}{"\t"}{.spec.selector}{"\t"}{range .spec.endpoints[*]}{"["}{.port}{","}{.targetPort}{"]"}{end}{"\n"}{end}'
 ```
 
-One line per scrape with its namespace, name, labels, target selectors, and ports. Use the converted scrape to
-check wiring with VMAgent.
+Each line shows the scrape's identity, labels, selectors, and endpoints in `[port,targetPort]` form. A blank
+`port` field means the endpoint omits a named port. Use the converted scrape to check wiring with VMAgent.
 
 ### 5. Read the namespace labels
 
