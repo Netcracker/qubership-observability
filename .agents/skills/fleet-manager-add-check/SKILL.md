@@ -33,7 +33,9 @@ cases written on them, not files in its folder.
    it in the scenario closest to that situation, following [Writing a case](references/cases.md). A situation that
    needs a resource, an API version, or a component version no scenario has needs a new scenario recorded on kind
    (see [New scenarios](references/cases.md#new-scenarios)).
-6. Run `make unit-test` until the case test, the described values, and the rule coverage pass. Run `make envtest` so
+6. Regenerate the report fixture with `go test ./web -run TestSingleClusterFixtureMatchesTheVMBackendScenario -update`.
+   Review the fixture diff after changing a rule or its description.
+7. Run `make unit-test` until the case test, the described values, and the rule coverage pass. Run `make envtest` so
    the API server validates every object a case patches or adds.
 
 ## What needs the project owner's approval

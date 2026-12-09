@@ -36,6 +36,14 @@ description, or a description that leaves out a value the rule returns, is not f
 
 Use the [Fleet Manager check authoring skill](../.agents/skills/fleet-manager-add-check/SKILL.md) when adding a check.
 
+## Review scope
+
+- Compare ordinary runs of the same cluster by rendering their saved `collect` results together. Resumed, failed,
+  and not-started attempts are report fixture scenarios. Extend or harden those views when the collector emits
+  the corresponding outcomes.
+- `tools/capture/capture.sh`, the scenario recorder, `tools/scenario`, and `tools/report-fixture` are maintainer
+  tools covered end to end by the scenario tests. Exhaustive negative unit tests are optional for these tools.
+
 ## Keeping the skill and the design in step
 
 The check authoring skill, `../.apm/skills/fleet-manager-add-check/`, repeats parts of `docs/Design.md`: the rule
