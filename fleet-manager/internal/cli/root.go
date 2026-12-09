@@ -27,10 +27,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 
-	logger, logErr := logs.logger(stderr)
-	if logErr != nil {
-		logger = slog.New(slog.NewTextHandler(stderr, nil))
-	}
+	logger, _ := logs.logger(stderr)
 	logger.ErrorContext(ctx, err.Error(), "command", cmd.CommandPath())
 	if errors.Is(err, collect.ErrDiscoveryUnavailable) {
 		return 2
@@ -70,6 +67,7 @@ type logOptions struct {
 
 func (o *logOptions) logger(w io.Writer) (*slog.Logger, error) {
 	var options slog.HandlerOptions
+	var err error
 	switch o.level {
 	case "debug":
 		options.Level = slog.LevelDebug
@@ -80,14 +78,14 @@ func (o *logOptions) logger(w io.Writer) (*slog.Logger, error) {
 	case "error":
 		options.Level = slog.LevelError
 	default:
-		return nil, fmt.Errorf("invalid --log-level %q (use debug, info, warn, or error)", o.level)
+		options.Level = slog.LevelError
+		err = fmt.Errorf("invalid --log-level %q (use debug, info, warn, or error)", o.level)
 	}
-	switch o.format {
-	case "text":
-		return slog.New(slog.NewTextHandler(w, &options)), nil
-	case "json":
-		return slog.New(slog.NewJSONHandler(w, &options)), nil
-	default:
-		return nil, fmt.Errorf("invalid --log-format %q (use text or json)", o.format)
+	if o.format == "json" {
+		return slog.New(slog.NewJSONHandler(w, &options)), err
 	}
+	if o.format != "text" && err == nil {
+		err = fmt.Errorf("invalid --log-format %q (use text or json)", o.format)
+	}
+	return slog.New(slog.NewTextHandler(w, &options)), err
 }

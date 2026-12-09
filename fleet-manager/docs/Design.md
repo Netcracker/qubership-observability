@@ -30,7 +30,7 @@ Global flags, accepted by every command:
 | Flag | Default | Meaning |
 | --- | --- | --- |
 | `--log-level` | `info` | `debug`, `info`, `warn`, `error` |
-| `--log-format` | `text` | `text` for a person, `json` for a log collector; diagnostics always go to stderr |
+| `--log-format` | `text` | `text` for a person, `json` for a log collector. This format applies to diagnostics on stderr, including invalid log levels. |
 
 ### `version`
 

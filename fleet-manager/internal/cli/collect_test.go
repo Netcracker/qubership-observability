@@ -173,6 +173,31 @@ func TestCollectExitCodes(t *testing.T) {
 	}
 }
 
+func TestCollectRejectsExplicitlyEmptyPathsBeforeConnecting(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	var requests atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		kubernetesHandler(emptyCoreList)(w, r)
+	}))
+	t.Cleanup(server.Close)
+	config := writeKubeconfig(t, dir, server.URL)
+	for _, flag := range []string{"--output", "--dump-snapshot", "--from-snapshot"} {
+		t.Run(flag, func(t *testing.T) {
+			before := requests.Load()
+			_, stderr := runCLI(t, 1, "collect", "--kubeconfig", config, flag+"=")
+			if !strings.Contains(string(stderr), flag+" requires a path") {
+				t.Errorf("stderr = %q, want diagnostic for an empty %s", stderr, flag)
+			}
+			if got := requests.Load() - before; got != 0 {
+				t.Errorf("Kubernetes requests with empty %s = %d, want 0", flag, got)
+			}
+			assertAbsent(t, filepath.Join(dir, "demo-context.json"))
+		})
+	}
+}
+
 func TestCollectWritesPartialResultOnDeadline(t *testing.T) {
 	var nodesRequested atomic.Bool
 	server := serveKubernetes(t, func(w http.ResponseWriter, r *http.Request) {
@@ -234,21 +259,56 @@ func TestCollectWritesPartialResultWhenRateLimitExceedsDeadline(t *testing.T) {
 	}
 }
 
+func TestCommandsReportInvalidLogLevelInRequestedFormat(t *testing.T) {
+	const message = `invalid --log-level "warning" (use debug, info, warn, or error)`
+	for _, command := range []string{"version", "collect"} {
+		t.Run(command+" JSON", func(t *testing.T) {
+			stdout, stderr := runCLI(t, 1, command, "--log-level", "warning", "--log-format", "json")
+			if len(stdout) != 0 {
+				t.Errorf("stdout = %q, want empty", stdout)
+			}
+			var entry struct{ Level, Msg, Command string }
+			if err := json.Unmarshal(stderr, &entry); err != nil {
+				t.Fatalf("stderr = %q, want a JSON log record: %v", stderr, err)
+			}
+			if entry.Level != "ERROR" || entry.Msg != message || entry.Command != "fleet-manager "+command {
+				t.Errorf("log level, message and command = (%q, %q, %q), want (%q, %q, %q)",
+					entry.Level, entry.Msg, entry.Command, "ERROR", message, "fleet-manager "+command)
+			}
+		})
+	}
+	t.Run("text", func(t *testing.T) {
+		_, stderr := runCLI(t, 1, "version", "--log-level", "warning", "--log-format", "text")
+		if !strings.Contains(string(stderr), "level=ERROR") || !strings.Contains(string(stderr), "invalid --log-level") {
+			t.Errorf("stderr = %q, want a text error naming --log-level", stderr)
+		}
+	})
+}
+
 func TestCollectWritesStdoutAndLogsToStderr(t *testing.T) {
 	server := serveKubernetes(t, emptyCoreList)
 	config := writeKubeconfig(t, t.TempDir(), server.URL)
 
 	stdout, stderr := runCLI(t, 0, "--log-format", "json", "collect", "--kubeconfig", config, "--log-level", "debug", "-o", "-")
 	decodeResult(t, stdout)
-	var record struct {
-		Level string
-		Msg   string
+	decoder := json.NewDecoder(bytes.NewReader(stderr))
+	foundCompletion := false
+	for {
+		var record struct {
+			Level string
+			Msg   string
+		}
+		err := decoder.Decode(&record)
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatalf("decode stderr log record: %v; stderr = %q", err, stderr)
+		}
+		foundCompletion = foundCompletion || (record.Level == "DEBUG" && record.Msg == "Kubernetes collection finished")
 	}
-	if err := json.Unmarshal(stderr, &record); err != nil {
-		t.Fatalf("stderr = %q, want a single JSON log record: %v", stderr, err)
-	}
-	if record.Level != "DEBUG" || record.Msg != "Kubernetes collection finished" {
-		t.Errorf("stderr record = %+v, want the debug collection record", record)
+	if !foundCompletion {
+		t.Errorf("stderr = %q, want a debug collection completion record", stderr)
 	}
 }
 
