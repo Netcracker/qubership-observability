@@ -69,7 +69,7 @@ fleet-manager collect --server https://api.prod:6443 --token-file ./token \
 | Flag | Default | Meaning | Phase |
 | --- | --- | --- | --- |
 | Connection flags | kubeconfig rules | See [section 2](#2-cluster-access) | MVP |
-| `--cluster-name` | the context name | Name of the cluster in the result and the report; required with a token or in-cluster | MVP |
+| `--cluster-name` | the context name | Name of the cluster in the result and the report. Required when no kubeconfig context identifies the target. | MVP |
 | `-o`, `--output` | `<cluster-name>.json` | Result file; `-` writes to stdout | MVP |
 | `--timeout` | `5m` | Collection deadline. See [the deadline and exit code contract](#what-collect-guarantees-an-orchestrator). | MVP |
 | `--qps`, `--burst` | `20`, `40` | Request rate limit towards the API server | MVP |
@@ -239,8 +239,9 @@ reads the scopes declared by the rule pack, so the connection flag set omits `--
 
 Use either `--token` or `--token-file` with an HTTPS server. With an HTTP server, setup fails with
 "`invalid Kubernetes target: --token and --token-file require HTTPS to protect bearer tokens in transit`".
-When no kubeconfig context is selected, set `--cluster-name` explicitly. An invalid target, such as a missing name,
-an unreadable kubeconfig, or an unknown context, stops the command before collection with exit code 1.
+Use `--cluster-name` if no kubeconfig context identifies the target. This includes in-cluster access and `--cluster`
+or `--server` overrides that redirect the selected context to another cluster. The result then leaves the context
+empty, so report commands cannot point to the original cluster. An invalid target stops collection with exit code 1.
 
 Not supported: basic authentication with a username and password (removed from Kubernetes), and the legacy `gcp` and
 `azure` auth providers (removed from `client-go`; their exec plugins replace them).

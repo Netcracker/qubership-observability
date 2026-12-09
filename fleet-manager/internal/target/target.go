@@ -135,12 +135,21 @@ func (o *Options) Resolve() (Target, error) {
 	}
 	credentials = append(credentials, urlCredentials(parseURL(overrides.ClusterInfo.Server))...)
 
+	if selected != nil {
+		cluster := raw.Clusters[selected.Cluster]
+		if cluster == nil ||
+			(overrides.Context.Cluster != "" && overrides.Context.Cluster != selected.Cluster) ||
+			(overrides.ClusterInfo.Server != "" && overrides.ClusterInfo.Server != cluster.Server) {
+			contextName = ""
+		}
+	}
+
 	name := strings.TrimSpace(o.ClusterName)
 	if name == "" {
 		name = contextName
 	}
 	if strings.TrimSpace(name) == "" {
-		return Target{}, invalid("--cluster-name is required when no kubeconfig context is selected")
+		return Target{}, invalid("--cluster-name is required when no kubeconfig context points to the selected cluster")
 	}
 	name = RedactClusterName(name, credentials)
 	ClearURLCredentials(endpoint)

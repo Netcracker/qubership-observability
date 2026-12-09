@@ -48,14 +48,23 @@ func TestResolveSelectsKubeconfigContext(t *testing.T) {
 		name        string
 		flags       []string
 		clusterName string
+		contextName string
 		server      string
 	}{
-		{name: "current context", clusterName: "dev", server: "https://dev.example.test"},
-		{name: "named context", flags: []string{"--context", "prod"}, clusterName: "prod",
+		{name: "current context", clusterName: "dev", contextName: "dev", server: "https://dev.example.test"},
+		{name: "named context", flags: []string{"--context", "prod"}, clusterName: "prod", contextName: "prod",
 			server: "https://prod.example.test"},
-		{name: "explicit kubeconfig", flags: []string{"--kubeconfig", explicitPath}, clusterName: "dev",
+		{name: "explicit kubeconfig", flags: []string{"--kubeconfig", explicitPath}, clusterName: "dev", contextName: "dev",
 			server: "https://explicit.example.test"},
-		{name: "explicit cluster name", flags: []string{"--cluster-name", "local"}, clusterName: "local",
+		{name: "cluster override", flags: []string{"--cluster", "production", "--cluster-name", "prod"},
+			clusterName: "prod", server: "https://prod.example.test"},
+		{name: "server override", flags: []string{"--server", "https://prod.example.test", "--cluster-name", "prod"},
+			clusterName: "prod", server: "https://prod.example.test"},
+		{name: "same server override", flags: []string{"--server", "https://dev.example.test"},
+			clusterName: "dev", contextName: "dev", server: "https://dev.example.test"},
+		{name: "token with named context", flags: []string{"--token", "test-token"},
+			clusterName: "dev", contextName: "dev", server: "https://dev.example.test"},
+		{name: "explicit cluster name", flags: []string{"--cluster-name", "local"}, clusterName: "local", contextName: "dev",
 			server: "https://dev.example.test"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -63,9 +72,27 @@ func TestResolveSelectsKubeconfigContext(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Resolve() returned %v, want nil", err)
 			}
-			if connection.ClusterName != tc.clusterName || connection.Config.Host != tc.server {
-				t.Errorf("Resolve() name and server = (%q, %q), want (%q, %q)",
-					connection.ClusterName, connection.Config.Host, tc.clusterName, tc.server)
+			if connection.ClusterName != tc.clusterName || connection.ContextName != tc.contextName || connection.Config.Host != tc.server {
+				t.Errorf("Resolve() cluster, context and server = (%q, %q, %q), want (%q, %q, %q)",
+					connection.ClusterName, connection.ContextName, connection.Config.Host, tc.clusterName, tc.contextName, tc.server)
+			}
+		})
+	}
+}
+
+func TestResolveRequiresNameWhenOverridingTheContextTarget(t *testing.T) {
+	t.Setenv("KUBECONFIG", writeKubeconfig(t, contexts+clusters))
+	for _, tc := range []struct {
+		flag  string
+		value string
+	}{
+		{flag: "--cluster", value: "production"},
+		{flag: "--server", value: "https://prod.example.test"},
+	} {
+		t.Run(tc.flag, func(t *testing.T) {
+			connection, err := options(t, tc.flag, tc.value).Resolve()
+			if !errors.Is(err, target.ErrInvalidTarget) || !strings.Contains(err.Error(), "--cluster-name") {
+				t.Errorf("Resolve(%s %s) = (%q, %v), want ErrInvalidTarget naming --cluster-name", tc.flag, tc.value, connection.ClusterName, err)
 			}
 		})
 	}

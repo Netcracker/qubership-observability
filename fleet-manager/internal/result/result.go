@@ -25,7 +25,7 @@ type RunInfo struct {
 }
 
 // Input holds a snapshot and the results evaluated against it with Catalog.
-// Cluster defaults to Context, which is empty for token and in-cluster access.
+// Cluster defaults to Context. Context is empty when no kubeconfig context identifies the target.
 type Input struct {
 	Cluster  string
 	Context  string
