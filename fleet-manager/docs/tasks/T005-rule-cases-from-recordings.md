@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In review: done locally, CI pending on the pushed head |
+| Status | Done |
 | Starts | Ready: the decisions and the scenarios it builds on exist |
 | Lands in | Pull request #384, branch `feat/fleet-manager` |
 
@@ -121,8 +121,8 @@ too.
   - a rule whose status and value match `expect` but which produces an evaluator defect.
 - The envtest scenario test passes. Red runs show the API server rejecting `spec.type: Bogus` on a Service and an
   incompatible Prometheus update strategy under the recorded CRD's CEL rules.
-- Each scenario evaluated in memory without a case gives its `expected/`; for `denied`, LOG-001 is the limitation for the
-  403 on `loggingservices`.
+- Each scenario evaluated in memory without a case gives its `expected/`; for `denied`, LOG-001 is the limitation for
+  the 403 on `loggingservices`.
 - Every value in each `check.md` is given by a scenario or a case, and the rule coverage test passes. A red run shows
   the coverage test failing when the only case that reaches a branch is removed.
 - The single-denied-read test runs over the scenarios and the cases.
@@ -250,4 +250,5 @@ updated check descriptions and LOG-002 source.
 
 `make unit-test`, `make rego-test` (27 tests), `make envtest`, `make web-test`, and `go vet ./...` passed locally.
 `gofmt` reported no differences. APM 0.35.0 reproduced the committed root instructions and deployed skills from a
-fresh local clone. CI verification awaits the coordinated push.
+fresh local clone. All checks of pull request #384, the Fleet Manager tests and Super-Linter among them, passed on
+`e1cb213`.
