@@ -117,18 +117,16 @@ save_object() {
     mv -- "$work/response" "$dest"
 }
 
-fetch() {
+request() {
     local path="$1"
     local accept="${2:-}"
     local expected="${3:-}"
-    local stem="${path%%\?*}"
-    stem="${stem#/}"
-    local dest="$OUT/${stem//\//__}.json"
-    local code="" rc
+    local rc
+    response_code=""
 
     if [[ -z "$accept" && "$expected" != 404 ]]; then
         if kubectl_request "${read_kubectl[@]}" get --raw "$path" >"$body" 2>"$err"; then
-            code=200
+            response_code=200
         else
             rc=$?
             # kubectl drops the response body on Forbidden. Read it through the proxy.
@@ -139,32 +137,78 @@ fetch() {
         fi
     fi
 
-    if [[ -z "$code" ]]; then
+    if [[ -z "$response_code" ]]; then
         ensure_proxy
         local -a curl_request=(curl -q --noproxy '*' --max-time "$REQUEST_TIMEOUT" -sS)
         if [[ -n "$accept" ]]; then
             curl_request+=(-H "Accept: $accept")
         fi
         : >"$body"
-        code="$("${curl_request[@]}" -o "$body" -w '%{http_code}' "$proxy_url$path")" ||
+        response_code="$("${curl_request[@]}" -o "$body" -w '%{http_code}' "$proxy_url$path")" ||
             fail "Request '$path' through kubectl proxy failed (curl exit $?, timeout ${REQUEST_TIMEOUT}s)."
     fi
 
-    case "$code" in
+    case "$response_code" in
     2??)
-        [[ "$expected" != 404 ]] || fail "GET '$path' returned HTTP $code. Expected HTTP 404."
+        [[ "$expected" != 404 ]] || fail "GET '$path' returned HTTP $response_code. Expected HTTP 404."
         ;;
     *)
-        [[ -n "$expected" && "$code" == "$expected" ]] || fail "GET '$path' returned HTTP $code."
+        [[ -n "$expected" && "$response_code" == "$expected" ]] || fail "GET '$path' returned HTTP $response_code."
         ;;
     esac
 
-    if [[ "$code" == 404 ]]; then
-        cp -- "$body" "$dest"
-    else
-        save_object "$path" "$dest"
+}
+
+finish_list() {
+    local path="$1" accept="$2" token encoded seen_token
+    local -a seen=("")
+    : >"$work/pages"
+    while :; do
+        token="$(jq -ers 'if length == 1 and (.[0].items | type) == "array"
+            then (.[0].metadata.continue // "") | if type == "string" then . else error("invalid continue token") end
+            else error("expected one list object with an items array") end' "$body")" ||
+            fail "GET '$path' did not return a Kubernetes list page."
+        cat "$body" >>"$work/pages"
+        printf '\n' >>"$work/pages"
+        [[ -n "$token" ]] || break
+        for seen_token in "${seen[@]}"; do
+            [[ "$seen_token" != "$token" ]] || fail "GET '$path' repeated its continuation token."
+        done
+        seen+=("$token")
+        encoded="$(jq -nr --arg token "$token" '$token | @uri')"
+        request "$path&continue=$encoded" "$accept"
+    done
+    if ((${#seen[@]} > 1)); then
+        jq -es '.[0].metadata.resourceVersion as $version
+            | if all(.[]; .metadata.resourceVersion == $version) then
+                (map(.items) | add) as $items
+                | .[0] | .items = $items | del(.metadata.continue, .metadata.remainingItemCount)
+              else error("resourceVersion changed between pages") end' "$work/pages" >"$body" ||
+            fail "Could not combine list pages for '$path'."
     fi
-    printf '%s %s\n' "$code" "$path"
+}
+
+fetch() {
+    local path="$1" accept="${2:-}" expected="${3:-}"
+    local stem="${path%%\?*}"
+    stem="${stem#/}"
+    local dest="$OUT/${stem//\//__}.json"
+    request "$path" "$accept" "$expected"
+    case "$response_code" in
+    404)
+        cp -- "$body" "$dest"
+        ;;
+    2??)
+        if [[ "$path" == *'?limit=500' ]]; then
+            finish_list "$path" "$accept"
+        fi
+        save_object "$path" "$dest"
+        ;;
+    *)
+        save_object "$path" "$dest"
+        ;;
+    esac
+    printf '%s %s\n' "$response_code" "$path"
 }
 
 if [[ "$AS_USER" == --no-crd ]]; then

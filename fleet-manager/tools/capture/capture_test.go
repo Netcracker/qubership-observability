@@ -193,6 +193,45 @@ func TestCaptureStopsOnRequiredReadFailure(t *testing.T) {
 	}
 }
 
+func TestCaptureCompletesPaginatedLists(t *testing.T) {
+	lab := newLab(t)
+	out := filepath.Join(lab.dir, "capture")
+	lab.run(t, "paginated-lists", 25*time.Second, "capture.sh", out).requireSuccess(t)
+	for _, name := range []string{"api__v1__services.json", "apis__discovery.k8s.io__v1__endpointslices.json"} {
+		t.Run(name, func(t *testing.T) {
+			var list struct {
+				Metadata struct {
+					Continue           string
+					RemainingItemCount *int
+				}
+				Items []struct{ Metadata struct{ Name string } }
+			}
+			if err := json.Unmarshal([]byte(readFile(t, filepath.Join(out, name))), &list); err != nil {
+				t.Fatal(err)
+			}
+			if got := len(list.Items); got != 501 || list.Metadata.Continue != "" || list.Metadata.RemainingItemCount != nil {
+				t.Errorf("capture length and continuation metadata = (%d, %q, %v), want (501, empty, absent)",
+					got, list.Metadata.Continue, list.Metadata.RemainingItemCount)
+			}
+			for i, item := range list.Items {
+				if want := "item-" + strconv.Itoa(i); item.Metadata.Name != want {
+					t.Errorf("captured item name = %q, want %q", item.Metadata.Name, want)
+				}
+			}
+		})
+	}
+}
+
+func TestCaptureDoesNotPublishAPartialList(t *testing.T) {
+	lab := newLab(t)
+	out := filepath.Join(lab.dir, "capture")
+	lab.run(t, "continued-list-denied", 25*time.Second, "capture.sh", out).requireFailure(t, "continuation unavailable")
+	path := filepath.Join(out, "api__v1__services.json")
+	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("stat unfinished list = %v, want file absent", err)
+	}
+}
+
 func TestCaptureRejectsStaleDirectory(t *testing.T) {
 	lab := newLab(t)
 	out := filepath.Join(lab.dir, "previous")
@@ -317,7 +356,8 @@ func TestCaptureRejectsInvalidCRDList(t *testing.T) {
 		t.Run(fault, func(t *testing.T) {
 			lab := newLab(t)
 			out := filepath.Join(lab.dir, "capture")
-			lab.run(t, fault, 10*time.Second, "capture.sh", out).requireFailure(t, "Could not parse the CRD list")
+			lab.env = append(lab.env, "FAKE_SETUP_DELAY=0.5")
+			lab.run(t, fault, 35*time.Second, "capture.sh", out).requireFailure(t, "Could not parse the CRD list")
 		})
 	}
 }
@@ -406,7 +446,8 @@ func TestCaptureCompletesWhenProxyIgnoresTERM(t *testing.T) {
 func TestCaptureStopsProxyWhenReadinessFails(t *testing.T) {
 	lab := newLab(t)
 	out := filepath.Join(lab.dir, "capture")
-	lab.run(t, "proxy-ignores-term-unready", 10*time.Second, "capture.sh", out).
+	lab.env = append(lab.env, "FAKE_SETUP_DELAY=0.5")
+	lab.run(t, "proxy-ignores-term-unready", 35*time.Second, "capture.sh", out).
 		requireFailure(t, "kubectl proxy did not become ready within 0.8s")
 	lab.requireProxyExited(t)
 }

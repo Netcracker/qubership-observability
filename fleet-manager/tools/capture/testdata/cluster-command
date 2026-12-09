@@ -27,6 +27,32 @@ kubectl)
                 *) command+=("$arg") ;;
                 esac
         done
+        if [[ "${command[1]:-}" == --raw && -n "${FAKE_SETUP_DELAY:-}" ]]; then
+                sleep "$FAKE_SETUP_DELAY"
+        fi
+        case "${command[2]:-}" in
+        /api/v1/services\?limit=500* | /apis/discovery.k8s.io/v1/endpointslices\?limit=500*)
+                if [[ "$FAULT" == paginated-lists || "$FAULT" == continued-list-denied ]]; then
+                        case "${command[2]}" in
+                        *'&continue=next%2B%2F%3D')
+                                if [[ "$FAULT" == continued-list-denied ]]; then
+                                        echo 'continuation unavailable' >&2
+                                        exit 1
+                                fi
+                                jq -n '{metadata:{resourceVersion:"11"},items:[{metadata:{name:"item-500"}}]}'
+                                ;;
+                        *'&continue='*)
+                                echo 'unexpected continuation URL' >&2
+                                exit 1
+                                ;;
+                        *)
+                                jq -n '{metadata:{resourceVersion:"11",continue:"next+/=",remainingItemCount:1},items:[range(500)|{metadata:{name:("item-"+tostring)}}]}'
+                                ;;
+                        esac
+                        exit 0
+                fi
+                ;;
+        esac
         case "${command[*]}" in
         proxy*)
                 printf '%s\n' "$$" >>"$FAKE_CHILD_PIDS"

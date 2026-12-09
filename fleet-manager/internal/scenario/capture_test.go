@@ -1,6 +1,7 @@
 package scenario
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -38,6 +39,24 @@ func TestReadCaptureKeepsSuccessfulReadsAlongsidePlainTextErrors(t *testing.T) {
 	ok := c.reads["v1/services"].cluster
 	if ok == nil || ok.Outcome != snapshot.OK || len(ok.Items) != 2 {
 		t.Errorf("readCapture(%q) services = %+v, want two items from a successful read", captureFixture, ok)
+	}
+}
+
+func TestCaptureListRejectsAContinuationToken(t *testing.T) {
+	for _, tc := range []struct{ name, items string }{
+		{"empty page", `[]`},
+		{"nonempty page", `[{"metadata":{"name":"service"}}]`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			complete := response{file: "services.json", body: fmt.Appendf(nil, `{"kind":"ServiceList","items":%s}`, tc.items)}
+			if got := complete.list(); got.Outcome != snapshot.OK {
+				t.Errorf("complete list outcome = %q (%s), want %q", got.Outcome, got.Error, snapshot.OK)
+			}
+			page := response{file: "services.json", body: fmt.Appendf(nil, `{"kind":"ServiceList","metadata":{"continue":"next"},"items":%s}`, tc.items)}
+			if got := page.list(); got.Outcome != snapshot.Failed || !strings.Contains(got.Error, "continue token") {
+				t.Errorf("first page outcome = %q (%s), want failure naming the continue token", got.Outcome, got.Error)
+			}
+		})
 	}
 }
 
