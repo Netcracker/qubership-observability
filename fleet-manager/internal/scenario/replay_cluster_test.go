@@ -185,7 +185,7 @@ func (c *replayCluster) reset(ctx context.Context, data replayData, needs map[st
 			}
 		}
 	}
-	return api, c.removeExtraNamespaces(ctx, data.objects.Kubernetes[namespaceResource].Cluster.Items)
+	return api, c.resetReplayNamespaces(ctx, data.objects.Kubernetes[namespaceResource].Cluster.Items)
 }
 
 func (c *replayCluster) resetObjects(ctx context.Context, key string) error {
@@ -224,7 +224,7 @@ func (c *replayCluster) resetObjects(ctx context.Context, key string) error {
 	return nil
 }
 
-func (c *replayCluster) removeExtraNamespaces(ctx context.Context, items []any) error {
+func (c *replayCluster) resetReplayNamespaces(ctx context.Context, items []any) error {
 	want := make(map[string]bool)
 	for _, item := range items {
 		want[objectRef(namespaceResource, item).Name] = true
@@ -236,14 +236,14 @@ func (c *replayCluster) removeExtraNamespaces(ctx context.Context, items []any) 
 	}
 	for _, obj := range list.Items {
 		name := obj.GetName()
-		if want[name] {
+		if want[name] && obj.GetDeletionTimestamp() == nil {
 			continue
 		}
 		if err := clearReplayFinalizers(ctx, namespaces, &obj); err != nil {
-			return fmt.Errorf("clear extra namespace %s finalizers: %w", name, err)
+			return fmt.Errorf("clear namespace %s finalizers during reset: %w", name, err)
 		}
 		if err := ignoreNotFound(namespaces.Delete(ctx, name, metav1.DeleteOptions{})); err != nil {
-			return fmt.Errorf("delete extra namespace %s: %w", name, err)
+			return fmt.Errorf("delete namespace %s during reset: %w", name, err)
 		}
 		if err := finalizeReplayNamespace(ctx, namespaces, name, true); err != nil {
 			return err

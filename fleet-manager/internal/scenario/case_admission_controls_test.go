@@ -2,6 +2,7 @@ package scenario
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -179,7 +180,7 @@ func TestCaseAdmissionUsesKubernetesDefaultingAndStatus(t *testing.T) {
 		if _, err := cluster.admitOperation(ctx, operation, api[ref.Resource], uids); err != nil {
 			t.Fatal(err)
 		}
-		if err := cluster.removeExtraNamespaces(ctx, base.objects.Kubernetes[namespaceResource].Cluster.Items); err != nil {
+		if err := cluster.resetReplayNamespaces(ctx, base.objects.Kubernetes[namespaceResource].Cluster.Items); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := cluster.admitOperation(ctx, operation, api[ref.Resource], uids); err != nil {
@@ -219,5 +220,26 @@ func TestCaseAdmissionUsesKubernetesDefaultingAndStatus(t *testing.T) {
 			}
 		}
 		t.Errorf("admitted Namespaces do not include recreated %v", ref)
+	})
+	t.Run("reset restores a recorded Namespace held in termination", func(t *testing.T) {
+		if _, err := cluster.load(ctx, base, api); err != nil {
+			t.Fatal(err)
+		}
+		ref := ObjectRef{Resource: namespaceResource, Name: "demo-app"}
+		if _, err := patch(t, ref, `[{"op":"add","path":"/metadata/finalizers","value":["example.com/hold"]}]`); err != nil {
+			t.Fatal(err)
+		}
+		deleteCtx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+		defer cancel()
+		if _, err := cluster.admitOperation(deleteCtx, editedObject{ref: ref}, api[ref.Resource], uids); !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("delete Namespace with a custom finalizer = %v, want the operation deadline", err)
+		}
+		restoredAPI, err := cluster.reset(ctx, base, runner.Needs())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := cluster.load(ctx, base, restoredAPI); err != nil {
+			t.Errorf("reload after a recorded Namespace started terminating = %v, want a usable baseline", err)
+		}
 	})
 }
