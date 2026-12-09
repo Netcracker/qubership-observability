@@ -88,6 +88,7 @@ match_labels_only(selector) if count(field(selector, "matchExpressions", [])) ==
 
 # Choose the first served resource key in preference order. An unavailable read
 # of a served version keeps its position so limitation_for can report the failure.
+# When every version is unsupported, return the first requested key.
 served_version(keys) := served[0] if {
 	served := [key | some key in keys; outcome(key) != "unsupported"]
 	count(served) > 0

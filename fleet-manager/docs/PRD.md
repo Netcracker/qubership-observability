@@ -16,10 +16,10 @@ a static HTML report. Users find signal states, collection evidence, limitations
 tools in that report.
 Full configuration browsing, telemetry data views, and centralized control follow in later phases.
 
-Phase 1 has two milestones. The **MVP** reports on one cluster per run with two Monitoring and two Logging checks,
-because that is what users need first: a report on the cluster they are investigating. The **Fleet** milestone adds
-many clusters in one report, interrupted and resumed runs, the other signals, and links to observability tools. Each
-acceptance criterion below that the MVP does not cover is marked *Fleet*.
+Phase 1 has two milestones. The **MVP** reports on one cluster per run. It checks monitoring operator self-monitoring,
+the metrics backend, ServiceMonitor wiring, installed log collectors, and the standard container log input. The
+**Fleet** milestone adds many clusters in one report, interrupted and resumed runs, the other signals, and links to
+observability tools. Acceptance criteria beyond the MVP are marked *Fleet*.
 
 ### Success criteria
 
@@ -237,7 +237,7 @@ pass thresholds before using timing results as release criteria.
 
 | Phase | Outcome | Decisions before delivery |
 | --- | --- | --- |
-| Phase 1 / MVP | One cluster per run, collected from outside through the Kubernetes API; two Monitoring and two Logging checks; static HTML report | Supported installations, state rules, and RBAC |
+| Phase 1 / MVP | One cluster per run, collected from outside through the Kubernetes API; three Monitoring and two Logging checks; static HTML report | Supported installations, state rules, and RBAC |
 | Phase 1 / Fleet | Many clusters in one report with a fleet summary; interrupted and resumed runs; Tracing and Profiling checks; context links to observability tools | Target selection, tool endpoints and context mappings, and performance profile |
 | Phase 2 / v1.1 | Detailed configuration, data presence and counts in the report; tool APIs may be needed | API access, count definitions and time windows, field redaction, and credentials |
 | Phase 3 / v2.0 | Centralized control across installations | Ownership, authorization, conflicts, change review, and recovery from failed changes |

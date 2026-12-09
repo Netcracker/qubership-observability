@@ -1735,8 +1735,7 @@
       }
 
       /**
-       * Returns one evidence entry as "object: field = value". A string value is shown as
-       * it is and any other value as compact JSON.
+       * Formats an observed field, an object's existence, or a read that found no object.
        */
       function evidenceText(e) {
         const where = e.namespace ? e.namespace + "/" : "";

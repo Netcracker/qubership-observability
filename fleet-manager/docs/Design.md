@@ -319,9 +319,8 @@ so the same code runs from a test, from the CLI, and from a future controller.
 
 Rules declare what they read; the collector reads exactly that and nothing else. A rule never calls the API.
 
-`collect.Run` requires a context with a deadline. The connection layer (`internal/target`) must also bound
-credential acquisition and refresh, since client-go can run an exec plugin outside the request deadline.
-The collector sets exec plugins to non-interactive mode on its copy of the connection configuration.
+`collect.Run` requires a context with a deadline for Kubernetes API requests. Exec credential acquisition and refresh
+follow the client-go behavior in section 2. The collector configures exec plugins for non-interactive use.
 
 If discovery receives only HTTP 401 responses or receives no HTTP response, `collect.Run` returns
 `ErrDiscoveryUnavailable` and keeps the read outcomes in the snapshot for diagnostics. If the context has ended,

@@ -3,14 +3,13 @@
 #   Kubernetes label selector semantics (metav1.LabelSelector) for a selector object:
 #   matchLabels and matchExpressions are ANDed, and an empty selector selects
 #   everything. A selector with an unknown operator, or with In/NotIn and no values, is
-#   invalid: selects() is then undefined and valid() is false, so a rule reports a
-#   limitation rather than guessing. A null matchExpressions or values field
-#   is read as absent.
+#   invalid. Both selects() and valid() are undefined for an invalid selector. Use
+#   not valid(selector) to detect invalid inputs, including non-objects and null.
+#   A null matchExpressions or values field is treated as absent.
 #
-#   valid() is false for anything that is not an object, null included. What a null or
-#   absent selector field means is decided by the rule that reads the field: in
-#   lib/scrape.rego a null serviceMonitorSelector selects nothing, and with a null
-#   serviceScrapeSelector selectAllByDefault decides.
+#   The backend decides what an unset selector means. A null serviceMonitorSelector
+#   selects nothing. VMAgent uses selectAllByDefault only when both the scrape and
+#   namespace selectors are null.
 package lib.selectors
 
 import data.lib.kubernetes as k8s
