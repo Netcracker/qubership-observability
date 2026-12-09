@@ -779,7 +779,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 2 selects the namespace of step 1, every label of its line 2 is in the pod labels of step 1 with the same value, and every endpoint port is a port name or number of step 1."
+                    "text": "Step 2 selects the namespace of step 1, every label of its line 2 is in the pod labels of step 1 with the same value. Step 2 lists at least one endpoint, and every endpoint port is a port name or number of step 1."
                   }
                 ]
               }
@@ -839,7 +839,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 2 does not select the namespace of step 1, or a label or an endpoint port of step 2 is not in step 1."
+                    "text": "Step 2 does not select the namespace of step 1, lists no endpoints, or contains a label or endpoint port missing from step 1."
                   }
                 ]
               }
@@ -1456,7 +1456,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Whether the active metrics backend selects a ServiceMonitor and whether ready endpoints exist for each named port on the Services that expose it. The scrape endpoints of one monitor can target different Services."
+                "text": "Whether the active metrics backend selects a ServiceMonitor and whether ready endpoints exist for each named port on the Services that expose it. The scrape object is the ServiceMonitor for Prometheus and the VMServiceScrape with the same namespace and name for VMAgent. Its endpoints can target different Services."
               }
             ]
           }
@@ -1600,14 +1600,22 @@
           },
           {
             "title": "Read the VictoriaMetrics operator watch scope",
-            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get deployments -l app.kubernetes.io/name=victoriametrics-operator \\\n  -o jsonpath='{.items[*].spec.template.spec.containers[*].env[?(@.name==\"WATCH_NAMESPACE\")].value}'",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get deployments -l app.kubernetes.io/name=victoriametrics-operator \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.metadata.ownerReferences}{\"\\t\"}{range .spec.template.spec.containers[?(@.name==\"victoriametrics-operator\")]}{.env[?(@.name==\"WATCH_NAMESPACE\")].value}{end}{\"\\n\"}{end}'",
             "shows": [
               {
                 "type": "paragraph",
                 "content": [
                   {
                     "type": "text",
-                    "text": "Use the PlatformMonitoring namespace. When the operator sets "
+                    "text": "Use the PlatformMonitoring namespace. Match the Deployment's controller reference to that PlatformMonitoring's name and UID. When the "
+                  },
+                  {
+                    "type": "code",
+                    "text": "victoriametrics-operator"
+                  },
+                  {
+                    "type": "text",
+                    "text": " container sets "
                   },
                   {
                     "type": "code",
@@ -1615,7 +1623,7 @@
                   },
                   {
                     "type": "text",
-                    "text": ", VMAgent matches monitored objects within that scope without using the Namespace labels in step 5."
+                    "text": ", VMAgent matches monitored objects within those namespaces without using the Namespace labels."
                   }
                 ]
               }
@@ -1632,7 +1640,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "The backend selects the monitor. Every endpoint in step 1 has a named "
+                    "text": "The backend selects the monitor. Every endpoint on its scrape object has a named "
                   },
                   {
                     "type": "code",
@@ -1700,7 +1708,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "The backend selects the monitor and step 1 shows a valid Service selector, but it matches no Service in step 6 in the target namespaces. The monitor targets all namespaces if "
+                    "text": "The backend selects the monitor, but the scrape object's valid Service selector matches no Service in step 6 in the target namespaces. The scrape object targets all namespaces if "
                   },
                   {
                     "type": "code",
@@ -1768,7 +1776,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "The backend selects the monitor and every endpoint in step 1 has a named "
+                    "text": "The backend selects the monitor and every endpoint on its scrape object has a named "
                   },
                   {
                     "type": "code",
@@ -1802,7 +1810,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "The backend selects the monitor. Every endpoint in step 1 has a named "
+                    "text": "The backend selects the monitor. Every endpoint on its scrape object has a named "
                   },
                   {
                     "type": "code",
@@ -1836,7 +1844,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 1 or 6 is unavailable, or the active backend, conversion, or monitor selection in steps 2–5 cannot be established. If the backend selects the monitor, an invalid Service selector also gives this value. If there is a selected Service, this value applies when an endpoint in step 1 has no named "
+                    "text": "Step 1 or 6 is unavailable, or the active backend, conversion, or monitor selection cannot be established. If the backend selects the monitor, an invalid Service selector also gives this value. If there is a selected Service, this value applies when the scrape object has an endpoint without a named "
                   },
                   {
                     "type": "code",

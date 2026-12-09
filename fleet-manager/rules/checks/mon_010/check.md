@@ -7,7 +7,7 @@ values:
     status: ok
     when: >-
       Step 2 selects the namespace of step 1, every label of its line 2 is in the pod labels of step 1 with the same
-      value, and every endpoint port is a port name or number of step 1.
+      value. Step 2 lists at least one endpoint, and every endpoint port is a port name or number of step 1.
     meaning: A PodMonitor named after the operator selects the operator's pods on a port they expose.
   - value: missing
     status: problem
@@ -15,7 +15,9 @@ values:
     meaning: No PodMonitor is configured for the operator, so a failing or stuck operator is not visible in the metrics.
   - value: selector mismatch
     status: problem
-    when: Step 2 does not select the namespace of step 1, or a label or an endpoint port of step 2 is not in step 1.
+    when: >-
+      Step 2 does not select the namespace of step 1, lists no endpoints, or contains a label or endpoint port missing
+      from step 1.
     meaning: The PodMonitor exists but selects no port of the operator's pods.
   - value: unknown
     status: limitation

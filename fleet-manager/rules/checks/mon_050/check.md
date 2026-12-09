@@ -6,7 +6,7 @@ values:
   - value: selected and structurally wired
     status: ok
     when: >-
-      The backend selects the monitor. Every endpoint in step 1 has a named `port` that at least one selected
+      The backend selects the monitor. Every endpoint on its scrape object has a named `port` that at least one selected
       Service exposes in step 6. The Service in this entry exposes at least one of those ports, and step 7
       shows a ready endpoint for every matching port.
     meaning: The backend has the objects it needs to build scrape targets for the Service.
@@ -23,8 +23,8 @@ values:
   - value: no selected service
     status: problem
     when: >-
-      The backend selects the monitor and step 1 shows a valid Service selector, but it matches no Service in
-      step 6 in the target namespaces. The monitor targets all namespaces if `any` is true, the listed namespaces
+      The backend selects the monitor, but the scrape object's valid Service selector matches no Service in
+      step 6 in the target namespaces. The scrape object targets all namespaces if `any` is true, the listed namespaces
       if `matchNames` is nonempty, and its own namespace otherwise.
     meaning: The monitor has no Service from which to build scrape targets.
   - value: no scrape endpoints
@@ -34,23 +34,23 @@ values:
   - value: named port missing
     status: problem
     when: >-
-      The backend selects the monitor and every endpoint in step 1 has a named `port`. Step 6 finds selected
+      The backend selects the monitor and every endpoint on its scrape object has a named `port`. Step 6 finds selected
       Services, but at least one endpoint port is absent from all of them. Each selected Service gets an entry
       naming the missing ports, even when the EndpointSlice read in step 7 is unavailable.
     meaning: The monitor and its Services disagree on the port names to scrape.
   - value: no ready endpoint
     status: problem
     when: >-
-      The backend selects the monitor. Every endpoint in step 1 has a named `port` that at least one selected
+      The backend selects the monitor. Every endpoint on its scrape object has a named `port` that at least one selected
       Service exposes in step 6. The Service in this entry exposes at least one of those ports. Step 7 succeeds
       but finds no slice with a ready endpoint for at least one matching port. An unset ready condition counts as ready.
     meaning: At least one configured scrape port has no ready Service endpoint.
   - value: unknown
     status: limitation
     when: >-
-      Step 1 or 6 is unavailable, or the active backend, conversion, or monitor selection in steps 2–5 cannot
-      be established. If the backend selects the monitor, an invalid Service selector also gives this value.
-      If there is a selected Service, this value applies when an endpoint in step 1 has no named `port` or
+      Step 1 or 6 is unavailable, or the active backend, conversion, or monitor selection cannot be established.
+      If the backend selects the monitor, an invalid Service selector also gives this value.
+      If there is a selected Service, this value applies when the scrape object has an endpoint without a named `port` or
       when all named ports are present across the selected Services, this Service exposes a matching port,
       and the EndpointSlice read in step 7 is unavailable.
     meaning: The check cannot establish the scrape wiring.
@@ -74,7 +74,8 @@ sources:
 ## What it checks
 
 Whether the active metrics backend selects a ServiceMonitor and whether ready endpoints exist for each named port on
-the Services that expose it. The scrape endpoints of one monitor can target different Services.
+the Services that expose it. The scrape object is the ServiceMonitor for Prometheus and the VMServiceScrape with the
+same namespace and name for VMAgent. Its endpoints can target different Services.
 
 ## How to check it
 
@@ -161,11 +162,12 @@ Compare the backend's controller reference with the PlatformMonitoring's name an
 
 ```bash
 kubectl --context <context> -n <namespace> get deployments -l app.kubernetes.io/name=victoriametrics-operator \
-  -o jsonpath='{.items[*].spec.template.spec.containers[*].env[?(@.name=="WATCH_NAMESPACE")].value}'
+  -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.ownerReferences}{"\t"}{range .spec.template.spec.containers[?(@.name=="victoriametrics-operator")]}{.env[?(@.name=="WATCH_NAMESPACE")].value}{end}{"\n"}{end}'
 ```
 
-Use the PlatformMonitoring namespace. When the operator sets `WATCH_NAMESPACE`, VMAgent matches monitored objects
-within that scope without using the Namespace labels in step 5.
+Use the PlatformMonitoring namespace. Match the Deployment's controller reference to that PlatformMonitoring's name
+and UID. When the `victoriametrics-operator` container sets `WATCH_NAMESPACE`, VMAgent matches monitored objects within
+those namespaces without using the Namespace labels.
 
 ## Limits
 
