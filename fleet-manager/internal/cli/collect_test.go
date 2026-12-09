@@ -174,6 +174,42 @@ func TestCollectExitCodes(t *testing.T) {
 	}
 }
 
+func TestCollectReportsConnectionSetupErrorsBeforeDiscovery(t *testing.T) {
+	var requests atomic.Int64
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		kubernetesHandler(emptyCoreList)(w, r)
+	}))
+	t.Cleanup(server.Close)
+	dir := t.TempDir()
+	base := string(readFile(t, writeKubeconfig(t, dir, server.URL)))
+	badCA := writeFile(t, dir, "invalid-ca.crt", []byte("not a certificate"))
+	for _, tc := range []struct {
+		name, config, diagnostic string
+		flags                    []string
+	}{
+		{"absent cluster", strings.Replace(base, "cluster: demo", "cluster: missing", 1), "cannot configure Kubernetes connection", nil},
+		{"basic auth", strings.Replace(base, "user: {}", "user: {username: user, password: password}", 1), "basic authentication is unsupported", nil},
+		{"non-HTTP server", strings.Replace(base, server.URL, "ftp://example.test", 1), "must be an HTTP or HTTPS URL", nil},
+		{"malformed CA", base, "cannot configure Kubernetes HTTP transport", []string{"--certificate-authority", badCA}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			caseDir := t.TempDir()
+			config := writeFile(t, caseDir, "config", []byte(tc.config))
+			out := filepath.Join(caseDir, "output.json")
+			args := append([]string{"collect", "--kubeconfig", config, "-o", out}, tc.flags...)
+			_, stderr := runCLI(t, 1, args...)
+			if !strings.Contains(string(stderr), tc.diagnostic) {
+				t.Errorf("collect stderr = %q, want %q", stderr, tc.diagnostic)
+			}
+			assertAbsent(t, out)
+		})
+	}
+	if got := requests.Load(); got != 0 {
+		t.Errorf("discovery requests for invalid configurations = %d, want 0", got)
+	}
+}
+
 func TestCollectRejectsExplicitlyEmptyPathsBeforeConnecting(t *testing.T) {
 	dir := t.TempDir()
 	t.Chdir(dir)

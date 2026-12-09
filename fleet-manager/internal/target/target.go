@@ -102,13 +102,7 @@ func (o *Options) Resolve() (Target, error) {
 	if config.Username != "" || config.Password != "" {
 		return Target{}, invalid("Kubernetes basic authentication is unsupported")
 	}
-	if config.Impersonate.UserName == "" && overrides.AuthInfo.Impersonate != "" {
-		config.Impersonate = rest.ImpersonationConfig{
-			UserName: overrides.AuthInfo.Impersonate,
-			UID:      overrides.AuthInfo.ImpersonateUID,
-			Groups:   overrides.AuthInfo.ImpersonateGroups,
-		}
-	}
+	o.applyImpersonation(config)
 	endpoint, _, err := rest.DefaultServerUrlFor(config)
 	if err != nil || endpoint.Hostname() == "" || (endpoint.Scheme != "https" && endpoint.Scheme != "http") {
 		return Target{}, invalid("Kubernetes API server address must be an HTTP or HTTPS URL")
@@ -178,6 +172,17 @@ func (o *Options) Resolve() (Target, error) {
 		credentials: credentials,
 		inputPaths:  inputPaths,
 	}, nil
+}
+
+func (o *Options) applyImpersonation(config *rest.Config) {
+	auth := o.overrides.AuthInfo
+	if config.Impersonate.UserName == "" && auth.Impersonate != "" {
+		config.Impersonate = rest.ImpersonationConfig{
+			UserName: auth.Impersonate,
+			UID:      auth.ImpersonateUID,
+			Groups:   auth.ImpersonateGroups,
+		}
+	}
 }
 
 func invalid(message string) error {
