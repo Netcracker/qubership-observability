@@ -1147,7 +1147,7 @@ to pass API validation under the recorded CRDs.
   or a new Kubernetes version, and retain scenarios for supported versions. A case does not stand in for a scenario.
 
 The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. It sends each
-object a case patches or adds to the API server as a dry run (see "Case tests"). It builds, validates,
+case operation to the API server in order (see "Case tests"). It builds, validates,
 and compares `result.json` with the scenario name as both the cluster name and run
 ID, an empty context, `v0.0.0-scenario` as the collector version, and `2026-12-07T00:00:00Z` as both the start and
 observation time.
@@ -1287,13 +1287,11 @@ Built with no case, every scenario must give its own `expected/`. For `denied` t
 the 403 on `loggingservices`. The in-memory test keeps the recorded `default/kubernetes` Service and EndpointSlice,
 and envtest uses its own. Both give the same check results, so the comparison uses every Service entry.
 
-After collecting the scenario, envtest sends each patched or added object to the API server as a server-side dry run
-(`dryRun=All`). It updates patched objects and creates added ones; a changed status goes through the status
-subresource. Because a create discards the status of a resource with a status subresource, an added object that
-carries a status is created, its status is sent as a dry-run update, and the object is deleted. The API server
-validates both built-in and custom resources, including the recorded CRDs' CEL rules. Each error names the case file,
-the object, and the field. Run `make envtest` for API server validation and `make unit-test` for the in-memory case
-tests.
+For each case with edits, envtest restores the recorded baseline and applies the operations to the API server in order.
+Creates and updates use strict field validation. A status update follows the corresponding spec update so the server
+validates status against the admitted spec. The rule evaluator uses the admitted objects and checks that their results
+agree with the offline evaluation. After each case, the next baseline reset removes any added objects.
+Run `make envtest` for admission and `make unit-test` for offline regression tests.
 
 #### Comparing results
 

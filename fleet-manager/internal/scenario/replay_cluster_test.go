@@ -389,14 +389,19 @@ func apiServerObject(key string, obj *unstructured.Unstructured) bool {
 }
 
 func remapOwners(obj *unstructured.Unstructured, uids map[types.UID]types.UID) {
-	refs := obj.GetOwnerReferences()
-	for i := range refs {
-		if uid, ok := uids[refs[i].UID]; ok {
-			refs[i].UID = uid
+	refs, _, _ := unstructured.NestedSlice(obj.Object, "metadata", "ownerReferences")
+	for _, ref := range refs {
+		fields, ok := ref.(map[string]any)
+		if !ok {
+			continue
+		}
+		old, _ := fields["uid"].(string)
+		if uid, ok := uids[types.UID(old)]; ok {
+			fields["uid"] = string(uid)
 		}
 	}
 	if len(refs) != 0 {
-		obj.SetOwnerReferences(refs)
+		_ = unstructured.SetNestedSlice(obj.Object, refs, "metadata", "ownerReferences")
 	}
 }
 

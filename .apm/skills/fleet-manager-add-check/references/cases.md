@@ -49,13 +49,9 @@ the scenario did not record fails too. A wrong name or a duplicate object is a m
 resource or namespace the scenario did not record needs a scenario that holds it: another recorded scenario, or a new
 one.
 
-Every object a case patches or adds must be one Kubernetes would accept:
-
-- `make unit-test` validates each patched or added custom resource against the recorded CRD's OpenAPI schema, with
-  the CRD's scope, so a namespaced custom resource names its namespace.
-- `make envtest` sends each patched or added object, built-in or custom, to a real API server as a dry run, which
-  also runs the CRDs' CEL rules. Deleted objects are not sent. An added object whose resource has a status
-  subresource and that carries a `status` is created, its status is sent as a dry-run update, and it is deleted.
+`make unit-test` checks each case offline against its expected results. `make envtest` applies the edits in order to a
+fresh replay of the recorded scenario. Kubernetes validates each operation, including status updates and CRD CEL
+rules. The evaluator checks that the admitted objects produce the same results as the offline case.
 
 ## Expect
 

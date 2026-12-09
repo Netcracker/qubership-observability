@@ -171,9 +171,6 @@ func TestScenarios(t *testing.T) {
 			collectAt := time.Now()
 			verifyReplayPages(t, snap, data, continued)
 			cluster.verify(t, ctx, snap, data, api, needs, uids)
-			// Case edits are sent after collection, because an added object with a
-			// status is created for a moment.
-			cluster.dryRunCases(t, ctx, dir, data, api, uids)
 			if t.Failed() {
 				t.FailNow()
 			}
@@ -237,6 +234,8 @@ func TestScenarios(t *testing.T) {
 					verifyCollectCommand(t, ctx, dir, config)
 				})
 			}
+			cluster.replayCases(t, dir, name, data, runner)
+
 		})
 	}
 	if t.Failed() {

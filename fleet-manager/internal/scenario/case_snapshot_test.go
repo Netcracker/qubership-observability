@@ -12,11 +12,6 @@ import (
 
 	jsonpatch "github.com/evanphx/json-patch/v5"
 	"go.yaml.in/yaml/v3"
-	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	crdv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
-	"k8s.io/apiextensions-apiserver/pkg/apiserver/validation"
-	metavalidation "k8s.io/apimachinery/pkg/api/validation"
-	"k8s.io/apimachinery/pkg/util/validation/field"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 )
@@ -94,7 +89,7 @@ func readCase(file string) (ruleCase, error) {
 type editedObject struct {
 	ref   ObjectRef
 	item  any
-	added bool
+	patch jsonpatch.Patch
 }
 
 func caseObjects(data replayData, c ruleCase) (map[string]snapshot.Entry, []editedObject, error) {
@@ -110,12 +105,7 @@ func caseObjects(data replayData, c ruleCase) (map[string]snapshot.Entry, []edit
 		if err != nil {
 			return nil, nil, fmt.Errorf("edit %v: %w", edit.Object, err)
 		}
-		if modified.item != nil {
-			modified.added = modified.added || !slices.ContainsFunc(data.objects.Kubernetes[key].Cluster.Items, func(item any) bool {
-				return objectRef(key, item) == modified.ref
-			})
-			edited = append(edited, modified)
-		}
+		edited = append(edited, modified)
 		entry.Cluster.Items = items
 		objects[key] = entry
 	}
@@ -153,7 +143,7 @@ func applyCaseEdit(items []any, edit caseEdit) ([]any, editedObject, error) {
 		if index >= 0 {
 			return nil, change, fmt.Errorf("added object %v is already recorded", ref)
 		}
-		return append(slices.Clone(items), edit.Add), editedObject{ref: ref, item: edit.Add, added: true}, nil
+		return append(slices.Clone(items), edit.Add), editedObject{ref: ref, item: edit.Add}, nil
 	}
 	if index < 0 {
 		return nil, change, fmt.Errorf("object is absent from the recording")
@@ -181,21 +171,19 @@ func applyCaseEdit(items []any, edit caseEdit) ([]any, editedObject, error) {
 		return nil, change, err
 	}
 	change.item = items[index]
+	change.patch = patch
 	return items, change, nil
 }
 
 func buildCaseSnapshot(name string, data replayData, c ruleCase, plan map[string]snapshot.PlannedRead) (snapshot.Snapshot, error) {
-	objects, edited, err := caseObjects(data, c)
+	objects, _, err := caseObjects(data, c)
 	if err != nil {
 		return snapshot.Snapshot{}, err
 	}
-	for _, object := range edited {
-		if file := data.crds[crdName(object.ref.Resource)]; file != "" {
-			if err := validateCaseCR(file, object); err != nil {
-				return snapshot.Snapshot{}, fmt.Errorf("%v: %w", object.ref, err)
-			}
-		}
-	}
+	return caseSnapshot(name, data, c, plan, objects)
+}
+
+func caseSnapshot(name string, data replayData, c ruleCase, plan map[string]snapshot.PlannedRead, objects map[string]snapshot.Entry) (snapshot.Snapshot, error) {
 	for _, key := range c.Deny {
 		if _, found := plan[key]; !found {
 			return snapshot.Snapshot{}, fmt.Errorf("deny names undeclared resource %s", key)
@@ -258,48 +246,4 @@ func buildCaseSnapshot(name string, data replayData, c ruleCase, plan map[string
 		snap.Kubernetes[key] = snapshot.Entry{Scope: snapshot.Namespaces, Namespaces: scoped}
 	}
 	return snap, nil
-}
-
-func validateCaseCR(file string, object editedObject) error {
-	body, err := os.ReadFile(file)
-	if err != nil {
-		return err
-	}
-	var crd crdv1.CustomResourceDefinition
-	if err := json.Unmarshal(body, &crd); err != nil {
-		return err
-	}
-	gv, _ := splitResource(object.ref.Resource)
-	_, version, _ := strings.Cut(gv, "/")
-	index := slices.IndexFunc(crd.Spec.Versions, func(v crdv1.CustomResourceDefinitionVersion) bool {
-		return v.Name == version && v.Served && v.Schema != nil
-	})
-	if index < 0 {
-		return fmt.Errorf("%s has no schema for served version %s", file, version)
-	}
-	obj, err := replayItem(object.item)
-	if err != nil {
-		return err
-	}
-	if obj.GetKind() != "" && obj.GetKind() != crd.Spec.Names.Kind {
-		return fmt.Errorf("kind = %q, want %q", obj.GetKind(), crd.Spec.Names.Kind)
-	}
-	namespaced := crd.Spec.Scope == crdv1.NamespaceScoped
-	if errs := metavalidation.ValidateObjectMetaAccessor(obj, namespaced, metavalidation.NameIsDNSSubdomain, field.NewPath("metadata")); len(errs) != 0 {
-		return errs.ToAggregate()
-	}
-	var schema apiextensions.JSONSchemaProps
-	if err := crdv1.Convert_v1_JSONSchemaProps_To_apiextensions_JSONSchemaProps(
-		crd.Spec.Versions[index].Schema.OpenAPIV3Schema, &schema, nil,
-	); err != nil {
-		return err
-	}
-	validator, _, err := validation.NewSchemaValidator(&schema)
-	if err != nil {
-		return err
-	}
-	if errs := validation.ValidateCustomResource(nil, obj.Object, validator); len(errs) != 0 {
-		return errs.ToAggregate()
-	}
-	return nil
 }

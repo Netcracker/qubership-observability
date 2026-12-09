@@ -36,7 +36,7 @@ cases written on them, not files in its folder.
 6. Regenerate the report fixture with `go test ./web -run TestSingleClusterFixtureMatchesTheVMBackendScenario -update`.
    Review the fixture diff after changing a rule or its description.
 7. Run `make unit-test` until the case test, the described values, and the rule coverage pass. Run `make envtest` so
-   the API server validates every object a case patches or adds.
+   the API server validates the ordered edits and the admitted objects produce the offline verdicts.
 
 ## What needs the project owner's approval
 
@@ -54,5 +54,5 @@ Stop and ask the project owner before each of these, and wait for the answer:
 | --- | --- |
 | `make unit-test` | All Go tests without envtest: the rule pack test, the case test, rule coverage, scenario coverage |
 | `make rego-test` | The Rego tests of `rules/lib/` |
-| `make envtest` | Scenario replay on envtest, and an API server dry run of every object a case patches or adds |
+| `make envtest` | Scenario replay and ordered case admission on envtest |
 | `go test -short ./tools/scenario ./internal/scenario` | Scenario coverage, the capture and recorder tests, and the case tests |
