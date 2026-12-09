@@ -12,6 +12,15 @@ edits:
         value:
           port: admin
   - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          port: admin
+  - object:
       resource: v1/services
     add:
       apiVersion: v1

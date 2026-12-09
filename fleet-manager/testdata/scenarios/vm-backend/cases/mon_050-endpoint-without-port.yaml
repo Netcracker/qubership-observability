@@ -10,6 +10,15 @@ edits:
         path: /spec/endpoints/-
         value:
           path: /metrics/extra
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          path: /metrics/extra
 expect:
   MON-050:
     status: problem

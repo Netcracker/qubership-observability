@@ -23,6 +23,16 @@ edits:
         value:
           matchLabels:
             app: retired-demo
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/selector
+        value:
+          matchLabels:
+            app: retired-demo
 expect:
   MON-050:
     status: problem

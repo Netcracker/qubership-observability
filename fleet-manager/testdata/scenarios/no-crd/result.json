@@ -128,7 +128,25 @@
               "monitor": "demo-app-other/demo-by-expression",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "demo-app-other",
+                  "name": "demo-by-expression",
+                  "field": "spec.endpoints[0].port",
+                  "value": "http"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "demo-app",
+                  "name": "demo",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "http"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "demo-app",
@@ -136,7 +154,25 @@
               "monitor": "demo-app/demo",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "demo-app",
+                  "name": "demo",
+                  "field": "spec.endpoints[0].port",
+                  "value": "http"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "demo-app",
+                  "name": "demo",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "http"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "demo-app",
@@ -144,7 +180,25 @@
               "monitor": "demo-app/demo-missing-port",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "demo-app",
+                  "name": "demo-missing-port",
+                  "field": "spec.endpoints[0].port",
+                  "value": "does-not-exist"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "demo-app",
+                  "name": "demo",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "http"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "kafka",
@@ -152,7 +206,28 @@
               "monitor": "kafka/kafka-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "prometheus-cli"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "kafka",
+                  "name": "kafka-monitoring",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "kafka-monitoring-statsd",
+                    "kafka-monitoring-tcp",
+                    "kafka-monitoring-udp",
+                    "prometheus-cli"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "kafka",
@@ -160,7 +235,29 @@
               "monitor": "kafka/kafka-service-monitor-jmx-exporter",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor-jmx-exporter",
+                  "field": "spec.endpoints[0].port",
+                  "value": "prometheus-http"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "kafka",
+                  "name": "kafka-1",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "kafka-client",
+                    "external-kafka-client",
+                    "nonencrypted-kafka-client",
+                    "jolokia-http",
+                    "prometheus-http"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "logging",
@@ -168,7 +265,25 @@
               "monitor": "logging/victorialogs",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "logging",
+                  "name": "victorialogs",
+                  "field": "spec.endpoints[0].port",
+                  "value": "http"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "logging",
+                  "name": "victorialogs",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "http"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "monitoring",
@@ -176,7 +291,25 @@
               "monitor": "monitoring/cert-exporter",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "cert-exporter",
+                  "field": "spec.endpoints[0].port",
+                  "value": "metrics"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "monitoring",
+                  "name": "cert-exporter",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "metrics"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "kube-system",
@@ -184,7 +317,27 @@
               "monitor": "monitoring/monitoring-core-dns-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-core-dns-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "metrics"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "kube-system",
+                  "name": "kube-dns",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "dns",
+                    "dns-tcp",
+                    "metrics"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "kube-system",
@@ -192,7 +345,25 @@
               "monitor": "monitoring/monitoring-etcd-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-etcd-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "metrics"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "kube-system",
+                  "name": "etcd",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "metrics"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "default",
@@ -200,7 +371,25 @@
               "monitor": "monitoring/monitoring-kube-apiserver-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kube-apiserver-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "https"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "default",
+                  "name": "kubernetes",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "https"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "monitoring",
@@ -208,7 +397,40 @@
               "monitor": "monitoring/monitoring-kube-state-metrics",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kube-state-metrics",
+                  "field": "spec.endpoints[0].port",
+                  "value": "http-metrics"
+                },
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kube-state-metrics",
+                  "field": "spec.endpoints[1].port",
+                  "value": "http-metrics"
+                },
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kube-state-metrics",
+                  "field": "spec.endpoints[2].port",
+                  "value": "telemetry"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "monitoring",
+                  "name": "kube-state-metrics",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "http-metrics",
+                    "telemetry"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "monitoring",
@@ -216,7 +438,41 @@
               "monitor": "monitoring/monitoring-kubelet-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kubelet-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "https-metrics"
+                },
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kubelet-service-monitor",
+                  "field": "spec.endpoints[1].port",
+                  "value": "https-metrics"
+                },
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kubelet-service-monitor",
+                  "field": "spec.endpoints[2].port",
+                  "value": "https-metrics"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "monitoring",
+                  "name": "kubelet",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "https-metrics",
+                    "http-metrics",
+                    "cadvisor"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "monitoring",
@@ -224,7 +480,25 @@
               "monitor": "monitoring/monitoring-node-exporter",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-node-exporter",
+                  "field": "spec.endpoints[0].port",
+                  "value": "metrics"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "monitoring",
+                  "name": "node-exporter",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "metrics"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "monitoring",
@@ -232,7 +506,26 @@
               "monitor": "monitoring/monitoring-victoriametrics-operator",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-victoriametrics-operator",
+                  "field": "spec.endpoints[0].port",
+                  "value": "http"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "monitoring",
+                  "name": "victoriametrics-operator",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "http",
+                    "webhook"
+                  ]
+                }
+              ]
             },
             {
               "namespace": "otel",
@@ -240,7 +533,42 @@
               "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring"
+              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "exporter-prom"
+                },
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector-service-monitor",
+                  "field": "spec.endpoints[1].port",
+                  "value": "self-telemetry"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "jaeger-compact",
+                    "http-zipkin",
+                    "grpc",
+                    "c-tchan-trft",
+                    "http-c-binary-trft",
+                    "otlp",
+                    "otlp-http",
+                    "exporter-prom",
+                    "sentry-receiver",
+                    "pprof",
+                    "self-telemetry"
+                  ]
+                }
+              ]
             }
           ]
         }

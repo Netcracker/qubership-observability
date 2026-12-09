@@ -11,6 +11,15 @@ edits:
         value:
           any: true
   - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/namespaceSelector
+        value:
+          any: true
+  - object:
       resource: v1/services
     add:
       apiVersion: v1

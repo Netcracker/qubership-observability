@@ -119,7 +119,7 @@ func TestRulePackOneDeniedRead(t *testing.T) {
 				}
 				for _, id := range denials[key] {
 					before, after := original[id], results[id]
-					if len(before.Services) > 0 && len(after.Services) > 0 {
+					if len(before.Services) > 0 && key != "v1/services" && key != "monitoring.coreos.com/v1/servicemonitors" {
 						checkServiceDenial(t, id, key, before, after)
 						continue
 					}

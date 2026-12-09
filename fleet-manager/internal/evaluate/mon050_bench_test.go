@@ -138,7 +138,7 @@ func mon050Snapshot(backend string, namespaceCount, serviceCount, monitorCount i
 		}
 		addMON050Item(snap, mon050Monitors, map[string]any{"metadata": metadata, "spec": spec})
 		if backend == "victoriametrics" {
-			addMON050Item(snap, mon050Scrapes, map[string]any{"metadata": metadata})
+			addMON050Item(snap, mon050Scrapes, map[string]any{"kind": "VMServiceScrape", "metadata": metadata, "spec": spec})
 		}
 	}
 	return snap

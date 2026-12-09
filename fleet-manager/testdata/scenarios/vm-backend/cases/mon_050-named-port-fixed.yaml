@@ -1,5 +1,5 @@
 change: The demo ServiceMonitor uses the Service's real port name.
-why: Fixing port names in a hand-authored ServiceMonitor during rollout restores scrape wiring.
+why: The converted object can retain the broken port until reconciliation catches up.
 edits:
   - object:
       resource: monitoring.coreos.com/v1/servicemonitors
@@ -9,13 +9,4 @@ edits:
       - op: add
         path: /spec/endpoints/0/port
         value: http
-expect:
-  MON-050:
-    status: ok
-    value: selected and structurally wired
-    services:
-      - namespace: demo-app
-        name: demo
-        monitor: demo-app/demo-missing-port
-        status: ok
-        value: selected and structurally wired
+expect: {}

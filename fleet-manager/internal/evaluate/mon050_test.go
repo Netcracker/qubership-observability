@@ -3,8 +3,10 @@ package evaluate
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/open-policy-agent/opa/v1/rego"
@@ -51,7 +53,7 @@ func assertMON050ScanResult(t *testing.T, c check, name string, snap snapshot.Sn
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The fixtures contain the unindexed rule results from 78d71bf with object-based backend selection.
+	// The fixtures pin the scan verdicts, Service entry order, and reported evidence.
 	file := filepath.Join("testdata", "mon050-scan-results", name+".json")
 	baseline, err := os.ReadFile(file)
 	if err != nil {
@@ -130,9 +132,134 @@ func TestMON050MalformedReadsRemainLimitations(t *testing.T) {
 				reason = result.Services[0].Reason
 			}
 			want := "the request for " + resource + " failed"
+			if resource == mon050Slices {
+				if len(result.Services) != 1 || result.Services[0].Namespace != "ns-000" || result.Services[0].Name != "service-0000" {
+					t.Errorf("services after malformed EndpointSlice read = %+v, want the ns-000/service-0000 entry", result.Services)
+				}
+			}
 			if result.Status != "limitation" || result.Value != "unknown" || reason != want || len(defects) != 0 {
 				t.Errorf("Run with malformed %s = %+v, reason %q, defects %v, want limitation/unknown with reason %q and no defects",
 					resource, result, reason, defects, want)
+			}
+		})
+	}
+}
+
+func TestMON050UsesOnlyNecessaryNamespaceReads(t *testing.T) {
+	runner, err := Load(t.Context(), rules.Embedded(), testIdentity, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, backend := range []struct{ name, resource, nsSelector, selector string }{
+		{"prometheus", "monitoring.coreos.com/v1/prometheuses", "serviceMonitorNamespaceSelector", "serviceMonitorSelector"},
+		{"victoriametrics", "operator.victoriametrics.com/v1beta1/vmagents", "serviceScrapeNamespaceSelector", "serviceScrapeSelector"},
+	} {
+		for _, tc := range []struct {
+			name, want    string
+			selector      map[string]any
+			allNamespaces bool
+		}{
+			{name: "all namespaces", want: "selected and structurally wired", allNamespaces: true},
+			{name: "label-dependent namespace", want: "unknown"},
+			{name: "object labels exclude independently", want: "monitor unselected", selector: map[string]any{"matchLabels": map[string]any{"scrape": "excluded"}}},
+		} {
+			t.Run(backend.name+"/"+tc.name, func(t *testing.T) {
+				snap := mon050Snapshot(backend.name, 1, 1, 1)
+				spec := snap.Kubernetes[backend.resource].Cluster.Items[0].(map[string]any)["spec"].(map[string]any)
+				if tc.allNamespaces {
+					spec[backend.nsSelector] = map[string]any{}
+				}
+				if tc.selector != nil {
+					spec[backend.selector] = tc.selector
+				}
+				const namespaces = "v1/namespaces"
+				snap.Kubernetes[namespaces] = snapshot.Entry{Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.Forbidden}}
+				results, defects := runner.Run(t.Context(), snap)
+				got := results[checkID]
+				if got.Value != tc.want || len(got.Services) != 1 || got.Services[0].Name != "service-0000" || len(defects) != 0 {
+					t.Errorf("MON-050 = %+v, defects = %v; want one service-0000 entry with value %q", got, defects, tc.want)
+				}
+				if slices.Contains(got.Reads(), namespaces) {
+					t.Errorf("MON-050 reads = %v, want no Namespace dependency with %s", got.Reads(), tc.name)
+				}
+			})
+		}
+	}
+}
+
+func TestMON050UsesTheVictoriaMetricsOperatorWatchScope(t *testing.T) {
+	runner, err := Load(t.Context(), rules.Embedded(), testIdentity, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap := mon050Snapshot("victoriametrics", 2, 2, 2)
+	for _, resource := range []string{mon050Monitors, mon050Scrapes} {
+		snap.Kubernetes[resource].Cluster.Items[1].(map[string]any)["metadata"].(map[string]any)["namespace"] = "ns-000"
+	}
+	agent := snap.Kubernetes["operator.victoriametrics.com/v1beta1/vmagents"].Cluster.Items[0].(map[string]any)
+	agent["spec"].(map[string]any)["serviceScrapeNamespaceSelector"] = map[string]any{"matchLabels": map[string]any{"scrape": "excluded"}}
+	addMON050Item(snap, "apps/v1/deployments", map[string]any{
+		"metadata": map[string]any{
+			"name": "victoriametrics-operator", "namespace": "ns-000",
+			"labels":          map[string]any{"app.kubernetes.io/name": "victoriametrics-operator"},
+			"ownerReferences": []any{map[string]any{"kind": "PlatformMonitoring", "name": "platformmonitoring", "controller": true}},
+		},
+		"spec": map[string]any{"template": map[string]any{"spec": map[string]any{"containers": []any{map[string]any{
+			"name": "victoriametrics-operator", "env": []any{map[string]any{"name": "WATCH_NAMESPACE", "value": "ns-000"}},
+		}}}}},
+	})
+	results, defects := runner.Run(t.Context(), snap)
+	values := make(map[string]string)
+	for _, service := range results[checkID].Services {
+		values[service.Monitor] = service.Value
+	}
+	for monitor, want := range map[string]string{
+		"ns-000/monitor-0001": "selected and structurally wired", "ns-001/monitor-0000": "monitor unselected",
+	} {
+		if got := values[monitor]; got != want {
+			t.Errorf("MON-050 %s = %q, want %q; all values %v, defects %v", monitor, got, want, values, defects)
+		}
+	}
+}
+
+func TestMON050KeepsBothServicesForAnUnnamedEndpoint(t *testing.T) {
+	runner, err := Load(t.Context(), rules.Embedded(), testIdentity, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, want string
+		endpoint   map[string]any
+	}{
+		{"fully named", "selected and structurally wired", map[string]any{"port": "admin"}},
+		{"target port only", "unknown", map[string]any{"targetPort": "admin"}},
+		{"empty named port with target port", "unknown", map[string]any{"port": "", "targetPort": "admin"}},
+		{"empty named port without target port", "unknown", map[string]any{"port": ""}},
+		{"omitted named port", "unknown", map[string]any{"path": "/metrics"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			snap := mon050Snapshot("victoriametrics", 1, 1, 1)
+			service := snap.Kubernetes[mon050Services].Cluster.Items[0].(map[string]any)
+			labels := service["metadata"].(map[string]any)["labels"]
+			addMON050Item(snap, mon050Services, map[string]any{
+				"metadata": map[string]any{"name": "admin", "namespace": "ns-000", "labels": labels},
+				"spec":     map[string]any{"ports": []any{map[string]any{"name": "admin"}}},
+			})
+			addMON050Item(snap, mon050Slices, map[string]any{
+				"metadata":  map[string]any{"name": "admin-ready", "namespace": "ns-000", "labels": map[string]any{"kubernetes.io/service-name": "admin"}},
+				"ports":     []any{map[string]any{"name": "admin"}},
+				"endpoints": []any{map[string]any{"conditions": map[string]any{"ready": true}}},
+			})
+			spec := snap.Kubernetes[mon050Scrapes].Cluster.Items[0].(map[string]any)["spec"].(map[string]any)
+			spec["endpoints"] = append(spec["endpoints"].([]any), tc.endpoint)
+			results, defects := runner.Run(t.Context(), snap)
+			got := make(map[string]string)
+			for _, entry := range results[checkID].Services {
+				got[entry.Name] = entry.Value
+			}
+			want := map[string]string{"service-0000": tc.want, "admin": tc.want}
+			if !maps.Equal(got, want) || len(defects) != 0 {
+				t.Errorf("MON-050 service values = %v, defects = %v; want %v without defects", got, defects, want)
 			}
 		})
 	}

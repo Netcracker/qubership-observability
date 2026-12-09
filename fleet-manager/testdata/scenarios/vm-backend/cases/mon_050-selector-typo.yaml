@@ -12,6 +12,17 @@ edits:
           matchExpressions:
             - key: app
               operator: In
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/selector
+        value:
+          matchExpressions:
+            - key: app
+              operator: In
 expect:
   MON-050:
     status: problem

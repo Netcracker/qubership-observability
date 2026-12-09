@@ -18,7 +18,9 @@
       "namespace": "monitoring",
       "name": "monitoring-operator",
       "field": "spec.podMetricsEndpoints[].port, portNumber, targetPort",
-      "value": ["http"]
+      "value": [
+        "http"
+      ]
     }
   ]
 }

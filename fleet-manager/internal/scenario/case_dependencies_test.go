@@ -23,7 +23,7 @@ func TestRuleCaseReadDependencies(t *testing.T) {
 		slice   = "discovery.k8s.io/v1/endpointslices"
 		ns      = "v1/namespaces"
 	)
-	vmWithoutNamespaceSelector := []string{monitor, service, pm, vmagent, prom, "operator.victoriametrics.com/v1beta1/vmservicescrapes"}
+	vmWithoutNamespaceSelector := []string{monitor, service, pm, vmagent, prom, "apps/v1/deployments", "operator.victoriametrics.com/v1beta1/vmservicescrapes"}
 	vmTargets := append(slices.Clone(vmWithoutNamespaceSelector), ns)
 	vmEndpoints := append(slices.Clone(vmTargets), slice)
 	promTargets := []string{monitor, service, pm, vmagent, prom, ns}

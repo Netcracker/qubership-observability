@@ -19,12 +19,13 @@ values:
     meaning: The PodMonitor exists but selects no port of the operator's pods.
   - value: unknown
     status: limitation
-    when: Step 1 shows nothing, a step is denied, or the selector uses `matchExpressions`.
+    when: Step 1 shows zero or several Deployments, the cluster has several PlatformMonitoring objects, a required read
+      fails, or the selector uses `matchExpressions`.
     meaning: The check cannot tell whether a PodMonitor selects the operator. The reason names the cause.
   - value: not applicable
     status: not_applicable
     when: The cluster has no PlatformMonitoring (MON-020, step 1).
-    meaning: The Qubership monitoring operator is not installed.
+    meaning: There is no PlatformMonitoring object to check.
 sources:
   - text: qubership-monitoring-operator, chart values monitoringOperator.podMonitor
     url: https://github.com/Netcracker/qubership-monitoring-operator/blob/main/charts/qubership-monitoring-operator/values.yaml
@@ -68,6 +69,6 @@ PodMonitor scrapes every namespace; otherwise it scrapes the namespaces listed, 
 
 ## Limits
 
-The check reads configuration only. The chart's `monitoringOperator.podMonitor.install` leaves no trace in the cluster,
-so a PodMonitor turned off on purpose is reported as `missing`. The check does not show that the backend selects the
-PodMonitor, that the pods run, or that the scrape succeeds.
+The objects this check reads do not carry `monitoringOperator.podMonitor.install`. The check reports a PodMonitor
+turned off on purpose as `missing`. To confirm that choice on a Helm-managed installation, inspect the release values.
+The check cannot establish backend selection, pod readiness, or scrape success.

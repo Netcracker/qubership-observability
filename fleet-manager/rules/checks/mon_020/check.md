@@ -15,13 +15,12 @@ values:
     meaning: The operator created Prometheus.
   - value: VMAgent missing
     status: problem
-    when: Step 2 asks for VictoriaMetrics, and step 3 shows no `VMAgent` whose controller is the PlatformMonitoring.
+    when: Step 2 requests the agent, and step 3 shows no `VMAgent` whose controller is the PlatformMonitoring.
     meaning: The operator created no agent for the installation, so nothing is set up to scrape metrics.
   - value: VMSingle missing
     status: problem
     when: >-
-      Step 2 asks for VictoriaMetrics, step 3 shows the `VMAgent`, and no `VMSingle` whose controller is the
-      PlatformMonitoring.
+      Step 2 requests local storage, and step 3 shows no `VMSingle` whose controller is the PlatformMonitoring.
     meaning: The operator created no storage for the installation, so nothing is set up to keep the metrics.
   - value: Prometheus missing
     status: problem
@@ -29,7 +28,9 @@ values:
     meaning: The operator created no Prometheus for the installation, so nothing is set up to scrape metrics.
   - value: VictoriaMetrics observed
     status: recorded
-    when: Step 2 asks for neither, and only step 3 finds objects controlled by the PlatformMonitoring.
+    when: >-
+      Step 3 finds the requested VMAgent or VMSingle in an agent-only or storage-only installation, or finds
+      VictoriaMetrics objects when step 2 requests neither backend.
     meaning: The installation owns a VictoriaMetrics object.
   - value: Prometheus observed
     status: recorded
@@ -56,7 +57,7 @@ values:
   - value: not applicable
     status: not_applicable
     when: Step 1 shows no rows.
-    meaning: The Qubership monitoring operator is not installed.
+    meaning: There is no PlatformMonitoring object to check.
 sources:
   - text: >-
       qubership-monitoring-operator, CreateResource, which sets the PlatformMonitoring as the controller of the objects

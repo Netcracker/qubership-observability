@@ -47,8 +47,8 @@ Findings 1 to 10 come from fixtures rendered from the charts; 11 to 15 from the 
    only one collector is configured. `TestRulePackValues` in [rule_pack_test.go](../../../rules/rule_pack_test.go)
    checks fixture results against the descriptions ([T001](../../../docs/tasks/T001-rego-feasibility.md), D23).
 5. **Some catalog values cannot be reached from the cluster.** MON-010's `intentionally absent` depends on the Helm
-   value `monitoringOperator.podMonitor.install`, which leaves no trace in any object; an absent PodMonitor can only be
-   reported as `missing`.
+   value `monitoringOperator.podMonitor.install`. The objects the probe reads do not carry that value, so it reports
+   an absent PodMonitor as `missing`. An operator with access to the Helm release can inspect its values.
 6. **Rules copy operator logic, so they depend on the operator version.** MON-020 reproduces `IsInstall()` and the
    in-memory defaulting of `PlatformMonitoring` ("both stacks requested means VictoriaMetrics"). A different operator
    version may need a different rule, so the rules need the component version as an input.

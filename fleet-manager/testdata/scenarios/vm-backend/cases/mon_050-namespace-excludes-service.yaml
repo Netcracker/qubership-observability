@@ -10,6 +10,15 @@ edits:
         path: /spec/namespaceSelector/matchNames
         value:
           - logging
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app-other
+      name: demo-by-expression
+    patch:
+      - op: add
+        path: /spec/namespaceSelector/matchNames
+        value:
+          - logging
 expect:
   MON-050:
     status: problem

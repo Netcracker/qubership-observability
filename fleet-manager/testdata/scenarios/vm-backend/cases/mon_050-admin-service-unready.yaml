@@ -12,6 +12,15 @@ edits:
         value:
           port: admin
   - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          port: admin
+  - object:
       resource: monitoring.coreos.com/v1/servicemonitors
       namespace: demo-app
       name: demo-missing-port
@@ -84,3 +93,13 @@ expect:
         name: demo
         monitor: demo-app/demo-missing-port
         removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: ok
+        value: selected and structurally wired
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: ok
+        value: selected and structurally wired

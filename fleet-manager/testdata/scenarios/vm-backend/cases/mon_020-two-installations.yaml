@@ -18,7 +18,7 @@ expect:
   MON-010:
     status: limitation
     value: unknown
-    reasonContains: rule reached no conclusion
+    reasonContains: 2 PlatformMonitoring objects
   MON-050:
     status: limitation
     value: unknown

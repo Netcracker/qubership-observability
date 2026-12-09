@@ -11,6 +11,8 @@
 #     - resource: v1/services
 #     - resource: discovery.k8s.io/v1/endpointslices
 #     - resource: v1/namespaces
+#     - resource: apps/v1/deployments
+#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings
 #     - resource: monitoring.coreos.com/v1/prometheuses
 #       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings
 #     - resource: operator.victoriametrics.com/v1beta1/vmagents
@@ -64,18 +66,18 @@ result := {
 
 entries := [e |
 	some sm in k8s.items(servicemonitors)
-	some e in monitor_entries(sm)
+	some e in monitor_entries(sm, scrape.service_target(sm))
 ]
 
 # --- Which Services a monitor selects ------------------------------------------------
 
-monitor_entries(sm) := service_entries(sm, selected) if {
-	selected := selected_services(sm)
+monitor_entries(sm, target) := service_entries(sm, target, selected) if {
+	selected := selected_services(target)
 	count(selected) > 0
 }
 
-service_entries(sm, selected) := entries_for_ports(sm, selected, matches, ports) if {
-	ports := endpoint_ports(sm)
+service_entries(sm, target, selected) := entries_for_ports(sm, target, selected, matches, ports) if {
+	ports := {ep.port | some ep in target.endpoints; ep.mode == "named"}
 	matches := [[svc, matching] |
 		some svc in selected
 		matching := ports & service_port_names(svc)
@@ -83,43 +85,41 @@ service_entries(sm, selected) := entries_for_ports(sm, selected, matches, ports)
 	]
 }
 
-entries_for_ports(sm, selected, matches, ports) := [entry(sm, svc, ports) | some svc in selected] if {
+entries_for_ports(sm, target, selected, matches, ports) := [entry(sm, target, svc, ports) | some svc in selected] if {
+	has_unnamed_port(target)
+} else := [entry(sm, target, svc, ports) | some svc in selected] if {
 	count(matches) == 0
-} else := [entry(sm, svc, missing) | some svc in selected] if {
-	not backend_verdict(sm)
-	not has_unnamed_port(sm)
+} else := [entry(sm, target, svc, missing) | some svc in selected] if {
+	not backend_verdict(target)
 	offered := {port | some match in matches; some port in match[1]}
 	missing := ports - offered
 	count(missing) > 0
-} else := [entry(sm, svc, matching) | some [svc, matching] in matches]
+} else := [entry(sm, target, svc, matching) | some [svc, matching] in matches]
 
 # A monitor that selects no Service gets one entry with an empty name.
-monitor_entries(sm) := [object.union(
+monitor_entries(sm, target) := [object.union(
 	{"namespace": sm.metadata.namespace, "name": "", "monitor": monitor_id(sm)},
-	monitor_only_verdict(sm),
+	monitor_only_verdict(target),
 )] if {
-	count(selected_services(sm)) == 0
+	count(selected_services(target)) == 0
 }
 
-# The backend's verdict first, so that a monitor the backend does not select is reported
-# as unselected whatever its own selectors match.
-monitor_only_verdict(sm) := v if {
-	v := backend_verdict(sm)
+monitor_only_verdict(target) := v if {
+	v := backend_verdict(target)
+} else := no_endpoints(target) if {
+	count(target.endpoints) == 0
 } else := {"status": "limitation", "value": "unknown", "reason": "the monitor's selector is invalid"} if {
-	not selectors.valid(sm.spec.selector)
+	not selectors.valid(target.selector)
 } else := {
 	"status": "problem", "value": "no selected service",
 	"reason": "the monitor's namespaceSelector and selector match no Service",
-	"reads": target_reads,
+	"reads": target_reads(target),
 }
 
-selected_services(sm) := [svc |
-	some svc in candidates
-	selectors.matches(sel, k8s.labels(svc))
-] if {
-	sel := sm.spec.selector
-	candidates := candidate_services(sm)
-}
+selected_services(target) := [svc |
+	some svc in candidate_services(target.namespaces)
+	selectors.matches(target.selector, k8s.labels(svc))
+]
 
 service_namespaces := {svc.metadata.namespace | some svc in k8s.items(services)}
 
@@ -130,36 +130,49 @@ services_by_namespace := {ns: indexes |
 	indexes := [i | some i, svc in k8s.items(services); svc.metadata.namespace = ns]
 }
 
-candidate_services(sm) := [svc |
-	some svc in k8s.items(services)
-	_ := svc.metadata.namespace
-] if scrape.all_target_namespaces(sm)
+candidate_services(policy) := k8s.items(services) if policy.all
 
-candidate_services(sm) := [k8s.items(services)[i] |
+candidate_services(policy) := [k8s.items(services)[i] |
 	some i in sort(indexes)
 ] if {
-	namespaces := scrape.named_target_namespaces(sm)
+	not policy.all
 	indexes := {i |
-		some ns in namespaces
+		some ns in policy.names
 		some i in services_by_namespace[ns]
 	}
 }
 
-# --- One monitor and one Service -------------------------------------------------------
+entry(sm, target, svc, ports) := object.union(v, {
+	"namespace": svc.metadata.namespace, "name": svc.metadata.name, "monitor": monitor_id(sm),
+	"evidence": array.concat(port_evidence(target, svc), object.get(v, "evidence", [])),
+}) if {
+	v := verdict(target, svc, ports)
+}
 
-entry(sm, svc, ports) := object.union(
-	{"namespace": svc.metadata.namespace, "name": svc.metadata.name, "monitor": monitor_id(sm)},
-	verdict(sm, svc, ports),
-)
+port_evidence(target, svc) := array.concat(monitor, [k8s.evidence(services, svc, "spec.ports[].name", names)]) if {
+	eps := object.get(target.object, ["spec", "endpoints"], [])
+	monitor := [k8s.evidence(target.resource, target.object, sprintf("spec.endpoints[%d].port", [i]), k8s.field(ep, "port", "not set")) |
+		some i, ep in eps
+	]
+	names := [port.name | some port in svc.spec.ports; port.name]
+}
 
-verdict(sm, svc, ports) := v if {
-	v := backend_verdict(sm)
+no_endpoints(target) := {
+	"status": "problem", "value": "no scrape endpoints",
+	"reason": sprintf("The %s has no scrape endpoints", [target.object.kind]),
+	"reads": target_reads(target),
+}
+
+verdict(target, svc, ports) := v if {
+	v := backend_verdict(target)
+} else := no_endpoints(target) if {
+	count(target.endpoints) == 0
 } else := {"status": "limitation", "value": "unknown", "reason": "an endpoint has no named port"} if {
-	has_unnamed_port(sm)
+	has_unnamed_port(target)
 } else := {
 	"status": "problem", "value": "named port missing",
 	"reason": sprintf("ports %v are not named ports of the Service", [missing]),
-	"reads": target_reads,
+	"reads": target_reads(target),
 } if {
 	missing := ports - service_port_names(svc)
 	count(missing) > 0
@@ -168,38 +181,39 @@ verdict(sm, svc, ports) := v if {
 } else := {
 	"status": "problem", "value": "no ready endpoint",
 	"reason": sprintf("no ready endpoint on ports %v", [not_ready]),
-	"reads": endpoint_reads,
+	"reads": endpoint_reads(target), "evidence": slice_evidence(svc),
 } if {
 	not_ready := ports - ready_ports(svc)
 	count(not_ready) > 0
-} else := {"status": "ok", "value": ok_value, "reads": endpoint_reads}
-
-# The backend's verdict on the monitor; undefined when the backend selects it.
-backend_verdict(sm) := {"status": "limitation", "value": "unknown", "reason": sel.reason} if {
-	sel := scrape.selection(sm)
-	sel.state == "unknown"
 } else := {
-	"status": "problem", "value": "monitor unselected",
-	"reason": sel.reason,
-	"reads": target_reads,
-} if {
-	sel := scrape.selection(sm)
-	sel.state == "unselected"
+	"status": "ok", "value": ok_value, "reads": endpoint_reads(target), "evidence": slice_evidence(svc),
 }
 
-# Even an unselected monitor uses the Service list to decide which entries to report.
-target_reads := array.concat([servicemonitors, services], scrape.selection_reads)
+backend_verdict(target) := {"status": "limitation", "value": "unknown", "reason": target.selection.reason} if {
+	target.selection.state == "unknown"
+} else := {
+	"status": "problem", "value": "monitor unselected",
+	"reason": target.selection.reason,
+	"reads": target_reads(target),
+} if {
+	target.selection.state == "unselected"
+}
 
-endpoint_reads := array.concat(target_reads, [endpointslices])
+target_reads(target) := array.concat([servicemonitors, services], target.selection.reads)
 
-endpoint_ports(sm) := {ep.port | some ep in sm.spec.endpoints; ep.port}
+endpoint_reads(target) := array.concat(target_reads(target), [endpointslices])
 
 service_port_names(svc) := {p.name | some p in svc.spec.ports; p.name}
 
-has_unnamed_port(sm) if {
-	some ep in sm.spec.endpoints
-	not ep.port
+has_unnamed_port(target) if {
+	some ep in target.endpoints
+	ep.mode == "unnamed"
 }
+
+slice_evidence(svc) := [k8s.evidence(endpointslices, slice, "endpoints[].conditions.ready", readiness) |
+	some slice in slices_by_service[[svc.metadata.namespace, svc.metadata.name]]
+	readiness := [object.get(ep, ["conditions", "ready"], null) | some ep in k8s.field(slice, "endpoints", [])]
+]
 
 # A port is ready when an EndpointSlice of the Service lists it and has a ready endpoint.
 ready_ports(svc) := {p.name |

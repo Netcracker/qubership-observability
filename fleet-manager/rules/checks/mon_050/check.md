@@ -27,6 +27,10 @@ values:
       step 6 in the target namespaces. The monitor targets all namespaces if `any` is true, the listed namespaces
       if `matchNames` is nonempty, and its own namespace otherwise.
     meaning: The monitor has no Service from which to build scrape targets.
+  - value: no scrape endpoints
+    status: problem
+    when: The backend selects the monitor and its effective endpoint list is empty.
+    meaning: The selected monitor defines no scrape job.
   - value: named port missing
     status: problem
     when: >-
@@ -101,18 +105,19 @@ kubectl --context <context> get vmagents.operator.victoriametrics.com -A \
 ```
 
 One line per VMAgent with its identity, owners, scrape namespace selector, scrape label selector, and
-`selectAllByDefault`. Use the one Prometheus or VMAgent whose controller references the PlatformMonitoring in
-its namespace. The check reports a limitation if it finds neither kind, both kinds, or several objects of the
+`selectAllByDefault`. Use the one Prometheus or VMAgent whose controller references the PlatformMonitoring from
+step 8 in its namespace. The check reports a limitation if it finds neither kind, both kinds, or several objects of the
 same kind for that installation.
 
 ### 4. List the VMServiceScrapes
 
 ```bash
 kubectl --context <context> get vmservicescrapes.operator.victoriametrics.com -A \
-  -o jsonpath='{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{"\t"}{.metadata.labels}{"\n"}{end}'
+  -o jsonpath='{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{"\t"}{.metadata.labels}{"\t"}{.spec.namespaceSelector}{"\t"}{.spec.selector}{"\t"}{.spec.endpoints[*].port}{"\n"}{end}'
 ```
 
-One line per scrape with its namespace, name, and labels.
+One line per scrape with its namespace, name, labels, target selectors, and ports. Use the converted scrape to
+check wiring with VMAgent.
 
 ### 5. Read the namespace labels
 
@@ -141,6 +146,24 @@ kubectl --context <context> -n <namespace> get endpointslices.discovery.k8s.io -
 
 Use the selected Service's namespace and name. Each line shows a slice's name, named ports, and the ready condition
 beside each endpoint's addresses.
+
+### 8. Identify the PlatformMonitoring installation
+
+```bash
+kubectl --context <context> get platformmonitorings.monitoring.netcracker.com -A
+```
+
+Compare the backend's controller reference with the PlatformMonitoring in the same namespace.
+
+### 9. Read the VictoriaMetrics operator watch scope
+
+```bash
+kubectl --context <context> -n <namespace> get deployments -l app.kubernetes.io/name=victoriametrics-operator \
+  -o jsonpath='{.items[*].spec.template.spec.containers[*].env[?(@.name=="WATCH_NAMESPACE")].value}'
+```
+
+Use the PlatformMonitoring namespace. When the operator sets `WATCH_NAMESPACE`, VMAgent matches monitored objects
+within that scope without using the Namespace labels in step 5.
 
 ## Limits
 

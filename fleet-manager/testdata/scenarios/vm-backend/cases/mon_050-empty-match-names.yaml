@@ -9,6 +9,14 @@ edits:
       - op: add
         path: /spec/namespaceSelector/matchNames
         value: []
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app-other
+      name: demo-by-expression
+    patch:
+      - op: add
+        path: /spec/namespaceSelector/matchNames
+        value: []
 expect:
   MON-050:
     status: problem

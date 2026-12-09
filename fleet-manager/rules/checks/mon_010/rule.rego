@@ -33,6 +33,15 @@ result := {
 	count(k8s.items(pms)) == 0
 }
 
+result := {
+	"status": "limitation",
+	"value": "unknown",
+	"reason": sprintf("%d PlatformMonitoring objects; MON-010 reports one installation", [count(k8s.items(pms))]),
+} if {
+	k8s.readable(pms)
+	count(k8s.items(pms)) > 1
+}
+
 result := k8s.limitation_for(deployments) if {
 	mon.the_installation
 	not k8s.readable(deployments)
@@ -54,6 +63,15 @@ result := {
 	count(operator_deployments) == 0
 }
 
+result := {
+	"status": "limitation",
+	"value": "unknown",
+	"reason": sprintf("%d monitoring operator Deployments in namespace %s", [count(operator_deployments), mon.namespace]),
+} if {
+	k8s.readable(podmonitors)
+	count(operator_deployments) > 1
+}
+
 result := from_podmonitor(d) if {
 	k8s.readable(podmonitors)
 	count(operator_deployments) == 1
@@ -70,8 +88,7 @@ operator_deployments := [d |
 # The chart names the PodMonitor after the operator.
 self_monitors(d) := [pm | some pm in k8s.items_in(podmonitors, mon.namespace); pm.metadata.name == d.metadata.name]
 
-# The chart's install flag for the PodMonitor is a Helm value that leaves no trace
-# in the cluster, so an absent PodMonitor is "missing", never "intentionally absent".
+# The objects this check reads do not carry the Helm release's PodMonitor install flag.
 from_podmonitor(d) := {
 	"status": "problem",
 	"value": "missing",
@@ -108,6 +125,13 @@ judge(d, pm) := {
 } else := {
 	"status": "problem",
 	"value": "selector mismatch",
+	"reason": "The PodMonitor has no scrape endpoints",
+	"evidence": [k8s.evidence(podmonitors, pm, "spec.podMetricsEndpoints", [])],
+} if {
+	count(scrape.endpoints(pm, "podMetricsEndpoints")) == 0
+} else := {
+	"status": "problem",
+	"value": "selector mismatch",
 	"reason": sprintf("endpoint ports %v are not container ports of Deployment %s", [missing_ports(d, pm), d.metadata.name]),
 	"evidence": [k8s.evidence(podmonitors, pm, "spec.podMetricsEndpoints[].port, portNumber, targetPort", endpoint_ports(pm))],
 } if {
@@ -121,19 +145,7 @@ judge(d, pm) := {
 	],
 }
 
-# The container port an endpoint scrapes, by the first of these that is set, as
-# prometheus-operator's generatePodMonitorConfig (pkg/prometheus/promcfg.go) reads them:
-# port (a name), portNumber, and the deprecated targetPort (a name or a number). An
-# endpoint with none of them scrapes every container port and is left out.
-endpoint_port(e) := e.port if {
-	k8s.field(e, "port", "") != ""
-} else := e.portNumber if {
-	k8s.field(e, "portNumber", 0) != 0
-} else := e.targetPort if {
-	not k8s.field(e, "targetPort", 0) in {0, ""}
-}
-
-endpoint_ports(pm) := {p | some e in pm.spec.podMetricsEndpoints; p := endpoint_port(e)}
+endpoint_ports(pm) := {e.port | some e in scrape.endpoints(pm, "podMetricsEndpoints"); e.mode != "unnamed"}
 
 # Named ports match by name, numbers by containerPort.
 container_ports(d) := {p.name | some c in d.spec.template.spec.containers; some p in c.ports; p.name} | {p.containerPort |

@@ -118,21 +118,63 @@ not_owned_value := sprintf("no controller reference to PlatformMonitoring %s", [
 
 vm_evidence := array.concat(array.concat(vm_requested_facts, backend_facts(vmagents)), backend_facts(vmsingles))
 
-vm_result := {"status": "ok", "value": "VictoriaMetrics", "evidence": vm_evidence, "reads": [pms, vmagents, vmsingles]} if {
+vm_result := vm_agent_only if {
+	mon.the_installation.spec.victoriametrics.vmAgent.install == true
+	not mon.the_installation.spec.victoriametrics.vmSingle.install == true
+} else := vm_storage_only if {
+	mon.the_installation.spec.victoriametrics.vmSingle.install == true
+	not mon.the_installation.spec.victoriametrics.vmAgent.install == true
+} else := vm_pair_result
+
+vmagent_missing := {"status": "problem", "value": "VMAgent missing", "evidence": array.concat(vm_requested_facts, backend_facts(vmagents)), "reads": [pms, vmagents]}
+
+vm_agent_only := k8s.limitation_for(vmagents) if {
+	not k8s.readable(vmagents)
+} else := vmagent_missing if {
+	missing(vmagents)
+} else := {
+	"status": "recorded", "value": "VictoriaMetrics observed",
+	"reason": vm_agent_only_reason,
+	"evidence": array.concat(vm_requested_facts, backend_facts(vmagents)),
+	"reads": [pms, vmagents],
+}
+
+vm_agent_only_reason := "VMAgent has a remote-write destination configured. Local VMSingle was not requested." if {
+	some agent in mon.owned(vmagents)
+	some destination in agent.spec.remoteWrite
+	destination.url != ""
+} else := "VMAgent exists. Local VMSingle was not requested."
+
+vm_storage_only := k8s.limitation_for(vmsingles) if {
+	not k8s.readable(vmsingles)
+} else := {
+	"status": "problem", "value": "VMSingle missing",
+	"evidence": array.concat(vm_requested_facts, backend_facts(vmsingles)),
+	"reads": [pms, vmsingles],
+} if {
+	missing(vmsingles)
+} else := {
+	"status": "recorded", "value": "VictoriaMetrics observed",
+	"reason": "VMSingle exists. VMAgent was not requested.",
+	"evidence": array.concat(vm_requested_facts, backend_facts(vmsingles)),
+	"reads": [pms, vmsingles],
+}
+
+vm_pair_result := {"status": "ok", "value": "VictoriaMetrics", "evidence": vm_evidence, "reads": [pms, vmagents, vmsingles]} if {
 	mon.materialized(vmagents)
 	mon.materialized(vmsingles)
 }
 
-vm_result := {"status": "problem", "value": "VMAgent missing", "evidence": array.concat(vm_requested_facts, backend_facts(vmagents)), "reads": [pms, vmagents]} if missing(vmagents)
+vm_pair_result := vmagent_missing if missing(vmagents)
 
-vm_result := {"status": "problem", "value": "VMSingle missing", "evidence": vm_evidence, "reads": [pms, vmagents, vmsingles]} if {
+vm_pair_result := {"status": "problem", "value": "VMSingle missing", "evidence": vm_evidence, "reads": [pms, vmagents, vmsingles]} if {
 	mon.materialized(vmagents)
 	missing(vmsingles)
 }
 
-vm_result := k8s.limitation_for(vmagents) if not k8s.readable(vmagents)
+vm_pair_result := k8s.limitation_for(vmagents) if not k8s.readable(vmagents)
 
-vm_result := k8s.limitation_for(vmsingles) if {
+vm_pair_result := k8s.limitation_for(vmsingles) if {
 	k8s.readable(vmagents)
 	not missing(vmagents)
 	not k8s.readable(vmsingles)

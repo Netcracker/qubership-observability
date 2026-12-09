@@ -1,0 +1,21 @@
+change: The converted scrape uses the Service's real port after reconciliation.
+why: Fixing port names in a hand-authored ServiceMonitor during rollout restores scrape wiring.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo-missing-port
+    patch:
+      - op: add
+        path: /spec/endpoints/0/port
+        value: http
+expect:
+  MON-050:
+    status: ok
+    value: selected and structurally wired
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        status: ok
+        value: selected and structurally wired

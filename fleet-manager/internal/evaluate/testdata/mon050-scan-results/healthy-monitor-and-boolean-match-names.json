@@ -10,16 +10,43 @@
   ],
   "services": [
     {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0000",
+          "namespace": "ns-001",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0000",
+          "namespace": "ns-000",
+          "resource": "v1/services",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0000-abc",
+          "namespace": "ns-000",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [
+            true
+          ]
+        }
+      ],
       "monitor": "ns-001/monitor-0000",
       "name": "service-0000",
       "namespace": "ns-000",
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
+        "v1/namespaces",
         "monitoring.netcracker.com/v1/platformmonitorings",
         "monitoring.coreos.com/v1/prometheuses",
         "operator.victoriametrics.com/v1beta1/vmagents",
-        "v1/namespaces",
         "discovery.k8s.io/v1/endpointslices"
       ],
       "status": "ok",
@@ -32,10 +59,10 @@
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
+        "v1/namespaces",
         "monitoring.netcracker.com/v1/platformmonitorings",
         "monitoring.coreos.com/v1/prometheuses",
-        "operator.victoriametrics.com/v1beta1/vmagents",
-        "v1/namespaces"
+        "operator.victoriametrics.com/v1beta1/vmagents"
       ],
       "reason": "the monitor's namespaceSelector and selector match no Service",
       "status": "problem",

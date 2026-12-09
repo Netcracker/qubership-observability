@@ -22,3 +22,13 @@ expect:
         name: demo
         monitor: demo-app/demo-missing-port
         removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: ok
+        value: selected and structurally wired
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: ok
+        value: selected and structurally wired
