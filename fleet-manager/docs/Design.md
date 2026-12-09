@@ -87,9 +87,8 @@ refers to any of its inputs or to the other output. `render` rejects an output p
 including a result found in an input directory.
 
 Replay uses the snapshot's cluster name unless `--cluster-name` is set. Its result has an empty kubeconfig context
-and records the replay time. Replay ignores connection flags. Use `--dump-snapshot` with a live collection. Give the
-snapshot and the result separate paths. If both paths resolve to the same file, `collect` exits with code 1 and reports
-`result path "<result>" and snapshot path "<snapshot>" refer to the same file`.
+and records the replay time. Replay ignores connection flags. Use `--dump-snapshot` with a live collection. When two
+paths resolve to the same file, `collect` exits with code 1 and names the conflicting paths.
 
 `--timeout`, `--qps`, and `--burst` take positive values. The timeout starts after the rules are prepared, just before
 discovery. After a discovery response other than HTTP 401, a read stopped by the deadline produces a `partial` result.

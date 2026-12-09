@@ -39,3 +39,25 @@ func TestCheckPathsUsesFilesystemIdentityForNewOutputs(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckPathsFollowsSymlinkBeforeParentTraversal(t *testing.T) {
+	root := t.TempDir()
+	other := filepath.Join(root, "actual")
+	child := filepath.Join(other, "child")
+	if err := os.MkdirAll(child, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, "link")
+	if err := os.Symlink(child, link); err != nil {
+		t.Fatal(err)
+	}
+	alias := link + string(filepath.Separator) + ".." + string(filepath.Separator) + "capture.json"
+	destination := filepath.Join(other, "capture.json")
+	if err := fileoutput.CheckPaths(nil, alias, destination); err == nil || !strings.Contains(err.Error(), "refer to the same file") {
+		t.Errorf("CheckPaths(%q, %q) = %v, want a collision", alias, destination, err)
+	}
+	distinct := filepath.Join(root, "capture.json")
+	if err := fileoutput.CheckPaths(nil, alias, distinct); err != nil {
+		t.Errorf("CheckPaths(%q, %q) = %v, want distinct paths", alias, distinct, err)
+	}
+}

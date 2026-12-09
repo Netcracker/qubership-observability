@@ -41,7 +41,7 @@ func outputAliases(a, b string) (bool, error) {
 	if _, err := os.Lstat(b); !errors.Is(err, os.ErrNotExist) {
 		return false, nil
 	}
-	aDir, bDir := filepath.Dir(a), filepath.Dir(b)
+	aDir, bDir := outputDirectory(a), outputDirectory(b)
 	aInfo, aErr := os.Stat(aDir)
 	bInfo, bErr := os.Stat(bDir)
 	if aErr != nil || bErr != nil || !os.SameFile(aInfo, bInfo) {
@@ -81,7 +81,7 @@ func samePath(a, b string) bool {
 }
 
 func canonicalPath(path string) string {
-	dir := filepath.Dir(path)
+	dir := outputDirectory(path)
 	if resolved, err := filepath.EvalSymlinks(dir); err == nil {
 		dir = resolved
 	}
@@ -92,10 +92,19 @@ func canonicalPath(path string) string {
 	return absolute
 }
 
+func outputDirectory(path string) string {
+	// Splitting preserves traversal through a symlink before a parent component.
+	dir, _ := filepath.Split(path)
+	if dir == "" {
+		return "."
+	}
+	return dir
+}
+
 // Replace writes data to a temporary file beside path and renames it over the
 // destination only after a successful copy and close. On Unix the rename is atomic.
 func Replace(path, pattern, subject string, data io.Reader) error {
-	file, err := os.CreateTemp(filepath.Dir(path), pattern)
+	file, err := os.CreateTemp(outputDirectory(path), pattern)
 	if err != nil {
 		return fmt.Errorf("create temporary file for %s %q: %w", subject, path, err)
 	}
