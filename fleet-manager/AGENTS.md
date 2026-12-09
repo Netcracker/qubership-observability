@@ -39,10 +39,11 @@ Use the [Fleet Manager check authoring skill](../.agents/skills/fleet-manager-ad
 ## Review scope
 
 - Compare ordinary runs of the same cluster by rendering their saved `collect` results together. Resumed, failed,
-  and not-started attempts are report fixture scenarios. Extend or harden those views when the collector emits
+  and not-started attempts are report fixture scenarios. Extend or harden those views when Fleet Manager produces
   the corresponding outcomes.
 - `tools/capture/capture.sh`, the scenario recorder, `tools/scenario`, and `tools/report-fixture` are maintainer
-  tools covered end to end by the scenario tests. Exhaustive negative unit tests are optional for these tools.
+  tools. Use the existing capture, recorder, scenario, and report tests for their corresponding workflows.
+  Exhaustive negative unit tests are optional for these tools.
 
 ## Keeping the skill and the design in step
 

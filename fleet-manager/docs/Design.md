@@ -1275,12 +1275,10 @@ For each case, the test:
 2. Applies the case's `edits`, then its `deny` and `omitCRDs`.
 3. Selects the anchored reads again from the edited anchors, as the collector would (section 3). An edit that moves
    an anchor into a namespace the scenario did not record fails the test; that situation needs a new scenario.
-4. Validates each custom resource the case patches or adds against the recorded CRD's OpenAPI schema. It validates
-   object metadata with the CRD's scope, so a namespaced custom resource must name its namespace.
-5. Runs the evaluator on the embedded rules. Any evaluator defect, such as a malformed result or a `reads` key outside
+4. Runs the evaluator on the embedded rules. Any evaluator defect, such as a malformed result or a `reads` key outside
    the rule's needs, fails the test even when the status and value match. The failure names the case file, the check,
    and the defect.
-6. Compares the results with `expected/` and `expect`.
+5. Compares the results with `expected/` and `expect`.
 
 Built with no case, every scenario must give its own `expected/`. For `denied` this includes LOG-001's limitation for
 the 403 on `loggingservices`. The in-memory test keeps the recorded `default/kubernetes` Service and EndpointSlice,
