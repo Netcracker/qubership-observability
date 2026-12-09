@@ -57,14 +57,20 @@ state(svc, c) := "Not configured" if {
 	flag(svc, c) == false
 } else := "Configured" if {
 	c == "FluentD"
+} else := "Configured" if {
+	fluentbit_runtimes[runtime_override(svc)]
+} else := "Not configured" if {
+	runtime_override(svc) != ""
 } else := runtime_state
 
-# An omitted spec.<section>.containerLogging flag leaves the collector input disabled.
-flag(svc, c) := object.get(svc.spec[logging.section[c]], "containerLogging", false)
+runtime_override(svc) := k8s.field(svc.spec, "containerRuntimeType", "")
+
+# An omitted flag leaves the collector input disabled.
+flag(svc, c) := k8s.field(svc.spec[logging.section[c]], "containerLogging", false)
 
 # Every node must report a runtime in fluentbit_runtimes; a node that reports none
 # leaves the answer open.
-runtime_state := "Unknown: node runtimes unreadable" if {
+runtime_state := sprintf("Unknown: %s", [k8s.reason(nodes)]) if {
 	not k8s.readable(nodes)
 } else := "Unknown: no Node object in the cluster" if {
 	count(k8s.items(nodes)) == 0
@@ -91,9 +97,19 @@ unsupported_runtimes := {rt |
 	not fluentbit_runtimes[rt]
 }
 
-evidence_for(svc, states) := [k8s.evidence(ls, svc, sprintf("spec.%s.containerLogging", [logging.section[c]]), s) |
-	some c, s in states
-]
+evidence_for(svc, states) := array.concat(flags, overrides) if {
+	flags := [k8s.evidence(ls, svc, sprintf("spec.%s.containerLogging", [logging.section[c]]), observed) |
+		some c, _ in states
+		observed := k8s.field(svc.spec[logging.section[c]], "containerLogging", "not set")
+	]
+	overrides := [k8s.evidence(ls, svc, "spec.containerRuntimeType", rt) |
+		some c in ["FluentBit", "FluentBit HA"]
+		states[c]
+		flag(svc, c) == true
+		rt := runtime_override(svc)
+		rt != ""
+	]
+}
 
 all_are(states, v) if every _, s in states {
 	s == v
@@ -106,6 +122,7 @@ any_unknown(states) if {
 
 # Only a configured Fluent Bit or Fluent Bit HA input depends on Node runtimes.
 configured_reads(states) := [ls, nodes] if {
+	runtime_override(logging.the_service) == ""
 	some collector, state_value in states
 	collector != "FluentD"
 	state_value == "Configured"

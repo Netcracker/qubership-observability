@@ -2,6 +2,13 @@ change: No Nodes are registered.
 why: A hosted control plane can remain up after scaling all worker pools down to zero.
 edits:
   - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/containerRuntimeType
+  - object:
       resource: v1/nodes
       name: fleet-manager-control-plane
     delete: true

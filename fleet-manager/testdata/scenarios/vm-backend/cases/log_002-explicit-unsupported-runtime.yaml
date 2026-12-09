@@ -1,0 +1,16 @@
+change: Fluent Bit is configured for a runtime that has no standard input template.
+why: A LoggingService can override the runtime reported by otherwise supported Nodes.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: add
+        path: /spec/containerRuntimeType
+        value: custom-cri
+expect:
+  LOG-002:
+    status: recorded
+    value: Partly configured
+    reasonContains: 'FluentBit: Not configured'

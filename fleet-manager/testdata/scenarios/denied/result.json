@@ -2,7 +2,7 @@
   "schemaVersion": "0.3.0",
   "catalog": {
     "id": "qubership-fleet-manager",
-    "date": "2026-12-09"
+    "date": "2026-12-10"
   },
   "cluster": {
     "name": "denied",
@@ -54,7 +54,9 @@
               "namespace": "monitoring",
               "name": "monitoring-operator",
               "field": "spec.podMetricsEndpoints[].port, portNumber, targetPort",
-              "value": ["http"]
+              "value": [
+                "http"
+              ]
             }
           ]
         },

@@ -2,6 +2,13 @@ change: One Node reports a runtime outside Fluent Bit's supported list.
 why: A cluster with a custom CRI implementation can report its own runtime name in Node status.
 edits:
   - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/containerRuntimeType
+  - object:
       resource: v1/nodes
       name: fleet-manager-control-plane
     patch:

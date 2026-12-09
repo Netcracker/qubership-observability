@@ -10,7 +10,7 @@
     "schemaVersion": "0.3.0",
     "catalog": {
       "id": "qubership-fleet-manager",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     "nodes": [
       {
@@ -408,8 +408,8 @@
         ],
         "steps": [
           {
-            "title": "Read the container logging flags",
-            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get loggingservices.logging.netcracker.com \u003cname\u003e \\\n  -o jsonpath='{.spec.fluentd.containerLogging}{\"\\n\"}{.spec.fluentbit.containerLogging}{\"\\n\"}'",
+            "title": "Read the container logging flags and explicit runtime",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get loggingservices.logging.netcracker.com \u003cname\u003e \\\n  -o jsonpath='{.spec.fluentd.containerLogging}{\"\\n\"}{.spec.fluentbit.containerLogging}{\"\\n\"}{.spec.containerRuntimeType}{\"\\n\"}'",
             "shows": [
               {
                 "type": "paragraph",
@@ -428,7 +428,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " are those of the LoggingService (LOG-001). Line 1 is FluentD's flag, line 2 Fluent Bit's; only the collectors LOG-001 found count. An empty line means the flag is not set, and the operator reads it as "
+                    "text": " are those of the LoggingService (LOG-001). Line 1 is FluentD's flag, line 2 Fluent Bit's; only the collectors LOG-001 found count. An empty flag means the operator uses "
                   },
                   {
                     "type": "code",
@@ -436,14 +436,14 @@
                   },
                   {
                     "type": "text",
-                    "text": "."
+                    "text": ". Line 3 is the runtime configured for Fluent Bit, when the LoggingService sets one."
                   }
                 ]
               }
             ]
           },
           {
-            "title": "Read the node runtimes, for Fluent Bit",
+            "title": "Read the node runtimes when Fluent Bit has no explicit runtime",
             "command": "kubectl --context \u003ccontext\u003e get nodes \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.status.nodeInfo.containerRuntimeVersion}{\"\\n\"}{end}'",
             "shows": [
               {
@@ -484,7 +484,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " for every installed collector and, with Fluent Bit installed, step 2 shows containerd, cri-o, or docker on every node."
+                    "text": " for every installed collector. For Fluent Bit, the runtime in step 1, or every node runtime in step 2 when step 1 omits it, is containerd, cri-o, or docker."
                   }
                 ]
               }
@@ -510,7 +510,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 1 shows "
+                    "text": "Each installed collector has a "
                   },
                   {
                     "type": "code",
@@ -518,7 +518,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " or an empty line for every installed collector."
+                    "text": " or unset flag in step 1, or is Fluent Bit with an explicit unsupported runtime."
                   }
                 ]
               }
@@ -544,23 +544,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 1 shows "
-                  },
-                  {
-                    "type": "code",
-                    "text": "true"
-                  },
-                  {
-                    "type": "text",
-                    "text": " for at least one installed collector and "
-                  },
-                  {
-                    "type": "code",
-                    "text": "false"
-                  },
-                  {
-                    "type": "text",
-                    "text": " or an empty line for at least one other. If Fluent Bit is among the enabled collectors, step 2 lists at least one node, and every node reports containerd, cri-o, or docker."
+                    "text": "One collector meets the conditions for Configured, and another meets the conditions for Not configured."
                   }
                 ]
               }
@@ -586,7 +570,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 1 is unavailable or LOG-001 finds several LoggingServices. With Fluent Bit enabled in step 1, step 2 is unavailable, shows no nodes, or shows a node with an empty or unsupported runtime."
+                    "text": "Step 1 is unavailable or LOG-001 finds several LoggingServices. Fluent Bit is enabled without an explicit runtime, and step 2 is unavailable, shows no nodes, or shows an empty or unsupported runtime."
                   }
                 ]
               }
@@ -636,22 +620,14 @@
             "content": [
               {
                 "type": "text",
-                "text": "The check reads the setting and the node runtimes, not the collector's running configuration: a custom pipeline can still drop the records, and the check does not show that logs reach a destination. The operator takes the runtime from the LoggingService's "
-              },
-              {
-                "type": "code",
-                "text": "containerRuntimeType"
-              },
-              {
-                "type": "text",
-                "text": " when it is set, which the check does not read. Whether an application writes to stdout is outside the check."
+                "text": "The check reads the collector settings and the runtime that governs the standard input. A custom pipeline can still drop the records. The check cannot tell whether an application writes to stdout or logs reach a destination."
               }
             ]
           }
         ],
         "rule": {
           "file": "checks/log_002/rule.rego",
-          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: logging.netcracker.com/v1/loggingservices\n#     - resource: v1/nodes\npackage checks.log_002\n\nimport data.lib.kubernetes as k8s\nimport data.lib.logging\nimport rego.v1\n\nls := logging.loggingservices\n\nnodes := \"v1/nodes\"\n\n# Fluent Bit includes its standard container input only for these runtimes.\nfluentbit_runtimes := {\"containerd\", \"cri-o\", \"docker\"}\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(ls) if not k8s.readable(ls)\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no LoggingService object in the cluster\",\n\t\"reads\": [ls],\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) == 0\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d LoggingService objects; LOG-002 reports one installation\", [count(k8s.items(ls))]),\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) \u003e 1\n}\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"the LoggingService installs no collector\",\n\t\"reads\": [ls],\n} if count(logging.collectors(logging.the_service)) == 0\n\nresult := combine(states) if {\n\tsvc := logging.the_service\n\tcount(logging.collectors(svc)) \u003e 0\n\tstates := {c: state(svc, c) | some c in logging.collectors(svc)}\n}\n\n# Per collector: \"Configured\", \"Not configured\", or \"Unknown: \u003creason\u003e\".\nstate(svc, c) := \"Not configured\" if {\n\tflag(svc, c) == false\n} else := \"Configured\" if {\n\tc == \"FluentD\"\n} else := runtime_state\n\n# An omitted spec.\u003csection\u003e.containerLogging flag leaves the collector input disabled.\nflag(svc, c) := object.get(svc.spec[logging.section[c]], \"containerLogging\", false)\n\n# Every node must report a runtime in fluentbit_runtimes; a node that reports none\n# leaves the answer open.\nruntime_state := \"Unknown: node runtimes unreadable\" if {\n\tnot k8s.readable(nodes)\n} else := \"Unknown: no Node object in the cluster\" if {\n\tcount(k8s.items(nodes)) == 0\n} else := sprintf(\"Unknown: no container runtime reported by nodes %v\", [nodes_without_runtime]) if {\n\tcount(nodes_without_runtime) \u003e 0\n} else := sprintf(\"Unknown: unsupported container runtime %v\", [unsupported_runtimes]) if {\n\tcount(unsupported_runtimes) \u003e 0\n} else := \"Configured\"\n\n# The runtime is the part of status.nodeInfo.containerRuntimeVersion before \"://\".\nruntime(n) := split(n.status.nodeInfo.containerRuntimeVersion, \"://\")[0] if {\n\tis_string(n.status.nodeInfo.containerRuntimeVersion)\n\tn.status.nodeInfo.containerRuntimeVersion != \"\"\n}\n\nnodes_without_runtime := {n.metadata.name |\n\tsome n in k8s.items(nodes)\n\tnot runtime(n)\n}\n\nunsupported_runtimes := {rt |\n\tsome n in k8s.items(nodes)\n\trt := runtime(n)\n\tnot fluentbit_runtimes[rt]\n}\n\nevidence_for(svc, states) := [k8s.evidence(ls, svc, sprintf(\"spec.%s.containerLogging\", [logging.section[c]]), s) |\n\tsome c, s in states\n]\n\nall_are(states, v) if every _, s in states {\n\ts == v\n}\n\nany_unknown(states) if {\n\tsome _, s in states\n\tstartswith(s, \"Unknown\")\n}\n\n# Only a configured Fluent Bit or Fluent Bit HA input depends on Node runtimes.\nconfigured_reads(states) := [ls, nodes] if {\n\tsome collector, state_value in states\n\tcollector != \"FluentD\"\n\tstate_value == \"Configured\"\n} else := [ls]\n\ncombine(states) := {\n\t\"status\": \"ok\", \"value\": \"Configured\",\n\t\"evidence\": evidence_for(logging.the_service, states),\n\t\"reads\": configured_reads(states),\n} if all_are(states, \"Configured\")\n\ncombine(states) := {\n\t\"status\": \"disabled\", \"value\": \"Not configured\",\n\t\"evidence\": evidence_for(logging.the_service, states),\n\t\"reads\": [ls],\n} if all_are(states, \"Not configured\")\n\ncombine(states) := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": concat(\"; \", [sprintf(\"%s: %s\", [c, s]) | some c, s in states; startswith(s, \"Unknown\")]),\n\t\"evidence\": evidence_for(logging.the_service, states),\n} if any_unknown(states)\n\n# One collector configured and another not: the value says so, and the reason names\n# each collector's state.\ncombine(states) := {\n\t\"status\": \"recorded\",\n\t\"value\": \"Partly configured\",\n\t\"reads\": configured_reads(states),\n\t\"reason\": concat(\"; \", [sprintf(\"%s: %s\", [c, s]) | some c, s in states]),\n\t\"evidence\": evidence_for(logging.the_service, states),\n} if {\n\tnot any_unknown(states)\n\tnot all_are(states, \"Configured\")\n\tnot all_are(states, \"Not configured\")\n}\n"
+          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: logging.netcracker.com/v1/loggingservices\n#     - resource: v1/nodes\npackage checks.log_002\n\nimport data.lib.kubernetes as k8s\nimport data.lib.logging\nimport rego.v1\n\nls := logging.loggingservices\n\nnodes := \"v1/nodes\"\n\n# Fluent Bit includes its standard container input only for these runtimes.\nfluentbit_runtimes := {\"containerd\", \"cri-o\", \"docker\"}\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(ls) if not k8s.readable(ls)\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no LoggingService object in the cluster\",\n\t\"reads\": [ls],\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) == 0\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d LoggingService objects; LOG-002 reports one installation\", [count(k8s.items(ls))]),\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) \u003e 1\n}\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"the LoggingService installs no collector\",\n\t\"reads\": [ls],\n} if count(logging.collectors(logging.the_service)) == 0\n\nresult := combine(states) if {\n\tsvc := logging.the_service\n\tcount(logging.collectors(svc)) \u003e 0\n\tstates := {c: state(svc, c) | some c in logging.collectors(svc)}\n}\n\n# Per collector: \"Configured\", \"Not configured\", or \"Unknown: \u003creason\u003e\".\nstate(svc, c) := \"Not configured\" if {\n\tflag(svc, c) == false\n} else := \"Configured\" if {\n\tc == \"FluentD\"\n} else := \"Configured\" if {\n\tfluentbit_runtimes[runtime_override(svc)]\n} else := \"Not configured\" if {\n\truntime_override(svc) != \"\"\n} else := runtime_state\n\nruntime_override(svc) := k8s.field(svc.spec, \"containerRuntimeType\", \"\")\n\n# An omitted flag leaves the collector input disabled.\nflag(svc, c) := k8s.field(svc.spec[logging.section[c]], \"containerLogging\", false)\n\n# Every node must report a runtime in fluentbit_runtimes; a node that reports none\n# leaves the answer open.\nruntime_state := sprintf(\"Unknown: %s\", [k8s.reason(nodes)]) if {\n\tnot k8s.readable(nodes)\n} else := \"Unknown: no Node object in the cluster\" if {\n\tcount(k8s.items(nodes)) == 0\n} else := sprintf(\"Unknown: no container runtime reported by nodes %v\", [nodes_without_runtime]) if {\n\tcount(nodes_without_runtime) \u003e 0\n} else := sprintf(\"Unknown: unsupported container runtime %v\", [unsupported_runtimes]) if {\n\tcount(unsupported_runtimes) \u003e 0\n} else := \"Configured\"\n\n# The runtime is the part of status.nodeInfo.containerRuntimeVersion before \"://\".\nruntime(n) := split(n.status.nodeInfo.containerRuntimeVersion, \"://\")[0] if {\n\tis_string(n.status.nodeInfo.containerRuntimeVersion)\n\tn.status.nodeInfo.containerRuntimeVersion != \"\"\n}\n\nnodes_without_runtime := {n.metadata.name |\n\tsome n in k8s.items(nodes)\n\tnot runtime(n)\n}\n\nunsupported_runtimes := {rt |\n\tsome n in k8s.items(nodes)\n\trt := runtime(n)\n\tnot fluentbit_runtimes[rt]\n}\n\nevidence_for(svc, states) := array.concat(flags, overrides) if {\n\tflags := [k8s.evidence(ls, svc, sprintf(\"spec.%s.containerLogging\", [logging.section[c]]), observed) |\n\t\tsome c, _ in states\n\t\tobserved := k8s.field(svc.spec[logging.section[c]], \"containerLogging\", \"not set\")\n\t]\n\toverrides := [k8s.evidence(ls, svc, \"spec.containerRuntimeType\", rt) |\n\t\tsome c in [\"FluentBit\", \"FluentBit HA\"]\n\t\tstates[c]\n\t\tflag(svc, c) == true\n\t\trt := runtime_override(svc)\n\t\trt != \"\"\n\t]\n}\n\nall_are(states, v) if every _, s in states {\n\ts == v\n}\n\nany_unknown(states) if {\n\tsome _, s in states\n\tstartswith(s, \"Unknown\")\n}\n\n# Only a configured Fluent Bit or Fluent Bit HA input depends on Node runtimes.\nconfigured_reads(states) := [ls, nodes] if {\n\truntime_override(logging.the_service) == \"\"\n\tsome collector, state_value in states\n\tcollector != \"FluentD\"\n\tstate_value == \"Configured\"\n} else := [ls]\n\ncombine(states) := {\n\t\"status\": \"ok\", \"value\": \"Configured\",\n\t\"evidence\": evidence_for(logging.the_service, states),\n\t\"reads\": configured_reads(states),\n} if all_are(states, \"Configured\")\n\ncombine(states) := {\n\t\"status\": \"disabled\", \"value\": \"Not configured\",\n\t\"evidence\": evidence_for(logging.the_service, states),\n\t\"reads\": [ls],\n} if all_are(states, \"Not configured\")\n\ncombine(states) := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": concat(\"; \", [sprintf(\"%s: %s\", [c, s]) | some c, s in states; startswith(s, \"Unknown\")]),\n\t\"evidence\": evidence_for(logging.the_service, states),\n} if any_unknown(states)\n\n# One collector configured and another not: the value says so, and the reason names\n# each collector's state.\ncombine(states) := {\n\t\"status\": \"recorded\",\n\t\"value\": \"Partly configured\",\n\t\"reads\": configured_reads(states),\n\t\"reason\": concat(\"; \", [sprintf(\"%s: %s\", [c, s]) | some c, s in states]),\n\t\"evidence\": evidence_for(logging.the_service, states),\n} if {\n\tnot any_unknown(states)\n\tnot all_are(states, \"Configured\")\n\tnot all_are(states, \"Not configured\")\n}\n"
         },
         "sources": [
           {
@@ -1918,7 +1894,7 @@
       "schemaVersion": "0.3.0",
       "catalog": {
         "id": "qubership-fleet-manager",
-        "date": "2026-12-09"
+        "date": "2026-12-10"
       },
       "cluster": {
         "name": "vm-backend",
@@ -2017,14 +1993,21 @@
                   "name": "logging",
                   "namespace": "logging",
                   "resource": "logging.netcracker.com/v1/loggingservices",
-                  "value": "Configured"
+                  "value": true
                 },
                 {
                   "field": "spec.fluentd.containerLogging",
                   "name": "logging",
                   "namespace": "logging",
                   "resource": "logging.netcracker.com/v1/loggingservices",
-                  "value": "Configured"
+                  "value": true
+                },
+                {
+                  "field": "spec.containerRuntimeType",
+                  "name": "logging",
+                  "namespace": "logging",
+                  "resource": "logging.netcracker.com/v1/loggingservices",
+                  "value": "containerd"
                 }
               ],
               "status": "ok",

@@ -38,7 +38,9 @@ func TestRuleCaseReadDependencies(t *testing.T) {
 		targets  []string
 	}{
 		{"vm-backend", "log_001-fluentd-only.yaml", "LOG-002", []string{logging}, nil},
-		{"vm-backend", "log_001-fluentbit-only.yaml", "LOG-002", []string{logging, nodes}, nil},
+		{"vm-backend", "log_001-fluentbit-only.yaml", "LOG-002", []string{logging}, nil},
+		{"vm-backend", "log_002-explicit-runtime-nodes-denied.yaml", "LOG-002", []string{logging}, nil},
+		{"vm-backend", "log_002-node-runtimes.yaml", "LOG-002", []string{logging, nodes}, nil},
 		{"vm-backend", "log_002-fluentbit-disabled.yaml", "LOG-002", []string{logging}, nil},
 		{"vm-backend", "log_002-partly-configured.yaml", "LOG-002", []string{logging}, nil},
 		{"vm-backend", "log_001-neither-collector.yaml", "LOG-002", []string{logging}, nil},
@@ -100,6 +102,30 @@ func TestLOG001AggregatorEvidence(t *testing.T) {
 	}
 	if !slices.Contains(result.Evidence, want) {
 		t.Errorf("LOG-001 evidence with Fluent Bit HA = %+v, want it to include %+v", result.Evidence, want)
+	}
+}
+
+func TestLOG002ReportsTheObservedContainerLoggingFlag(t *testing.T) {
+	runner := caseEvaluator(t)
+	for _, tc := range []struct {
+		name, file string
+		want       any
+	}{
+		{"enabled", "", true},
+		{"enabled with denied nodes", "log_002-nodes-denied.yaml", true},
+		{"disabled", "log_002-fluentbit-disabled.yaml", false},
+		{"omitted", "log_002-fluentbit-flag-omitted.yaml", "not set"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result := evaluateRecordedCase(t, runner, "vm-backend", tc.file)["LOG-002"]
+			want := evaluate.Evidence{
+				Resource: "logging.netcracker.com/v1/loggingservices", Namespace: "logging", Name: "logging",
+				Field: "spec.fluentbit.containerLogging", Value: tc.want,
+			}
+			if !slices.Contains(result.Evidence, want) {
+				t.Errorf("LOG-002 evidence = %+v, want it to include %+v", result.Evidence, want)
+			}
+		})
 	}
 }
 

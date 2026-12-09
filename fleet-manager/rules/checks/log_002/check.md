@@ -6,29 +6,29 @@ values:
   - value: Configured
     status: ok
     when: >-
-      Step 1 shows `true` for every installed collector and, with Fluent Bit installed, step 2 shows containerd, cri-o,
-      or docker on every node.
+      Step 1 shows `true` for every installed collector. For Fluent Bit, the runtime in step 1, or every node runtime
+      in step 2 when step 1 omits it, is containerd, cri-o, or docker.
     meaning: The LoggingService turns on the standard container input of every installed collector.
   - value: Not configured
     status: disabled
-    when: Step 1 shows `false` or an empty line for every installed collector.
+    when: >-
+      Each installed collector has a `false` or unset flag in step 1, or is Fluent Bit with an explicit unsupported
+      runtime.
     meaning: >-
       No installed collector is configured to read stdout and stderr, so application logs written there are not
       collected.
   - value: Partly configured
     status: recorded
     when: >-
-      Step 1 shows `true` for at least one installed collector and `false` or an empty line for at least one other.
-      If Fluent Bit is among the enabled collectors, step 2 lists at least one node, and every node reports
-      containerd, cri-o, or docker.
+      One collector meets the conditions for Configured, and another meets the conditions for Not configured.
     meaning: >-
       One collector is configured to read the container logs and the other is not; the reason names each collector's
       state.
   - value: unknown
     status: limitation
     when: >-
-      Step 1 is unavailable or LOG-001 finds several LoggingServices. With Fluent Bit enabled in step 1, step 2 is
-      unavailable, shows no nodes, or shows a node with an empty or unsupported runtime.
+      Step 1 is unavailable or LOG-001 finds several LoggingServices. Fluent Bit is enabled without an explicit
+      runtime, and step 2 is unavailable, shows no nodes, or shows an empty or unsupported runtime.
     meaning: The check cannot tell whether the container input is configured. The reason names the cause.
   - value: not applicable
     status: not_applicable
@@ -49,17 +49,18 @@ logs are not collected, even though the collector runs.
 
 ## How to check it
 
-### 1. Read the container logging flags
+### 1. Read the container logging flags and explicit runtime
 
 ```bash
 kubectl --context <context> -n <namespace> get loggingservices.logging.netcracker.com <name> \
-  -o jsonpath='{.spec.fluentd.containerLogging}{"\n"}{.spec.fluentbit.containerLogging}{"\n"}'
+  -o jsonpath='{.spec.fluentd.containerLogging}{"\n"}{.spec.fluentbit.containerLogging}{"\n"}{.spec.containerRuntimeType}{"\n"}'
 ```
 
 `<namespace>` and `<name>` are those of the LoggingService (LOG-001). Line 1 is FluentD's flag, line 2 Fluent Bit's;
-only the collectors LOG-001 found count. An empty line means the flag is not set, and the operator reads it as `false`.
+only the collectors LOG-001 found count. An empty flag means the operator uses `false`. Line 3 is the runtime
+configured for Fluent Bit, when the LoggingService sets one.
 
-### 2. Read the node runtimes, for Fluent Bit
+### 2. Read the node runtimes when Fluent Bit has no explicit runtime
 
 ```bash
 kubectl --context <context> get nodes \
@@ -71,7 +72,5 @@ Bit has a standard container input only for containerd, CRI-O, and Docker.
 
 ## Limits
 
-The check reads the setting and the node runtimes, not the collector's running configuration: a custom pipeline can
-still drop the records, and the check does not show that logs reach a destination. The operator takes the runtime from
-the LoggingService's `containerRuntimeType` when it is set, which the check does not read. Whether an application
-writes to stdout is outside the check.
+The check reads the collector settings and the runtime that governs the standard input. A custom pipeline can still
+drop the records. The check cannot tell whether an application writes to stdout or logs reach a destination.

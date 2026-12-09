@@ -2,6 +2,13 @@ change: A newly registered Node has no runtime status yet.
 why: Node registration can precede the first kubelet status update that fills in nodeInfo.
 edits:
   - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/containerRuntimeType
+  - object:
       resource: v1/nodes
       name: fleet-manager-control-plane
     patch:
