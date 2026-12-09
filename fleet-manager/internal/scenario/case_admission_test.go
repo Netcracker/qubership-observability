@@ -30,19 +30,25 @@ func (c *replayCluster) replayCases(t *testing.T, dir, name string, data replayD
 		if len(test.Edits) == 0 {
 			continue
 		}
+		stopReplay := false
 		t.Run(filepath.Base(test.file), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
-			defer cancel()
+			defer func() {
+				stopReplay = stopReplay || ctx.Err() != nil
+				cancel()
+			}()
 			authored, operations, err := caseObjects(data, test)
 			if err != nil {
 				t.Fatal(err)
 			}
 			api, err := c.reset(ctx, data, needs)
 			if err != nil {
+				stopReplay = true
 				t.Fatal(err)
 			}
 			uids, err := c.load(ctx, data, api)
 			if err != nil {
+				stopReplay = true
 				t.Fatal(err)
 			}
 			admitted, err := c.admitCase(ctx, data, operations, api, uids)
@@ -51,6 +57,9 @@ func (c *replayCluster) replayCases(t *testing.T, dir, name string, data replayD
 			}
 			compareCaseResults(t, ctx, runner, name, data, test, plan, authored, admitted)
 		})
+		if stopReplay {
+			return
+		}
 	}
 }
 
