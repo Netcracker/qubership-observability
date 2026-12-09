@@ -196,6 +196,18 @@ func TestBuildRejectsMalformedDescriptions(t *testing.T) {
 	}
 }
 
+func TestBuildRejectsDuplicateValueDescriptions(t *testing.T) {
+	check := strings.Replace(description, "sources: []", `  - value: unknown
+    status: problem
+    when: No collectors found.
+    meaning: Installation is missing.
+sources: []`, 1)
+	_, err := catalog.Build(rulePack(check, nodes), identity)
+	if err == nil || !strings.Contains(err.Error(), descriptionPath) || !strings.Contains(err.Error(), `duplicate value "unknown"`) {
+		t.Errorf("Build with two meanings for unknown = %v, want a duplicate-value diagnostic in %s", err, descriptionPath)
+	}
+}
+
 func TestBuildRejectsMarkdownOutsideSubset(t *testing.T) {
 	for _, test := range []struct {
 		name, text string
@@ -270,6 +282,19 @@ func TestBuildRejectsRuleFolders(t *testing.T) {
 			_, err := catalog.Build(files, identity)
 			if err == nil || !strings.Contains(err.Error(), test.want) {
 				t.Errorf("Build with %s = %v, want %q", test.file, err, test.want)
+			}
+		})
+	}
+}
+
+func TestBuildRejectsAnIncompleteRuleFolder(t *testing.T) {
+	for _, missing := range []string{descriptionPath, "checks/log_001/rule.rego"} {
+		t.Run(missing, func(t *testing.T) {
+			files := rulePack(description, nodes)
+			delete(files, missing)
+			_, err := catalog.Build(files, identity)
+			if err == nil || !strings.Contains(err.Error(), missing) {
+				t.Errorf("Build without %s = %v, want an error naming the missing file", missing, err)
 			}
 		})
 	}

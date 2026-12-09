@@ -16,6 +16,8 @@ import (
 	"time"
 
 	"github.com/open-policy-agent/opa/v1/ast"
+	"github.com/open-policy-agent/opa/v1/rego"
+	"github.com/open-policy-agent/opa/v1/topdown"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
@@ -52,6 +54,24 @@ func TestLoadRequiresCatalogFallback(t *testing.T) {
 				!strings.Contains(err.Error(), "unknown") || !strings.Contains(err.Error(), "limitation") {
 				t.Errorf("Load(%s) = %v, want an error naming %s and the required unknown value with status limitation",
 					test.name, err, checkID)
+			}
+		})
+	}
+}
+
+func TestLoadRejectsInvalidRuleSources(t *testing.T) {
+	for _, tc := range []struct{ name, source, want string }{
+		{"malformed source", syntheticSource("result := {"), "rego_parse_error"},
+		{"compiler error", syntheticSource("result := unknown_function(1)"), "undefined function unknown_function"},
+		{"wrong package", strings.Replace(syntheticSource("result := "+wiredVerdict), "package checks.mon_050", "package checks.another_check", 1),
+			"package is data.checks.another_check, want data.checks.mon_050"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			files := syntheticPack(t, "result := "+wiredVerdict)
+			files[ruleFile].Data = []byte(tc.source)
+			runner, err := Load(t.Context(), files, testIdentity, nil)
+			if runner != nil || err == nil || !strings.Contains(err.Error(), ruleFile) || !strings.Contains(err.Error(), tc.want) {
+				t.Errorf("Load(%s) = (%v, %v), want no evaluator and %q in %s", tc.name, runner, err, tc.want, ruleFile)
 			}
 		})
 	}
@@ -267,44 +287,54 @@ func TestRunAllowsRuleLimitationOnUnavailableRead(t *testing.T) {
 	}
 }
 
+type pauseFirstQuery struct{ paused bool }
+
+func (*pauseFirstQuery) Enabled() bool               { return true }
+func (*pauseFirstQuery) Config() topdown.TraceConfig { return topdown.TraceConfig{} }
+func (p *pauseFirstQuery) TraceEvent(topdown.Event) {
+	if !p.paused {
+		p.paused = true
+		time.Sleep(2 * time.Second)
+	}
+}
+
 func TestRunDeadlines(t *testing.T) {
-	const (
-		slowID   = "MON-049"
-		slowFile = "checks/mon_049/rule.rego"
-	)
 	files := syntheticPack(t, "result := "+wiredVerdict)
 	files["checks/mon_049/check.md"] = files["checks/mon_050/check.md"]
-	files[slowFile] = &fstest.MapFile{Data: []byte(strings.ReplaceAll(syntheticSource(`result := `+wiredVerdict+` if {
-		count([n | some n in numbers.range(1, input.kubernetes["v1/nodes"].items[0]); n > 0]) == 300000
-	}`), "mon_050", "mon_049"))}
-	runner := loadSynthetic(t, files, nil)
-	snap := syntheticSnapshot(snapshot.OK)
-	snap.Kubernetes["v1/nodes"] = snapshot.Entry{
-		Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.OK, Items: []any{json.Number("300000")}},
+	files[peerRuleFile] = &fstest.MapFile{
+		Data: []byte(strings.ReplaceAll(syntheticSource("result := "+wiredVerdict), "mon_050", "mon_049")),
 	}
-
-	t.Run("per-check deadline leaves time for next check", func(t *testing.T) {
-		results, defects := runner.run(t.Context(), snap, time.Minute, 100*time.Millisecond, snapshot.View)
-		slow, fast := validResult(t, results, slowID), validResult(t, results, checkID)
-		want := []Defect{{slowID, slowFile, "Rule evaluation timed out"}}
-		if slow.Status != "limitation" || slow.Value != "unknown" || slow.Reason != want[0].Reason ||
-			fast.Status != "ok" || fast.Value != "selected and structurally wired" || !slices.Equal(defects, want) {
-			t.Errorf("Run(slow and fast rules, per-check deadline) = %+v and %+v, defects = %+v, want slow timeout and fast ok with defects %+v",
-				slow, fast, defects, want)
-		}
-	})
-
-	t.Run("shared deadline expires before next check", func(t *testing.T) {
-		results, defects := runner.run(t.Context(), snap, time.Millisecond, time.Minute, snapshot.View)
-		slow, fast := validResult(t, results, slowID), validResult(t, results, checkID)
-		want := []Defect{{slowID, slowFile, "Rule evaluation timed out"}, {checkID, ruleFile, "Rule evaluation timed out"}}
-		if slow.Status != "limitation" || slow.Value != "unknown" || slow.Reason != want[0].Reason ||
-			fast.Status != "limitation" || fast.Value != "unknown" || fast.Reason != want[1].Reason ||
-			!slices.Equal(defects, want) {
-			t.Errorf("Run(slow and fast rules, shared deadline) = %+v and %+v, defects = %+v, want two timeouts with defects %+v",
-				slow, fast, defects, want)
-		}
-	})
+	runner := loadSynthetic(t, files, nil)
+	for _, tc := range []struct {
+		name            string
+		total, perCheck time.Duration
+		wantFast        Result
+		wantDefects     []Defect
+	}{
+		{
+			name: "per-check deadline leaves time for next check", total: time.Minute, perCheck: time.Second,
+			wantFast:    Result{Status: "ok", Value: "selected and structurally wired", reads: []string{"v1/services", "v1/nodes"}},
+			wantDefects: []Defect{{peerCheckID, peerRuleFile, "Rule evaluation timed out"}},
+		},
+		{
+			name: "shared deadline expires before next check", total: time.Second, perCheck: time.Minute,
+			wantFast:    Result{Status: "limitation", Value: "unknown", Reason: "Rule evaluation timed out"},
+			wantDefects: []Defect{{peerCheckID, peerRuleFile, "Rule evaluation timed out"}, {checkID, ruleFile, "Rule evaluation timed out"}},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				results, defects := runner.run(t.Context(), syntheticSnapshot(snapshot.OK), tc.total, tc.perCheck,
+					snapshot.View, rego.EvalQueryTracer(&pauseFirstQuery{}))
+				slow, fast := validResult(t, results, peerCheckID), validResult(t, results, checkID)
+				wantSlow := Result{Status: "limitation", Value: "unknown", Reason: "Rule evaluation timed out"}
+				if !reflect.DeepEqual(slow, wantSlow) || !reflect.DeepEqual(fast, tc.wantFast) || !slices.Equal(defects, tc.wantDefects) {
+					t.Errorf("Run() = %+v and %+v, defects = %+v; want %+v and %+v, defects = %+v",
+						slow, fast, defects, wantSlow, tc.wantFast, tc.wantDefects)
+				}
+			})
+		})
+	}
 }
 
 func TestRunStopsAfterViewReachesDeadline(t *testing.T) {
