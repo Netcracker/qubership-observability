@@ -1016,6 +1016,15 @@
         padding: 6px 12px;
         cursor: pointer;
       }
+      .chrow > button.sum {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        text-align: left;
+      }
+      .chrow > button.sum:focus-visible {
+        outline-offset: -2px;
+      }
       .chrow > .sum:hover {
         background: var(--panel2);
       }
@@ -2254,8 +2263,11 @@
           $("#meta").textContent = "";
           return;
         }
+        const start = fmtTime(COLLECT_START);
+        const end = fmtTime(COLLECT_END);
+        const sameDay = start.slice(0, 10) === end.slice(0, 10);
         $("#meta").innerHTML =
-          `<span>Collected <b>${fmtTime(COLLECT_START).slice(0, 16)}–${fmtTime(COLLECT_END).slice(11)}</b></span>`;
+          `<span>Collected <b>${start.slice(0, 16)}–${sameDay ? end.slice(11) : end}</b></span>`;
       }
       /** Returns how a report names a Fleet Manager version, "—" standing for one not recorded. */
       const fmVersion = (v) => `Fleet Manager ${v ?? "—"}`;
@@ -2507,21 +2519,14 @@
       });
 
       /* ---------- fleet view ---------- */
+      const serviceMatches = (namespace, name, query) =>
+        Boolean(name) && `${namespace}/${name}`.toLowerCase().includes(query);
       function clusterMatches(cl, run, filter = state.filter) {
         const q = state.q.trim().toLowerCase();
         if (
           q &&
-          !(
-            cl.name +
-            " " +
-            cl.context +
-            " " +
-            platformText(cl) +
-            " " +
-            cl.services.map((s) => s.name).join(" ")
-          )
-            .toLowerCase()
-            .includes(q)
+          !`${cl.name} ${cl.context} ${platformText(cl)}`.toLowerCase().includes(q) &&
+          !cl.services.some((s) => serviceMatches(s.ns, s.name, q))
         )
           return false;
         const rc = runCounts(CHECKS, run);
@@ -2934,13 +2939,12 @@
               return;
             }
             let r = run.results[c.id];
-            // while searching for a service, a per-service check shows that service's own result
-            const sv =
-              q && r.svc
-                ? r.svc.find((x) =>
-                    (x.ns + "/" + x.svc).toLowerCase().includes(q),
-                  )
-                : null;
+            const sv = q && r.svc
+              ? r.svc.reduce((worst, entry) => {
+                  if (!serviceMatches(entry.ns, entry.svc, q)) return worst;
+                  return !worst || STATUS[entry.s].rank > STATUS[worst.s].rank ? entry : worst;
+                }, null)
+              : null;
             if (sv) r = { s: sv.s, v: `${sv.svc}: ${sv.v}`, reason: sv.reason };
             const changed =
               ref && differs(ref.results[c.id], run.results[c.id]);
@@ -3140,7 +3144,7 @@
         const rc = runCounts(CHECKS, run);
         const needs = CHECKS.filter((c) => run.results[c.id].s === "prob");
         const limits = CHECKS.filter((c) => run.results[c.id].s === "lim");
-        let h = `<div class="card"><div class="crumbs"><a data-back>← All clusters</a></div>`;
+        let h = `<div class="card"><div class="crumbs"><a data-back href="#view=fleet">← All clusters</a></div>`;
         // the header names the outcome only when collection did not complete; the counts are the sections' headings
         const outcome = OUTCOME_NOTE[run.outcome];
         const platform = platformText(cl);
@@ -3225,6 +3229,7 @@
        ["lim", "Limitations"],
        ["off", "Disabled"],
        ["ok", "As expected"],
+       ["info", "Recorded"],
        ["na", "Not applicable"],
      ]
        .map(
@@ -3244,8 +3249,7 @@
           (c) =>
             (tab === "all" || c.areaKey === tab) &&
             (state.chkFilter === "all" ||
-              run.results[c.id].s === state.chkFilter ||
-              (state.chkFilter === "ok" && run.results[c.id].s === "info")),
+              run.results[c.id].s === state.chkFilter),
         );
         const cmp = state.cmpRuns && cl.runs.length > 1;
         const shown = cmp ? list.filter((c) => changedAcross(cl, c.id)) : list;
@@ -3333,9 +3337,9 @@
       function checkRow(cl, run, c) {
         const r = run.results[c.id];
         const open = !!state.openChecks[c.id];
-        return `<div class="chrow ${open ? "open" : ""}" id="chk-${c.id}"><div class="sum" data-toggle="${c.id}"><span class="caret">▸</span><span class="mono small muted">${c.id}</span>
+        return `<div class="chrow ${open ? "open" : ""}" id="chk-${c.id}"><button type="button" class="sum" data-toggle="${c.id}" aria-expanded="${open}"><span class="caret">▸</span><span class="mono small muted">${c.id}</span>
     <span><b>${esc(c.row)}</b> <span class="grpl">${c.scope === "service" ? "per service" : ""}</span></span>
-    <span class="val">${chip(r.s, "")}<span class="t ${r.s}" title="${esc(r.v)}">${esc(r.v)}</span></span></div>
+    <span class="val">${chip(r.s, "")}<span class="t ${r.s}" title="${esc(r.v)}">${esc(r.v)}</span></span></button>
     ${open ? `<div data-card="${c.id}"></div>` : ""}</div>`;
       }
       /**
@@ -3672,6 +3676,8 @@
         if (state.view !== "cluster") return;
         const t = e.target;
         if (t.closest("[data-back]")) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
           go({ view: "fleet", cluster: null, run: null });
           window.scrollTo(0, 0);
           return;
@@ -3695,8 +3701,10 @@
         const tg = t.closest("[data-toggle]");
         if (tg) {
           const id = tg.dataset.toggle;
+          const focused = document.activeElement === tg;
           state.openChecks[id] = !state.openChecks[id];
           renderCluster();
+          if (focused) document.getElementById(`chk-${id}`).querySelector("[data-toggle]").focus();
           return;
         }
         const gt = t.closest("[data-goto]") || t.closest("[data-cmpopen]");

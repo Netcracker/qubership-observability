@@ -382,6 +382,68 @@ for (const [outcome, replacements] of [
 }
 
 /** Returns the term and the description of every row of the About panel, in order. */
+test("the collection header includes both dates for a multi-day report", async ({ page }) => {
+  await open(page, reportFile("fleet.json"));
+  await expect(page.locator("#meta")).toHaveText("Collected 2026-12-05 08:20–2026-12-07 08:41 UTC");
+});
+
+test("the collection header prints a same-day date once", async ({ page }) => {
+  await open(page, reportFile("single-cluster.json"));
+  await expect(page.locator("#meta")).toHaveText("Collected 2026-12-07 00:00–00:00 UTC");
+});
+
+for (const filter of ["all", "problems"]) {
+  test(`service search shows a matching broken monitor with the ${filter} filter`, async ({ page }) => {
+    await open(page, reportFile("single-cluster.json"));
+    await showState(page, { view: "fleet", cols: "MON-050" });
+    if (filter !== "all") await page.locator(`[data-filter=${filter}]`).click();
+    for (const query of ["demo", "demo-app/demo"]) {
+      await page.locator("#q").fill(query);
+      await expect(page.locator('[data-chk="MON-050"]')).toHaveAttribute("title", /demo: named port missing/);
+    }
+  });
+}
+
+test("service search accepts a qualified name and excludes an absent service", async ({ page }) => {
+  await open(page, reportFile("single-cluster.json"));
+  await showState(page, { view: "fleet", cols: "MON-050" });
+  await page.locator("#q").fill("kafka/kafka-1");
+  await expect(page.locator('[data-chk="MON-050"]')).toHaveAttribute("title", /kafka-1: selected and structurally wired/);
+  await page.locator("#q").fill("kafka/not-present");
+  await expect(page.locator("#main")).toContainText("No cluster matches");
+});
+
+test("the check disclosures and fleet link work from the keyboard", async ({ page }) => {
+  await open(page, reportFile("single-cluster.json"));
+  const tabTo = async (control) => {
+    for (let i = 0; i < 50; i++) {
+      if (await control.evaluate((element) => element === document.activeElement)) return;
+      await page.keyboard.press("Tab");
+    }
+    await expect(control).toBeFocused();
+  };
+  for (const [id, key] of [["MON-050", "Enter"], ["LOG-001", "Space"]]) {
+    const control = page.getByRole("button", { name: new RegExp(id) });
+    await tabTo(control);
+    await page.keyboard.press(key);
+    await expect(control).toBeFocused();
+    await expect(control).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(`#chk-${id} .detail`)).toContainText("How to check it (read-only)");
+  }
+  await tabTo(page.getByRole("link", { name: "← All clusters" }));
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".cname")).toHaveText("vm-backend");
+});
+
+test("the Recorded filter is separate from As expected", async ({ page }) => {
+  await open(page, reportFile("fleet.json"), "c=stage-01&run=stage-01-a");
+  const filter = page.getByRole("combobox", { name: "Filter checks" });
+  await filter.selectOption({ label: "As expected" });
+  await expect(page.locator("#chk-LOG-002")).toHaveCount(0);
+  await filter.selectOption({ label: "Recorded" });
+  await expect(page.locator("#chk-LOG-002")).toContainText("Partly configured");
+});
+
 const aboutRows = (page) =>
   page
     .locator("#about dt")
