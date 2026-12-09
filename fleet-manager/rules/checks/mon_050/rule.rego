@@ -12,7 +12,9 @@
 #     - resource: discovery.k8s.io/v1/endpointslices
 #     - resource: v1/namespaces
 #     - resource: monitoring.coreos.com/v1/prometheuses
+#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings
 #     - resource: operator.victoriametrics.com/v1beta1/vmagents
+#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings
 #     - resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
 package checks.mon_050
 

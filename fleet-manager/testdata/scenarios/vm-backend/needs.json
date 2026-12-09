@@ -37,12 +37,6 @@
       "crd": "crds/t002-kind/prometheuses.monitoring.coreos.com.json",
       "objectCount": 0,
       "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
-    },
-    {
-      "captureScope": "cluster",
-      "crd": "crds/t002-kind/prometheuses.monitoring.coreos.com.json",
-      "objectCount": 0,
-      "scope": "cluster"
     }
   ],
   "monitoring.coreos.com/v1/servicemonitors": [
@@ -67,12 +61,6 @@
       "crd": "crds/t002-kind/vmagents.operator.victoriametrics.com.json",
       "objectCount": 1,
       "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
-    },
-    {
-      "captureScope": "cluster",
-      "crd": "crds/t002-kind/vmagents.operator.victoriametrics.com.json",
-      "objectCount": 1,
-      "scope": "cluster"
     }
   ],
   "operator.victoriametrics.com/v1beta1/vmservicescrapes": [

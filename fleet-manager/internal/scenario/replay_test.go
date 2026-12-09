@@ -227,6 +227,11 @@ func TestScenarios(t *testing.T) {
 			if len(unexpected) != 0 {
 				t.Errorf("Evaluator.Run(%s) returned results outside the catalog: %v", name, slices.Sorted(maps.Keys(unexpected)))
 			}
+			if result := results["MON-020"]; !*updateExpected && (name == "vm-backend" || name == "prometheus-backend") {
+				t.Run("namespaced backend access", func(t *testing.T) {
+					verifyBackendAccess(t, ctx, config, runner, name, result.Value)
+				})
+			}
 			if name == "vm-backend" && !*updateExpected {
 				t.Run("collect command", func(t *testing.T) {
 					verifyCollectCommand(t, ctx, dir, config)
@@ -360,6 +365,31 @@ type replayTransportFunc func(*http.Request) (*http.Response, error)
 
 func (f replayTransportFunc) RoundTrip(req *http.Request) (*http.Response, error) {
 	return f(req)
+}
+
+func verifyBackendAccess(t *testing.T, ctx context.Context, config *rest.Config, runner *evaluate.Evaluator, name, want string) {
+	t.Helper()
+	restricted := rest.CopyConfig(config)
+	restricted.Wrap(func(next http.RoundTripper) http.RoundTripper {
+		return replayTransportFunc(func(req *http.Request) (*http.Response, error) {
+			switch req.URL.Path {
+			case "/apis/monitoring.coreos.com/v1/prometheuses", "/apis/operator.victoriametrics.com/v1beta1/vmagents":
+				return &http.Response{StatusCode: http.StatusForbidden, Body: http.NoBody}, nil
+			default:
+				return next.RoundTrip(req)
+			}
+		})
+	})
+	snap, err := collect.Run(ctx, restricted, name, runner.Needs(), replayPageSize, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	results, defects := runner.Run(ctx, snap)
+	got := results["MON-020"]
+	if got.Status != "ok" || got.Value != want || len(defects) != 0 {
+		t.Errorf("MON-020 with namespace-only backend access = %q/%q (%s), defects %v; want ok/%q without defects",
+			got.Status, got.Value, got.Reason, defects, want)
+	}
 }
 
 func traceReplayPages(config *rest.Config) (*rest.Config, map[string]bool) {

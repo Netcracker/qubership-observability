@@ -74,7 +74,7 @@
       "observed": "2026-12-07T00:00:00Z",
       "limitations": [
         "logging.netcracker.com/v1/loggingservices (unsupported): HTTP 404: 404 page not found",
-        "operator.victoriametrics.com/v1beta1/vmagents (unsupported)"
+        "operator.victoriametrics.com/v1beta1/vmagents in namespace \"monitoring\" (unsupported)"
       ],
       "results": {
         "LOG-001": {
