@@ -526,7 +526,7 @@ test("an evidence number above 2^53 is shown with the digits the report document
   ]);
 });
 
-test("evidence still displays in a browser without JSON.rawJSON", () => {
+test("the evidence formatter works without JSON.rawJSON", () => {
   const { parseReportData, evidenceText } = loadModelWithoutRawJSON("parseReportData", "evidenceText");
   const [scalar, nested] = parseReportData(`[
     {"resource":"apps/v1/deployments","namespace":"monitoring","name":"operator","field":"metadata.generation","value":9007199254740993},
