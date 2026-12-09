@@ -12,6 +12,7 @@ import (
 	"github.com/spf13/pflag"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
+	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 )
 
 // ErrInvalidTarget indicates a connection setup error that prevents collection from starting.
@@ -139,7 +140,7 @@ func (o *Options) Resolve() (Target, error) {
 		cluster := raw.Clusters[selected.Cluster]
 		if cluster == nil ||
 			(overrides.Context.Cluster != "" && overrides.Context.Cluster != selected.Cluster) ||
-			(overrides.ClusterInfo.Server != "" && overrides.ClusterInfo.Server != cluster.Server) {
+			(overrides.ClusterInfo.Server != "" && !contextMatchesServer(cluster, raw.AuthInfos[selected.AuthInfo], endpoint)) {
 			contextName = ""
 		}
 	}
@@ -172,6 +173,26 @@ func (o *Options) Resolve() (Target, error) {
 		credentials: credentials,
 		inputPaths:  inputPaths,
 	}, nil
+}
+
+func contextMatchesServer(cluster *clientcmdapi.Cluster, auth *clientcmdapi.AuthInfo, resolved *url.URL) bool {
+	settings := &rest.Config{
+		Host: cluster.Server,
+		TLSClientConfig: rest.TLSClientConfig{
+			Insecure: cluster.InsecureSkipTLSVerify,
+			CAFile:   cluster.CertificateAuthority,
+			CAData:   cluster.CertificateAuthorityData,
+		},
+	}
+	if auth != nil {
+		settings.CertFile, settings.CertData = auth.ClientCertificate, auth.ClientCertificateData
+	}
+	base, _, err := rest.DefaultServerUrlFor(settings)
+	if err != nil {
+		return false
+	}
+	return base.Scheme == resolved.Scheme && strings.EqualFold(base.Host, resolved.Host) &&
+		strings.TrimSuffix(base.EscapedPath(), "/") == strings.TrimSuffix(resolved.EscapedPath(), "/")
 }
 
 func (o *Options) applyImpersonation(config *rest.Config) {
