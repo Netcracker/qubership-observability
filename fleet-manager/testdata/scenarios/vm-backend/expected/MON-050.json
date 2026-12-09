@@ -29,6 +29,15 @@
           "resource": "discovery.k8s.io/v1/endpointslices",
           "namespace": "demo-app",
           "name": "demo-4k9wf",
+          "field": "ports[].name",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "demo-app",
+          "name": "demo-4k9wf",
           "field": "endpoints[].conditions.ready",
           "value": [
             true
@@ -55,6 +64,15 @@
           "namespace": "demo-app",
           "name": "demo",
           "field": "spec.ports[].name",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "demo-app",
+          "name": "demo-4k9wf",
+          "field": "ports[].name",
           "value": [
             "http"
           ]
@@ -126,6 +144,18 @@
           "resource": "discovery.k8s.io/v1/endpointslices",
           "namespace": "kafka",
           "name": "kafka-monitoring-pj566",
+          "field": "ports[].name",
+          "value": [
+            "kafka-monitoring-statsd",
+            "kafka-monitoring-udp",
+            "kafka-monitoring-tcp",
+            "prometheus-cli"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kafka",
+          "name": "kafka-monitoring-pj566",
           "field": "endpoints[].conditions.ready",
           "value": [
             true
@@ -158,6 +188,19 @@
             "nonencrypted-kafka-client",
             "jolokia-http",
             "prometheus-http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kafka",
+          "name": "kafka-1-9898h",
+          "field": "ports[].name",
+          "value": [
+            "jolokia-http",
+            "prometheus-http",
+            "external-kafka-client",
+            "kafka-client",
+            "nonencrypted-kafka-client"
           ]
         },
         {
@@ -198,6 +241,15 @@
           "resource": "discovery.k8s.io/v1/endpointslices",
           "namespace": "logging",
           "name": "victorialogs-pxwlf",
+          "field": "ports[].name",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "logging",
+          "name": "victorialogs-pxwlf",
           "field": "endpoints[].conditions.ready",
           "value": [
             true
@@ -224,6 +276,15 @@
           "namespace": "monitoring",
           "name": "cert-exporter",
           "field": "spec.ports[].name",
+          "value": [
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "cert-exporter-9hq9h",
+          "field": "ports[].name",
           "value": [
             "metrics"
           ]
@@ -271,6 +332,17 @@
           "resource": "discovery.k8s.io/v1/endpointslices",
           "namespace": "kube-system",
           "name": "kube-dns-5tvzf",
+          "field": "ports[].name",
+          "value": [
+            "dns",
+            "dns-tcp",
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kube-system",
+          "name": "kube-dns-5tvzf",
           "field": "endpoints[].conditions.ready",
           "value": [
             true,
@@ -306,6 +378,15 @@
           "resource": "discovery.k8s.io/v1/endpointslices",
           "namespace": "kube-system",
           "name": "etcd-pfz8d",
+          "field": "ports[].name",
+          "value": [
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kube-system",
+          "name": "etcd-pfz8d",
           "field": "endpoints[].conditions.ready",
           "value": [
             true
@@ -332,6 +413,15 @@
           "namespace": "default",
           "name": "kubernetes",
           "field": "spec.ports[].name",
+          "value": [
+            "https"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "default",
+          "name": "kubernetes",
+          "field": "ports[].name",
           "value": [
             "https"
           ]
@@ -380,6 +470,16 @@
           "namespace": "monitoring",
           "name": "kube-state-metrics",
           "field": "spec.ports[].name",
+          "value": [
+            "http-metrics",
+            "telemetry"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "kube-state-metrics-xq96m",
+          "field": "ports[].name",
           "value": [
             "http-metrics",
             "telemetry"
@@ -439,6 +539,17 @@
           "resource": "discovery.k8s.io/v1/endpointslices",
           "namespace": "monitoring",
           "name": "kubelet-p25mk",
+          "field": "ports[].name",
+          "value": [
+            "https-metrics",
+            "http-metrics",
+            "cadvisor"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "kubelet-p25mk",
           "field": "endpoints[].conditions.ready",
           "value": [
             true,
@@ -475,6 +586,15 @@
           "resource": "discovery.k8s.io/v1/endpointslices",
           "namespace": "monitoring",
           "name": "node-exporter-kmcl4",
+          "field": "ports[].name",
+          "value": [
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "node-exporter-kmcl4",
           "field": "endpoints[].conditions.ready",
           "value": [
             true,
@@ -503,6 +623,16 @@
           "namespace": "monitoring",
           "name": "victoriametrics-operator",
           "field": "spec.ports[].name",
+          "value": [
+            "http",
+            "webhook"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "victoriametrics-operator-kjqct",
+          "field": "ports[].name",
           "value": [
             "http",
             "webhook"
@@ -556,6 +686,25 @@
             "exporter-prom",
             "sentry-receiver",
             "pprof",
+            "self-telemetry"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-m55v8",
+          "field": "ports[].name",
+          "value": [
+            "exporter-prom",
+            "otlp-http",
+            "grpc",
+            "c-tchan-trft",
+            "jaeger-compact",
+            "sentry-receiver",
+            "pprof",
+            "http-zipkin",
+            "http-c-binary-trft",
+            "otlp",
             "self-telemetry"
           ]
         },

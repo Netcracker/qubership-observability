@@ -94,7 +94,7 @@ test.describe("defaultColumns", () => {
   });
 });
 
-test("fromDoc keeps the monitor, status, and reason of each service entry", () => {
+test("fromDoc keeps the monitor, status, reason, and evidence of each service entry", () => {
   const { fromDoc } = loadModel("fromDoc");
   const cluster = fromDoc(readFixture("single-cluster.json").clusters[0]);
   const entry = cluster.counted.results["MON-050"].svc.find(
@@ -107,7 +107,22 @@ test("fromDoc keeps the monitor, status, and reason of each service entry", () =
     s: "prob",
     v: "named port missing",
     reason: 'ports {"does-not-exist"} are not named ports of the Service',
-    evidence: [],
+    evidence: [
+      {
+        resource: "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+        namespace: "demo-app",
+        name: "demo-missing-port",
+        field: "spec.endpoints[0].port",
+        value: "does-not-exist",
+      },
+      {
+        resource: "v1/services",
+        namespace: "demo-app",
+        name: "demo",
+        field: "spec.ports[].name",
+        value: ["http"],
+      },
+    ],
   });
 });
 

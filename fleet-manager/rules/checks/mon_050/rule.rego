@@ -210,9 +210,14 @@ has_unnamed_port(target) if {
 	ep.mode == "unnamed"
 }
 
-slice_evidence(svc) := [k8s.evidence(endpointslices, slice, "endpoints[].conditions.ready", readiness) |
+slice_evidence(svc) := [fact |
 	some slice in slices_by_service[[svc.metadata.namespace, svc.metadata.name]]
+	ports := [p.name | some p in k8s.field(slice, "ports", []); p.name]
 	readiness := [object.get(ep, ["conditions", "ready"], null) | some ep in k8s.field(slice, "endpoints", [])]
+	some fact in [
+		k8s.evidence(endpointslices, slice, "ports[].name", ports),
+		k8s.evidence(endpointslices, slice, "endpoints[].conditions.ready", readiness),
+	]
 ]
 
 # A port is ready when an EndpointSlice of the Service lists it and has a ready endpoint.

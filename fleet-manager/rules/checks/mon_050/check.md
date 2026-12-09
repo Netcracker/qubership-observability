@@ -91,23 +91,24 @@ endpoint records in `[port,targetPort]` form. A blank field means the endpoint o
 ### 2. Read Prometheus selection
 
 ```bash
-kubectl --context <context> get prometheuses.monitoring.coreos.com -A \
+kubectl --context <context> -n <namespace> get prometheuses.monitoring.coreos.com \
   -o jsonpath='{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{"\t"}{.metadata.ownerReferences}{"\t"}{.spec.serviceMonitorNamespaceSelector}{"\t"}{.spec.serviceMonitorSelector}{"\n"}{end}'
 ```
 
-One line per Prometheus with its identity, owners, monitor namespace selector, and monitor label selector.
+Run this in each namespace listed by the PlatformMonitoring command. Each line shows the Prometheus identity, owners,
+monitor namespace selector, and monitor label selector.
 
 ### 3. Read VMAgent selection
 
 ```bash
-kubectl --context <context> get vmagents.operator.victoriametrics.com -A \
+kubectl --context <context> -n <namespace> get vmagents.operator.victoriametrics.com \
   -o jsonpath='{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{"\t"}{.metadata.ownerReferences}{"\t"}{.spec.serviceScrapeNamespaceSelector}{"\t"}{.spec.serviceScrapeSelector}{"\t"}{.spec.selectAllByDefault}{"\n"}{end}'
 ```
 
-One line per VMAgent with its identity, owners, scrape namespace selector, scrape label selector, and
-`selectAllByDefault`. Use the one Prometheus or VMAgent whose controller references the PlatformMonitoring from
-step 8 in its namespace. The check reports a limitation if it finds neither kind, both kinds, or several objects of the
-same kind for that installation.
+Run this in each namespace listed by the PlatformMonitoring command. Each line shows the VMAgent identity, owners,
+scrape namespace selector, scrape label selector, and `selectAllByDefault`. Match the controller reference on the
+Prometheus or VMAgent to the PlatformMonitoring in that namespace. The check reports a limitation if it finds neither
+kind, both kinds, or several objects of the same kind for that installation.
 
 ### 4. List the VMServiceScrapes
 
@@ -150,10 +151,11 @@ beside each endpoint's addresses.
 ### 8. Identify the PlatformMonitoring installation
 
 ```bash
-kubectl --context <context> get platformmonitorings.monitoring.netcracker.com -A
+kubectl --context <context> get platformmonitorings.monitoring.netcracker.com -A \
+  -o jsonpath='{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{" "}{.metadata.uid}{"\n"}{end}'
 ```
 
-Compare the backend's controller reference with the PlatformMonitoring in the same namespace.
+Compare the backend's controller reference with the PlatformMonitoring's name and UID in the same namespace.
 
 ### 9. Read the VictoriaMetrics operator watch scope
 

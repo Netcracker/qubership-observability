@@ -1487,14 +1487,14 @@
           },
           {
             "title": "Read Prometheus selection",
-            "command": "kubectl --context \u003ccontext\u003e get prometheuses.monitoring.coreos.com -A \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\"\\t\"}{.metadata.ownerReferences}{\"\\t\"}{.spec.serviceMonitorNamespaceSelector}{\"\\t\"}{.spec.serviceMonitorSelector}{\"\\n\"}{end}'",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get prometheuses.monitoring.coreos.com \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\"\\t\"}{.metadata.ownerReferences}{\"\\t\"}{.spec.serviceMonitorNamespaceSelector}{\"\\t\"}{.spec.serviceMonitorSelector}{\"\\n\"}{end}'",
             "shows": [
               {
                 "type": "paragraph",
                 "content": [
                   {
                     "type": "text",
-                    "text": "One line per Prometheus with its identity, owners, monitor namespace selector, and monitor label selector."
+                    "text": "Run this in each namespace listed by the PlatformMonitoring command. Each line shows the Prometheus identity, owners, monitor namespace selector, and monitor label selector."
                   }
                 ]
               }
@@ -1502,14 +1502,14 @@
           },
           {
             "title": "Read VMAgent selection",
-            "command": "kubectl --context \u003ccontext\u003e get vmagents.operator.victoriametrics.com -A \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\"\\t\"}{.metadata.ownerReferences}{\"\\t\"}{.spec.serviceScrapeNamespaceSelector}{\"\\t\"}{.spec.serviceScrapeSelector}{\"\\t\"}{.spec.selectAllByDefault}{\"\\n\"}{end}'",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get vmagents.operator.victoriametrics.com \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\"\\t\"}{.metadata.ownerReferences}{\"\\t\"}{.spec.serviceScrapeNamespaceSelector}{\"\\t\"}{.spec.serviceScrapeSelector}{\"\\t\"}{.spec.selectAllByDefault}{\"\\n\"}{end}'",
             "shows": [
               {
                 "type": "paragraph",
                 "content": [
                   {
                     "type": "text",
-                    "text": "One line per VMAgent with its identity, owners, scrape namespace selector, scrape label selector, and "
+                    "text": "Run this in each namespace listed by the PlatformMonitoring command. Each line shows the VMAgent identity, owners, scrape namespace selector, scrape label selector, and "
                   },
                   {
                     "type": "code",
@@ -1517,7 +1517,7 @@
                   },
                   {
                     "type": "text",
-                    "text": ". Use the one Prometheus or VMAgent whose controller references the PlatformMonitoring from step 8 in its namespace. The check reports a limitation if it finds neither kind, both kinds, or several objects of the same kind for that installation."
+                    "text": ". Match the controller reference on the Prometheus or VMAgent to the PlatformMonitoring in that namespace. The check reports a limitation if it finds neither kind, both kinds, or several objects of the same kind for that installation."
                   }
                 ]
               }
@@ -1585,14 +1585,14 @@
           },
           {
             "title": "Identify the PlatformMonitoring installation",
-            "command": "kubectl --context \u003ccontext\u003e get platformmonitorings.monitoring.netcracker.com -A",
+            "command": "kubectl --context \u003ccontext\u003e get platformmonitorings.monitoring.netcracker.com -A \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\" \"}{.metadata.uid}{\"\\n\"}{end}'",
             "shows": [
               {
                 "type": "paragraph",
                 "content": [
                   {
                     "type": "text",
-                    "text": "Compare the backend's controller reference with the PlatformMonitoring in the same namespace."
+                    "text": "Compare the backend's controller reference with the PlatformMonitoring's name and UID in the same namespace."
                   }
                 ]
               }
@@ -1918,7 +1918,7 @@
         ],
         "rule": {
           "file": "checks/mon_050/rule.rego",
-          "source": "# METADATA\n# description: |\n#   For each selected monitor, check readiness on the named ports each selected Service\n#   exposes. Report ports absent from every selected Service on each selected Service.\n#   Report a monitor without any selected Service separately. The cluster result is the worst entry.\n# custom:\n#   scope: service\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/servicemonitors\n#     - resource: v1/services\n#     - resource: discovery.k8s.io/v1/endpointslices\n#     - resource: v1/namespaces\n#     - resource: apps/v1/deployments\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/prometheuses\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmagents\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmservicescrapes\npackage checks.mon_050\n\nimport data.lib.kubernetes as k8s\nimport data.lib.scrape\nimport data.lib.selectors\nimport rego.v1\n\nservicemonitors := \"monitoring.coreos.com/v1/servicemonitors\"\n\nservices := \"v1/services\"\n\nendpointslices := \"discovery.k8s.io/v1/endpointslices\"\n\nok_value := \"selected and structurally wired\"\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(servicemonitors) if not k8s.readable(servicemonitors)\n\nresult := k8s.limitation_for(services) if {\n\tk8s.readable(servicemonitors)\n\tnot k8s.readable(services)\n}\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no ServiceMonitor in the cluster\",\n\t\"reads\": [servicemonitors, services],\n} if {\n\tk8s.readable(servicemonitors)\n\tk8s.readable(services)\n\tcount(k8s.items(servicemonitors)) == 0\n}\n\nresult := {\n\t\"status\": worst.status,\n\t\"value\": worst.value,\n\t\"services\": entries,\n\t\"reads\": sort({resource | some e in entries; some resource in e.reads}),\n} if {\n\tk8s.readable(services)\n\tcount(entries) \u003e 0\n\tworst := worst_entry(entries)\n}\n\nentries := [e |\n\tsome sm in k8s.items(servicemonitors)\n\tsome e in monitor_entries(sm, scrape.service_target(sm))\n]\n\n# --- Which Services a monitor selects ------------------------------------------------\n\nmonitor_entries(sm, target) := service_entries(sm, target, selected) if {\n\tselected := selected_services(target)\n\tcount(selected) \u003e 0\n}\n\nservice_entries(sm, target, selected) := entries_for_ports(sm, target, selected, matches, ports) if {\n\tports := {ep.port | some ep in target.endpoints; ep.mode == \"named\"}\n\tmatches := [[svc, matching] |\n\t\tsome svc in selected\n\t\tmatching := ports \u0026 service_port_names(svc)\n\t\tcount(matching) \u003e 0\n\t]\n}\n\nentries_for_ports(sm, target, selected, matches, ports) := [entry(sm, target, svc, ports) | some svc in selected] if {\n\thas_unnamed_port(target)\n} else := [entry(sm, target, svc, ports) | some svc in selected] if {\n\tcount(matches) == 0\n} else := [entry(sm, target, svc, missing) | some svc in selected] if {\n\tnot backend_verdict(target)\n\toffered := {port | some match in matches; some port in match[1]}\n\tmissing := ports - offered\n\tcount(missing) \u003e 0\n} else := [entry(sm, target, svc, matching) | some [svc, matching] in matches]\n\n# A monitor that selects no Service gets one entry with an empty name.\nmonitor_entries(sm, target) := [object.union(\n\t{\"namespace\": sm.metadata.namespace, \"name\": \"\", \"monitor\": monitor_id(sm)},\n\tmonitor_only_verdict(target),\n)] if {\n\tcount(selected_services(target)) == 0\n}\n\nmonitor_only_verdict(target) := v if {\n\tv := backend_verdict(target)\n} else := no_endpoints(target) if {\n\tcount(target.endpoints) == 0\n} else := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"the monitor's selector is invalid\"} if {\n\tnot selectors.valid(target.selector)\n} else := {\n\t\"status\": \"problem\", \"value\": \"no selected service\",\n\t\"reason\": \"the monitor's namespaceSelector and selector match no Service\",\n\t\"reads\": target_reads(target),\n}\n\nselected_services(target) := [svc |\n\tsome svc in candidate_services(target.namespaces)\n\tselectors.matches(target.selector, k8s.labels(svc))\n]\n\nservice_namespaces := {svc.metadata.namespace | some svc in k8s.items(services)}\n\n# Keep the snapshot index so a monitor spanning namespaces reports Services in snapshot order.\n# OPA indexes the inner comprehension on ns when it can bind ns by unification.\nservices_by_namespace := {ns: indexes |\n\tsome ns in service_namespaces\n\tindexes := [i | some i, svc in k8s.items(services); svc.metadata.namespace = ns]\n}\n\ncandidate_services(policy) := k8s.items(services) if policy.all\n\ncandidate_services(policy) := [k8s.items(services)[i] |\n\tsome i in sort(indexes)\n] if {\n\tnot policy.all\n\tindexes := {i |\n\t\tsome ns in policy.names\n\t\tsome i in services_by_namespace[ns]\n\t}\n}\n\nentry(sm, target, svc, ports) := object.union(v, {\n\t\"namespace\": svc.metadata.namespace, \"name\": svc.metadata.name, \"monitor\": monitor_id(sm),\n\t\"evidence\": array.concat(port_evidence(target, svc), object.get(v, \"evidence\", [])),\n}) if {\n\tv := verdict(target, svc, ports)\n}\n\nport_evidence(target, svc) := array.concat(monitor, [k8s.evidence(services, svc, \"spec.ports[].name\", names)]) if {\n\teps := object.get(target.object, [\"spec\", \"endpoints\"], [])\n\tmonitor := [k8s.evidence(target.resource, target.object, sprintf(\"spec.endpoints[%d].port\", [i]), k8s.field(ep, \"port\", \"not set\")) |\n\t\tsome i, ep in eps\n\t]\n\tnames := [port.name | some port in svc.spec.ports; port.name]\n}\n\nno_endpoints(target) := {\n\t\"status\": \"problem\", \"value\": \"no scrape endpoints\",\n\t\"reason\": sprintf(\"The %s has no scrape endpoints\", [target.object.kind]),\n\t\"reads\": target_reads(target),\n}\n\nverdict(target, svc, ports) := v if {\n\tv := backend_verdict(target)\n} else := no_endpoints(target) if {\n\tcount(target.endpoints) == 0\n} else := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"an endpoint has no named port\"} if {\n\thas_unnamed_port(target)\n} else := {\n\t\"status\": \"problem\", \"value\": \"named port missing\",\n\t\"reason\": sprintf(\"ports %v are not named ports of the Service\", [missing]),\n\t\"reads\": target_reads(target),\n} if {\n\tmissing := ports - service_port_names(svc)\n\tcount(missing) \u003e 0\n} else := k8s.limitation_for(endpointslices) if {\n\tnot k8s.readable(endpointslices)\n} else := {\n\t\"status\": \"problem\", \"value\": \"no ready endpoint\",\n\t\"reason\": sprintf(\"no ready endpoint on ports %v\", [not_ready]),\n\t\"reads\": endpoint_reads(target), \"evidence\": slice_evidence(svc),\n} if {\n\tnot_ready := ports - ready_ports(svc)\n\tcount(not_ready) \u003e 0\n} else := {\n\t\"status\": \"ok\", \"value\": ok_value, \"reads\": endpoint_reads(target), \"evidence\": slice_evidence(svc),\n}\n\nbackend_verdict(target) := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": target.selection.reason} if {\n\ttarget.selection.state == \"unknown\"\n} else := {\n\t\"status\": \"problem\", \"value\": \"monitor unselected\",\n\t\"reason\": target.selection.reason,\n\t\"reads\": target_reads(target),\n} if {\n\ttarget.selection.state == \"unselected\"\n}\n\ntarget_reads(target) := array.concat([servicemonitors, services], target.selection.reads)\n\nendpoint_reads(target) := array.concat(target_reads(target), [endpointslices])\n\nservice_port_names(svc) := {p.name | some p in svc.spec.ports; p.name}\n\nhas_unnamed_port(target) if {\n\tsome ep in target.endpoints\n\tep.mode == \"unnamed\"\n}\n\nslice_evidence(svc) := [k8s.evidence(endpointslices, slice, \"endpoints[].conditions.ready\", readiness) |\n\tsome slice in slices_by_service[[svc.metadata.namespace, svc.metadata.name]]\n\treadiness := [object.get(ep, [\"conditions\", \"ready\"], null) | some ep in k8s.field(slice, \"endpoints\", [])]\n]\n\n# A port is ready when an EndpointSlice of the Service lists it and has a ready endpoint.\nready_ports(svc) := {p.name |\n\tsome slice in slices_by_service[[svc.metadata.namespace, svc.metadata.name]]\n\tsome e in k8s.field(slice, \"endpoints\", [])\n\tready(e)\n\tsome p in k8s.field(slice, \"ports\", [])\n}\n\nslice_services := {key |\n\tsome slice in k8s.items(endpointslices)\n\tkey := slice_service(slice)\n}\n\nslices_by_service := {key: slices |\n\tsome key in slice_services\n\tslices := [slice | some slice in k8s.items(endpointslices); key = slice_service(slice)]\n}\n\nslice_service(slice) := [slice.metadata.namespace, k8s.labels(slice)[\"kubernetes.io/service-name\"]]\n\n# The EndpointSlice API reference: a nil ready condition is to be read as true.\nready(e) if e.conditions.ready == true\n\nready(e) if not has_ready_condition(e)\n\nhas_ready_condition(e) if e.conditions.ready != null\n\nmonitor_id(sm) := sprintf(\"%s/%s\", [sm.metadata.namespace, sm.metadata.name])\n\n# --- The cluster result ------------------------------------------------------------\n\nrank := {\"problem\": 3, \"limitation\": 2, \"ok\": 1}\n\nworst_entry(es) := first if {\n\ttop := max({rank[x.status] | some x in es})\n\tcandidates := [e | some e in es; rank[e.status] == top]\n\tfirst := candidates[0]\n\n\t# A duplicate of the first top-ranked entry leaves worst_entry undefined.\n\t# MON-050 then returns the default limitation with value \"unknown\".\n\tcount([e | some e in candidates; e == first]) == 1\n}\n"
+          "source": "# METADATA\n# description: |\n#   For each selected monitor, check readiness on the named ports each selected Service\n#   exposes. Report ports absent from every selected Service on each selected Service.\n#   Report a monitor without any selected Service separately. The cluster result is the worst entry.\n# custom:\n#   scope: service\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/servicemonitors\n#     - resource: v1/services\n#     - resource: discovery.k8s.io/v1/endpointslices\n#     - resource: v1/namespaces\n#     - resource: apps/v1/deployments\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/prometheuses\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmagents\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmservicescrapes\npackage checks.mon_050\n\nimport data.lib.kubernetes as k8s\nimport data.lib.scrape\nimport data.lib.selectors\nimport rego.v1\n\nservicemonitors := \"monitoring.coreos.com/v1/servicemonitors\"\n\nservices := \"v1/services\"\n\nendpointslices := \"discovery.k8s.io/v1/endpointslices\"\n\nok_value := \"selected and structurally wired\"\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(servicemonitors) if not k8s.readable(servicemonitors)\n\nresult := k8s.limitation_for(services) if {\n\tk8s.readable(servicemonitors)\n\tnot k8s.readable(services)\n}\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no ServiceMonitor in the cluster\",\n\t\"reads\": [servicemonitors, services],\n} if {\n\tk8s.readable(servicemonitors)\n\tk8s.readable(services)\n\tcount(k8s.items(servicemonitors)) == 0\n}\n\nresult := {\n\t\"status\": worst.status,\n\t\"value\": worst.value,\n\t\"services\": entries,\n\t\"reads\": sort({resource | some e in entries; some resource in e.reads}),\n} if {\n\tk8s.readable(services)\n\tcount(entries) \u003e 0\n\tworst := worst_entry(entries)\n}\n\nentries := [e |\n\tsome sm in k8s.items(servicemonitors)\n\tsome e in monitor_entries(sm, scrape.service_target(sm))\n]\n\n# --- Which Services a monitor selects ------------------------------------------------\n\nmonitor_entries(sm, target) := service_entries(sm, target, selected) if {\n\tselected := selected_services(target)\n\tcount(selected) \u003e 0\n}\n\nservice_entries(sm, target, selected) := entries_for_ports(sm, target, selected, matches, ports) if {\n\tports := {ep.port | some ep in target.endpoints; ep.mode == \"named\"}\n\tmatches := [[svc, matching] |\n\t\tsome svc in selected\n\t\tmatching := ports \u0026 service_port_names(svc)\n\t\tcount(matching) \u003e 0\n\t]\n}\n\nentries_for_ports(sm, target, selected, matches, ports) := [entry(sm, target, svc, ports) | some svc in selected] if {\n\thas_unnamed_port(target)\n} else := [entry(sm, target, svc, ports) | some svc in selected] if {\n\tcount(matches) == 0\n} else := [entry(sm, target, svc, missing) | some svc in selected] if {\n\tnot backend_verdict(target)\n\toffered := {port | some match in matches; some port in match[1]}\n\tmissing := ports - offered\n\tcount(missing) \u003e 0\n} else := [entry(sm, target, svc, matching) | some [svc, matching] in matches]\n\n# A monitor that selects no Service gets one entry with an empty name.\nmonitor_entries(sm, target) := [object.union(\n\t{\"namespace\": sm.metadata.namespace, \"name\": \"\", \"monitor\": monitor_id(sm)},\n\tmonitor_only_verdict(target),\n)] if {\n\tcount(selected_services(target)) == 0\n}\n\nmonitor_only_verdict(target) := v if {\n\tv := backend_verdict(target)\n} else := no_endpoints(target) if {\n\tcount(target.endpoints) == 0\n} else := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"the monitor's selector is invalid\"} if {\n\tnot selectors.valid(target.selector)\n} else := {\n\t\"status\": \"problem\", \"value\": \"no selected service\",\n\t\"reason\": \"the monitor's namespaceSelector and selector match no Service\",\n\t\"reads\": target_reads(target),\n}\n\nselected_services(target) := [svc |\n\tsome svc in candidate_services(target.namespaces)\n\tselectors.matches(target.selector, k8s.labels(svc))\n]\n\nservice_namespaces := {svc.metadata.namespace | some svc in k8s.items(services)}\n\n# Keep the snapshot index so a monitor spanning namespaces reports Services in snapshot order.\n# OPA indexes the inner comprehension on ns when it can bind ns by unification.\nservices_by_namespace := {ns: indexes |\n\tsome ns in service_namespaces\n\tindexes := [i | some i, svc in k8s.items(services); svc.metadata.namespace = ns]\n}\n\ncandidate_services(policy) := k8s.items(services) if policy.all\n\ncandidate_services(policy) := [k8s.items(services)[i] |\n\tsome i in sort(indexes)\n] if {\n\tnot policy.all\n\tindexes := {i |\n\t\tsome ns in policy.names\n\t\tsome i in services_by_namespace[ns]\n\t}\n}\n\nentry(sm, target, svc, ports) := object.union(v, {\n\t\"namespace\": svc.metadata.namespace, \"name\": svc.metadata.name, \"monitor\": monitor_id(sm),\n\t\"evidence\": array.concat(port_evidence(target, svc), object.get(v, \"evidence\", [])),\n}) if {\n\tv := verdict(target, svc, ports)\n}\n\nport_evidence(target, svc) := array.concat(monitor, [k8s.evidence(services, svc, \"spec.ports[].name\", names)]) if {\n\teps := object.get(target.object, [\"spec\", \"endpoints\"], [])\n\tmonitor := [k8s.evidence(target.resource, target.object, sprintf(\"spec.endpoints[%d].port\", [i]), k8s.field(ep, \"port\", \"not set\")) |\n\t\tsome i, ep in eps\n\t]\n\tnames := [port.name | some port in svc.spec.ports; port.name]\n}\n\nno_endpoints(target) := {\n\t\"status\": \"problem\", \"value\": \"no scrape endpoints\",\n\t\"reason\": sprintf(\"The %s has no scrape endpoints\", [target.object.kind]),\n\t\"reads\": target_reads(target),\n}\n\nverdict(target, svc, ports) := v if {\n\tv := backend_verdict(target)\n} else := no_endpoints(target) if {\n\tcount(target.endpoints) == 0\n} else := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"an endpoint has no named port\"} if {\n\thas_unnamed_port(target)\n} else := {\n\t\"status\": \"problem\", \"value\": \"named port missing\",\n\t\"reason\": sprintf(\"ports %v are not named ports of the Service\", [missing]),\n\t\"reads\": target_reads(target),\n} if {\n\tmissing := ports - service_port_names(svc)\n\tcount(missing) \u003e 0\n} else := k8s.limitation_for(endpointslices) if {\n\tnot k8s.readable(endpointslices)\n} else := {\n\t\"status\": \"problem\", \"value\": \"no ready endpoint\",\n\t\"reason\": sprintf(\"no ready endpoint on ports %v\", [not_ready]),\n\t\"reads\": endpoint_reads(target), \"evidence\": slice_evidence(svc),\n} if {\n\tnot_ready := ports - ready_ports(svc)\n\tcount(not_ready) \u003e 0\n} else := {\n\t\"status\": \"ok\", \"value\": ok_value, \"reads\": endpoint_reads(target), \"evidence\": slice_evidence(svc),\n}\n\nbackend_verdict(target) := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": target.selection.reason} if {\n\ttarget.selection.state == \"unknown\"\n} else := {\n\t\"status\": \"problem\", \"value\": \"monitor unselected\",\n\t\"reason\": target.selection.reason,\n\t\"reads\": target_reads(target),\n} if {\n\ttarget.selection.state == \"unselected\"\n}\n\ntarget_reads(target) := array.concat([servicemonitors, services], target.selection.reads)\n\nendpoint_reads(target) := array.concat(target_reads(target), [endpointslices])\n\nservice_port_names(svc) := {p.name | some p in svc.spec.ports; p.name}\n\nhas_unnamed_port(target) if {\n\tsome ep in target.endpoints\n\tep.mode == \"unnamed\"\n}\n\nslice_evidence(svc) := [fact |\n\tsome slice in slices_by_service[[svc.metadata.namespace, svc.metadata.name]]\n\tports := [p.name | some p in k8s.field(slice, \"ports\", []); p.name]\n\treadiness := [object.get(ep, [\"conditions\", \"ready\"], null) | some ep in k8s.field(slice, \"endpoints\", [])]\n\tsome fact in [\n\t\tk8s.evidence(endpointslices, slice, \"ports[].name\", ports),\n\t\tk8s.evidence(endpointslices, slice, \"endpoints[].conditions.ready\", readiness),\n\t]\n]\n\n# A port is ready when an EndpointSlice of the Service lists it and has a ready endpoint.\nready_ports(svc) := {p.name |\n\tsome slice in slices_by_service[[svc.metadata.namespace, svc.metadata.name]]\n\tsome e in k8s.field(slice, \"endpoints\", [])\n\tready(e)\n\tsome p in k8s.field(slice, \"ports\", [])\n}\n\nslice_services := {key |\n\tsome slice in k8s.items(endpointslices)\n\tkey := slice_service(slice)\n}\n\nslices_by_service := {key: slices |\n\tsome key in slice_services\n\tslices := [slice | some slice in k8s.items(endpointslices); key = slice_service(slice)]\n}\n\nslice_service(slice) := [slice.metadata.namespace, k8s.labels(slice)[\"kubernetes.io/service-name\"]]\n\n# The EndpointSlice API reference: a nil ready condition is to be read as true.\nready(e) if e.conditions.ready == true\n\nready(e) if not has_ready_condition(e)\n\nhas_ready_condition(e) if e.conditions.ready != null\n\nmonitor_id(sm) := sprintf(\"%s/%s\", [sm.metadata.namespace, sm.metadata.name])\n\n# --- The cluster result ------------------------------------------------------------\n\nrank := {\"problem\": 3, \"limitation\": 2, \"ok\": 1}\n\nworst_entry(es) := first if {\n\ttop := max({rank[x.status] | some x in es})\n\tcandidates := [e | some e in es; rank[e.status] == top]\n\tfirst := candidates[0]\n\n\t# A duplicate of the first top-ranked entry leaves worst_entry undefined.\n\t# MON-050 then returns the default limitation with value \"unknown\".\n\tcount([e | some e in candidates; e == first]) == 1\n}\n"
         },
         "sources": [
           {
@@ -2185,6 +2185,15 @@
                       ]
                     },
                     {
+                      "field": "ports[].name",
+                      "name": "demo-4k9wf",
+                      "namespace": "demo-app",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "http"
+                      ]
+                    },
+                    {
                       "field": "endpoints[].conditions.ready",
                       "name": "demo-4k9wf",
                       "namespace": "demo-app",
@@ -2214,6 +2223,15 @@
                       "name": "demo",
                       "namespace": "demo-app",
                       "resource": "v1/services",
+                      "value": [
+                        "http"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "demo-4k9wf",
+                      "namespace": "demo-app",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
                       "value": [
                         "http"
                       ]
@@ -2282,6 +2300,18 @@
                       ]
                     },
                     {
+                      "field": "ports[].name",
+                      "name": "kafka-monitoring-pj566",
+                      "namespace": "kafka",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "kafka-monitoring-statsd",
+                        "kafka-monitoring-udp",
+                        "kafka-monitoring-tcp",
+                        "prometheus-cli"
+                      ]
+                    },
+                    {
                       "field": "endpoints[].conditions.ready",
                       "name": "kafka-monitoring-pj566",
                       "namespace": "kafka",
@@ -2320,6 +2350,19 @@
                       ]
                     },
                     {
+                      "field": "ports[].name",
+                      "name": "kafka-1-9898h",
+                      "namespace": "kafka",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "jolokia-http",
+                        "prometheus-http",
+                        "external-kafka-client",
+                        "kafka-client",
+                        "nonencrypted-kafka-client"
+                      ]
+                    },
+                    {
                       "field": "endpoints[].conditions.ready",
                       "name": "kafka-1-9898h",
                       "namespace": "kafka",
@@ -2354,6 +2397,15 @@
                       ]
                     },
                     {
+                      "field": "ports[].name",
+                      "name": "victorialogs-pxwlf",
+                      "namespace": "logging",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "http"
+                      ]
+                    },
+                    {
                       "field": "endpoints[].conditions.ready",
                       "name": "victorialogs-pxwlf",
                       "namespace": "logging",
@@ -2383,6 +2435,15 @@
                       "name": "cert-exporter",
                       "namespace": "monitoring",
                       "resource": "v1/services",
+                      "value": [
+                        "metrics"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "cert-exporter-9hq9h",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
                       "value": [
                         "metrics"
                       ]
@@ -2427,6 +2488,17 @@
                       ]
                     },
                     {
+                      "field": "ports[].name",
+                      "name": "kube-dns-5tvzf",
+                      "namespace": "kube-system",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "dns",
+                        "dns-tcp",
+                        "metrics"
+                      ]
+                    },
+                    {
                       "field": "endpoints[].conditions.ready",
                       "name": "kube-dns-5tvzf",
                       "namespace": "kube-system",
@@ -2462,6 +2534,15 @@
                       ]
                     },
                     {
+                      "field": "ports[].name",
+                      "name": "etcd-pfz8d",
+                      "namespace": "kube-system",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "metrics"
+                      ]
+                    },
+                    {
                       "field": "endpoints[].conditions.ready",
                       "name": "etcd-pfz8d",
                       "namespace": "kube-system",
@@ -2491,6 +2572,15 @@
                       "name": "kubernetes",
                       "namespace": "default",
                       "resource": "v1/services",
+                      "value": [
+                        "https"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "kubernetes",
+                      "namespace": "default",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
                       "value": [
                         "https"
                       ]
@@ -2539,6 +2629,16 @@
                       "name": "kube-state-metrics",
                       "namespace": "monitoring",
                       "resource": "v1/services",
+                      "value": [
+                        "http-metrics",
+                        "telemetry"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "kube-state-metrics-xq96m",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
                       "value": [
                         "http-metrics",
                         "telemetry"
@@ -2595,6 +2695,17 @@
                       ]
                     },
                     {
+                      "field": "ports[].name",
+                      "name": "kubelet-p25mk",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "https-metrics",
+                        "http-metrics",
+                        "cadvisor"
+                      ]
+                    },
+                    {
                       "field": "endpoints[].conditions.ready",
                       "name": "kubelet-p25mk",
                       "namespace": "monitoring",
@@ -2631,6 +2742,15 @@
                       ]
                     },
                     {
+                      "field": "ports[].name",
+                      "name": "node-exporter-kmcl4",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "metrics"
+                      ]
+                    },
+                    {
                       "field": "endpoints[].conditions.ready",
                       "name": "node-exporter-kmcl4",
                       "namespace": "monitoring",
@@ -2662,6 +2782,16 @@
                       "name": "victoriametrics-operator",
                       "namespace": "monitoring",
                       "resource": "v1/services",
+                      "value": [
+                        "http",
+                        "webhook"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "victoriametrics-operator-kjqct",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
                       "value": [
                         "http",
                         "webhook"
@@ -2715,6 +2845,25 @@
                         "exporter-prom",
                         "sentry-receiver",
                         "pprof",
+                        "self-telemetry"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "qubership-open-telemetry-collector-m55v8",
+                      "namespace": "otel",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "exporter-prom",
+                        "otlp-http",
+                        "grpc",
+                        "c-tchan-trft",
+                        "jaeger-compact",
+                        "sentry-receiver",
+                        "pprof",
+                        "http-zipkin",
+                        "http-c-binary-trft",
+                        "otlp",
                         "self-telemetry"
                       ]
                     },

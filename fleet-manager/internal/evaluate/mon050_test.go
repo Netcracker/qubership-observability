@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -143,6 +144,30 @@ func TestMON050MalformedReadsRemainLimitations(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestMON050ShowsWhichPortAnEndpointSliceExposes(t *testing.T) {
+	runner, err := Load(t.Context(), rules.Embedded(), testIdentity, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap := mon050Snapshot("victoriametrics", 1, 1, 1)
+	slice := snap.Kubernetes[mon050Slices].Cluster.Items[0].(map[string]any)
+	slice["ports"] = []any{map[string]any{"name": "admin", "port": 9999}}
+	results, defects := runner.Run(t.Context(), snap)
+	services := results[checkID].Services
+	if len(services) != 1 || services[0].Value != "no ready endpoint" || len(defects) != 0 {
+		t.Fatalf("MON-050 Service results = %+v, defects = %v; want one Service without a ready endpoint on its port", services, defects)
+	}
+	for _, fact := range services[0].Evidence {
+		if fact.Resource == mon050Slices && fact.Field == "ports[].name" {
+			if got, want := fact.Value, []any{"admin"}; !reflect.DeepEqual(got, want) {
+				t.Errorf("EndpointSlice port evidence = %#v, want %#v", got, want)
+			}
+			return
+		}
+	}
+	t.Errorf("Service evidence = %+v, want the EndpointSlice port name", services[0].Evidence)
 }
 
 func TestMON050UsesOnlyNecessaryNamespaceReads(t *testing.T) {

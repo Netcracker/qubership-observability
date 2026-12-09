@@ -30,6 +30,15 @@
           ]
         },
         {
+          "field": "ports[].name",
+          "name": "service-0000-abc",
+          "namespace": "ns-000",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [
+            "http"
+          ]
+        },
+        {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-abc",
           "namespace": "ns-000",
@@ -75,6 +84,15 @@
           ]
         },
         {
+          "field": "ports[].name",
+          "name": "service-0000-abc",
+          "namespace": "ns-001",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [
+            "http"
+          ]
+        },
+        {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-abc",
           "namespace": "ns-001",
@@ -115,6 +133,15 @@
           "name": "service-0000",
           "namespace": "ns-002",
           "resource": "v1/services",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0000-abc",
+          "namespace": "ns-002",
+          "resource": "discovery.k8s.io/v1/endpointslices",
           "value": [
             "http"
           ]
@@ -255,6 +282,15 @@
           ]
         },
         {
+          "field": "ports[].name",
+          "name": "service-0001-abc",
+          "namespace": "ns-001",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [
+            "http"
+          ]
+        },
+        {
           "field": "endpoints[].conditions.ready",
           "name": "service-0001-abc",
           "namespace": "ns-001",
@@ -295,6 +331,15 @@
           "name": "service-0001",
           "namespace": "ns-002",
           "resource": "v1/services",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0001-abc",
+          "namespace": "ns-002",
+          "resource": "discovery.k8s.io/v1/endpointslices",
           "value": [
             "http"
           ]

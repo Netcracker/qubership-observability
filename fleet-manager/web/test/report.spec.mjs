@@ -198,23 +198,20 @@ test("the vm-backend card of each check shows the catalog's text, the cluster's 
     "logging.netcracker.com/v1/loggingservices logging/logging: spec.fluentd = present",
     "logging.netcracker.com/v1/loggingservices logging/logging: spec.fluentbit = present",
   ]);
-  expect(
-    await page
-      .locator("#chk-MON-050 table.services tr", {
-        hasText: "demo-app/demo-missing-port",
-      })
-      .evaluateAll((rows) =>
-        rows.map((row) => [...row.cells].map((c) => c.textContent)),
-      ),
-  ).toEqual([
-    [
-      "demo-app/demo",
-      "demo-app/demo-missing-port",
-      "✕Problem",
-      'named port missingports {"does-not-exist"} are not named ports of the Service',
-      "",
-      "No link",
-    ],
+  const brokenMonitor = page.locator("#chk-MON-050 table.services tr", {
+    hasText: "demo-app/demo-missing-port",
+  });
+  await expect(brokenMonitor.locator("td")).toHaveText([
+    "demo-app/demo",
+    "demo-app/demo-missing-port",
+    "✕Problem",
+    'named port missingports {"does-not-exist"} are not named ports of the Service',
+    /does-not-exist/,
+    "No link",
+  ]);
+  expect(await textsOf(brokenMonitor.locator(".evidence > div"))).toEqual([
+    "operator.victoriametrics.com/v1beta1/vmservicescrapes demo-app/demo-missing-port: spec.endpoints[0].port = does-not-exist",
+    'v1/services demo-app/demo: spec.ports[].name = ["http"]',
   ]);
 
   const commands = await textsOf(page.locator("#chk-MON-020 .step .cmd code"));
@@ -468,7 +465,10 @@ test("the About panel of a card lists the report's details and the run on the ca
   expect(await aboutRows(page)).toEqual([
     ["Rendered by", "Fleet Manager v0.0.0-report-fixture"],
     ["Generated", "2026-12-07 09:05 UTC"],
-    ["Check catalog", "qubership-fleet-manager 2026-12-09"],
+    [
+      "Check catalog",
+      `qubership-fleet-manager ${readFixture("single-cluster.json").catalog.catalog.date}`,
+    ],
     ["Result schema", "0.3.0"],
     ["Run ID", "vm-backend"],
     ["Collected by", "Fleet Manager v0.0.0-scenario"],
