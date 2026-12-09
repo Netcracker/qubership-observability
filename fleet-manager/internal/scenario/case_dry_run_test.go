@@ -71,8 +71,27 @@ func (c *replayCluster) dryRunObject(ctx context.Context, data replayData, edit 
 		}
 		return nil
 	}
-	if _, err := resource.Create(ctx, obj, metav1.CreateOptions{DryRun: dryRun}); err != nil {
-		return fmt.Errorf("dry-run create: %w", err)
+	status, hasStatus := obj.Object["status"]
+	if !api.status || !hasStatus {
+		if _, err := resource.Create(ctx, obj, metav1.CreateOptions{DryRun: dryRun}); err != nil {
+			return fmt.Errorf("dry-run create: %w", err)
+		}
+		return nil
+	}
+	// Create discards the status of a resource with a status subresource, so the
+	// added object is created for real and its status sent as a dry-run update.
+	created, err := resource.Create(ctx, obj, metav1.CreateOptions{})
+	if err != nil {
+		return fmt.Errorf("create: %w", err)
+	}
+	created.Object["status"] = status
+	_, statusErr := resource.UpdateStatus(ctx, created, metav1.UpdateOptions{DryRun: dryRun})
+	deleteErr := ignoreNotFound(resource.Delete(ctx, created.GetName(), metav1.DeleteOptions{GracePeriodSeconds: new(int64)}))
+	if statusErr != nil {
+		return fmt.Errorf("dry-run status update: %w", statusErr)
+	}
+	if deleteErr != nil {
+		return fmt.Errorf("delete after status check: %w", deleteErr)
 	}
 	return nil
 }

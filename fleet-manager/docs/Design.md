@@ -1285,10 +1285,13 @@ Built with no case, every scenario must give its own `expected/`. For `denied` t
 the 403 on `loggingservices`. The in-memory test keeps the recorded `default/kubernetes` Service and EndpointSlice,
 and envtest uses its own. Both give the same check results, so the comparison uses every Service entry.
 
-After loading the scenario, envtest sends each patched or added object to the API server as a server-side dry run
-(`dryRun=All`). It updates patched objects and creates added ones. The API server validates both built-in and custom
-resources, including the recorded CRDs' CEL rules, and stores nothing. Each error names the case file, the object,
-and the field. Run `make envtest` for API server validation and `make unit-test` for the in-memory case tests.
+After collecting the scenario, envtest sends each patched or added object to the API server as a server-side dry run
+(`dryRun=All`). It updates patched objects and creates added ones; a changed status goes through the status
+subresource. Because a create discards the status of a resource with a status subresource, an added object that
+carries a status is created, its status is sent as a dry-run update, and the object is deleted. The API server
+validates both built-in and custom resources, including the recorded CRDs' CEL rules. Each error names the case file,
+the object, and the field. Run `make envtest` for API server validation and `make unit-test` for the in-memory case
+tests.
 
 #### Comparing results
 

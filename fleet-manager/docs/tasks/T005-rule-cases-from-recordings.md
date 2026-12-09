@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Done |
+| Status | In review: done locally, CI pending on the pushed head |
 | Starts | Ready: the decisions and the scenarios it builds on exist |
 | Lands in | Pull request #384, branch `feat/fleet-manager` |
 
@@ -182,6 +182,7 @@ active backend is unique. All five indexed outputs match the scan outputs.
 | `TestScenarios/prometheus-backend` | Add `spec.updateStrategy: {type: OnDelete, rollingUpdate: {}}` to the Prometheus in the cleanup case. The API server rejects the dry-run update at `spec.updateStrategy` with `rollingUpdate requires type to be RollingUpdate`. |
 | `TestRuleCases/vm-backend/mon_010-port-name-precedence.yaml` | Check `portNumber` before `port`. MON-010 changes from `ok / present` to `problem / selector mismatch` with `endpoint ports {9090} are not container ports of Deployment monitoring-operator`. |
 | `TestRuleCases/vm-backend/mon_010-{port-number,legacy-target-port}-mismatch.yaml` | Ignore numeric missing ports. Both cases give `ok / present` instead of `problem / selector mismatch`. |
+| `TestScenarios/vm-backend` | Give the Service that `mon_050-admin-service-unready.yaml` adds a `status.loadBalancer.ingress`. The API server rejects the dry-run status update of the added object and names the case and Service. |
 | `TestRuleCases/vm-backend/mon_010-namespace-includes-operator.yaml` | Ignore allowlists with multiple namespaces. MON-010 gives `problem / selector mismatch` for the monitor that lists `monitoring`. |
 | `TestRuleCases/vm-backend/mon_020-agent-{other-controller,stale-controller-uid}.yaml` | Match ownership without checking the name or UID. Both cases report that MON-020 did not change. |
 | `TestRuleCases/no-crd/mon_020-unsupported-api-without-request.yaml` | Treat an unsupported API as unobservable. MON-020 stays `limitation / unknown` after the request is cleared. |
@@ -217,8 +218,10 @@ active backend is unique. All five indexed outputs match the scan outputs.
 ### Verification
 
 The case test and envtest pass on four recordings and 74 cases. `TestRuleCoverage` passes with the existing
-`default result` exclusion. The scenario `expected/` verdicts are unchanged. The replay result documents carry the
-new catalog date. The generated web report also carries the updated check descriptions and LOG-002 source.
+`default result` exclusion. Of the scenario `expected/` verdicts, T005 changes one: MON-050 on `prometheus-backend`
+goes from `problem / named port missing` to `limitation / unknown`, because that installation owns both a Prometheus
+and a VMAgent. The replay result documents carry the new catalog date. The generated web report also carries the
+updated check descriptions and LOG-002 source.
 
 `make unit-test`, `make rego-test` (27 tests), `make envtest`, `make web-test`, and `go vet ./...` passed locally.
 `gofmt` reported no differences. APM 0.35.0 reproduced the committed root instructions and deployed skills from a
