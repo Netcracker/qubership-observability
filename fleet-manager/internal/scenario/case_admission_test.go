@@ -13,7 +13,6 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/evaluate"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/jsondiff"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
-	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
@@ -83,10 +82,7 @@ func (c *replayCluster) admitCase(ctx context.Context, data replayData, edits []
 	uids map[types.UID]types.UID,
 ) (map[string]snapshot.Entry, error) {
 	objects := maps.Clone(data.objects.Kubernetes)
-	originalUIDs := make(map[types.UID]types.UID, len(uids))
-	for old, current := range uids {
-		originalUIDs[current] = old
-	}
+	originalUIDs := recordedUIDs(uids)
 	for _, edit := range edits {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -102,10 +98,7 @@ func (c *replayCluster) admitCase(ctx context.Context, data replayData, edits []
 		if obj == nil {
 			entry.Cluster.Items = slices.Delete(items, index, index+1)
 		} else {
-			remapOwners(obj, originalUIDs)
-			if uid, ok := originalUIDs[obj.GetUID()]; ok {
-				obj.SetUID(uid)
-			}
+			mapReplayUIDs(obj, originalUIDs)
 			if index == -1 {
 				entry.Cluster.Items = append(items, obj.Object)
 			} else {
@@ -125,10 +118,10 @@ func (c *replayCluster) admitOperation(ctx context.Context, edit editedObject, a
 		if err := resource.Delete(ctx, edit.ref.Name, metav1.DeleteOptions{GracePeriodSeconds: new(int64)}); err != nil {
 			return nil, fmt.Errorf("delete: %w", err)
 		}
-		return nil, pollReplay(ctx, func(ctx context.Context) (bool, error) {
-			_, err := resource.Get(ctx, edit.ref.Name, metav1.GetOptions{})
-			return apierrors.IsNotFound(err), ignoreNotFound(err)
-		})
+		if edit.ref.Resource == namespaceResource {
+			return nil, finalizeReplayNamespace(ctx, resource, edit.ref.Name, false)
+		}
+		return nil, waitReplayDeletion(ctx, resource, edit.ref.Name)
 	}
 	var obj *unstructured.Unstructured
 	var oldStatus any
@@ -139,6 +132,7 @@ func (c *replayCluster) admitOperation(ctx context.Context, edit editedObject, a
 			return nil, err
 		}
 		oldStatus = current.Object["status"]
+		mapReplayUIDs(current, recordedUIDs(uids))
 		items := []any{current.Object}
 		if err := patchItems(items, edit.patch, edit.ref); err != nil {
 			return nil, err
@@ -147,13 +141,14 @@ func (c *replayCluster) admitOperation(ctx context.Context, edit editedObject, a
 		if err != nil {
 			return nil, err
 		}
+		mapReplayUIDs(obj, uids)
 	} else {
 		obj, err = replayItem(edit.item)
 		if err != nil {
 			return nil, err
 		}
+		remapOwners(obj, uids)
 	}
-	remapOwners(obj, uids)
 	status, hasStatus := obj.Object["status"]
 	if api.status {
 		delete(obj.Object, "status")
@@ -175,4 +170,19 @@ func (c *replayCluster) admitOperation(ctx context.Context, edit editedObject, a
 		return resource.UpdateStatus(ctx, obj, metav1.UpdateOptions{FieldValidation: metav1.FieldValidationStrict})
 	}
 	return obj, nil
+}
+
+func recordedUIDs(uids map[types.UID]types.UID) map[types.UID]types.UID {
+	recorded := make(map[types.UID]types.UID, len(uids))
+	for old, current := range uids {
+		recorded[current] = old
+	}
+	return recorded
+}
+
+func mapReplayUIDs(obj *unstructured.Unstructured, uids map[types.UID]types.UID) {
+	remapOwners(obj, uids)
+	if uid, ok := uids[obj.GetUID()]; ok {
+		obj.SetUID(uid)
+	}
 }

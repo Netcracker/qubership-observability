@@ -199,7 +199,11 @@ func (c *replayCluster) resetObjects(ctx context.Context, key string) error {
 		if apiServerObject(key, &obj) {
 			continue
 		}
-		err := resource.Namespace(obj.GetNamespace()).Delete(ctx, obj.GetName(), metav1.DeleteOptions{
+		namespaced := resource.Namespace(obj.GetNamespace())
+		if err := clearReplayFinalizers(ctx, namespaced, &obj); err != nil {
+			return fmt.Errorf("clear %s %s/%s finalizers during reset: %w", key, obj.GetNamespace(), obj.GetName(), err)
+		}
+		err := namespaced.Delete(ctx, obj.GetName(), metav1.DeleteOptions{
 			PropagationPolicy: &propagation, GracePeriodSeconds: new(int64),
 		})
 		if err := ignoreNotFound(err); err != nil {
@@ -235,28 +239,59 @@ func (c *replayCluster) removeExtraNamespaces(ctx context.Context, items []any) 
 		if want[name] {
 			continue
 		}
-		if err := namespaces.Delete(ctx, name, metav1.DeleteOptions{}); err != nil {
+		if err := clearReplayFinalizers(ctx, namespaces, &obj); err != nil {
+			return fmt.Errorf("clear extra namespace %s finalizers: %w", name, err)
+		}
+		if err := ignoreNotFound(namespaces.Delete(ctx, name, metav1.DeleteOptions{})); err != nil {
 			return fmt.Errorf("delete extra namespace %s: %w", name, err)
 		}
-		current, err := namespaces.Get(ctx, name, metav1.GetOptions{})
-		if apierrors.IsNotFound(err) {
-			continue
-		}
-		if err != nil {
-			return fmt.Errorf("read terminating namespace %s: %w", name, err)
-		}
-		unstructured.RemoveNestedField(current.Object, "spec", "finalizers")
-		if _, err := namespaces.Update(ctx, current, metav1.UpdateOptions{}, "finalize"); ignoreNotFound(err) != nil {
-			return fmt.Errorf("finalize namespace %s: %w", name, err)
-		}
-		if err := pollReplay(ctx, func(ctx context.Context) (bool, error) {
-			_, err := namespaces.Get(ctx, name, metav1.GetOptions{})
-			return apierrors.IsNotFound(err), ignoreNotFound(err)
-		}); err != nil {
-			return fmt.Errorf("wait for removal of namespace %s: %w", name, err)
+		if err := finalizeReplayNamespace(ctx, namespaces, name, true); err != nil {
+			return err
 		}
 	}
 	return nil
+}
+
+func finalizeReplayNamespace(ctx context.Context, namespaces dynamic.ResourceInterface, name string, reset bool) error {
+	current, err := namespaces.Get(ctx, name, metav1.GetOptions{})
+	if apierrors.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("read terminating namespace %s: %w", name, err)
+	}
+	// Envtest has no namespace controller to clear the Kubernetes finalizer.
+	finalizers, _, err := unstructured.NestedStringSlice(current.Object, "spec", "finalizers")
+	if err != nil {
+		return fmt.Errorf("read namespace %s finalizers: %w", name, err)
+	}
+	remaining := slices.DeleteFunc(finalizers, func(name string) bool { return reset || name == "kubernetes" })
+	if err := unstructured.SetNestedStringSlice(current.Object, remaining, "spec", "finalizers"); err != nil {
+		return err
+	}
+	if _, err := namespaces.Update(ctx, current, metav1.UpdateOptions{}, "finalize"); ignoreNotFound(err) != nil {
+		return fmt.Errorf("finalize namespace %s: %w", name, err)
+	}
+	if err := waitReplayDeletion(ctx, namespaces, name); err != nil {
+		return fmt.Errorf("wait for removal of namespace %s: %w", name, err)
+	}
+	return nil
+}
+
+func waitReplayDeletion(ctx context.Context, resource dynamic.ResourceInterface, name string) error {
+	return pollReplay(ctx, func(ctx context.Context) (bool, error) {
+		_, err := resource.Get(ctx, name, metav1.GetOptions{})
+		return apierrors.IsNotFound(err), ignoreNotFound(err)
+	})
+}
+
+func clearReplayFinalizers(ctx context.Context, resource dynamic.ResourceInterface, obj *unstructured.Unstructured) error {
+	if len(obj.GetFinalizers()) == 0 {
+		return nil
+	}
+	obj.SetFinalizers(nil)
+	_, err := resource.Update(ctx, obj, metav1.UpdateOptions{})
+	return ignoreNotFound(err)
 }
 
 type replayObject struct {
@@ -359,6 +394,7 @@ func (c *replayCluster) createObject(ctx context.Context, item replayObject, api
 		if err == nil {
 			created.SetLabels(obj.GetLabels())
 			created.SetAnnotations(obj.GetAnnotations())
+			created.SetFinalizers(obj.GetFinalizers())
 			created, err = resource.Update(ctx, created, metav1.UpdateOptions{})
 		}
 	}

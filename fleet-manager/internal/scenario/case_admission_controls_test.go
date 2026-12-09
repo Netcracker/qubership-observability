@@ -37,6 +37,11 @@ func TestCaseAdmissionChecksKubernetesOperationsInOrder(t *testing.T) {
 			operations: []editedObject{{ref: ref}, {ref: ref, item: newMonitor}},
 		},
 		{
+			name: "patch assertion uses the recorded UID",
+			patch: `[{"op":"test","path":"/metadata/uid","value":"199c3a3c-7628-4604-bd54-d6749cbc497b"},
+				{"op":"replace","path":"/spec/podMetricsEndpoints/0/port","value":"metrics"}]`,
+		},
+		{
 			name: "immutable UID after add", patch: `[{"op":"add","path":"/metadata/uid","value":"different-uid"}]`,
 			operations: []editedObject{{ref: ref}, {ref: ref, item: newMonitor}}, wantError: "UID in precondition",
 		},
@@ -180,5 +185,39 @@ func TestCaseAdmissionUsesKubernetesDefaultingAndStatus(t *testing.T) {
 		if _, err := cluster.admitOperation(ctx, operation, api[ref.Resource], uids); err != nil {
 			t.Errorf("create Namespace after resetting the case baseline: %v", err)
 		}
+	})
+	t.Run("baseline reset releases case finalizers", func(t *testing.T) {
+		ref := ObjectRef{Resource: "monitoring.coreos.com/v1/podmonitors", Namespace: "monitoring", Name: "monitoring-operator"}
+		obj, err := patch(t, ref, `[{"op":"add","path":"/metadata/finalizers","value":["example.com/hold"]}]`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := obj.GetFinalizers(); len(got) != 1 || got[0] != "example.com/hold" {
+			t.Errorf("admitted finalizers = %q, want [example.com/hold]", got)
+		}
+		resetCtx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+		defer cancel()
+		if _, err := cluster.reset(resetCtx, base, runner.Needs()); err != nil {
+			t.Errorf("reset after an admitted finalizer: %v", err)
+		}
+	})
+	t.Run("case can delete and recreate a Namespace", func(t *testing.T) {
+		deleteCtx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+		ref := ObjectRef{Resource: namespaceResource, Name: "case-deleted-namespace"}
+		item := map[string]any{
+			"apiVersion": "v1", "kind": "Namespace", "metadata": map[string]any{"name": ref.Name},
+		}
+		add := editedObject{ref: ref, item: item}
+		objects, err := cluster.admitCase(deleteCtx, base, []editedObject{add, {ref: ref}, add}, api, uids)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, item := range objects[namespaceResource].Cluster.Items {
+			if objectRef(namespaceResource, item) == ref {
+				return
+			}
+		}
+		t.Errorf("admitted Namespaces do not include recreated %v", ref)
 	})
 }
