@@ -35,3 +35,9 @@ part of the check card shows, is in [docs/Design.md](docs/Design.md), section 4,
 description, or a description that leaves out a value the rule returns, is not finished.
 
 Use the [Fleet Manager check authoring skill](../.agents/skills/fleet-manager-add-check/SKILL.md) when adding a check.
+
+## Keeping the skill and the design in step
+
+The check authoring skill, `../.apm/skills/fleet-manager-add-check/`, repeats parts of `docs/Design.md`: the rule
+format, check descriptions, case tests, and the commands. When a change touches either side, check that the other one
+still agrees.

@@ -502,17 +502,10 @@ without it.
 
 ### Writing rules
 
-- A fact several checks need, such as the installed log collectors or the active metrics backend, is computed once in
-  a library under `rules/lib/` and read by those checks; a check does not read another check's result.
-- A library function that answers yes or no returns `false` rather than no value (`else := false`). A function that
-  returns no value silently skips every branch that calls it.
-- A check that decides in steps writes them as one function with `else` branches in the order of the steps, so the
-  first step that fails decides the result.
-- A workload is tied to its installation through `ownerReferences` where the operator sets them, not through names an
-  installation can change.
-- A rule reads what an operator did, not how it decides: what the installation's object explicitly sets, and which
-  objects the operator created for it. A rule does not copy an operator's defaulting
-  ([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1). See MON-020 and MON-050 in section 7.
+How to write a rule is in the check authoring skill,
+[Writing a rule](../../.apm/skills/fleet-manager-add-check/references/rules.md). A rule reads what an operator did,
+not how it decides: what the installation's object explicitly sets, and which objects the operator created for it
+([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1). See MON-020 and MON-050 in section 7.
 
 ### API versions
 
@@ -541,8 +534,8 @@ that limitation; an older version is read only when the newer one is not served.
 `reads`, and the evaluator keeps a limitation as the rule returned it.
 
 Every declared version needs a recorded scenario that serves it, because the scenario coverage test requires a list of
-every declared scope in at least one scenario (see "Adding a check"). A cluster that serves two versions at once is
-tested by the Rego test of `served_version`, with its inputs written inline; no scenario records that state.
+every declared scope in at least one scenario (see "Recording a scenario"). A cluster that serves two versions at once
+is tested by the Rego test of `served_version`, with its inputs written inline; no scenario records that state.
 
 An anchored need names one anchor key (section 3). A rule cannot anchor on a resource it declares in several versions;
 the task that adds the first such rule extends the `needs` syntax and the collector.
@@ -1218,6 +1211,12 @@ An unknown capture filename stops regeneration. A response body that is not JSON
 names the file, and leaves other reads available. A missing or too narrow list for a served resource requires a
 new capture. An older version set can carry a reviewed `uncovered` entry with its `resource` and `reason`.
 
+`go test -short ./tools/scenario ./internal/scenario` checks scenario coverage without envtest: the recorded lists,
+object counts for each scope, and referenced CRD files. Missing coverage and stale entries name the scenario,
+resource, scope, applicable checks, and recorder command. An omission, unserved API, or reviewed waiver accounts for
+the scope in that scenario. Every declared scope must have a list in at least one scenario; if all scenarios lack
+coverage, the error lists them. The tests also require one expected file per catalog check in each scenario.
+
 ### Case tests
 
 A case describes one situation as a change to a recorded scenario. It is a YAML file in
@@ -1226,10 +1225,8 @@ scenario is the folder it is in. This case in `testdata/scenarios/vm-backend/cas
 the monitoring operator's PodMonitor:
 
 ```yaml
-change: The monitoring operator has no PodMonitor.
-why: >-
-  Installing the monitoring chart with monitoringOperator.podMonitor.install set to false creates no PodMonitor for
-  the operator (research/rego-feasibility/analyses/MVP-checks.md, findings, item 5).
+change: The operator has no PodMonitor.
+why: Installing the monitoring chart with monitoringOperator.podMonitor.install set to false creates no PodMonitor.
 edits:
   - object:
       resource: monitoring.coreos.com/v1/podmonitors
@@ -1325,23 +1322,6 @@ runs them with the scenario coverage checks.
 
 ### Adding a check
 
-Run `apm install` and `apm compile` from the repository root to deploy the
-[Fleet Manager check authoring skill](../../.apm/skills/fleet-manager-add-check/SKILL.md) and render the root agent
-instructions.
-
-1. Write `rule.rego` with its `needs`, and `check.md` from the template (see "Check descriptions"). Declare every API
-   version of each resource the rule reads, and read it through `served_version` (see "API versions"). Read what the
-   operator created, not its defaulting (see "Writing rules").
-2. Run `go test -short ./tools/scenario ./internal/scenario`. Coverage checks run without envtest. They verify the
-   recorded lists, object counts for each scope, and referenced CRD files. Missing coverage and stale entries name
-   the scenario, resource, scope, applicable checks, and recorder command. An omission, unserved API, or reviewed
-   waiver accounts for the scope in that scenario.
-   Every declared scope must have a list in at least one scenario. If all scenarios lack coverage, the error lists them.
-   The tests also require one expected file per catalog check in each scenario.
-3. Run the recorder against the raw captures. Review the diff for the new reads, objects, and CRDs.
-4. Run the envtest scenario test with `-update` and review the resulting check outputs.
-5. For each value in `check.md` that no scenario gives, find where it happens in real life and write a case for it in
-   the scenario closest to that situation (see "Case tests"). A situation that needs another API version, Kubernetes
-   version, or component version needs a new scenario recorded on kind (see "Recording a scenario"). A corner case
-   needs the project owner's approval.
-6. Run `make unit-test` until the case test, the described values, and the rule coverage pass.
+The steps for adding a check, and the approvals they need, are in the
+[Fleet Manager check authoring skill](../../.apm/skills/fleet-manager-add-check/SKILL.md). Run `apm install` and
+`apm compile` from the repository root to deploy it and render the root agent instructions.

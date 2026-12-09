@@ -27,7 +27,34 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:1082ae6307174b08924b56dbf29dc675248ed2c801d2e8e602d80fd1a9e7d64e
+  content_hash: sha256:8801bc00c6eb365334c5d60c850f2a55fa5bf955aa38ee261a250926bd2a6207
+- kind: project-relative
+  target: claude
+  value: .claude/skills/fleet-manager-add-check/references/cases.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:31a2a932829c9aa8a9ec8216fde21ede6fc50a875cdcf0768f38cad0d1dd0a3a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/fleet-manager-add-check/references/check-description.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:ae350733d5fdbaa5b2dd6e8adaa461441b938039694b2ed8cc18069a7d64ded6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/fleet-manager-add-check/references/rules.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:326b310cf1758fd75336a78c2cae1cd20465b1c307a047dd223074cc54ed152f
 - kind: project-relative
   target: codex
   value: .agents/skills/fleet-manager-add-check
@@ -45,14 +72,53 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:1082ae6307174b08924b56dbf29dc675248ed2c801d2e8e602d80fd1a9e7d64e
+  content_hash: sha256:8801bc00c6eb365334c5d60c850f2a55fa5bf955aa38ee261a250926bd2a6207
+- kind: project-relative
+  target: codex
+  value: .agents/skills/fleet-manager-add-check/references/cases.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:31a2a932829c9aa8a9ec8216fde21ede6fc50a875cdcf0768f38cad0d1dd0a3a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/fleet-manager-add-check/references/check-description.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:ae350733d5fdbaa5b2dd6e8adaa461441b938039694b2ed8cc18069a7d64ded6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/fleet-manager-add-check/references/rules.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:326b310cf1758fd75336a78c2cae1cd20465b1c307a047dd223074cc54ed152f
 local_deployed_files:
 - .agents/skills/fleet-manager-add-check
 - .agents/skills/fleet-manager-add-check/SKILL.md
+- .agents/skills/fleet-manager-add-check/references/cases.md
+- .agents/skills/fleet-manager-add-check/references/check-description.md
+- .agents/skills/fleet-manager-add-check/references/rules.md
 - .claude/rules/fleet-manager-add-check.md
 - .claude/skills/fleet-manager-add-check
 - .claude/skills/fleet-manager-add-check/SKILL.md
+- .claude/skills/fleet-manager-add-check/references/cases.md
+- .claude/skills/fleet-manager-add-check/references/check-description.md
+- .claude/skills/fleet-manager-add-check/references/rules.md
 local_deployed_file_hashes:
-  .agents/skills/fleet-manager-add-check/SKILL.md: sha256:1082ae6307174b08924b56dbf29dc675248ed2c801d2e8e602d80fd1a9e7d64e
+  .agents/skills/fleet-manager-add-check/SKILL.md: sha256:8801bc00c6eb365334c5d60c850f2a55fa5bf955aa38ee261a250926bd2a6207
+  .agents/skills/fleet-manager-add-check/references/cases.md: sha256:31a2a932829c9aa8a9ec8216fde21ede6fc50a875cdcf0768f38cad0d1dd0a3a
+  .agents/skills/fleet-manager-add-check/references/check-description.md: sha256:ae350733d5fdbaa5b2dd6e8adaa461441b938039694b2ed8cc18069a7d64ded6
+  .agents/skills/fleet-manager-add-check/references/rules.md: sha256:326b310cf1758fd75336a78c2cae1cd20465b1c307a047dd223074cc54ed152f
   .claude/rules/fleet-manager-add-check.md: sha256:88f8e130a71f1f09a14e460ac4dbf43f26f60996c5430fefeabd3ddb8cfe4438
-  .claude/skills/fleet-manager-add-check/SKILL.md: sha256:1082ae6307174b08924b56dbf29dc675248ed2c801d2e8e602d80fd1a9e7d64e
+  .claude/skills/fleet-manager-add-check/SKILL.md: sha256:8801bc00c6eb365334c5d60c850f2a55fa5bf955aa38ee261a250926bd2a6207
+  .claude/skills/fleet-manager-add-check/references/cases.md: sha256:31a2a932829c9aa8a9ec8216fde21ede6fc50a875cdcf0768f38cad0d1dd0a3a
+  .claude/skills/fleet-manager-add-check/references/check-description.md: sha256:ae350733d5fdbaa5b2dd6e8adaa461441b938039694b2ed8cc18069a7d64ded6
+  .claude/skills/fleet-manager-add-check/references/rules.md: sha256:326b310cf1758fd75336a78c2cae1cd20465b1c307a047dd223074cc54ed152f
