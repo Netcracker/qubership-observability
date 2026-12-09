@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loadModel, readFixture } from "./model.mjs";
+import { loadModel, loadModelWithoutRawJSON, readFixture } from "./model.mjs";
 
 // These tests run the report-model block of web/report.html in Node, with no browser.
 
@@ -509,6 +509,17 @@ test("an evidence number above 2^53 is shown with the digits the report document
     "apps/v1/deployments monitoring/operator: metadata.generation = 9007199254740993",
     'apps/v1/deployments monitoring/operator: metadata.generation = {"observed":9007199254740993}',
   ]);
+});
+
+test("evidence still displays in a browser without JSON.rawJSON", () => {
+  const { parseReportData, evidenceText } = loadModelWithoutRawJSON("parseReportData", "evidenceText");
+  const [scalar, nested] = parseReportData(`[
+    {"resource":"apps/v1/deployments","namespace":"monitoring","name":"operator","field":"metadata.generation","value":9007199254740993},
+    {"resource":"apps/v1/deployments","namespace":"monitoring","name":"operator","field":"metadata.generation","value":{"observed":9007199254740993}}
+  ]`);
+  expect(scalar.value).toBe(9007199254740992);
+  expect(evidenceText(scalar)).toBe("apps/v1/deployments monitoring/operator: metadata.generation = 9007199254740992");
+  expect(evidenceText(nested)).toBe('apps/v1/deployments monitoring/operator: metadata.generation = {"observed":9007199254740992}');
 });
 
 test.describe("reasonBanner labels the reason by the status of the result that gave it", () => {

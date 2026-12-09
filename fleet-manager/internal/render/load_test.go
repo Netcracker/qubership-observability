@@ -51,6 +51,17 @@ func TestLoadRejectsAnInvalidCurrentResult(t *testing.T) {
 	requireErrorParts(t, "Load", err, path, "/runs/0/outcome")
 }
 
+func TestLoadRejectsAnInvalidFileAfterAValidDirectoryMember(t *testing.T) {
+	dir := t.TempDir()
+	seed(t, dir, "a.json", clusterFixture)
+	invalid := seed(t, dir, "b.json", strings.Replace(clusterFixture, "completed", "unknown", 1))
+	inputs, err := Load(dir)
+	requireErrorParts(t, "Load", err, invalid, "/runs/0/outcome")
+	if len(inputs) != 0 {
+		t.Errorf("Load(%q) returned %d results with an invalid member, want 0", dir, len(inputs))
+	}
+}
+
 func load(t *testing.T, paths ...string) []Input {
 	t.Helper()
 	inputs, err := Load(paths...)

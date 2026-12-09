@@ -75,12 +75,14 @@ func TestAssembleMergesRunsAndUsesCollectionExtrema(t *testing.T) {
 	if count := len(doc.Clusters); count != 2 {
 		t.Fatalf("Assemble() cluster count = %d, want 2", count)
 	}
+	var clusterOrder []string
 	runsByCluster := make(map[string][]string)
 	for _, cluster := range doc.Clusters {
 		var identity struct{ Name, Context string }
 		if err := json.Unmarshal(cluster.Cluster, &identity); err != nil {
 			t.Fatal(err)
 		}
+		clusterOrder = append(clusterOrder, identity.Name)
 		for _, run := range cluster.Runs {
 			runsByCluster[identity.Name] = append(runsByCluster[identity.Name], run.ID)
 			if run.ID == "resume" {
@@ -99,6 +101,9 @@ func TestAssembleMergesRunsAndUsesCollectionExtrema(t *testing.T) {
 				}
 			}
 		}
+	}
+	if want := []string{"prod", "other"}; !slices.Equal(clusterOrder, want) {
+		t.Errorf("Assemble() cluster order = %q, want %q", clusterOrder, want)
 	}
 	wantRuns := map[string][]string{"prod": {"resume", "collect"}, "other": {"collect"}}
 	if !reflect.DeepEqual(runsByCluster, wantRuns) {

@@ -43,7 +43,10 @@ for (const fixture of fixtures) {
       ];
       for (const id of ids) {
         await showState(page, { ...fleetView, check: id, cols: ids.join(",") });
-        await expect(page.locator(".fs h3")).toBeVisible();
+        const headers = await page.locator("thead th.chkcol[id], thead th.grpcol[id]")
+          .evaluateAll((elements) => elements.map((element) => element.id.slice(3)));
+        expect(headers.toSorted()).toEqual(ids.toSorted());
+        await expect(page.locator(`.fs [data-rmcol="${id}"]`)).toBeVisible();
       }
       const runToggles = page.locator("[data-runs]");
       for (let i = 0; i < (await runToggles.count()); i++)
@@ -702,6 +705,25 @@ for (const [fixture, state, where, section] of [
       .soft(page.locator("#chk-MON-050 .detail h4", { hasText: /^Services / }))
       .toHaveText(section);
     expect(problems).toEqual([]);
+  });
+}
+
+for (const [count, summary] of [
+  [4, "4 of 4 services: demo-app/a, demo-app/b, demo-app/c, demo-app/d"],
+  [5, "5 of 5 services: demo-app/a, demo-app/b, demo-app/c, demo-app/d …"],
+]) {
+  test(`MON-050 names the first four of ${count} affected Services`, async ({ page }, testInfo) => {
+    const doc = readFixture("single-cluster.json");
+    const result = doc.clusters[0].runs[0].results["MON-050"];
+    const problem = result.services.find((service) => service.status === "problem");
+    result.services = [..."abcde"].slice(0, count).map((name) => ({ ...problem, name }));
+    const file = testInfo.outputPath("service-summary.html");
+    const html = readFileSync(templatePath, "utf8");
+    writeFileSync(file, html.replace('id="report-data" type="application/json">null', () =>
+      `id="report-data" type="application/json">${JSON.stringify(doc).replaceAll("<", "\\u003c")}`,
+    ));
+    await open(page, file);
+    await expect(page.locator('#main table.stack tr[data-goto="MON-050"] .act .small')).toHaveText(summary);
   });
 }
 
