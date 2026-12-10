@@ -3075,8 +3075,18 @@
                   }, null)
                 : null;
             if (sv) r = { s: sv.s, v: `${sv.svc}: ${sv.v}`, reason: sv.reason };
+            const difference = ref
+              ? resultDifference(ref.results[c.id], run.results[c.id])
+              : null;
             const changed =
-              ref && differs(ref.results[c.id], run.results[c.id]);
+              difference !== null &&
+              (!sv ||
+                difference.some(
+                  ({ entry }) =>
+                    entry.monitor === sv.monitor &&
+                    entry.ns === sv.ns &&
+                    entry.svc === sv.svc,
+                ));
             // a check with one expected value shows only its icon while it gets that value
             const quiet = r.s === "ok" && !sv && okValues(c).length === 1;
             h += `<td class="cellchk chkcol ${state.check === c.id ? "focus" : ""} ${changed ? "changed" : ""}" data-open="${esc(cl.name)}" data-chk="${c.id}" ${isRun ? `data-run="${esc(run.id)}"` : ""} title="${esc(c.id + ": " + r.v + (r.reason ? " — " + r.reason : "") + (changed ? " (differs from the counted run)" : ""))}">${chip(r.s, "")}${quiet ? "" : `<span class="v">${esc(trunc(r.v, 30))}</span>`}</td>`;

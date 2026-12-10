@@ -605,14 +605,25 @@ test("Service verdict changes appear in the comparison count, table, and fleet h
   const problem = beforeServices.find(
     (service) => service.status === "problem",
   );
-  const remains = beforeServices.find(
-    (service) => service.namespace === "kafka",
+  const remains = { ...problem, name: "stable" };
+  const repairedInOtherNamespace = { ...remains, namespace: "kafka" };
+  const repairedByOtherMonitor = {
+    ...remains,
+    monitor: "demo-app/another-monitor",
+    status: "limitation",
+    value: "unknown",
+    reason: "endpoint data unavailable",
+  };
+  beforeServices.push(
+    remains,
+    repairedInOtherNamespace,
+    repairedByOtherMonitor,
   );
-  remains.status = problem.status;
-  remains.value = problem.value;
+  cluster.services.push({ namespace: remains.namespace, name: remains.name });
   const after = structuredClone(before);
   after.id = "after-service-repair";
   after.started = after.observed = "2026-12-07T01:00:00Z";
+  after.results["LOG-001"].value = "FluentBit";
   const { services } = after.results["MON-050"];
   const added = {
     ...problem,
@@ -621,14 +632,20 @@ test("Service verdict changes appear in the comparison count, table, and fleet h
     value: "selected and structurally wired",
   };
   services.push(added);
-  const repaired = services.find(
-    (service) =>
-      service.monitor === problem.monitor &&
-      service.namespace === problem.namespace &&
-      service.name === problem.name,
-  );
-  repaired.status = "ok";
-  repaired.value = "selected and structurally wired";
+  for (const original of [
+    problem,
+    repairedInOtherNamespace,
+    repairedByOtherMonitor,
+  ]) {
+    const repaired = services.find(
+      (service) =>
+        service.monitor === original.monitor &&
+        service.namespace === original.namespace &&
+        service.name === original.name,
+    );
+    repaired.status = "ok";
+    repaired.value = added.value;
+  }
   const unevaluated = structuredClone(before);
   unevaluated.id = "check-not-evaluated";
   unevaluated.started = unevaluated.observed = "2026-12-07T00:30:00Z";
@@ -642,22 +659,22 @@ test("Service verdict changes appear in the comparison count, table, and fleet h
     page,
     writeReportFixture(testInfo, "service-comparison.html", doc),
   );
-  await expect(page.getByLabel("Compare runs (1 differ)")).toBeVisible();
-  await page.getByLabel("Compare runs (1 differ)").check();
-  await expect(page.locator("[data-cmpopen]")).toHaveCount(1);
+  await expect(page.getByLabel("Compare runs (2 differ)")).toBeVisible();
+  await page.getByLabel("Compare runs (2 differ)").check();
+  await expect(page.locator("[data-cmpopen]")).toHaveCount(2);
   const comparison = page.locator('[data-cmpopen="MON-050"]');
   const repairCell = comparison.locator(`[data-cmp-run="${after.id}"]`);
   await expect(comparison.locator(".cmpcell.changed")).toHaveCount(1);
   await expect(repairCell).toHaveClass(/\bchanged\b/);
   const changes = repairCell.locator(".service-changes li");
-  await expect(changes).toHaveCount(2);
+  await expect(changes).toHaveCount(4);
   const repair = changes.filter({
     has: page.getByText(`${problem.namespace}/${problem.name}`, {
       exact: true,
     }),
   });
   await expect(repair).toContainText(
-    `Problem ${problem.value} → ✓As expected ${repaired.value}`,
+    `Problem ${problem.value} → ✓As expected ${added.value}`,
   );
   const addition = changes.filter({
     has: page.getByText(`${added.namespace}/${added.name}`, { exact: true }),
@@ -666,12 +683,31 @@ test("Service verdict changes appear in the comparison count, table, and fleet h
     `No entry → ✓As expected ${added.value}`,
   );
 
-  await showState(page, { view: "fleet", cols: "MON-050" });
+  await showState(page, { view: "fleet", cols: "MON-050,LOG-001" });
   await page.locator('[data-runs="vm-backend"]').click();
   const earlier = page.locator(
     'tr.run [data-run="vm-backend"][data-chk="MON-050"]',
   );
   await expect(earlier).toHaveClass(/\bchanged\b/);
+  const logging = page.locator(
+    'tr.run [data-run="vm-backend"][data-chk="LOG-001"]',
+  );
+  await expect(logging).toHaveClass(/\bchanged\b/);
+
+  await page.locator("#q").fill(`${remains.namespace}/${remains.name}`);
+  await expect(earlier).toContainText(`${remains.name}: ${remains.value}`);
+  await expect.soft(earlier).not.toHaveClass(/\bchanged\b/);
+  await expect
+    .soft(earlier)
+    .not.toHaveAttribute("title", /differs from the counted run/);
+
+  await page.locator("#q").fill(`${problem.namespace}/${problem.name}`);
+  await expect(earlier).toContainText(`${problem.name}: ${problem.value}`);
+  await expect(earlier).toHaveClass(/\bchanged\b/);
+  await expect(earlier).toHaveAttribute(
+    "title",
+    /differs from the counted run/,
+  );
 });
 
 test("historical cards and copied commands use the selected run's connection settings", async ({

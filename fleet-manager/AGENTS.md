@@ -44,6 +44,11 @@ Use the [Fleet Manager check authoring skill](../.agents/skills/fleet-manager-ad
 - `tools/capture/capture.sh`, the scenario recorder, `tools/scenario`, and `tools/report-fixture` are maintainer
   tools. Use the existing capture, recorder, scenario, and report tests for their corresponding workflows.
   Exhaustive negative unit tests are optional for these tools.
+- Report verification commands reproduce recorded connection settings, including the context, kubeconfig selection
+  via `--kubeconfig` or `KUBECONFIG`, and impersonation. Verification assumes the collection's kubeconfig and network
+  setup or equivalent access. Keep recorded prerequisites in scope. Treat proof that the reader's context resolves
+  to the same API endpoint and reproduction of unrecorded proxy settings as outside the scope of report reviews
+  and fixes.
 
 ## Keeping the skill and the design in step
 

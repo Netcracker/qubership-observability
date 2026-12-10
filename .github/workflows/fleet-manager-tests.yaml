@@ -104,7 +104,11 @@ jobs:
           # Keep Go caches local to each job so CI exercises dependency and tool installation.
           cache: false
       - name: Run unit tests
-        run: make unit-test
+        env:
+          FLEET_TEST_IN_CLUSTER: "1"
+        run: |
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /var/run/secrets/kubernetes.io/serviceaccount
+          make unit-test
 
   rego-test:
     name: Rego tests

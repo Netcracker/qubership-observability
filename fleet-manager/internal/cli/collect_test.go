@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -118,6 +119,76 @@ func TestCollectRecordsConnectionPrerequisites(t *testing.T) {
 				t.Errorf("collect verificationTarget%s", diff)
 			}
 		})
+	}
+}
+
+func TestCollectRecordsInClusterServiceAccount(t *testing.T) {
+	if os.Getenv("FLEET_TEST_IN_CLUSTER") != "1" {
+		t.Skip("requires a writable test service-account directory")
+	}
+
+	const token = "test-service-account-token"
+	api := kubernetesHandler(emptyCoreList)
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer "+token {
+			http.Error(w, "missing test service-account authentication", http.StatusUnauthorized)
+			return
+		}
+		api.ServeHTTP(w, r)
+	}))
+	t.Cleanup(server.Close)
+
+	const serviceAccount = "/var/run/secrets/kubernetes.io/serviceaccount"
+	for _, fixture := range []struct {
+		name string
+		data []byte
+	}{
+		{name: "token", data: []byte(token)},
+		{name: "ca.crt", data: pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw})},
+	} {
+		path := filepath.Join(serviceAccount, fixture.name)
+		file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if err := os.Remove(path); err != nil {
+				t.Error(err)
+			}
+		})
+		_, err = file.Write(fixture.data)
+		if err := errors.Join(err, file.Close()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	host, port, err := net.SplitHostPort(server.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("KUBERNETES_SERVICE_HOST", host)
+	t.Setenv("KUBERNETES_SERVICE_PORT", port)
+	t.Setenv("KUBECONFIG", "")
+	dir := t.TempDir()
+	defaultConfig := clientcmd.RecommendedHomeFile
+	clientcmd.RecommendedHomeFile = filepath.Join(dir, "absent-kubeconfig")
+	t.Cleanup(func() { clientcmd.RecommendedHomeFile = defaultConfig })
+
+	output := filepath.Join(dir, "pod.json")
+	runCLI(t, 0, "collect", "--cluster-name", "pod", "-o", output)
+	var doc struct {
+		Runs []struct {
+			VerificationTarget map[string]any
+		}
+	}
+	if err := json.Unmarshal(readFile(t, output), &doc); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(doc.Runs); got != 1 {
+		t.Fatalf("collect result run count = %d, want 1", got)
+	}
+	want := map[string]any{"context": "", "connection": map[string]any{"inCluster": true}}
+	for _, diff := range jsondiff.Compare(want, doc.Runs[0].VerificationTarget) {
+		t.Errorf("collect verificationTarget%s", diff)
 	}
 }
 
