@@ -46,12 +46,9 @@ vmsingles := "operator.victoriametrics.com/v1beta1/vmsingles"
 
 prometheus_requested(pm) if pm.spec.prometheus.install == true
 
-vm_install_fields(pm) := sort({sprintf("spec.victoriametrics.%s.install", [name]) |
-	some name, component in pm.spec.victoriametrics
-	component.install == true
-})
+vm_agent_requested(pm) if pm.spec.victoriametrics.vmAgent.install == true
 
-vm_requested(pm) if count(vm_install_fields(pm)) > 0
+vm_single_requested(pm) if pm.spec.victoriametrics.vmSingle.install == true
 
 materialized(resource) if count(owned(resource)) > 0
 

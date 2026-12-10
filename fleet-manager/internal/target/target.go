@@ -40,13 +40,14 @@ func (o *Options) AddFlags(flags *pflag.FlagSet) {
 	flags.StringVar(&o.tokenFile, "token-file", "", "Path to the file containing the bearer token")
 }
 
-// Target holds the connection configuration and redacted cluster and context names for collection.
+// Target holds the connection configuration and the redacted target identity for collection.
 type Target struct {
-	Config      *rest.Config
-	ClusterName string
-	ContextName string
-	credentials []string
-	inputPaths  []string
+	Config             *rest.Config
+	ClusterName        string
+	ContextName        string
+	ExplicitKubeconfig bool
+	credentials        []string
+	inputPaths         []string
 }
 
 // Credentials returns a copy of the input credential values to mask in diagnostics.
@@ -167,11 +168,12 @@ func (o *Options) Resolve() (Target, error) {
 		}
 	}
 	return Target{
-		Config:      NonInteractiveConfig(config),
-		ClusterName: name,
-		ContextName: RedactClusterName(contextName, credentials),
-		credentials: credentials,
-		inputPaths:  inputPaths,
+		Config:             NonInteractiveConfig(config),
+		ClusterName:        name,
+		ContextName:        RedactClusterName(contextName, credentials),
+		ExplicitKubeconfig: rules.ExplicitPath != "",
+		credentials:        credentials,
+		inputPaths:         inputPaths,
 	}, nil
 }
 

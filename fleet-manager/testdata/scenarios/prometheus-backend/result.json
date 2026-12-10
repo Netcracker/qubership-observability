@@ -64,6 +64,9 @@
   "runs": [
     {
       "id": "prometheus-backend",
+      "verificationTarget": {
+        "context": ""
+      },
       "collectorVersion": "v0.0.0-scenario",
       "outcome": "completed",
       "started": "2026-12-07T00:00:00Z",

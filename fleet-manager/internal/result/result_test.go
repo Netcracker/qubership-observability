@@ -22,6 +22,7 @@ func TestBuildWritesCallerMetadataAndRequiredArrays(t *testing.T) {
 	in := resultInput()
 	in.Cluster = "production"
 	in.Context = "prod-context"
+	in.ExplicitKubeconfig = true
 	in.Snapshot.Cluster = "snapshot-name"
 	in.Run.Outcome = "partial"
 	in.Results["MON-010"] = evaluate.Result{
@@ -41,6 +42,7 @@ func TestBuildWritesCallerMetadataAndRequiredArrays(t *testing.T) {
 		"tools": [],
 		"runs": [{
 			"id": "run-1",
+			"verificationTarget": {"context": "prod-context", "explicitKubeconfig": true},
 			"outcome": "partial",
 			"started": "2026-12-07T08:30:00Z",
 			"observed": "2026-12-07T08:30:04.25Z",

@@ -32,6 +32,7 @@ func TestWriteReplacesThePreviousResultWithValidJSON(t *testing.T) {
 		"tools": [],
 		"runs": [{
 			"id": "run-1", "outcome": "completed",
+			"verificationTarget": {"context": ""},
 			"started": "2026-12-07T08:30:00Z", "observed": "2026-12-07T08:30:04.25Z",
 			"limitations": [],
 			"results": {"MON-010": {"status": "ok", "value": "installed"}}

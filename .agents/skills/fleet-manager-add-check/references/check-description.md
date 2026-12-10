@@ -39,8 +39,8 @@ The body has three headings in this order: `## What it checks`, `## How to check
 - **Commands are read-only `kubectl`** with fully qualified resource names (`loggingservices.logging.netcracker.com`).
   `-o jsonpath` prints only the fields the step needs. For repeated objects whose fields can be absent, print delimited
   records.
-- **Placeholders.** The report fills `<context>` from the cluster's kubeconfig context, and `<namespace>` and
-  `<name>` from the evidence entries of the resource the command reads. Where `<name>` is not the object the command
+- **Placeholders.** The report fills `<context>` from the selected run's kubeconfig context. It fills `<namespace>`
+  and `<name>` from the evidence entries of the resource the command reads. Where `<name>` is not the object the command
   gets, as in a label selector, both come from the Service the reader selected. A placeholder is filled only when all
   its sources agree on one non-empty value, and it is quoted as one shell word; otherwise it stays for the reader.
   Write these three outside single and double quotes; the catalog build rejects one inside quotes.

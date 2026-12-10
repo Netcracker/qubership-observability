@@ -12,6 +12,7 @@ import (
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/evaluate"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
 	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
 )
@@ -45,17 +46,18 @@ type clusterResult struct {
 }
 
 type run struct {
-	ID               string          `json:"id"`
-	CollectorVersion string          `json:"collectorVersion,omitempty"`
-	Outcome          string          `json:"outcome"`
-	Started          *string         `json:"started"`
-	Observed         *string         `json:"observed"`
-	Error            *string         `json:"error,omitempty"`
-	ResumedFrom      *string         `json:"resumedFrom,omitempty"`
-	KeptObservedAt   *string         `json:"keptObservedAt,omitempty"`
-	Limitations      []string        `json:"limitations"`
-	Results          map[string]any  `json:"results"`
-	Workloads        json.RawMessage `json:"workloads,omitempty"`
+	ID                 string                     `json:"id"`
+	VerificationTarget *result.VerificationTarget `json:"verificationTarget,omitempty"`
+	CollectorVersion   string                     `json:"collectorVersion,omitempty"`
+	Outcome            string                     `json:"outcome"`
+	Started            *string                    `json:"started"`
+	Observed           *string                    `json:"observed"`
+	Error              *string                    `json:"error,omitempty"`
+	ResumedFrom        *string                    `json:"resumedFrom,omitempty"`
+	KeptObservedAt     *string                    `json:"keptObservedAt,omitempty"`
+	Limitations        []string                   `json:"limitations"`
+	Results            map[string]any             `json:"results"`
+	Workloads          json.RawMessage            `json:"workloads,omitempty"`
 }
 
 type clusterGroup struct {
@@ -71,6 +73,7 @@ type clusterGroup struct {
 // determines the source. The first input wins ties and supplies the metadata if neither time
 // determines the source.
 // Clusters and runs follow input order.
+// A run without a verification target inherits the source context only from a single-run result.
 // A repeated run ID within a cluster is an error. now must return the generation time.
 // rendererVersion identifies the executable that generates the report.
 func Assemble(inputs []Input, now func() time.Time, rendererVersion string) (Report, error) {
@@ -98,6 +101,10 @@ func Assemble(inputs []Input, now func() time.Time, rendererVersion string) (Rep
 			doc.Clusters = append(doc.Clusters, cluster)
 		}
 		cluster := &doc.Clusters[group.index]
+		var legacyContext string
+		if len(input.doc.Runs) == 1 {
+			legacyContext = input.contextName
+		}
 		for _, run := range input.doc.Runs {
 			if prev, exists := group.sources[run.ID]; exists {
 				return Report{}, fmt.Errorf("duplicate run %q for cluster %q in %q and %q", run.ID, input.name, prev, input.path)
@@ -117,6 +124,9 @@ func Assemble(inputs []Input, now func() time.Time, rendererVersion string) (Rep
 				runs := cluster.Runs
 				*cluster = input.doc
 				cluster.Runs = runs
+			}
+			if run.VerificationTarget == nil {
+				run.VerificationTarget = &result.VerificationTarget{Context: legacyContext}
 			}
 			cluster.Runs = append(cluster.Runs, reconcile(run, checks, input.doc.Catalog, pack.Catalog))
 		}

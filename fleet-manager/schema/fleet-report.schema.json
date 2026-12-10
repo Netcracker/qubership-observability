@@ -420,6 +420,16 @@
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string" },
+        "verificationTarget": {
+          "description": "Kubeconfig context and file selection for verifying this run.",
+          "type": "object",
+          "required": ["context"],
+          "additionalProperties": false,
+          "properties": {
+            "context": { "type": "string" },
+            "explicitKubeconfig": { "type": "boolean" }
+          }
+        },
         "collectorVersion": {
           "description": "Program version of the executable that collected or replayed this run.",
           "type": "string",

@@ -1,13 +1,17 @@
 package catalog_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"reflect"
 	"strings"
 	"testing"
 	"testing/fstest"
 
+	"k8s.io/client-go/util/jsonpath"
+
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
+	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 )
 
 const descriptionPath = "checks/log_001/check.md"
@@ -341,6 +345,67 @@ func TestBuildRejectsAFilledPlaceholderInsideQuotes(t *testing.T) {
 			want := descriptionPath + ":28: " + test.want
 			if check == description || err == nil || !strings.Contains(err.Error(), want) {
 				t.Errorf("Build with command %q = %v, want an error containing %q", test.command, err, want)
+			}
+		})
+	}
+}
+
+func TestBackendVerificationPrintsOnlyInstallFlags(t *testing.T) {
+	pack, err := catalog.Build(rules.Embedded(), catalog.Identity{ID: rules.CatalogID, Date: rules.CatalogDate})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var command string
+	for _, check := range pack.Checks {
+		if check.ID == "MON-020" {
+			for _, step := range check.Steps {
+				if step.Title == "See which backend it asks for" {
+					command = step.Command
+				}
+			}
+		}
+	}
+	_, projection, found := strings.Cut(command, " -o jsonpath='")
+	if !found || !strings.HasSuffix(projection, "'") {
+		t.Fatalf("MON-020 install command = %q, want a single-quoted JSONPath", command)
+	}
+	parser := jsonpath.New("MON-020 install flags").AllowMissingKeys(true)
+	if err := parser.Parse(strings.TrimSuffix(projection, "'")); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{
+			name:  "Prometheus unset",
+			input: `{"victoriametrics":{"vmAgent":{"install":true,"remoteWrite":[{"headers":["Authorization: test-header"]}]},"vmSingle":{"install":false}}}`,
+			want:  "VMAgent=true\nVMSingle=false\nPrometheus=\n",
+		},
+		{
+			name:  "VMAgent unset",
+			input: `{"victoriametrics":{"vmOperator":{"install":true},"vmSingle":{"install":true}},"prometheus":{"install":false}}`,
+			want:  "VMAgent=\nVMSingle=true\nPrometheus=false\n",
+		},
+		{
+			name:  "VMSingle unset",
+			input: `{"victoriametrics":{"vmAgent":{"install":false}},"prometheus":{"install":true}}`,
+			want:  "VMAgent=false\nVMSingle=\nPrometheus=true\n",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var spec any
+			if err := json.Unmarshal([]byte(tc.input), &spec); err != nil {
+				t.Fatal(err)
+			}
+			var output bytes.Buffer
+			if err := parser.Execute(&output, map[string]any{"spec": spec}); err != nil {
+				t.Fatal(err)
+			}
+			if got := output.String(); got != tc.want {
+				t.Errorf("MON-020 install command output = %q, want %q", got, tc.want)
 			}
 		})
 	}

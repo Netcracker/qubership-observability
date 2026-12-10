@@ -439,7 +439,8 @@ test.describe("fillCommand", () => {
   ]) {
     test(name, () => {
       const { fillCommand } = loadModel("fillCommand");
-      expect(fillCommand(...args)).toBe(want);
+      const [command, context, focus, evidence] = args;
+      expect(fillCommand(command, { context }, focus, evidence)).toBe(want);
     });
   }
 });
@@ -1372,4 +1373,31 @@ test.describe("platformText", () => {
       expect(platformText({ platform, k8s })).toBe(want);
     });
   }
+});
+
+test("run comparison matches Service verdicts by monitor, namespace, and name", () => {
+  const { differs } = loadModel("differs");
+  const demo = { monitor: "apps/main", ns: "apps", svc: "api", s: "prob", v: "missing" };
+  const duplicateName = { ...demo, ns: "other", s: "ok", v: "wired" };
+  const anotherMonitor = { ...demo, monitor: "apps/other", v: "unready" };
+  const before = { s: "prob", v: "missing", svc: [demo, duplicateName, anotherMonitor] };
+  const compared = (svc) => ({ ...before, svc });
+  for (const [label, after, want] of [
+    ["reordered tied problems change only the displayed value", { ...compared([anotherMonitor, demo, duplicateName]), v: "unready" }, false],
+    ["changed explanation", compared([{ ...demo, reason: "different message" }, duplicateName, anotherMonitor]), false],
+    ["changed Service status", compared([{ ...demo, s: "lim" }, duplicateName, anotherMonitor]), true],
+    ["changed Service value", compared([{ ...demo, v: "unready" }, duplicateName, anotherMonitor]), true],
+    ["changed Service name", compared([{ ...demo, svc: "web" }, duplicateName, anotherMonitor]), true],
+    ["changed Service namespace", compared([{ ...demo, ns: "third" }, duplicateName, anotherMonitor]), true],
+    ["changed monitor", compared([{ ...demo, monitor: "apps/new" }, duplicateName, anotherMonitor]), true],
+    ["added entry", compared([...before.svc, { ...demo, svc: "web" }]), true],
+    ["removed entry", compared([duplicateName, anotherMonitor]), true],
+    ["all entries removed", { s: before.s, v: before.v }, true],
+    ["changed check status", { ...before, s: "lim" }, true],
+    ["not evaluated", { s: "none", v: "not evaluated" }, false],
+  ]) {
+    expect.soft(differs(before, after), label).toBe(want);
+  }
+  expect(differs({ s: "ok", v: "wired" }, { s: "ok", v: "wired", svc: [] })).toBe(false);
+  expect(differs({ s: "prob", v: "agent missing" }, { s: "prob", v: "storage missing" })).toBe(true);
 });

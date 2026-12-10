@@ -404,11 +404,13 @@ for (const filter of ["all", "problems"]) {
   });
 }
 
-test("service search accepts a qualified name and excludes an absent service", async ({ page }) => {
+test("service search requires the matching namespace for a qualified name", async ({ page }) => {
   await open(page, reportFile("single-cluster.json"));
   await showState(page, { view: "fleet", cols: "MON-050" });
   await page.locator("#q").fill("kafka/kafka-1");
   await expect(page.locator('[data-chk="MON-050"]')).toHaveAttribute("title", /kafka-1: selected and structurally wired/);
+  await page.locator("#q").fill("demo-app/kafka-1");
+  await expect(page.locator("#main")).toContainText("No cluster matches");
   await page.locator("#q").fill("kafka/not-present");
   await expect(page.locator("#main")).toContainText("No cluster matches");
 });
@@ -583,6 +585,103 @@ for (const [fixture, cluster, versions] of [
     expect(problems).toEqual([]);
   });
 }
+
+function writeReportFixture(testInfo, filename, doc) {
+  const file = testInfo.outputPath(filename);
+  const template = readFileSync(templatePath, "utf8");
+  writeFileSync(file, template.replace('id="report-data" type="application/json">null', () =>
+    `id="report-data" type="application/json">${JSON.stringify(doc).replaceAll("<", "\\u003c")}`,
+  ));
+  return file;
+}
+
+test("Service verdict changes appear in the comparison count, table, and fleet history", async ({ page }, testInfo) => {
+  const doc = readFixture("single-cluster.json");
+  const cluster = doc.clusters[0];
+  const [before] = cluster.runs;
+  const beforeServices = before.results["MON-050"].services;
+  const problem = beforeServices.find((service) => service.status === "problem");
+  const remains = beforeServices.find((service) => service.namespace === "kafka");
+  remains.status = problem.status;
+  remains.value = problem.value;
+  const after = structuredClone(before);
+  after.id = "after-service-repair";
+  after.started = after.observed = "2026-12-07T01:00:00Z";
+  const { services } = after.results["MON-050"];
+  const repaired = services.find((s) => s.status === "problem");
+  repaired.status = "ok";
+  repaired.value = "selected and structurally wired";
+  const unevaluated = structuredClone(before);
+  unevaluated.id = "check-not-evaluated";
+  unevaluated.started = unevaluated.observed = "2026-12-07T00:30:00Z";
+  unevaluated.results["MON-050"] = { status: "not_evaluated", value: "not evaluated" };
+  cluster.runs.push(unevaluated, after);
+
+  await open(page, writeReportFixture(testInfo, "service-comparison.html", doc));
+  await expect(page.getByLabel("Compare runs (1 differ)")).toBeVisible();
+  await page.getByLabel("Compare runs (1 differ)").check();
+  await expect(page.locator("[data-cmpopen]")).toHaveCount(1);
+  await expect(page.locator('[data-cmpopen="MON-050"] .cmpcell.changed')).toHaveCount(1);
+
+  await showState(page, { view: "fleet", cols: "MON-050" });
+  await page.locator('[data-runs="vm-backend"]').click();
+  const earlier = page.locator('tr.run [data-run="vm-backend"][data-chk="MON-050"]');
+  await expect(earlier).toHaveClass(/\bchanged\b/);
+});
+
+test("historical cards and copied commands use the selected run's verification target", async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis.navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => { globalThis.__copied = text; },
+      },
+    });
+  });
+  const doc = readFixture("single-cluster.json");
+  const cluster = doc.clusters[0];
+  const [reader] = cluster.runs;
+  reader.verificationTarget = { context: "reader", explicitKubeconfig: true };
+  const unnamed = {
+    ...reader,
+    id: "unnamed",
+    verificationTarget: { context: "", explicitKubeconfig: true },
+  };
+  const admin = {
+    ...reader,
+    id: "admin",
+    started: "2026-12-07T01:00:00Z",
+    observed: "2026-12-07T01:01:00Z",
+    verificationTarget: { context: "admin" },
+  };
+  cluster.cluster.context = "admin";
+  cluster.runs.push(unnamed, admin);
+
+  await open(page, writeReportFixture(testInfo, "verification-target.html", doc));
+  await showState(page, { run: reader.id });
+  await page.locator('[data-toggle="MON-020"]').click();
+  const card = page.locator("#chk-MON-020");
+  const header = page.locator(".card .kv .mono");
+  const command = card.locator(".cmd code").first();
+  const note = card.getByText("Replace <kubeconfig>", { exact: false });
+  await expect(header).toHaveText("reader");
+  await expect(note).toBeVisible();
+  await expect(command).toContainText(
+    "kubectl --kubeconfig '<kubeconfig>' --context 'reader'",
+  );
+  await card.getByRole("button", { name: "Copy" }).first().click();
+  await expect.poll(() => page.evaluate(() => globalThis.__copied)).toBe(await command.textContent());
+
+  await showState(page, { run: unnamed.id });
+  await expect(header).toHaveCount(0);
+  await expect(command).toContainText("kubectl --kubeconfig '<kubeconfig>' --context <context> ");
+  await expect(note).toBeVisible();
+
+  await showState(page, { run: admin.id });
+  await expect(header).toHaveText("admin");
+  await expect(command).toContainText("kubectl --context 'admin' ");
+  await expect(note).toHaveCount(0);
+});
 
 test("expanded fleet rows tie each observation to its collector", async ({
   page,

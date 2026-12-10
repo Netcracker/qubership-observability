@@ -43,6 +43,10 @@ func TestCollectWritesResultAndSnapshot(t *testing.T) {
 	if got := doc.Cluster.Context; got != "demo-context" {
 		t.Errorf("result context = %q, want %q", got, "demo-context")
 	}
+	wantTarget := result.VerificationTarget{Context: "demo-context", ExplicitKubeconfig: true}
+	if got := doc.Runs[0].VerificationTarget; got != wantTarget {
+		t.Errorf("collect --kubeconfig verification target = %+v, want %+v", got, wantTarget)
+	}
 	if got := doc.Runs[0].Outcome; got != "completed" {
 		t.Errorf("result outcome = %q, want %q", got, "completed")
 	}
@@ -52,6 +56,18 @@ func TestCollectWritesResultAndSnapshot(t *testing.T) {
 	}
 	if got := snap.Kubernetes["v1/nodes"].Cluster.Outcome; got != snapshot.OK {
 		t.Errorf("snapshot v1/nodes outcome = %q, want %q", got, snapshot.OK)
+	}
+}
+
+func TestCollectWithoutKubeconfigFlagRecordsContext(t *testing.T) {
+	server := serveKubernetes(t, emptyCoreList)
+	config := writeKubeconfig(t, t.TempDir(), server.URL)
+	t.Setenv("KUBECONFIG", config)
+
+	stdout, _ := runCLI(t, 0, "collect", "-o", "-")
+	want := result.VerificationTarget{Context: "demo-context"}
+	if got := decodeResult(t, stdout).Runs[0].VerificationTarget; got != want {
+		t.Errorf("collect verification target = %+v, want %+v", got, want)
 	}
 }
 
@@ -78,16 +94,21 @@ func TestCollectSnapshotOmitsConnectionCredentials(t *testing.T) {
 	tokenFile := writeFile(t, dir, "token", []byte(token))
 	snapshotPath := filepath.Join(dir, "snapshot.json")
 
-	runCLI(t, 0, "collect", "--kubeconfig", config, "--token-file", tokenFile,
+	stdout, _ := runCLI(t, 0, "collect", "--kubeconfig", config, "--token-file", tokenFile,
 		"--insecure-skip-tls-verify", "--dump-snapshot", snapshotPath, "-o", "-")
 	data := readFile(t, snapshotPath)
 	for _, credential := range []struct{ name, value string }{
 		{name: "bearer token", value: token},
 		{name: "URL username", value: username},
 		{name: "URL password", value: password},
+		{name: "kubeconfig path", value: config},
+		{name: "token file path", value: tokenFile},
 	} {
 		if bytes.Contains(data, []byte(credential.value)) {
 			t.Errorf("snapshot %q contains the planted %s", snapshotPath, credential.name)
+		}
+		if bytes.Contains(stdout, []byte(credential.value)) {
+			t.Errorf("collect result contains the planted %s", credential.name)
 		}
 	}
 	var snap snapshot.Snapshot

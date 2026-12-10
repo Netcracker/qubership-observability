@@ -12,9 +12,10 @@ import (
 
 // Input is one validated cluster result and its source file. Use [Load] to obtain inputs.
 type Input struct {
-	path string
-	name string
-	doc  clusterResult
+	path        string
+	name        string
+	contextName string
+	doc         clusterResult
 }
 
 // Path returns the source file of this result, including files found in a directory.
@@ -96,11 +97,13 @@ func decodeInput(path string, data []byte) (Input, error) {
 		return Input{}, fmt.Errorf("decode cluster result %q: %w", path, err)
 	}
 	var cluster struct {
-		Name string
+		Name    string
+		Context string
 	}
 	if err := json.Unmarshal(input.doc.Cluster, &cluster); err != nil {
 		return Input{}, fmt.Errorf("decode cluster name in %q: %w", path, err)
 	}
 	input.name = cluster.Name
+	input.contextName = cluster.Context
 	return input, nil
 }

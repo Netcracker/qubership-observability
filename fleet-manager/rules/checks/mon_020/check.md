@@ -6,31 +6,35 @@ values:
   - value: VictoriaMetrics
     status: ok
     when: >-
-      Step 2 asks for VictoriaMetrics, and step 3 shows a `VMAgent` and a `VMSingle` whose controller is the
-      PlatformMonitoring.
+      Step 2 requests VMAgent and VMSingle with Prometheus disabled or unset. Step 3 shows both VictoriaMetrics
+      objects with the PlatformMonitoring as their controller.
     meaning: The operator created the agent that scrapes metrics and the storage that keeps them.
   - value: Prometheus
     status: ok
-    when: Step 2 asks for Prometheus, and step 4 shows a `Prometheus` whose controller is the PlatformMonitoring.
+    when: >-
+      Step 2 requests Prometheus alone, and step 4 shows a `Prometheus` whose controller is the PlatformMonitoring.
     meaning: The operator created Prometheus.
   - value: VMAgent missing
     status: problem
-    when: Step 2 requests the agent, and step 3 shows no `VMAgent` whose controller is the PlatformMonitoring.
+    when: >-
+      Step 2 requests VMAgent without Prometheus, and step 3 finds no `VMAgent` controlled by the PlatformMonitoring.
     meaning: The operator created no agent for the installation, so nothing is set up to scrape metrics.
   - value: VMSingle missing
     status: problem
     when: >-
-      Step 2 requests local storage, and step 3 shows no `VMSingle` whose controller is the PlatformMonitoring.
+      Step 2 requests VMSingle without Prometheus. Step 3 finds no `VMSingle` controlled by the PlatformMonitoring,
+      and it finds the VMAgent if step 2 also requests it.
     meaning: The operator created no storage for the installation, so nothing is set up to keep the metrics.
   - value: Prometheus missing
     status: problem
-    when: Step 2 asks for Prometheus, and step 4 shows no `Prometheus` whose controller is the PlatformMonitoring.
+    when: >-
+      Step 2 requests Prometheus alone, and step 4 finds no `Prometheus` controlled by the PlatformMonitoring.
     meaning: The operator created no Prometheus for the installation, so nothing is set up to scrape metrics.
   - value: VictoriaMetrics observed
     status: recorded
     when: >-
-      Step 3 finds the requested VMAgent or VMSingle in an agent-only or storage-only installation, or finds
-      VictoriaMetrics objects when step 2 requests neither backend.
+      Step 2 requests only VMAgent or only VMSingle, and step 3 finds that object. If step 2 requests neither
+      backend, only step 3 finds objects controlled by the PlatformMonitoring.
     meaning: The installation owns a VictoriaMetrics object.
   - value: Prometheus observed
     status: recorded
@@ -46,7 +50,7 @@ values:
     meaning: The installation owns no backend objects of the kinds this check reads.
   - value: both backends requested
     status: recorded
-    when: Step 2 shows install flags set to true for both backends.
+    when: Step 2 shows Prometheus and at least one of VMAgent and VMSingle set to `true`.
     meaning: The installation explicitly requests both backends. The check gives both requests equal weight.
   - value: unknown
     status: limitation
@@ -68,8 +72,7 @@ sources:
 ## What it checks
 
 Which metrics backend the monitoring installation asks for, VictoriaMetrics or Prometheus, and whether the operator
-created its objects for this installation. If the backend objects are missing, no metrics are scraped or stored, even
-though the operator runs.
+created its objects for this installation. Missing requested objects can leave metrics without a scraper or storage.
 
 ## How to check it
 
@@ -86,12 +89,12 @@ One row per installation with its namespace, name, and UID. Use its namespace an
 
 ```bash
 kubectl --context <context> -n <namespace> get platformmonitorings.monitoring.netcracker.com <name> \
-  -o jsonpath='{.spec.victoriametrics}{"\n"}{.spec.prometheus.install}{"\n"}'
+  -o jsonpath='{"VMAgent="}{.spec.victoriametrics.vmAgent.install}{"\nVMSingle="}{.spec.victoriametrics.vmSingle.install}{"\nPrometheus="}{.spec.prometheus.install}{"\n"}'
 ```
 
-A VictoriaMetrics component with `install: true` explicitly requests VictoriaMetrics. A second line of `true`
-explicitly requests Prometheus. When neither backend is explicitly requested, count an unsupported backend API as
-having no objects of that kind.
+Each line shows one component's install flag. `true` requests the component, `false` disables it, and an empty
+value means the flag is unset. When all three flags are false or unset, the check reports the backend objects it
+finds and treats an unsupported backend API as having no objects of that kind.
 
 ### 3. VictoriaMetrics: find the agent and the storage
 
@@ -115,4 +118,4 @@ Each line shows a Prometheus name followed by its controller's kind, name, and U
 ## Limits
 
 The check reads configuration only: it shows that the backend objects exist, not that their pods are ready or that
-metrics arrive. A backend left running after a switch, such as a VMAgent after moving to Prometheus, is not reported.
+metrics arrive. When the installation requests one backend, the verdict depends on the requested objects.

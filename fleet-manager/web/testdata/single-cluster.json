@@ -970,7 +970,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Which metrics backend the monitoring installation asks for, VictoriaMetrics or Prometheus, and whether the operator created its objects for this installation. If the backend objects are missing, no metrics are scraped or stored, even though the operator runs."
+                "text": "Which metrics backend the monitoring installation asks for, VictoriaMetrics or Prometheus, and whether the operator created its objects for this installation. Missing requested objects can leave metrics without a scraper or storage."
               }
             ]
           }
@@ -993,22 +993,14 @@
           },
           {
             "title": "See which backend it asks for",
-            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get platformmonitorings.monitoring.netcracker.com \u003cname\u003e \\\n  -o jsonpath='{.spec.victoriametrics}{\"\\n\"}{.spec.prometheus.install}{\"\\n\"}'",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get platformmonitorings.monitoring.netcracker.com \u003cname\u003e \\\n  -o jsonpath='{\"VMAgent=\"}{.spec.victoriametrics.vmAgent.install}{\"\\nVMSingle=\"}{.spec.victoriametrics.vmSingle.install}{\"\\nPrometheus=\"}{.spec.prometheus.install}{\"\\n\"}'",
             "shows": [
               {
                 "type": "paragraph",
                 "content": [
                   {
                     "type": "text",
-                    "text": "A VictoriaMetrics component with "
-                  },
-                  {
-                    "type": "code",
-                    "text": "install: true"
-                  },
-                  {
-                    "type": "text",
-                    "text": " explicitly requests VictoriaMetrics. A second line of "
+                    "text": "Each line shows one component's install flag. "
                   },
                   {
                     "type": "code",
@@ -1016,7 +1008,15 @@
                   },
                   {
                     "type": "text",
-                    "text": " explicitly requests Prometheus. When neither backend is explicitly requested, count an unsupported backend API as having no objects of that kind."
+                    "text": " requests the component, "
+                  },
+                  {
+                    "type": "code",
+                    "text": "false"
+                  },
+                  {
+                    "type": "text",
+                    "text": " disables it, and an empty value means the flag is unset. When all three flags are false or unset, the check reports the backend objects it finds and treats an unsupported backend API as having no objects of that kind."
                   }
                 ]
               }
@@ -1071,23 +1071,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 2 asks for VictoriaMetrics, and step 3 shows a "
-                  },
-                  {
-                    "type": "code",
-                    "text": "VMAgent"
-                  },
-                  {
-                    "type": "text",
-                    "text": " and a "
-                  },
-                  {
-                    "type": "code",
-                    "text": "VMSingle"
-                  },
-                  {
-                    "type": "text",
-                    "text": " whose controller is the PlatformMonitoring."
+                    "text": "Step 2 requests VMAgent and VMSingle with Prometheus disabled or unset. Step 3 shows both VictoriaMetrics objects with the PlatformMonitoring as their controller."
                   }
                 ]
               }
@@ -1113,7 +1097,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 2 asks for Prometheus, and step 4 shows a "
+                    "text": "Step 2 requests Prometheus alone, and step 4 shows a "
                   },
                   {
                     "type": "code",
@@ -1147,7 +1131,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 2 requests the agent, and step 3 shows no "
+                    "text": "Step 2 requests VMAgent without Prometheus, and step 3 finds no "
                   },
                   {
                     "type": "code",
@@ -1155,7 +1139,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " whose controller is the PlatformMonitoring."
+                    "text": " controlled by the PlatformMonitoring."
                   }
                 ]
               }
@@ -1181,7 +1165,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 2 requests local storage, and step 3 shows no "
+                    "text": "Step 2 requests VMSingle without Prometheus. Step 3 finds no "
                   },
                   {
                     "type": "code",
@@ -1189,7 +1173,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " whose controller is the PlatformMonitoring."
+                    "text": " controlled by the PlatformMonitoring, and it finds the VMAgent if step 2 also requests it."
                   }
                 ]
               }
@@ -1215,7 +1199,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 2 asks for Prometheus, and step 4 shows no "
+                    "text": "Step 2 requests Prometheus alone, and step 4 finds no "
                   },
                   {
                     "type": "code",
@@ -1223,7 +1207,7 @@
                   },
                   {
                     "type": "text",
-                    "text": " whose controller is the PlatformMonitoring."
+                    "text": " controlled by the PlatformMonitoring."
                   }
                 ]
               }
@@ -1249,7 +1233,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 3 finds the requested VMAgent or VMSingle in an agent-only or storage-only installation, or finds VictoriaMetrics objects when step 2 requests neither backend."
+                    "text": "Step 2 requests only VMAgent or only VMSingle, and step 3 finds that object. If step 2 requests neither backend, only step 3 finds objects controlled by the PlatformMonitoring."
                   }
                 ]
               }
@@ -1353,7 +1337,15 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Step 2 shows install flags set to true for both backends."
+                    "text": "Step 2 shows Prometheus and at least one of VMAgent and VMSingle set to "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
                   }
                 ]
               }
@@ -1429,14 +1421,14 @@
             "content": [
               {
                 "type": "text",
-                "text": "The check reads configuration only: it shows that the backend objects exist, not that their pods are ready or that metrics arrive. A backend left running after a switch, such as a VMAgent after moving to Prometheus, is not reported."
+                "text": "The check reads configuration only: it shows that the backend objects exist, not that their pods are ready or that metrics arrive. When the installation requests one backend, the verdict depends on the requested objects."
               }
             ]
           }
         ],
         "rule": {
           "file": "checks/mon_020/rule.rego",
-          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmagents\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmsingles\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/prometheuses\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\npackage checks.mon_020\n\nimport data.lib.kubernetes as k8s\nimport data.lib.monitoring as mon\nimport rego.v1\n\npms := mon.platformmonitorings\n\nvmagents := mon.vmagents\n\nvmsingles := mon.vmsingles\n\nprometheuses := mon.prometheuses\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(pms) if not k8s.readable(pms)\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no PlatformMonitoring object in the cluster\",\n\t\"reads\": [pms],\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) == 0\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d PlatformMonitoring objects; MON-020 reports one installation\", [count(k8s.items(pms))]),\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) \u003e 1\n}\n\nresult := requested_result(mon.the_installation)\n\nrequested_result(pm) := {\n\t\"status\": \"recorded\",\n\t\"value\": \"both backends requested\",\n\t\"reason\": \"PlatformMonitoring explicitly requests Prometheus and VictoriaMetrics\",\n\t\"evidence\": array.concat(vm_requested_facts, [prometheus_requested_fact]),\n\t\"reads\": [pms],\n} if {\n\tmon.vm_requested(pm)\n\tmon.prometheus_requested(pm)\n} else := vm_result if {\n\tmon.vm_requested(pm)\n} else := prometheus_result if {\n\tmon.prometheus_requested(pm)\n} else := observed_result\n\nbackend_resources := [vmagents, vmsingles, prometheuses]\n\nobserved_result := k8s.limitation_for(unavailable[0]) if {\n\tunavailable := [resource | some resource in backend_resources; not mon.observable(resource)]\n\tcount(unavailable) \u003e 0\n} else := {\n\t\"status\": \"recorded\",\n\t\"value\": observed_backend,\n\t\"reason\": \"PlatformMonitoring explicitly requests neither backend\",\n\t\"evidence\": [fact | some resource in mon.observed_reads(backend_resources); some fact in backend_facts(resource)],\n\t\"reads\": array.concat([pms], mon.observed_reads(backend_resources)),\n}\n\nobserved_backend := \"both backends observed\" if {\n\tvm_observed\n\tmon.materialized(prometheuses)\n} else := \"VictoriaMetrics observed\" if {\n\tvm_observed\n} else := \"Prometheus observed\" if {\n\tmon.materialized(prometheuses)\n} else := \"no backend observed\"\n\nvm_observed if mon.materialized(vmagents)\n\nvm_observed if mon.materialized(vmsingles)\n\nmissing(resource) if count(mon.owned(resource)) == 0\n\nvm_requested_facts := [k8s.evidence(pms, mon.the_installation, field, true) |\n\tsome field in mon.vm_install_fields(mon.the_installation)\n]\n\nprometheus_requested_fact := k8s.evidence(pms, mon.the_installation, \"spec.prometheus.install\", true)\n\n# One fact per backend object: the object the installation owns, the objects of that kind\n# that another object owns, or a complete read that found none.\nbackend_facts(resource) := [k8s.evidence(resource, o, \"\", \"exists\") |\n\tsome o in mon.owned(resource)\n] if mon.materialized(resource)\n\nbackend_facts(resource) := [k8s.evidence(resource, o, \"metadata.ownerReferences\", not_owned_value) |\n\tsome o in k8s.items_in(resource, mon.namespace)\n] if {\n\tmissing(resource)\n\tcount(k8s.items_in(resource, mon.namespace)) \u003e 0\n}\n\nbackend_facts(resource) := [k8s.absent(resource, mon.namespace)] if {\n\tmissing(resource)\n\tcount(k8s.items_in(resource, mon.namespace)) == 0\n}\n\nnot_owned_value := sprintf(\"no controller reference to PlatformMonitoring %s\", [mon.the_installation.metadata.name])\n\nvm_evidence := array.concat(array.concat(vm_requested_facts, backend_facts(vmagents)), backend_facts(vmsingles))\n\nvm_result := vm_agent_only if {\n\tmon.the_installation.spec.victoriametrics.vmAgent.install == true\n\tnot mon.the_installation.spec.victoriametrics.vmSingle.install == true\n} else := vm_storage_only if {\n\tmon.the_installation.spec.victoriametrics.vmSingle.install == true\n\tnot mon.the_installation.spec.victoriametrics.vmAgent.install == true\n} else := vm_pair_result\n\nvmagent_missing := {\"status\": \"problem\", \"value\": \"VMAgent missing\", \"evidence\": array.concat(vm_requested_facts, backend_facts(vmagents)), \"reads\": [pms, vmagents]}\n\nvm_agent_only := k8s.limitation_for(vmagents) if {\n\tnot k8s.readable(vmagents)\n} else := vmagent_missing if {\n\tmissing(vmagents)\n} else := {\n\t\"status\": \"recorded\", \"value\": \"VictoriaMetrics observed\",\n\t\"reason\": vm_agent_only_reason,\n\t\"evidence\": array.concat(vm_requested_facts, backend_facts(vmagents)),\n\t\"reads\": [pms, vmagents],\n}\n\nvm_agent_only_reason := \"VMAgent has a remote-write destination configured. Local VMSingle was not requested.\" if {\n\tsome agent in mon.owned(vmagents)\n\tsome destination in agent.spec.remoteWrite\n\tdestination.url != \"\"\n} else := \"VMAgent exists. Local VMSingle was not requested.\"\n\nvm_storage_only := k8s.limitation_for(vmsingles) if {\n\tnot k8s.readable(vmsingles)\n} else := {\n\t\"status\": \"problem\", \"value\": \"VMSingle missing\",\n\t\"evidence\": array.concat(vm_requested_facts, backend_facts(vmsingles)),\n\t\"reads\": [pms, vmsingles],\n} if {\n\tmissing(vmsingles)\n} else := {\n\t\"status\": \"recorded\", \"value\": \"VictoriaMetrics observed\",\n\t\"reason\": \"VMSingle exists. VMAgent was not requested.\",\n\t\"evidence\": array.concat(vm_requested_facts, backend_facts(vmsingles)),\n\t\"reads\": [pms, vmsingles],\n}\n\nvm_pair_result := {\"status\": \"ok\", \"value\": \"VictoriaMetrics\", \"evidence\": vm_evidence, \"reads\": [pms, vmagents, vmsingles]} if {\n\tmon.materialized(vmagents)\n\tmon.materialized(vmsingles)\n}\n\nvm_pair_result := vmagent_missing if missing(vmagents)\n\nvm_pair_result := {\"status\": \"problem\", \"value\": \"VMSingle missing\", \"evidence\": vm_evidence, \"reads\": [pms, vmagents, vmsingles]} if {\n\tmon.materialized(vmagents)\n\tmissing(vmsingles)\n}\n\nvm_pair_result := k8s.limitation_for(vmagents) if not k8s.readable(vmagents)\n\nvm_pair_result := k8s.limitation_for(vmsingles) if {\n\tk8s.readable(vmagents)\n\tnot missing(vmagents)\n\tnot k8s.readable(vmsingles)\n}\n\nprometheus_evidence := array.concat(\n\t[prometheus_requested_fact],\n\tbackend_facts(prometheuses),\n)\n\nprometheus_result := {\"status\": \"ok\", \"value\": \"Prometheus\", \"evidence\": prometheus_evidence, \"reads\": [pms, prometheuses]} if mon.materialized(prometheuses)\n\nprometheus_result := {\"status\": \"problem\", \"value\": \"Prometheus missing\", \"evidence\": prometheus_evidence, \"reads\": [pms, prometheuses]} if missing(prometheuses)\n\nprometheus_result := k8s.limitation_for(prometheuses) if not k8s.readable(prometheuses)\n"
+          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmagents\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmsingles\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/prometheuses\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\npackage checks.mon_020\n\nimport data.lib.kubernetes as k8s\nimport data.lib.monitoring as mon\nimport rego.v1\n\npms := mon.platformmonitorings\n\nvmagents := mon.vmagents\n\nvmsingles := mon.vmsingles\n\nprometheuses := mon.prometheuses\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(pms) if not k8s.readable(pms)\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no PlatformMonitoring object in the cluster\",\n\t\"reads\": [pms],\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) == 0\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d PlatformMonitoring objects; MON-020 reports one installation\", [count(k8s.items(pms))]),\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) \u003e 1\n}\n\nresult := requested_result(mon.the_installation)\n\nrequested_result(pm) := {\n\t\"status\": \"recorded\",\n\t\"value\": \"both backends requested\",\n\t\"reason\": \"PlatformMonitoring explicitly requests Prometheus and VictoriaMetrics\",\n\t\"evidence\": array.concat(vm_requested_facts, [prometheus_requested_fact]),\n\t\"reads\": [pms],\n} if {\n\tcount(vm_requested_fields) \u003e 0\n\tmon.prometheus_requested(pm)\n} else := vm_result(pm) if {\n\tcount(vm_requested_fields) \u003e 0\n} else := prometheus_result if {\n\tmon.prometheus_requested(pm)\n} else := observed_result\n\nbackend_resources := [vmagents, vmsingles, prometheuses]\n\nobserved_result := k8s.limitation_for(unavailable[0]) if {\n\tunavailable := [resource | some resource in backend_resources; not mon.observable(resource)]\n\tcount(unavailable) \u003e 0\n} else := {\n\t\"status\": \"recorded\",\n\t\"value\": observed_backend,\n\t\"reason\": \"PlatformMonitoring explicitly requests neither backend\",\n\t\"evidence\": [fact | some resource in mon.observed_reads(backend_resources); some fact in backend_facts(resource)],\n\t\"reads\": array.concat([pms], mon.observed_reads(backend_resources)),\n}\n\nobserved_backend := \"both backends observed\" if {\n\tvm_observed\n\tmon.materialized(prometheuses)\n} else := \"VictoriaMetrics observed\" if {\n\tvm_observed\n} else := \"Prometheus observed\" if {\n\tmon.materialized(prometheuses)\n} else := \"no backend observed\"\n\nvm_observed if mon.materialized(vmagents)\n\nvm_observed if mon.materialized(vmsingles)\n\nmissing(resource) if count(mon.owned(resource)) == 0\n\nvm_requested_fields contains \"spec.victoriametrics.vmAgent.install\" if mon.vm_agent_requested(mon.the_installation)\n\nvm_requested_fields contains \"spec.victoriametrics.vmSingle.install\" if mon.vm_single_requested(mon.the_installation)\n\nvm_requested_facts := [k8s.evidence(pms, mon.the_installation, field, true) |\n\tsome field in sort(vm_requested_fields)\n]\n\nprometheus_requested_fact := k8s.evidence(pms, mon.the_installation, \"spec.prometheus.install\", true)\n\n# One fact per backend object: the object the installation owns, the objects of that kind\n# that another object owns, or a complete read that found none.\nbackend_facts(resource) := [k8s.evidence(resource, o, \"\", \"exists\") |\n\tsome o in mon.owned(resource)\n] if mon.materialized(resource)\n\nbackend_facts(resource) := [k8s.evidence(resource, o, \"metadata.ownerReferences\", not_owned_value) |\n\tsome o in k8s.items_in(resource, mon.namespace)\n] if {\n\tmissing(resource)\n\tcount(k8s.items_in(resource, mon.namespace)) \u003e 0\n}\n\nbackend_facts(resource) := [k8s.absent(resource, mon.namespace)] if {\n\tmissing(resource)\n\tcount(k8s.items_in(resource, mon.namespace)) == 0\n}\n\nnot_owned_value := sprintf(\"no controller reference to PlatformMonitoring %s\", [mon.the_installation.metadata.name])\n\nvm_evidence := array.concat(array.concat(vm_requested_facts, backend_facts(vmagents)), backend_facts(vmsingles))\n\nvm_result(pm) := vm_pair_result if {\n\tmon.vm_agent_requested(pm)\n\tmon.vm_single_requested(pm)\n} else := vm_agent_only if {\n\tmon.vm_agent_requested(pm)\n} else := vm_storage_only if {\n\tmon.vm_single_requested(pm)\n}\n\nvmagent_missing := {\"status\": \"problem\", \"value\": \"VMAgent missing\", \"evidence\": array.concat(vm_requested_facts, backend_facts(vmagents)), \"reads\": [pms, vmagents]}\n\nvm_agent_only := k8s.limitation_for(vmagents) if {\n\tnot k8s.readable(vmagents)\n} else := vmagent_missing if {\n\tmissing(vmagents)\n} else := {\n\t\"status\": \"recorded\", \"value\": \"VictoriaMetrics observed\",\n\t\"reason\": vm_agent_only_reason,\n\t\"evidence\": array.concat(vm_requested_facts, backend_facts(vmagents)),\n\t\"reads\": [pms, vmagents],\n}\n\nvm_agent_only_reason := \"VMAgent has a remote-write destination configured. Local VMSingle was not requested.\" if {\n\tsome agent in mon.owned(vmagents)\n\tsome destination in agent.spec.remoteWrite\n\tdestination.url != \"\"\n} else := \"VMAgent exists. Local VMSingle was not requested.\"\n\nvm_storage_only := k8s.limitation_for(vmsingles) if {\n\tnot k8s.readable(vmsingles)\n} else := {\n\t\"status\": \"problem\", \"value\": \"VMSingle missing\",\n\t\"evidence\": array.concat(vm_requested_facts, backend_facts(vmsingles)),\n\t\"reads\": [pms, vmsingles],\n} if {\n\tmissing(vmsingles)\n} else := {\n\t\"status\": \"recorded\", \"value\": \"VictoriaMetrics observed\",\n\t\"reason\": \"VMSingle exists. VMAgent was not requested.\",\n\t\"evidence\": array.concat(vm_requested_facts, backend_facts(vmsingles)),\n\t\"reads\": [pms, vmsingles],\n}\n\nvm_pair_result := {\"status\": \"ok\", \"value\": \"VictoriaMetrics\", \"evidence\": vm_evidence, \"reads\": [pms, vmagents, vmsingles]} if {\n\tmon.materialized(vmagents)\n\tmon.materialized(vmsingles)\n}\n\nvm_pair_result := vmagent_missing if missing(vmagents)\n\nvm_pair_result := {\"status\": \"problem\", \"value\": \"VMSingle missing\", \"evidence\": vm_evidence, \"reads\": [pms, vmagents, vmsingles]} if {\n\tmon.materialized(vmagents)\n\tmissing(vmsingles)\n}\n\nvm_pair_result := k8s.limitation_for(vmagents) if not k8s.readable(vmagents)\n\nvm_pair_result := k8s.limitation_for(vmsingles) if {\n\tk8s.readable(vmagents)\n\tnot missing(vmagents)\n\tnot k8s.readable(vmsingles)\n}\n\nprometheus_evidence := array.concat(\n\t[prometheus_requested_fact],\n\tbackend_facts(prometheuses),\n)\n\nprometheus_result := {\"status\": \"ok\", \"value\": \"Prometheus\", \"evidence\": prometheus_evidence, \"reads\": [pms, prometheuses]} if mon.materialized(prometheuses)\n\nprometheus_result := {\"status\": \"problem\", \"value\": \"Prometheus missing\", \"evidence\": prometheus_evidence, \"reads\": [pms, prometheuses]} if missing(prometheuses)\n\nprometheus_result := k8s.limitation_for(prometheuses) if not k8s.readable(prometheuses)\n"
         },
         "sources": [
           {
@@ -2040,6 +2032,9 @@
       "runs": [
         {
           "id": "vm-backend",
+          "verificationTarget": {
+            "context": ""
+          },
           "collectorVersion": "v0.0.0-scenario",
           "outcome": "completed",
           "started": "2026-12-07T00:00:00Z",
@@ -2129,42 +2124,7 @@
                   "value": true
                 },
                 {
-                  "field": "spec.victoriametrics.vmAlert.install",
-                  "name": "platformmonitoring",
-                  "namespace": "monitoring",
-                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
-                  "value": true
-                },
-                {
-                  "field": "spec.victoriametrics.vmAlertManager.install",
-                  "name": "platformmonitoring",
-                  "namespace": "monitoring",
-                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
-                  "value": true
-                },
-                {
-                  "field": "spec.victoriametrics.vmAuth.install",
-                  "name": "platformmonitoring",
-                  "namespace": "monitoring",
-                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
-                  "value": true
-                },
-                {
-                  "field": "spec.victoriametrics.vmOperator.install",
-                  "name": "platformmonitoring",
-                  "namespace": "monitoring",
-                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
-                  "value": true
-                },
-                {
                   "field": "spec.victoriametrics.vmSingle.install",
-                  "name": "platformmonitoring",
-                  "namespace": "monitoring",
-                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
-                  "value": true
-                },
-                {
-                  "field": "spec.victoriametrics.vmUser.install",
                   "name": "platformmonitoring",
                   "namespace": "monitoring",
                   "resource": "monitoring.netcracker.com/v1/platformmonitorings",

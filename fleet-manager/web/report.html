@@ -1683,7 +1683,8 @@
 
       /**
        * Fills the `<context>`, `<namespace>`, and `<name>` placeholders of a step's command.
-       * `<context>` is the cluster's kubeconfig context when it is not empty.
+       * `<context>` is the run's kubeconfig context when it is not empty. A run collected
+       * with `--kubeconfig` requires the reader to supply the matching file.
        *
        * Where `<name>` names the object the command reads (`get <resource> <name>`), or does
        * not occur, `<namespace>` and `<name>` come from the evidence entries with a name whose
@@ -1697,7 +1698,7 @@
        * placeholder inside quotes, so the word is never spliced into a quoted string. Any
        * other placeholder, or one the evidence does not settle, stays for the reader.
        */
-      function fillCommand(command, context, focus, evidence) {
+      function fillCommand(command, target, focus, evidence) {
         const { resources, namesObject } = commandReads(command);
         const isRead = (e) => {
           const parts = e.resource.split("/");
@@ -1723,15 +1724,21 @@
           return values.size === 1 ? [...values][0] : "";
         };
         const values = {
-          context,
+          context: target.context,
           namespace: agreed("namespace"),
           name: agreed("name"),
         };
-        return command.replace(
+        const filled = command.replace(
           /<(context|namespace|name)>/g,
           (placeholder, key) =>
             values[key] ? shellQuote(values[key]) : placeholder,
         );
+        return target.explicitKubeconfig
+          ? filled.replace(
+              /^kubectl(?=\s)/,
+              "kubectl --kubeconfig '<kubeconfig>'",
+            )
+          : filled;
       }
 
       /**
@@ -1812,7 +1819,6 @@
       function fromDoc(d) {
         const cl = {
           name: d.cluster.name,
-          context: d.cluster.context,
           platform: d.cluster.platform || "",
           k8s: d.cluster.kubernetesVersion || "",
           nodes: d.cluster.nodeCount,
@@ -1822,6 +1828,7 @@
           runs: d.runs.map((r) => ({
             id: r.id,
             collectorVersion: r.collectorVersion,
+            verificationTarget: r.verificationTarget,
             outcome: r.outcome.replace("_", " "),
             started: ms(r.started),
             observed: ms(r.observed),
@@ -1860,6 +1867,11 @@
         const { attempt, counted } = selectRuns(cl.runs);
         cl.attempt = attempt;
         cl.counted = counted;
+        // A legacy report only retained the shared context of the counted run.
+        for (const run of cl.runs)
+          run.verificationTarget ??= {
+            context: run === counted ? d.cluster.context : "",
+          };
         cl.note = attemptNote(cl);
         cl.noteBrief = attemptBrief(cl);
         return cl;
@@ -2079,7 +2091,22 @@
           "partial",
           "completed",
         ].indexOf(o);
-      const differs = (a, b) => a.s !== "none" && b.s !== "none" && a.v !== b.v;
+      function differs(a, b) {
+        if (a.s === "none" || b.s === "none") return false;
+        if (a.s !== b.s) return true;
+        if (!a.svc?.length && !b.svc?.length) return a.v !== b.v;
+        // The displayed value can come from either of two equally severe Service entries.
+        const serviceVerdicts = (result) =>
+          (result.svc ?? [])
+            .map((x) => JSON.stringify([x.monitor, x.ns, x.svc, x.s, x.v]))
+            .sort();
+        const before = serviceVerdicts(a);
+        const after = serviceVerdicts(b);
+        return (
+          before.length !== after.length ||
+          before.some((entry, i) => entry !== after[i])
+        );
+      }
       const splitVal = (sv) => {
         const i = sv.indexOf("|");
         return [sv.slice(0, i), sv.slice(i + 1)];
@@ -2524,7 +2551,7 @@
         const q = state.q.trim().toLowerCase();
         if (
           q &&
-          !`${cl.name} ${cl.context} ${platformText(cl)}`
+          !`${cl.name} ${run.verificationTarget.context} ${platformText(cl)}`
             .toLowerCase()
             .includes(q) &&
           !cl.services.some((s) => serviceMatches(s.ns, s.name, q))
@@ -2876,9 +2903,10 @@
       }
       function rowHtml(cl, run, model, isRun) {
         const ref = isRun ? cl.counted : null; // run rows are compared with the counted run shown above them
+        const context = run.verificationTarget.context;
         const name = isRun
           ? `<span class="muted" title="Not counted in the fleet totals">↳ ${runLabel(run)}</span>`
-          : `<span class="cname" data-open="${esc(cl.name)}"${cl.context || platformText(cl) ? ` title="${esc([cl.context, platformText(cl)].filter(Boolean).join(" · "))}"` : ""}>${esc(cl.name)}</span>${cl.runs.length > 1 ? `<span class="runs" data-runs="${esc(cl.name)}" title="Show the other runs in the same columns">${state.expandRuns[cl.name] ? "▾" : "▸"} ${cl.runs.length} runs</span>` : ""}`;
+          : `<span class="cname" data-open="${esc(cl.name)}"${context || platformText(cl) ? ` title="${esc([context, platformText(cl)].filter(Boolean).join(" · "))}"` : ""}>${esc(cl.name)}</span>${cl.runs.length > 1 ? `<span class="runs" data-runs="${esc(cl.name)}" title="Show the other runs in the same columns">${state.expandRuns[cl.name] ? "▾" : "▸"} ${cl.runs.length} runs</span>` : ""}`;
         const obs =
           run.observed != null
             ? `<span class="age ${run.observed < COLLECT_START ? "stale" : ""}" title="${fmtTime(run.observed)}${run.keptObserved != null ? " · results kept from " + fmtTime(run.keptObserved) : ""}">${fmtAge(run.observed, REPORT_TIME)}${run.keptObserved != null ? " *" : ""}</span>`
@@ -3136,12 +3164,16 @@
         const cl = currentCluster();
         return cl.runs.find((r) => r.id === state.run) || cl.counted;
       }
-      const changedAcross = (cl, id) => {
-        const xs = cl.runs
-          .map((r) => r.results[id])
-          .filter((x) => x.s !== "none");
-        return new Set(xs.map((x) => x.v)).size > 1;
-      };
+      function runChanges(runs, id) {
+        let previous;
+        return runs.map((run) => {
+          const result = run.results[id];
+          if (result.s === "none") return false;
+          const changed = previous !== undefined && differs(previous, result);
+          previous = result;
+          return changed;
+        });
+      }
       function renderCluster() {
         const cl = currentCluster();
         const run = currentRun();
@@ -3152,13 +3184,17 @@
         // the header names the outcome only when collection did not complete; the counts are the sections' headings
         const outcome = OUTCOME_NOTE[run.outcome];
         const platform = platformText(cl);
+        const context = run.verificationTarget.context;
         h += `<div class="chead"><h2>${esc(cl.name)}</h2>${outcome ? `<span class="st ${outcome[0]} outcome">${outcome[1]}</span>` : ""}</div>
-  <div class="kv">${cl.context ? `<span class="mono">${esc(cl.context)}</span>` : ""}${platform ? `<span>${esc(platform)}</span>` : ""}<span>Data collected <b>${run.observed != null ? fmtTime(run.observed) : "—"}</b></span></div>
+  <div class="kv">${context ? `<span class="mono">${esc(context)}</span>` : ""}${platform ? `<span>${esc(platform)}</span>` : ""}<span>Data collected <b>${run.observed != null ? fmtTime(run.observed) : "—"}</b></span></div>
   <div class="toollinks">${toolLinks(cl)}</div>`;
+        const changes = new Map();
         if (cl.runs.length > 1) {
-          const differing = CHECKS.filter((c) =>
-            changedAcross(cl, c.id),
-          ).length;
+          for (const c of CHECKS) {
+            const changed = runChanges(cl.runs, c.id);
+            if (changed.some(Boolean)) changes.set(c.id, changed);
+          }
+          const differing = changes.size;
           const versions = collectorsDiffer(cl.runs);
           h += `<div class="toolbar"><div class="seg">${cl.runs.map((r) => `<button data-run="${esc(r.id)}" class="${r === run ? "on" : ""}" title="${r === cl.counted ? "Counted in the fleet totals" : "Not counted in the fleet totals"}">${r === cl.counted ? "● " : ""}${runLabel(r)} · ${esc(r.outcome)}${versions ? ` · ${collectorHtml(r)}` : ""}</button>`).join("")}</div>
       <label class="tg"><input type="checkbox" id="cmpRuns" ${state.cmpRuns ? "checked" : ""}> Compare runs (${differing} differ)</label></div>`;
@@ -3256,7 +3292,7 @@
               run.results[c.id].s === state.chkFilter),
         );
         const cmp = state.cmpRuns && cl.runs.length > 1;
-        const shown = cmp ? list.filter((c) => changedAcross(cl, c.id)) : list;
+        const shown = cmp ? list.filter((c) => changes.has(c.id)) : list;
         if (cmp)
           h += `<div class="body" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="padding-left:12px">Check</th>${cl.runs.map((r) => `<th>${runLabel(r)}${r === cl.counted ? " ●" : ""}${collectorsDiffer(cl.runs) ? `<br />${collectorHtml(r)}` : ""}</th>`).join("")}</tr></thead><tbody>
     ${
@@ -3266,7 +3302,7 @@
             `<tr class="clk" data-cmpopen="${c.id}"><td style="padding-left:12px"><span class="mono small muted">${c.id}</span> ${esc(c.row)}</td>${cl.runs
               .map((r, i) => {
                 const x = r.results[c.id];
-                const ch = i > 0 && differs(cl.runs[i - 1].results[c.id], x);
+                const ch = changes.get(c.id)[i];
                 return `<td class="cmpcell ${ch ? "changed" : ""}" title="${esc(x.v)}">${chip(x.s, "")} <span class="small">${esc(trunc(x.v, 34))}</span></td>`;
               })
               .join("")}</tr>`,
@@ -3458,11 +3494,18 @@
         card.append(
           section(
             "How to check it (read-only)",
+            c.steps.length && run.verificationTarget.explicitKubeconfig
+              ? el(
+                  "p",
+                  { class: "small kubeconfig-note" },
+                  "Replace <kubeconfig> with the path to the kubeconfig file used for this run.",
+                )
+              : null,
             c.steps.length
               ? c.steps.map((s, i) => {
                   const command = fillCommand(
                     s.command,
-                    cl.context,
+                    run.verificationTarget,
                     focus,
                     r.evidence,
                   );

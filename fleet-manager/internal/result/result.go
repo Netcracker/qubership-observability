@@ -27,12 +27,13 @@ type RunInfo struct {
 // Input holds a snapshot and the results evaluated against it with Catalog.
 // Cluster defaults to Context. Context is empty when no kubeconfig context identifies the target.
 type Input struct {
-	Cluster  string
-	Context  string
-	Catalog  *catalog.Catalog
-	Snapshot snapshot.Snapshot
-	Results  map[string]evaluate.Result
-	Run      RunInfo
+	Cluster            string
+	Context            string
+	ExplicitKubeconfig bool
+	Catalog            *catalog.Catalog
+	Snapshot           snapshot.Snapshot
+	Results            map[string]evaluate.Result
+	Run                RunInfo
 }
 
 // ClusterResult is the per-cluster document produced by [Build].
@@ -67,15 +68,23 @@ type Tool struct {
 	Limitation string `json:"limitation,omitempty"`
 }
 
+// VerificationTarget identifies the kubeconfig context used for a run.
+// An empty context leaves the context for the reader to select.
+type VerificationTarget struct {
+	Context            string `json:"context"`
+	ExplicitKubeconfig bool   `json:"explicitKubeconfig,omitempty"`
+}
+
 // Run records the outcome and observations of one collection.
 type Run struct {
-	ID               string                     `json:"id"`
-	CollectorVersion string                     `json:"collectorVersion,omitempty"`
-	Outcome          string                     `json:"outcome"`
-	Started          time.Time                  `json:"started"`
-	Observed         time.Time                  `json:"observed"`
-	Limitations      []string                   `json:"limitations"`
-	Results          map[string]evaluate.Result `json:"results"`
+	ID                 string                     `json:"id"`
+	VerificationTarget VerificationTarget         `json:"verificationTarget"`
+	CollectorVersion   string                     `json:"collectorVersion,omitempty"`
+	Outcome            string                     `json:"outcome"`
+	Started            time.Time                  `json:"started"`
+	Observed           time.Time                  `json:"observed"`
+	Limitations        []string                   `json:"limitations"`
+	Results            map[string]evaluate.Result `json:"results"`
 }
 
 // Build assembles a single-run document and validates it against the cluster result schema.
@@ -98,11 +107,14 @@ func Build(in Input) (ClusterResult, error) {
 		Runs: []Run{{
 			ID:               in.Run.ID,
 			CollectorVersion: in.Run.CollectorVersion,
-			Outcome:          in.Run.Outcome,
-			Started:          in.Run.Started.UTC(),
-			Observed:         in.Run.Observed.UTC(),
-			Limitations:      readLimitations(in.Snapshot),
-			Results:          in.Results,
+			VerificationTarget: VerificationTarget{
+				Context: in.Context, ExplicitKubeconfig: in.ExplicitKubeconfig,
+			},
+			Outcome:     in.Run.Outcome,
+			Started:     in.Run.Started.UTC(),
+			Observed:    in.Run.Observed.UTC(),
+			Limitations: readLimitations(in.Snapshot),
+			Results:     in.Results,
 		}},
 	}
 	if _, err := marshal(doc); err != nil {

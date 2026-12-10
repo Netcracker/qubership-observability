@@ -54,10 +54,10 @@ requested_result(pm) := {
 	"evidence": array.concat(vm_requested_facts, [prometheus_requested_fact]),
 	"reads": [pms],
 } if {
-	mon.vm_requested(pm)
+	count(vm_requested_fields) > 0
 	mon.prometheus_requested(pm)
-} else := vm_result if {
-	mon.vm_requested(pm)
+} else := vm_result(pm) if {
+	count(vm_requested_fields) > 0
 } else := prometheus_result if {
 	mon.prometheus_requested(pm)
 } else := observed_result
@@ -90,8 +90,12 @@ vm_observed if mon.materialized(vmsingles)
 
 missing(resource) if count(mon.owned(resource)) == 0
 
+vm_requested_fields contains "spec.victoriametrics.vmAgent.install" if mon.vm_agent_requested(mon.the_installation)
+
+vm_requested_fields contains "spec.victoriametrics.vmSingle.install" if mon.vm_single_requested(mon.the_installation)
+
 vm_requested_facts := [k8s.evidence(pms, mon.the_installation, field, true) |
-	some field in mon.vm_install_fields(mon.the_installation)
+	some field in sort(vm_requested_fields)
 ]
 
 prometheus_requested_fact := k8s.evidence(pms, mon.the_installation, "spec.prometheus.install", true)
@@ -118,13 +122,14 @@ not_owned_value := sprintf("no controller reference to PlatformMonitoring %s", [
 
 vm_evidence := array.concat(array.concat(vm_requested_facts, backend_facts(vmagents)), backend_facts(vmsingles))
 
-vm_result := vm_agent_only if {
-	mon.the_installation.spec.victoriametrics.vmAgent.install == true
-	not mon.the_installation.spec.victoriametrics.vmSingle.install == true
+vm_result(pm) := vm_pair_result if {
+	mon.vm_agent_requested(pm)
+	mon.vm_single_requested(pm)
+} else := vm_agent_only if {
+	mon.vm_agent_requested(pm)
 } else := vm_storage_only if {
-	mon.the_installation.spec.victoriametrics.vmSingle.install == true
-	not mon.the_installation.spec.victoriametrics.vmAgent.install == true
-} else := vm_pair_result
+	mon.vm_single_requested(pm)
+}
 
 vmagent_missing := {"status": "problem", "value": "VMAgent missing", "evidence": array.concat(vm_requested_facts, backend_facts(vmagents)), "reads": [pms, vmagents]}
 

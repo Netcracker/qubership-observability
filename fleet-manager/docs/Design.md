@@ -626,8 +626,8 @@ Rules for the text:
   together, such as `Prometheus requested; Prometheus CR materialized`, repeats its evidence.
 - **Commands are read-only `kubectl`** with fully qualified resource names (`loggingservices.logging.netcracker.com`).
   `-o jsonpath` prints only the fields the step needs. For repeated objects, print delimited records when fields can
-  be absent. The report fills `<context>`, `<namespace>`, and
-  `<name>` from the cluster and the result's evidence; other placeholders stay for the reader. Each filled value is
+  be absent. The report fills `<context>` from the selected run and `<namespace>` and `<name>` from the result's
+  evidence. Other placeholders stay for the reader. Each filled value is
   quoted as one POSIX shell word, in single quotes with a single quote inside written as `'\''`, so a value with
   spaces or shell characters is pasted as one literal argument. These three placeholders therefore stand outside
   single and double quotes; the catalog builder rejects one inside quotes and names the description, the line, and
@@ -700,7 +700,11 @@ namespace and name. Each entry requires a non-empty Service name. The `tools` ar
 The caller supplies the run ID, outcome, start time, and observation time. Both times are written in UTC as RFC 3339.
 The run's `collectorVersion` records the [program version](#version) of the `collect` executable. With
 `--from-snapshot` it identifies the executable that replayed the snapshot. The schema accepts earlier runs that omit
-the field. The run carries the evaluator's results keyed by check ID.
+the field. The run's `verificationTarget.context` gives the context to use for its verification commands.
+`verificationTarget.explicitKubeconfig` is true when collection used `--kubeconfig`. The result stores the flag
+without the file path or credentials. For an older saved result with a single run, the renderer uses the context
+from that result's cluster metadata. In a file with several runs, a run without its own verification target keeps
+the context placeholder. The run carries the evaluator's results keyed by check ID.
 The run's `limitations` array contains a sorted, distinct line for each unavailable snapshot read. Each line names
 the resource, the namespace for a namespace-scoped read, the outcome, and any diagnostic retained by the collector.
 Rule defects stay in the check result's `reason` and the evaluator log. Services and limitations use empty arrays
@@ -770,6 +774,12 @@ observation's age. A run that records no version counts as a version of its own.
 one version, those places show none, and the About panel names it for the run on the card. An omitted version appears
 as “—”.
 
+Run comparisons use each evaluated check's status. For results with Service entries they match entries by monitor,
+Service namespace, and Service name, then compare their status and value. Added or removed entries count as
+differences. Entry order and the aggregate value chosen from tied Service entries have no effect. If neither result
+has Service entries, the comparison uses the check's value. The cluster card compares successive evaluated results,
+and expanded fleet rows compare with the counted run.
+
 The renderer takes HTML template bytes with exactly one
 `<script id="report-data" type="application/json">null</script>` marker. It substitutes the report JSON produced by
 `json.Marshal` and rejects any literal `<`, `>`, `&`, U+2028, or U+2029 in that JSON before substitution. It writes the
@@ -795,7 +805,10 @@ The card shows a service-scoped result by its focused service entry, the first e
 no entry when none has that status. The banner carries the reason of the result, or else of the focused entry, and is
 labelled by the status of the result, which the focused entry shares, such as "Problem." or "Limitation.".
 
-In a step's command, `<context>` is the cluster's context. Where `<name>` names the object the command reads
+The cluster card and its verification commands use the selected run's context. When that context is empty, the
+command keeps `<context>` for the reader. For a run collected with `--kubeconfig`, the displayed and copied commands
+keep a `<kubeconfig>` placeholder. The card asks the reader to replace it with the path to the file used for that run.
+Where `<name>` names the object the command reads
 (`get <resource> <name>`), or does not occur, `<namespace>` and `<name>` come from the evidence entries with a name
 whose resource the command reads, the resources being the first argument after `get`: the focused entry's evidence
 if it has such entries, else the result's. A placeholder is filled only when all those entries agree on its value, so
@@ -887,11 +900,11 @@ MON-050 reads `PlatformMonitoring`, the active `Prometheus` or `VMAgent` and its
 MON-020 and MON-050 use the installation's explicit settings and owned objects
 ([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1).
 
-- MON-020 identifies an explicit request through `spec.prometheus.install: true` or an `install: true` on a component
-  under `spec.victoriametrics`. The monitoring chart writes these flags in the recordings.
-- With one backend requested, MON-020 checks for objects of that backend whose controller is the
-  `PlatformMonitoring`. A successful list with an object missing gives `VMAgent missing`, `VMSingle missing`, or
-  `Prometheus missing`. An unavailable required read gives a limitation.
+- MON-020 reads `spec.prometheus.install`, `spec.victoriametrics.vmAgent.install`, and
+  `spec.victoriametrics.vmSingle.install`. A flag set to `true` requests its component.
+- With one backend requested, MON-020 checks each requested object for a controller reference to the
+  `PlatformMonitoring`. A successful list with a required object missing gives `VMAgent missing`,
+  `VMSingle missing`, or `Prometheus missing`. An unavailable required read gives a limitation.
 - With neither backend requested explicitly, MON-020 reports which backend objects the installation owns. It reports
   `VictoriaMetrics observed` for an owned VMAgent or VMSingle, `Prometheus observed` for an owned Prometheus, or
   `both backends observed` when it finds both kinds of backend. All three are `recorded`.

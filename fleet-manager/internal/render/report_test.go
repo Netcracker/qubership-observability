@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
 	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 )
 
@@ -110,6 +111,67 @@ func TestAssembleMergesRunsAndUsesCollectionExtrema(t *testing.T) {
 		t.Errorf("Assemble() run IDs by cluster = %v, want %v", runsByCluster, wantRuns)
 	}
 	assertReportInfo(t, doc.Report, "2026-12-07T11:00:00+02:00", "2026-12-07T11:15:00Z")
+}
+
+func TestAssembleKeepsVerificationTargetsWhenMerging(t *testing.T) {
+	dir := t.TempDir()
+	reader := seed(t, dir, "reader.json", strings.Replace(clusterFixture,
+		`"started":null,"observed":null`, `"started":"2026-12-07T09:00:00Z","observed":"2026-12-07T09:05:00Z"`, 1))
+	admin := seed(t, dir, "admin.json", `{
+		"schemaVersion":"0.3.0","catalog":{"id":"previous-pack","date":"2026-11-13"},
+		"cluster":{"name":"prod","context":"admin"},"services":[],"tools":[],
+		"runs":[{"id":"admin","outcome":"completed","started":"2026-12-07T10:00:00Z","observed":"2026-12-07T10:05:00Z",
+			"verificationTarget":{"context":"admin","explicitKubeconfig":true},"limitations":[],"results":{}}]
+	}`)
+	unnamed := seed(t, dir, "unnamed.json", `{
+		"schemaVersion":"0.3.0","catalog":{"id":"previous-pack","date":"2026-11-13"},
+		"cluster":{"name":"prod","context":"shared"},"services":[],"tools":[],
+		"runs":[{"id":"unnamed","outcome":"completed","started":"2026-12-07T08:00:00Z","observed":"2026-12-07T08:05:00Z",
+			"verificationTarget":{"context":""},"limitations":[],"results":{}}]
+	}`)
+
+	doc := assemble(t, load(t, admin, reader, unnamed))
+	got := make(map[string]*result.VerificationTarget)
+	for _, run := range doc.Clusters[0].Runs {
+		got[run.ID] = run.VerificationTarget
+	}
+	want := map[string]*result.VerificationTarget{
+		"collect": {Context: "prod-context"},
+		"admin":   {Context: "admin", ExplicitKubeconfig: true},
+		"unnamed": {},
+	}
+	for id, target := range want {
+		if got[id] == nil || *got[id] != *target {
+			t.Errorf("Assemble() verification target for %q = %+v, want %+v", id, got[id], target)
+		}
+	}
+}
+
+func TestAssembleDoesNotInferVerificationTargetsFromAMergedLegacyResult(t *testing.T) {
+	file := seed(t, t.TempDir(), "merged.json", `{
+		"schemaVersion":"0.3.0","catalog":{"id":"previous-pack","date":"2026-11-13"},
+		"cluster":{"name":"prod","context":"shared"},"services":[],"tools":[],
+		"runs":[
+			{"id":"older","outcome":"completed","started":null,"observed":null,"limitations":[],"results":{}},
+			{"id":"newer","outcome":"completed","started":null,"observed":null,"limitations":[],"results":{}},
+			{"id":"reader","outcome":"completed","started":null,"observed":null,"limitations":[],"results":{},
+				"verificationTarget":{"context":"reader","explicitKubeconfig":true}}
+		]
+	}`)
+	doc := assemble(t, load(t, file))
+	targets := make(map[string]*result.VerificationTarget)
+	for _, run := range doc.Clusters[0].Runs {
+		targets[run.ID] = run.VerificationTarget
+	}
+	for id, want := range map[string]result.VerificationTarget{
+		"older":  {},
+		"newer":  {},
+		"reader": {Context: "reader", ExplicitKubeconfig: true},
+	} {
+		if got := targets[id]; got == nil || *got != want {
+			t.Errorf("Assemble() verification target for run %q = %+v, want %+v", id, got, want)
+		}
+	}
 }
 
 func TestAssembleReportsBothSourcesOfADuplicateRun(t *testing.T) {
