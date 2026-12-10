@@ -13,13 +13,13 @@ edits:
           app.kubernetes.io/component: qubership-monitoring-operator
       spec:
         selector:
-          matchLabels: {app: alternate-monitoring-operator}
+          matchLabels: { app: alternate-monitoring-operator }
         template:
           metadata:
-            labels: {app: alternate-monitoring-operator}
+            labels: { app: alternate-monitoring-operator }
           spec:
             containers:
-              - {name: operator, image: example.test/operator:1}
+              - { name: operator, image: example.test/operator:1 }
 expect:
   MON-010:
     status: limitation

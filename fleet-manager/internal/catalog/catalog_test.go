@@ -197,11 +197,11 @@ func TestBuildRejectsMalformedDescriptions(t *testing.T) {
 }
 
 func TestBuildRejectsDuplicateValueDescriptions(t *testing.T) {
-	check := strings.Replace(description, "sources: []", `  - value: unknown
-    status: problem
-    when: No collectors found.
-    meaning: Installation is missing.
-sources: []`, 1)
+	check := strings.Replace(description, "sources: []", "  - value: unknown\n"+
+		"    status: problem\n"+
+		"    when: No collectors found.\n"+
+		"    meaning: Installation is missing.\n"+
+		"sources: []", 1)
 	_, err := catalog.Build(rulePack(check, nodes), identity)
 	if err == nil || !strings.Contains(err.Error(), descriptionPath) || !strings.Contains(err.Error(), `duplicate value "unknown"`) {
 		t.Errorf("Build with two meanings for unknown = %v, want a duplicate-value diagnostic in %s", err, descriptionPath)

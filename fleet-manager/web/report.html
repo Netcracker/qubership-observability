@@ -2524,7 +2524,9 @@
         const q = state.q.trim().toLowerCase();
         if (
           q &&
-          !`${cl.name} ${cl.context} ${platformText(cl)}`.toLowerCase().includes(q) &&
+          !`${cl.name} ${cl.context} ${platformText(cl)}`
+            .toLowerCase()
+            .includes(q) &&
           !cl.services.some((s) => serviceMatches(s.ns, s.name, q))
         )
           return false;
@@ -2938,12 +2940,15 @@
               return;
             }
             let r = run.results[c.id];
-            const sv = q && r.svc
-              ? r.svc.reduce((worst, entry) => {
-                  if (!serviceMatches(entry.ns, entry.svc, q)) return worst;
-                  return !worst || STATUS[entry.s].rank > STATUS[worst.s].rank ? entry : worst;
-                }, null)
-              : null;
+            const sv =
+              q && r.svc
+                ? r.svc.reduce((worst, entry) => {
+                    if (!serviceMatches(entry.ns, entry.svc, q)) return worst;
+                    return !worst || STATUS[entry.s].rank > STATUS[worst.s].rank
+                      ? entry
+                      : worst;
+                  }, null)
+                : null;
             if (sv) r = { s: sv.s, v: `${sv.svc}: ${sv.v}`, reason: sv.reason };
             const changed =
               ref && differs(ref.results[c.id], run.results[c.id]);
@@ -3703,7 +3708,11 @@
           const focused = document.activeElement === tg;
           state.openChecks[id] = !state.openChecks[id];
           renderCluster();
-          if (focused) document.getElementById(`chk-${id}`).querySelector("[data-toggle]").focus();
+          if (focused)
+            document
+              .getElementById(`chk-${id}`)
+              .querySelector("[data-toggle]")
+              .focus();
           return;
         }
         const gt = t.closest("[data-goto]") || t.closest("[data-cmpopen]");

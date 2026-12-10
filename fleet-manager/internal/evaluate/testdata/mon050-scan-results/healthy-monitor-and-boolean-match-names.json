@@ -23,27 +23,21 @@
           "name": "service-0000",
           "namespace": "ns-000",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "ports[].name",
           "name": "service-0000-abc",
           "namespace": "ns-000",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-abc",
           "namespace": "ns-000",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            true
-          ]
+          "value": [true]
         }
       ],
       "monitor": "ns-001/monitor-0000",

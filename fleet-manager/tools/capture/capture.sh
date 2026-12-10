@@ -183,7 +183,7 @@ finish_list() {
             | if all(.[]; .metadata.resourceVersion == $version) then
                 (map(.items) | add) as $items
                 | .[0] | .items = $items | del(.metadata.continue, .metadata.remainingItemCount)
-              else error("resourceVersion changed between pages") end' "$work/pages" >"$body" ||
+            else error("resourceVersion changed between pages") end' "$work/pages" >"$body" ||
             fail "Could not combine list pages for '$path'."
     fi
 }

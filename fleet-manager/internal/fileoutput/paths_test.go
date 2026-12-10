@@ -12,7 +12,7 @@ import (
 
 func TestCheckPathsUsesFilesystemIdentityForNewOutputs(t *testing.T) {
 	dir := t.TempDir()
-	for _, names := range [][2]string{{"Report.json", "report.json"}, {"caf\u00e9.json", "cafe\u0301.json"}} {
+	for _, names := range [][2]string{{"Report.json", "report.json"}, {"café.json", "cafe\u0301.json"}} {
 		t.Run(names[0]+" and "+names[1], func(t *testing.T) {
 			first, other := filepath.Join(dir, names[0]), filepath.Join(dir, names[1])
 			if err := os.WriteFile(first, nil, 0o600); err != nil {

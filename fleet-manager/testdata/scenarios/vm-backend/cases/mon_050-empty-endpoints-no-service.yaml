@@ -12,7 +12,7 @@ edits:
       - op: add
         path: /spec/selector
         value:
-          matchLabels: {app: absent}
+          matchLabels: { app: absent }
 expect:
   MON-050:
     status: problem

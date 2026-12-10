@@ -23,9 +23,7 @@
           "name": "service-0000",
           "namespace": "ns-000",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         }
       ],
       "monitor": "ns-001/monitor-0000",
@@ -58,27 +56,21 @@
           "name": "service-0000",
           "namespace": "ns-001",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "ports[].name",
           "name": "service-0000-abc",
           "namespace": "ns-001",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-abc",
           "namespace": "ns-001",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            true
-          ]
+          "value": [true]
         }
       ],
       "monitor": "ns-001/monitor-0001",
@@ -110,45 +102,35 @@
           "name": "service-0000",
           "namespace": "ns-002",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "ports[].name",
           "name": "service-0000-abc",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-abc",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            false
-          ]
+          "value": [false]
         },
         {
           "field": "ports[].name",
           "name": "service-0000-ready",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-ready",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            null
-          ]
+          "value": [null]
         }
       ],
       "monitor": "ns-003/monitor-0002",
@@ -180,9 +162,7 @@
           "name": "service-0000",
           "namespace": "ns-003",
           "resource": "v1/services",
-          "value": [
-            "other"
-          ]
+          "value": ["other"]
         }
       ],
       "monitor": "ns-003/monitor-0003",
@@ -230,9 +210,7 @@
           "name": "service-0000",
           "namespace": "ns-005",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         }
       ],
       "monitor": "ns-005/monitor-0005",
@@ -263,27 +241,21 @@
           "name": "service-0000",
           "namespace": "ns-006",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "ports[].name",
           "name": "service-0000-abc",
           "namespace": "ns-006",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-abc",
           "namespace": "ns-006",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            true
-          ]
+          "value": [true]
         }
       ],
       "monitor": "ns-000/monitor-0006",
@@ -315,27 +287,21 @@
           "name": "service-0001",
           "namespace": "ns-000",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "ports[].name",
           "name": "service-0001-abc",
           "namespace": "ns-000",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0001-abc",
           "namespace": "ns-000",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            true
-          ]
+          "value": [true]
         }
       ],
       "monitor": "ns-000/monitor-0007",
@@ -367,27 +333,21 @@
           "name": "service-0001",
           "namespace": "ns-001",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "ports[].name",
           "name": "service-0001-abc",
           "namespace": "ns-001",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0001-abc",
           "namespace": "ns-001",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            true
-          ]
+          "value": [true]
         }
       ],
       "monitor": "ns-002/monitor-0008",
@@ -419,27 +379,21 @@
           "name": "service-0001",
           "namespace": "ns-002",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "ports[].name",
           "name": "service-0001-abc",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0001-abc",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            true
-          ]
+          "value": [true]
         }
       ],
       "monitor": "ns-002/monitor-0009",
@@ -471,27 +425,21 @@
           "name": "service-0001",
           "namespace": "ns-003",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "ports[].name",
           "name": "service-0001-abc",
           "namespace": "ns-003",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0001-abc",
           "namespace": "ns-003",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            true
-          ]
+          "value": [true]
         }
       ],
       "monitor": "ns-004/monitor-0010",
@@ -523,27 +471,21 @@
           "name": "service-0001",
           "namespace": "ns-004",
           "resource": "v1/services",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "ports[].name",
           "name": "service-0001-abc",
           "namespace": "ns-004",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            "http"
-          ]
+          "value": ["http"]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0001-abc",
           "namespace": "ns-004",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [
-            true
-          ]
+          "value": [true]
         }
       ],
       "monitor": "ns-004/monitor-0011",
