@@ -17,10 +17,12 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"k8s.io/client-go/tools/clientcmd"
 	"k8s.io/klog/v2"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/buildversion"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/cli"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/jsondiff"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
@@ -43,9 +45,8 @@ func TestCollectWritesResultAndSnapshot(t *testing.T) {
 	if got := doc.Cluster.Context; got != "demo-context" {
 		t.Errorf("result context = %q, want %q", got, "demo-context")
 	}
-	wantTarget := result.VerificationTarget{Context: "demo-context", ExplicitKubeconfig: true}
-	if got := doc.Runs[0].VerificationTarget; got != wantTarget {
-		t.Errorf("collect --kubeconfig verification target = %+v, want %+v", got, wantTarget)
+	if got := doc.Runs[0].VerificationTarget; got.Context != "demo-context" || !got.ExplicitKubeconfig {
+		t.Errorf("collect --kubeconfig verification target = %+v, want context demo-context and explicit kubeconfig", got)
 	}
 	if got := doc.Runs[0].Outcome; got != "completed" {
 		t.Errorf("result outcome = %q, want %q", got, "completed")
@@ -59,15 +60,64 @@ func TestCollectWritesResultAndSnapshot(t *testing.T) {
 	}
 }
 
-func TestCollectWithoutKubeconfigFlagRecordsContext(t *testing.T) {
+func TestCollectRecordsConnectionPrerequisites(t *testing.T) {
 	server := serveKubernetes(t, emptyCoreList)
 	config := writeKubeconfig(t, t.TempDir(), server.URL)
-	t.Setenv("KUBECONFIG", config)
+	secondConfig := writeKubeconfig(t, t.TempDir(), server.URL)
+	defaultConfig := clientcmd.RecommendedHomeFile
+	clientcmd.RecommendedHomeFile = config
+	t.Cleanup(func() { clientcmd.RecommendedHomeFile = defaultConfig })
 
-	stdout, _ := runCLI(t, 0, "collect", "-o", "-")
-	want := result.VerificationTarget{Context: "demo-context"}
-	if got := decodeResult(t, stdout).Runs[0].VerificationTarget; got != want {
-		t.Errorf("collect verification target = %+v, want %+v", got, want)
+	for _, tc := range []struct {
+		name, env, want string
+		flags           []string
+	}{
+		{
+			name:  "request timeout with an explicit context and cluster label",
+			flags: []string{"--context", "demo-context", "--cluster-name", "demo", "--request-timeout", "0"},
+			want:  `{"context":"demo-context","connection":{"flags":["request-timeout"]}}`,
+		},
+		{
+			name: "unmodified defaults",
+			want: `{"context":"demo-context","connection":{}}`,
+		},
+		{
+			name: "environment",
+			env:  config + string(os.PathListSeparator) + secondConfig,
+			want: `{"context":"demo-context","connection":{"kubeconfigFromEnv":true}}`,
+		},
+		{
+			name:  "flag overrides environment",
+			env:   secondConfig,
+			flags: []string{"--kubeconfig", config},
+			want:  `{"context":"demo-context","explicitKubeconfig":true,"connection":{}}`,
+		},
+		{
+			name:  "impersonation and merged configuration",
+			env:   config + string(os.PathListSeparator) + secondConfig,
+			flags: []string{"--as", "verification-reader", "--as-group", "viewers", "--as-group", "auditors", "--as-uid", "42"},
+			want:  `{"context":"demo-context","connection":{"kubeconfigFromEnv":true,"flags":["as","as-group","as-uid"]}}`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("KUBECONFIG", tc.env)
+			stdout, _ := runCLI(t, 0, append([]string{"collect", "-o", "-"}, tc.flags...)...)
+			var doc struct {
+				Runs []struct {
+					VerificationTarget map[string]any
+				}
+			}
+			if err := json.Unmarshal(stdout, &doc); err != nil {
+				t.Fatal(err)
+			}
+			var want map[string]any
+			if err := json.Unmarshal([]byte(tc.want), &want); err != nil {
+				t.Fatal(err)
+			}
+			for _, diff := range jsondiff.Compare(want, doc.Runs[0].VerificationTarget) {
+				t.Errorf("collect verificationTarget%s", diff)
+			}
+		})
 	}
 }
 
@@ -387,6 +437,9 @@ func TestCollectFromSnapshotWithoutClusterAccess(t *testing.T) {
 	}
 	if got := doc.Cluster.Context; got != "" {
 		t.Errorf("result context = %q, want empty for a replay", got)
+	}
+	if got := doc.Runs[0].VerificationTarget.Connection; got != nil {
+		t.Errorf("Replay verification connection = %+v, want omitted live prerequisites", got)
 	}
 	if count := doc.Cluster.NodeCount; count == nil {
 		t.Error("result node count = nil, want 0 from the snapshot")

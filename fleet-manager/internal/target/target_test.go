@@ -84,6 +84,81 @@ func TestResolveSelectsKubeconfigContext(t *testing.T) {
 	}
 }
 
+func TestResolveKeepsVerificationContextForRedirectedConnection(t *testing.T) {
+	t.Setenv("KUBECONFIG", writeKubeconfig(t, contexts+clusters))
+	connection, err := options(t, "--context", "prod", "--server", "https://redirect.example.test",
+		"--cluster-name", "redirected").Resolve()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := connection.VerificationContext, "prod"; got != want || connection.ContextName != "" {
+		t.Errorf("Resolve() verification context = %q and cluster context = %q, want %q and empty",
+			got, connection.ContextName, want)
+	}
+}
+
+func TestResolveRecordsProxyEnvironmentWithoutValues(t *testing.T) {
+	t.Setenv("HTTPS_PROXY", "https://test:proxy-password@proxy.example.test")
+	t.Setenv("NO_PROXY", "dev.example.test")
+	t.Setenv("KUBECONFIG", writeKubeconfig(t, contexts+clusters))
+	for _, tc := range []struct {
+		name  string
+		flags []string
+		want  []string
+	}{
+		{name: "environment", want: []string{"HTTPS_PROXY", "NO_PROXY"}},
+		{name: "override", flags: []string{"--proxy-url", "https://other.example.test"}},
+		{name: "loopback", flags: []string{"--server", "https://127.0.0.1", "--cluster-name", "local"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			connection, err := options(t, tc.flags...).Resolve()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := connection.Connection.ProxyEnvironment; !slices.Equal(got, tc.want) {
+				t.Errorf("Resolve() proxy environment names = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestResolveRecordsConnectionOverridesWithoutValues(t *testing.T) {
+	t.Setenv("KUBECONFIG", writeKubeconfig(t, contexts+clusters+"users:\n- name: reader\n  user: {}\n"))
+	tokenFile := writeTargetFile(t, "private-token-file", "private-token")
+	caFile := writeTargetFile(t, "private-ca-file", "")
+	certFile := writeTargetFile(t, "private-cert-file", "")
+	keyFile := writeTargetFile(t, "private-key-file", "")
+	for _, tc := range []struct {
+		name  string
+		flags []string
+		want  []string
+	}{
+		{"impersonation", []string{"--as=reader", "--as-group=viewers", "--as-uid=42"}, []string{"as", "as-group", "as-uid"}},
+		{"certificate authority", []string{"--certificate-authority=" + caFile}, []string{"certificate-authority"}},
+		{"client certificate", []string{"--client-certificate=" + certFile, "--client-key=" + keyFile}, []string{"client-certificate", "client-key"}},
+		{"cluster", []string{"--cluster=production"}, []string{"cluster"}},
+		{"disable compression", []string{"--disable-compression=true"}, []string{"disable-compression"}},
+		{"explicit TLS verification", []string{"--insecure-skip-tls-verify=false"}, []string{"insecure-skip-tls-verify"}},
+		{"proxy", []string{"--proxy-url=https://user:secret@proxy.example.test"}, []string{"proxy-url"}},
+		{"request timeout", []string{"--request-timeout=30s"}, []string{"request-timeout"}},
+		{"server shorthand", []string{"-s", "https://prod.example.test"}, []string{"server"}},
+		{"TLS server name", []string{"--tls-server-name=api.example.test"}, []string{"tls-server-name"}},
+		{"token", []string{"--token=private-token"}, []string{"token"}},
+		{"token file", []string{"--token-file=" + tokenFile}, []string{"token-file"}},
+		{"user", []string{"--user=reader"}, []string{"user"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			connection, err := options(t, append([]string{"--cluster-name", "target"}, tc.flags...)...).Resolve()
+			if err != nil {
+				t.Fatalf("Resolve() returned %v, want nil", err)
+			}
+			if got := connection.Connection.Flags; !slices.Equal(got, tc.want) {
+				t.Errorf("Resolve() prerequisite flags = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestResolveRequiresNameWhenOverridingTheContextTarget(t *testing.T) {
 	t.Setenv("KUBECONFIG", writeKubeconfig(t, contexts+clusters))
 	for _, tc := range []struct {
@@ -179,6 +254,10 @@ func TestResolveRequiresClusterNameWithoutContext(t *testing.T) {
 	if err != nil || connection.Config == nil || connection.ClusterName != "remote" {
 		t.Errorf("Resolve(--cluster-name remote) = (config present: %t, name: %q, error: %v), want (true, remote, nil)",
 			connection.Config != nil, connection.ClusterName, err)
+		return
+	}
+	if got := connection.Connection; !got.NoContext || got.InCluster {
+		t.Errorf("Resolve() noContext = %t and inCluster = %t, want true and false", got.NoContext, got.InCluster)
 	}
 }
 
@@ -375,6 +454,16 @@ users:
 		t.Error("collect.Run() did not log its completion")
 	}
 	assertRedacted(t, log.String(), "collection log", credentials)
+
+	redactedContext := writeKubeconfig(t, strings.ReplaceAll(input, "protected", "protected-"+token))
+	redacted, err := options(t, "--kubeconfig", redactedContext).Resolve()
+	if err != nil {
+		t.Fatalf("Resolve() error with a credential in the context = %s, want nil", maskedError(err, credentials))
+	}
+	if redacted.VerificationContext != "" || redacted.ContextName != "protected-[redacted]" {
+		t.Errorf("Resolve() contexts = (%q, %q), want empty verification context and redacted cluster context",
+			mask(redacted.VerificationContext, credentials), mask(redacted.ContextName, credentials))
+	}
 
 	_, err = options(t, "--kubeconfig", path, "--context", server+"/"+token).Resolve()
 	if !errors.Is(err, target.ErrInvalidTarget) {

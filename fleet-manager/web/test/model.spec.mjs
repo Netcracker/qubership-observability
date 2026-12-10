@@ -1401,3 +1401,48 @@ test("run comparison matches Service verdicts by monitor, namespace, and name", 
   expect(differs({ s: "ok", v: "wired" }, { s: "ok", v: "wired", svc: [] })).toBe(false);
   expect(differs({ s: "prob", v: "agent missing" }, { s: "prob", v: "storage missing" })).toBe(true);
 });
+
+test("the comparison carries both verdicts for changed Service identities", () => {
+  const { resultDifference } = loadModel("resultDifference");
+  const kept = {
+    monitor: "apps/main",
+    ns: "apps",
+    svc: "api",
+    s: "prob",
+    v: "port missing",
+  };
+  const removed = { ...kept, svc: "old-api" };
+  const added = { ...kept, svc: "new-api", s: "ok", v: "wired" };
+  const updated = { ...kept, v: "endpoint missing" };
+  const unchanged = { ...kept, ns: "other" };
+  const after = {
+    s: "prob",
+    v: "port missing",
+    svc: [added, unchanged, updated],
+  };
+  const before = { ...after, svc: [removed, kept, unchanged] };
+
+  const changes = resultDifference(before, after);
+  expect(changes).toEqual([
+    { entry: removed, before: [removed], after: [] },
+    { entry: kept, before: [kept], after: [updated] },
+    { entry: added, before: [], after: [added] },
+  ]);
+});
+
+test("proxy templates restore precedence and clear unspecified bypass settings", () => {
+  const { verificationSettings } = loadModel("verificationSettings");
+  for (const [proxyEnvironment, want] of [
+    [
+      ["https_proxy"],
+      "HTTPS_PROXY='<https_proxy>' NO_PROXY='' no_proxy='' kubectl",
+    ],
+    [
+      ["http_proxy", "no_proxy"],
+      "HTTP_PROXY='<http_proxy>' NO_PROXY='<no_proxy>' kubectl",
+    ],
+  ]) {
+    const target = { context: "reader", connection: { proxyEnvironment } };
+    expect(verificationSettings(target).invocation).toBe(want);
+  }
+});

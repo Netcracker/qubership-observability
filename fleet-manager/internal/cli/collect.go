@@ -137,7 +137,11 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 
 	results, _ := runner.Run(ctx, snap)
 	doc, err := result.Build(result.Input{
-		Cluster: snap.Cluster, Context: connection.ContextName, ExplicitKubeconfig: connection.ExplicitKubeconfig,
+		Cluster: snap.Cluster, Context: connection.ContextName,
+		VerificationTarget: result.VerificationTarget{
+			Context: connection.VerificationContext, ExplicitKubeconfig: connection.ExplicitKubeconfig,
+			Connection: connection.Connection,
+		},
 		Catalog:  runner.Catalog(),
 		Snapshot: snap, Results: results, Run: run,
 	})

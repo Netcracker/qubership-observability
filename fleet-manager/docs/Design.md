@@ -247,8 +247,9 @@ reads the scopes declared by the rule pack, so the connection flag set omits `--
 Use either `--token` or `--token-file` with an HTTPS server. With an HTTP server, setup fails with
 "`invalid Kubernetes target: --token and --token-file require HTTPS to protect bearer tokens in transit`".
 Use `--cluster-name` if no kubeconfig context identifies the target. This includes in-cluster access and `--cluster`
-or `--server` overrides that redirect the selected context to another cluster. The result then leaves the context
-empty, so report commands cannot point to the original cluster. An invalid target stops collection with exit code 1.
+or `--server` overrides that redirect the selected context to another cluster. The result then leaves the cluster's
+context empty. A redirected run can still record the original context as a connection prerequisite for verification.
+An invalid target stops collection with exit code 1.
 
 Not supported: basic authentication with a username and password (removed from Kubernetes), and the legacy `gcp` and
 `azure` auth providers (removed from `client-go`; their exec plugins replace them).
@@ -701,10 +702,15 @@ The caller supplies the run ID, outcome, start time, and observation time. Both 
 The run's `collectorVersion` records the [program version](#version) of the `collect` executable. With
 `--from-snapshot` it identifies the executable that replayed the snapshot. The schema accepts earlier runs that omit
 the field. The run's `verificationTarget.context` gives the context to use for its verification commands.
-`verificationTarget.explicitKubeconfig` is true when collection used `--kubeconfig`. The result stores the flag
-without the file path or credentials. For an older saved result with a single run, the renderer uses the context
-from that result's cluster metadata. In a file with several runs, a run without its own verification target keeps
-the context placeholder. The run carries the evaluator's results keyed by check ID.
+`verificationTarget.explicitKubeconfig` records file selection with `--kubeconfig`. For live collections,
+`verificationTarget.connection.kubeconfigFromEnv` records selection through `KUBECONFIG` when no file flag takes
+precedence. The optional `flags` list names the supplied Kubernetes connection overrides, including impersonation,
+without storing their values, file paths, or credentials. The connection also records in-cluster access and any
+proxy environment variable names for the API endpoint. It distinguishes collections without a context from runs
+whose context name could not be saved. An empty `connection` object records default access. Replay and older results
+can omit `connection`. For an older saved result with a single run,
+the renderer uses the context from that result's cluster metadata. In a file with several runs, a run without its
+own verification target keeps the context placeholder. The run carries the evaluator's results keyed by check ID.
 The run's `limitations` array contains a sorted, distinct line for each unavailable snapshot read. Each line names
 the resource, the namespace for a namespace-scoped read, the outcome, and any diagnostic retained by the collector.
 Rule defects stay in the check result's `reason` and the evaluator log. Services and limitations use empty arrays
@@ -777,8 +783,9 @@ as “—”.
 Run comparisons use each evaluated check's status. For results with Service entries they match entries by monitor,
 Service namespace, and Service name, then compare their status and value. Added or removed entries count as
 differences. Entry order and the aggregate value chosen from tied Service entries have no effect. If neither result
-has Service entries, the comparison uses the check's value. The cluster card compares successive evaluated results,
-and expanded fleet rows compare with the counted run.
+has Service entries, the comparison uses the check's value. The cluster card compares successive evaluated results
+in observation order and shows the before and after verdicts of each changed Service in the run where it changed.
+Expanded fleet rows compare with the counted run.
 
 The renderer takes HTML template bytes with exactly one
 `<script id="report-data" type="application/json">null</script>` marker. It substitutes the report JSON produced by
@@ -805,9 +812,19 @@ The card shows a service-scoped result by its focused service entry, the first e
 no entry when none has that status. The banner carries the reason of the result, or else of the focused entry, and is
 labelled by the status of the result, which the focused entry shares, such as "Problem." or "Limitation.".
 
-The cluster card and its verification commands use the selected run's context. When that context is empty, the
-command keeps `<context>` for the reader. For a run collected with `--kubeconfig`, the displayed and copied commands
-keep a `<kubeconfig>` placeholder. The card asks the reader to replace it with the path to the file used for that run.
+The cluster card and its verification commands use the selected run's context and connection prerequisites.
+A redirected collection retains the context that supplies its credentials when the name can be saved safely.
+Replace `<context>` when the name is unavailable or redacted. For in-cluster collections, supply a verification
+kubeconfig and context with equivalent cluster access and identity. If collection used no context, the command
+omits the context flag. Restore the original
+connection settings or prepare a verification kubeconfig with equivalent access. Restore the proxy environment values
+when those placeholders appear. Supply the original file for `--kubeconfig` or the original ordered file
+list for `KUBECONFIG` when the command includes those placeholders. Restore the named connection overrides, including
+impersonation, in the kubeconfig or by replacing `'<connection-flags>'` with the matching kubectl flags. If the run's
+connection settings are unavailable, confirm that your configuration uses the original cluster and identity and add
+any required flags before running the command. Set `tokenFile` on the kubeconfig user for `--token-file` and
+`proxy-url` on the cluster for `--proxy-url`.
+
 Where `<name>` names the object the command reads
 (`get <resource> <name>`), or does not occur, `<namespace>` and `<name>` come from the evidence entries with a name
 whose resource the command reads, the resources being the first argument after `get`: the focused entry's evidence

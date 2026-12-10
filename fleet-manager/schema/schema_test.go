@@ -46,6 +46,8 @@ func TestValidateReportRejectsInvalidDocuments(t *testing.T) {
 		check       = "/catalog/checks/0"
 		paragraph   = check + "/summary/0"
 		inline      = paragraph + "/content/0"
+		target      = "/clusters/0/runs/0/verificationTarget"
+		connection  = target + "/connection"
 		results     = "/clusters/0/runs/0/results"
 		logEvidence = results + "/LOG-001/evidence/0"
 		monService  = results + "/MON-050/services/0"
@@ -57,6 +59,26 @@ func TestValidateReportRejectsInvalidDocuments(t *testing.T) {
 		location  string
 		message   string
 	}{
+		{
+			"duplicate connection flag",
+			patchOperation{"add", target, json.RawMessage(`{"context":"prod","connection":{"flags":["as","as"]}}`)},
+			connection + "/flags", "items at 0 and 1 are equal",
+		},
+		{
+			"connection flag with a value",
+			patchOperation{"add", target, json.RawMessage(`{"context":"prod","connection":{"flags":["token=sentinel"]}}`)},
+			connection + "/flags/0", "'token=sentinel' does not match pattern",
+		},
+		{
+			"unexpected connection value",
+			patchOperation{"add", target, json.RawMessage(`{"context":"prod","connection":{"token":"sentinel"}}`)},
+			connection, "additional properties 'token' not allowed",
+		},
+		{
+			"proxy environment variable with a value",
+			patchOperation{"add", target, json.RawMessage(`{"context":"prod","connection":{"proxyEnvironment":["HTTPS_PROXY=sentinel"]}}`)},
+			connection + "/proxyEnvironment/0", "value must be one of",
+		},
 		{
 			"legacy commands field",
 			patchOperation{"add", check + "/commands", json.RawMessage(`[]`)},

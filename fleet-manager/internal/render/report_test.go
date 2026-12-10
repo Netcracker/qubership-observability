@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/target"
 	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 )
 
@@ -121,7 +122,8 @@ func TestAssembleKeepsVerificationTargetsWhenMerging(t *testing.T) {
 		"schemaVersion":"0.3.0","catalog":{"id":"previous-pack","date":"2026-11-13"},
 		"cluster":{"name":"prod","context":"admin"},"services":[],"tools":[],
 		"runs":[{"id":"admin","outcome":"completed","started":"2026-12-07T10:00:00Z","observed":"2026-12-07T10:05:00Z",
-			"verificationTarget":{"context":"admin","explicitKubeconfig":true},"limitations":[],"results":{}}]
+			"verificationTarget":{"context":"admin","connection":{"kubeconfigFromEnv":true,"flags":["as","as-group","as-uid"]}},
+			"limitations":[],"results":{}}]
 	}`)
 	unnamed := seed(t, dir, "unnamed.json", `{
 		"schemaVersion":"0.3.0","catalog":{"id":"previous-pack","date":"2026-11-13"},
@@ -137,12 +139,16 @@ func TestAssembleKeepsVerificationTargetsWhenMerging(t *testing.T) {
 	}
 	want := map[string]*result.VerificationTarget{
 		"collect": {Context: "prod-context"},
-		"admin":   {Context: "admin", ExplicitKubeconfig: true},
+		"admin": {Context: "admin", Connection: &target.ConnectionPrerequisites{
+			KubeconfigFromEnv: true, Flags: []string{"as", "as-group", "as-uid"},
+		}},
 		"unnamed": {},
 	}
 	for id, target := range want {
-		if got[id] == nil || *got[id] != *target {
-			t.Errorf("Assemble() verification target for %q = %+v, want %+v", id, got[id], target)
+		if !reflect.DeepEqual(got[id], target) {
+			actualJSON, _ := json.Marshal(got[id])
+			expectedJSON, _ := json.Marshal(target)
+			t.Errorf("Assemble() verification target for %q = %s, want %s", id, actualJSON, expectedJSON)
 		}
 	}
 }

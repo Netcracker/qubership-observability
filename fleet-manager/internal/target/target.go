@@ -4,6 +4,7 @@ package target
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"os"
 	"slices"
@@ -21,10 +22,11 @@ var ErrInvalidTarget = errors.New("invalid Kubernetes target")
 // Options holds the connection and cluster name flags for one target.
 type Options struct {
 	// ClusterName overrides the name of the cluster in the result.
-	ClusterName string
-	kubeconfig  string
-	tokenFile   string
-	overrides   clientcmd.ConfigOverrides
+	ClusterName     string
+	kubeconfig      string
+	tokenFile       string
+	overrides       clientcmd.ConfigOverrides
+	connectionFlags *pflag.FlagSet
 }
 
 // AddFlags registers the connection and cluster name flags on flags.
@@ -34,20 +36,34 @@ func (o *Options) AddFlags(flags *pflag.FlagSet) {
 	names.AuthOverrideFlags.Password = clientcmd.FlagInfo{}
 	names.ContextOverrideFlags.Namespace = clientcmd.FlagInfo{}
 	names.ClusterOverrideFlags.APIServer.ShortName = "s"
-	clientcmd.BindOverrideFlags(&o.overrides, flags, names)
+	o.connectionFlags = pflag.NewFlagSet("", pflag.ContinueOnError)
+	clientcmd.BindOverrideFlags(&o.overrides, o.connectionFlags, names)
+	o.connectionFlags.StringVar(&o.tokenFile, "token-file", "", "Path to the file containing the bearer token")
+	flags.AddFlagSet(o.connectionFlags)
 	flags.StringVar(&o.kubeconfig, "kubeconfig", "", "Path to the kubeconfig file")
 	flags.StringVar(&o.ClusterName, "cluster-name", "", "Cluster name to use in the result")
-	flags.StringVar(&o.tokenFile, "token-file", "", "Path to the file containing the bearer token")
 }
 
 // Target holds the connection configuration and the redacted target identity for collection.
 type Target struct {
-	Config             *rest.Config
-	ClusterName        string
-	ContextName        string
-	ExplicitKubeconfig bool
-	credentials        []string
-	inputPaths         []string
+	Config              *rest.Config
+	ClusterName         string
+	ContextName         string
+	VerificationContext string
+	ExplicitKubeconfig  bool
+	Connection          *ConnectionPrerequisites
+	credentials         []string
+	inputPaths          []string
+}
+
+// ConnectionPrerequisites records how to restore a live collection's connection.
+// Flags contains option names without their values.
+type ConnectionPrerequisites struct {
+	KubeconfigFromEnv bool     `json:"kubeconfigFromEnv,omitempty"`
+	InCluster         bool     `json:"inCluster,omitempty"`
+	NoContext         bool     `json:"noContext,omitempty"`
+	ProxyEnvironment  []string `json:"proxyEnvironment,omitempty"`
+	Flags             []string `json:"flags,omitempty"`
 }
 
 // Credentials returns a copy of the input credential values to mask in diagnostics.
@@ -65,6 +81,16 @@ func (t Target) InputPaths() []string {
 func (o *Options) Resolve() (Target, error) {
 	rules := clientcmd.NewDefaultClientConfigLoadingRules()
 	rules.ExplicitPath = o.kubeconfig
+	connection := &ConnectionPrerequisites{
+		KubeconfigFromEnv: rules.ExplicitPath == "" && os.Getenv(clientcmd.RecommendedConfigPathEnvVar) != "",
+	}
+	if o.connectionFlags != nil {
+		o.connectionFlags.VisitAll(func(flag *pflag.Flag) {
+			if flag.Changed && flag.Name != clientcmd.FlagContext {
+				connection.Flags = append(connection.Flags, flag.Name)
+			}
+		})
+	}
 	rules.WarnIfAllMissing = false
 	rules.MigrationRules = nil
 
@@ -92,6 +118,7 @@ func (o *Options) Resolve() (Target, error) {
 	if contextName == "" {
 		contextName = raw.CurrentContext
 	}
+	kubeconfigContext := contextName
 	selected := raw.Contexts[contextName]
 	if contextName != "" && selected == nil {
 		return Target{}, invalid("kubeconfig context does not exist (check --context or current-context)")
@@ -117,7 +144,19 @@ func (o *Options) Resolve() (Target, error) {
 		config.BearerTokenFile = o.tokenFile
 	}
 
+	clusterName := overrides.Context.Cluster
+	if clusterName == "" && selected != nil {
+		clusterName = selected.Cluster
+	}
+	cluster := raw.Clusters[clusterName]
+	// client-go falls back to in-cluster access when the loaded settings supply no API server.
+	connection.InCluster = overrides.ClusterInfo.Server == "" && (cluster == nil || cluster.Server == "")
+	connection.NoContext = !connection.InCluster && kubeconfigContext == ""
+	connection.ProxyEnvironment = proxyEnvironment(config, endpoint)
 	credentials := append(ConnectionCredentials(config, endpoint), overrides.AuthInfo.Token)
+	if cluster != nil {
+		credentials = append(credentials, urlCredentials(parseURL(cluster.Server))...)
+	}
 	if selected != nil {
 		user := overrides.Context.AuthInfo
 		if user == "" {
@@ -126,13 +165,6 @@ func (o *Options) Resolve() (Target, error) {
 		if auth := raw.AuthInfos[user]; auth != nil {
 			credentials = append(credentials, auth.Token, auth.Password, string(auth.ClientCertificateData),
 				string(auth.ClientKeyData))
-		}
-		cluster := overrides.Context.Cluster
-		if cluster == "" {
-			cluster = selected.Cluster
-		}
-		if entry := raw.Clusters[cluster]; entry != nil {
-			credentials = append(credentials, urlCredentials(parseURL(entry.Server))...)
 		}
 	}
 	credentials = append(credentials, urlCredentials(parseURL(overrides.ClusterInfo.Server))...)
@@ -144,6 +176,14 @@ func (o *Options) Resolve() (Target, error) {
 			(overrides.ClusterInfo.Server != "" && !contextMatchesServer(cluster, raw.AuthInfos[selected.AuthInfo], endpoint)) {
 			contextName = ""
 		}
+	}
+
+	if connection.InCluster {
+		contextName = ""
+	}
+	verificationContext := ""
+	if !connection.InCluster && RedactClusterName(kubeconfigContext, credentials) == kubeconfigContext {
+		verificationContext = kubeconfigContext
 	}
 
 	name := strings.TrimSpace(o.ClusterName)
@@ -168,13 +208,39 @@ func (o *Options) Resolve() (Target, error) {
 		}
 	}
 	return Target{
-		Config:             NonInteractiveConfig(config),
-		ClusterName:        name,
-		ContextName:        RedactClusterName(contextName, credentials),
-		ExplicitKubeconfig: rules.ExplicitPath != "",
-		credentials:        credentials,
-		inputPaths:         inputPaths,
+		Config:              NonInteractiveConfig(config),
+		ClusterName:         name,
+		ContextName:         RedactClusterName(contextName, credentials),
+		VerificationContext: verificationContext,
+		ExplicitKubeconfig:  rules.ExplicitPath != "",
+		Connection:          connection,
+		credentials:         credentials,
+		inputPaths:          inputPaths,
 	}, nil
+}
+
+func proxyEnvironment(config *rest.Config, endpoint *url.URL) []string {
+	if config.Proxy != nil || endpoint.Hostname() == "localhost" || net.ParseIP(endpoint.Hostname()).IsLoopback() {
+		return nil
+	}
+	key := strings.ToUpper(endpoint.Scheme) + "_PROXY"
+	if name := firstSetEnv(key); name != "" {
+		names := []string{name}
+		if noProxy := firstSetEnv("NO_PROXY"); noProxy != "" {
+			names = append(names, noProxy)
+		}
+		return names
+	}
+	return nil
+}
+
+func firstSetEnv(name string) string {
+	for _, key := range []string{name, strings.ToLower(name)} {
+		if os.Getenv(key) != "" {
+			return key
+		}
+	}
+	return ""
 }
 
 func contextMatchesServer(cluster *clientcmdapi.Cluster, auth *clientcmdapi.AuthInfo, resolved *url.URL) bool {

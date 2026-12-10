@@ -22,7 +22,7 @@ func TestBuildWritesCallerMetadataAndRequiredArrays(t *testing.T) {
 	in := resultInput()
 	in.Cluster = "production"
 	in.Context = "prod-context"
-	in.ExplicitKubeconfig = true
+	in.VerificationTarget = result.VerificationTarget{Context: "prod-context", ExplicitKubeconfig: true}
 	in.Snapshot.Cluster = "snapshot-name"
 	in.Run.Outcome = "partial"
 	in.Results["MON-010"] = evaluate.Result{

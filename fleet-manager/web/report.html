@@ -1207,6 +1207,17 @@
       .cmpcell {
         white-space: nowrap;
       }
+      .service-changes {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        min-width: 20ch;
+        max-width: 52ch;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .service-changes li + li {
+        margin-top: 6px;
+      }
       select {
         max-width: 100%;
       }
@@ -1683,8 +1694,8 @@
 
       /**
        * Fills the `<context>`, `<namespace>`, and `<name>` placeholders of a step's command.
-       * `<context>` is the run's kubeconfig context when it is not empty. A run collected
-       * with `--kubeconfig` requires the reader to supply the matching file.
+       * `<context>` is the run's kubeconfig context when it is recorded. An explicitly
+       * context-free run leaves out the context flag.
        *
        * Where `<name>` names the object the command reads (`get <resource> <name>`), or does
        * not occur, `<namespace>` and `<name>` come from the evidence entries with a name whose
@@ -1699,6 +1710,8 @@
        * other placeholder, or one the evidence does not settle, stays for the reader.
        */
       function fillCommand(command, target, focus, evidence) {
+        if (target.connection?.noContext)
+          command = command.replace("--context <context> ", "");
         const { resources, namesObject } = commandReads(command);
         const isRead = (e) => {
           const parts = e.resource.split("/");
@@ -1724,21 +1737,88 @@
           return values.size === 1 ? [...values][0] : "";
         };
         const values = {
-          context: target.context,
+          context: verificationContext(target),
           namespace: agreed("namespace"),
           name: agreed("name"),
         };
-        const filled = command.replace(
+        return command.replace(
           /<(context|namespace|name)>/g,
           (placeholder, key) =>
             values[key] ? shellQuote(values[key]) : placeholder,
         );
-        return target.explicitKubeconfig
-          ? filled.replace(
-              /^kubectl(?=\s)/,
-              "kubectl --kubeconfig '<kubeconfig>'",
-            )
-          : filled;
+      }
+
+      function verificationContext(target) {
+        return !target.connection && target.context.includes("[redacted]")
+          ? ""
+          : target.context;
+      }
+
+      function verificationSettings(target) {
+        let invocation = "kubectl";
+        const instructions = [];
+        if (target.connection?.inCluster) {
+          invocation += " --kubeconfig '<verification kubeconfig>'";
+          instructions.push(
+            "Replace <verification kubeconfig> and <context> with settings that reproduce the Pod's in-cluster access and identity.",
+          );
+        } else if (target.explicitKubeconfig) {
+          invocation += " --kubeconfig '<kubeconfig>'";
+          instructions.push(
+            "Replace <kubeconfig> with the original file or one with the same connection settings.",
+          );
+        } else if (target.connection?.kubeconfigFromEnv) {
+          invocation = "KUBECONFIG='<kubeconfig files>' " + invocation;
+          instructions.push(
+            "Replace <kubeconfig files> with the original KUBECONFIG list, in the same order.",
+          );
+        }
+        const proxyEnvironment = target.connection?.proxyEnvironment ?? [];
+        if (proxyEnvironment.length) {
+          const assignments = proxyEnvironment.map(
+            (name) => `${name.toUpperCase()}='<${name}>'`,
+          );
+          if (
+            !proxyEnvironment.some((name) => name.toUpperCase() === "NO_PROXY")
+          )
+            assignments.push("NO_PROXY=''", "no_proxy=''");
+          invocation = assignments.join(" ") + " " + invocation;
+          instructions.push(
+            `Replace the proxy placeholders with the original values for ${proxyEnvironment.join(", ")}.`,
+          );
+        }
+        const flags = target.connection?.flags ?? [];
+        if (!target.connection || target.connection.noContext || flags.length) {
+          invocation += " '<connection-flags>'";
+          if (flags.length)
+            instructions.push(
+              `Restore the original settings for ${flags.map((flag) => "--" + flag).join(", ")}. Use the same values and repeat any flags that occurred more than once. Put settings without a kubectl flag in the kubeconfig.`,
+            );
+          else if (!target.connection)
+            instructions.push(
+              "Connection settings are unavailable for this run. Confirm that your configuration uses the original cluster and identity.",
+            );
+          if (flags.includes("token-file"))
+            instructions.push(
+              "Set tokenFile on the verification kubeconfig user for --token-file.",
+            );
+          if (flags.includes("proxy-url"))
+            instructions.push(
+              "Set proxy-url on the verification kubeconfig cluster for --proxy-url.",
+            );
+          instructions.push(
+            "Replace '<connection-flags>' with the matching kubectl flags, or remove it if the kubeconfig supplies all of them.",
+          );
+        }
+        if (target.connection?.noContext)
+          instructions.push(
+            "Use the original kubeconfig with no current context and restore the connection options. You can also prepare a kubeconfig with equivalent access and select its context.",
+          );
+        else if (!target.connection?.inCluster && !verificationContext(target))
+          instructions.push(
+            "Replace <context> with the kubeconfig context used for the run, or select equivalent cluster access and identity.",
+          );
+        return { invocation, instructions };
       }
 
       /**
@@ -2091,22 +2171,39 @@
           "partial",
           "completed",
         ].indexOf(o);
-      function differs(a, b) {
-        if (a.s === "none" || b.s === "none") return false;
-        if (a.s !== b.s) return true;
-        if (!a.svc?.length && !b.svc?.length) return a.v !== b.v;
-        // The displayed value can come from either of two equally severe Service entries.
-        const serviceVerdicts = (result) =>
-          (result.svc ?? [])
-            .map((x) => JSON.stringify([x.monitor, x.ns, x.svc, x.s, x.v]))
-            .sort();
-        const before = serviceVerdicts(a);
-        const after = serviceVerdicts(b);
-        return (
-          before.length !== after.length ||
-          before.some((entry, i) => entry !== after[i])
+      /**
+       * Returns the changed verdicts grouped by monitor and Service identity. An empty
+       * array means only the check verdict changed, and null means no comparable change.
+       */
+      function resultDifference(before, after) {
+        if (before.s === "none" || after.s === "none") return null;
+        if (!before.svc?.length && !after.svc?.length)
+          return before.s !== after.s || before.v !== after.v ? [] : null;
+
+        const entries = new Map();
+        for (const [result, side] of [
+          [before, "before"],
+          [after, "after"],
+        ]) {
+          for (const entry of result.svc ?? []) {
+            const key = JSON.stringify([entry.monitor, entry.ns, entry.svc]);
+            if (!entries.has(key))
+              entries.set(key, { entry, before: [], after: [] });
+            entries.get(key)[side].push(entry);
+          }
+        }
+        const verdicts = (entries) =>
+          JSON.stringify(
+            entries.map(({ s, v }) => JSON.stringify([s, v])).sort(),
+          );
+        const changes = [...entries.values()].filter(
+          (change) => verdicts(change.before) !== verdicts(change.after),
         );
+        return before.s !== after.s || changes.length ? changes : null;
       }
+
+      const differs = (before, after) =>
+        resultDifference(before, after) !== null;
       const splitVal = (sv) => {
         const i = sv.indexOf("|");
         return [sv.slice(0, i), sv.slice(i + 1)];
@@ -3165,14 +3262,36 @@
         return cl.runs.find((r) => r.id === state.run) || cl.counted;
       }
       function runChanges(runs, id) {
+        const changes = new Map();
         let previous;
-        return runs.map((run) => {
+        for (const run of runs) {
           const result = run.results[id];
-          if (result.s === "none") return false;
-          const changed = previous !== undefined && differs(previous, result);
+          if (result.s === "none") continue;
+          if (previous !== undefined) {
+            const change = resultDifference(previous, result);
+            if (change !== null) changes.set(run.id, change);
+          }
           previous = result;
-          return changed;
-        });
+        }
+        return changes;
+      }
+      function serviceChangesHtml(changes) {
+        if (!changes?.length) return "";
+        const verdicts = (entries) =>
+          entries.length
+            ? entries
+                .map((entry) => `${chip(entry.s)} ${esc(entry.v)}`)
+                .join("<br />")
+            : '<span class="muted">No entry</span>';
+        return `<ul class="service-changes small">${changes
+          .map(({ entry, before, after }) => {
+            const service = entry.svc
+              ? [entry.ns, entry.svc].filter(Boolean).join("/")
+              : "No Service";
+            const monitor = entry.monitor ? ` · ${esc(entry.monitor)}` : "";
+            return `<li><b>${esc(service)}</b>${monitor}<br />${verdicts(before)} → ${verdicts(after)}</li>`;
+          })
+          .join("")}</ul>`;
       }
       function renderCluster() {
         const cl = currentCluster();
@@ -3190,9 +3309,13 @@
   <div class="toollinks">${toolLinks(cl)}</div>`;
         const changes = new Map();
         if (cl.runs.length > 1) {
+          const time = (run) => run.observedKey ?? run.startedKey ?? "";
+          const runsByTime = [...cl.runs].sort((a, b) =>
+            time(a) < time(b) ? -1 : time(a) > time(b) ? 1 : 0,
+          );
           for (const c of CHECKS) {
-            const changed = runChanges(cl.runs, c.id);
-            if (changed.some(Boolean)) changes.set(c.id, changed);
+            const changed = runChanges(runsByTime, c.id);
+            if (changed.size) changes.set(c.id, changed);
           }
           const differing = changes.size;
           const versions = collectorsDiffer(cl.runs);
@@ -3300,10 +3423,10 @@
         .map(
           (c) =>
             `<tr class="clk" data-cmpopen="${c.id}"><td style="padding-left:12px"><span class="mono small muted">${c.id}</span> ${esc(c.row)}</td>${cl.runs
-              .map((r, i) => {
+              .map((r) => {
                 const x = r.results[c.id];
-                const ch = changes.get(c.id)[i];
-                return `<td class="cmpcell ${ch ? "changed" : ""}" title="${esc(x.v)}">${chip(x.s, "")} <span class="small">${esc(trunc(x.v, 34))}</span></td>`;
+                const ch = changes.get(c.id).get(r.id);
+                return `<td data-cmp-run="${esc(r.id)}" class="cmpcell ${ch ? "changed" : ""}" title="${esc(x.v)}">${chip(x.s, "")} <span class="small">${esc(trunc(x.v, 34))}</span>${serviceChangesHtml(ch)}</td>`;
               })
               .join("")}</tr>`,
         )
@@ -3491,14 +3614,17 @@
             el("div", { class: "box" }, text(c.summary)),
           ),
         );
+        const { invocation, instructions } = verificationSettings(
+          run.verificationTarget,
+        );
         card.append(
           section(
             "How to check it (read-only)",
-            c.steps.length && run.verificationTarget.explicitKubeconfig
+            c.steps.length && instructions.length
               ? el(
                   "p",
-                  { class: "small kubeconfig-note" },
-                  "Replace <kubeconfig> with the path to the kubeconfig file used for this run.",
+                  { class: "small connection-note" },
+                  instructions.join(" "),
                 )
               : null,
             c.steps.length
@@ -3508,7 +3634,7 @@
                     run.verificationTarget,
                     focus,
                     r.evidence,
-                  );
+                  ).replace(/^kubectl(?=\s)/, () => invocation);
                   return el(
                     "div",
                     { class: "step" },

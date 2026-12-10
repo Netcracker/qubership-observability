@@ -251,7 +251,7 @@ test("the card of a service-scoped check with no Service entries says so", async
 });
 
 test.describe("the Copy button of a step", () => {
-  const step = "#chk-LOG-001 .step:nth-child(3) .cmd";
+  const step = '#chk-LOG-001 .cmd:has-text("-o jsonpath=")';
 
   test("writes the command as shown, on all its lines, to the clipboard", async ({
     page,
@@ -595,91 +595,242 @@ function writeReportFixture(testInfo, filename, doc) {
   return file;
 }
 
-test("Service verdict changes appear in the comparison count, table, and fleet history", async ({ page }, testInfo) => {
+test("Service verdict changes appear in the comparison count, table, and fleet history", async ({
+  page,
+}, testInfo) => {
   const doc = readFixture("single-cluster.json");
   const cluster = doc.clusters[0];
   const [before] = cluster.runs;
   const beforeServices = before.results["MON-050"].services;
-  const problem = beforeServices.find((service) => service.status === "problem");
-  const remains = beforeServices.find((service) => service.namespace === "kafka");
+  const problem = beforeServices.find(
+    (service) => service.status === "problem",
+  );
+  const remains = beforeServices.find(
+    (service) => service.namespace === "kafka",
+  );
   remains.status = problem.status;
   remains.value = problem.value;
   const after = structuredClone(before);
   after.id = "after-service-repair";
   after.started = after.observed = "2026-12-07T01:00:00Z";
   const { services } = after.results["MON-050"];
-  const repaired = services.find((s) => s.status === "problem");
+  const added = {
+    ...problem,
+    name: "new-service",
+    status: "ok",
+    value: "selected and structurally wired",
+  };
+  services.push(added);
+  const repaired = services.find(
+    (service) =>
+      service.monitor === problem.monitor &&
+      service.namespace === problem.namespace &&
+      service.name === problem.name,
+  );
   repaired.status = "ok";
   repaired.value = "selected and structurally wired";
   const unevaluated = structuredClone(before);
   unevaluated.id = "check-not-evaluated";
   unevaluated.started = unevaluated.observed = "2026-12-07T00:30:00Z";
-  unevaluated.results["MON-050"] = { status: "not_evaluated", value: "not evaluated" };
-  cluster.runs.push(unevaluated, after);
+  unevaluated.results["MON-050"] = {
+    status: "not_evaluated",
+    value: "not evaluated",
+  };
+  cluster.runs = [after, unevaluated, before];
 
-  await open(page, writeReportFixture(testInfo, "service-comparison.html", doc));
+  await open(
+    page,
+    writeReportFixture(testInfo, "service-comparison.html", doc),
+  );
   await expect(page.getByLabel("Compare runs (1 differ)")).toBeVisible();
   await page.getByLabel("Compare runs (1 differ)").check();
   await expect(page.locator("[data-cmpopen]")).toHaveCount(1);
-  await expect(page.locator('[data-cmpopen="MON-050"] .cmpcell.changed')).toHaveCount(1);
+  const comparison = page.locator('[data-cmpopen="MON-050"]');
+  const repairCell = comparison.locator(`[data-cmp-run="${after.id}"]`);
+  await expect(comparison.locator(".cmpcell.changed")).toHaveCount(1);
+  await expect(repairCell).toHaveClass(/\bchanged\b/);
+  const changes = repairCell.locator(".service-changes li");
+  await expect(changes).toHaveCount(2);
+  const repair = changes.filter({
+    has: page.getByText(`${problem.namespace}/${problem.name}`, {
+      exact: true,
+    }),
+  });
+  await expect(repair).toContainText(
+    `Problem ${problem.value} → ✓As expected ${repaired.value}`,
+  );
+  const addition = changes.filter({
+    has: page.getByText(`${added.namespace}/${added.name}`, { exact: true }),
+  });
+  await expect(addition).toContainText(
+    `No entry → ✓As expected ${added.value}`,
+  );
 
   await showState(page, { view: "fleet", cols: "MON-050" });
   await page.locator('[data-runs="vm-backend"]').click();
-  const earlier = page.locator('tr.run [data-run="vm-backend"][data-chk="MON-050"]');
+  const earlier = page.locator(
+    'tr.run [data-run="vm-backend"][data-chk="MON-050"]',
+  );
   await expect(earlier).toHaveClass(/\bchanged\b/);
 });
 
-test("historical cards and copied commands use the selected run's verification target", async ({ page }, testInfo) => {
+test("historical cards and copied commands use the selected run's connection settings", async ({
+  page,
+}, testInfo) => {
   await page.addInitScript(() => {
     Object.defineProperty(globalThis.navigator, "clipboard", {
       configurable: true,
       value: {
-        writeText: async (text) => { globalThis.__copied = text; },
+        writeText: async (text) => {
+          globalThis.__copied = text;
+        },
       },
     });
   });
   const doc = readFixture("single-cluster.json");
   const cluster = doc.clusters[0];
   const [reader] = cluster.runs;
-  reader.verificationTarget = { context: "reader", explicitKubeconfig: true };
-  const unnamed = {
+  reader.verificationTarget = {
+    context: "reader",
+    connection: {
+      kubeconfigFromEnv: true,
+      flags: ["as", "as-group", "as-uid", "token-file"],
+      proxyEnvironment: ["https_proxy", "no_proxy"],
+    },
+  };
+  const redirected = {
     ...reader,
-    id: "unnamed",
-    verificationTarget: { context: "", explicitKubeconfig: true },
+    id: "redirected",
+    verificationTarget: {
+      context: "source-context",
+      explicitKubeconfig: true,
+      connection: { flags: ["proxy-url", "server"] },
+    },
+  };
+  const contextFree = {
+    ...reader,
+    id: "context-free",
+    verificationTarget: {
+      context: "",
+      explicitKubeconfig: true,
+      connection: { noContext: true, flags: ["server", "token-file"] },
+    },
+  };
+  const inCluster = {
+    ...reader,
+    id: "in-cluster",
+    verificationTarget: {
+      context: "",
+      connection: { inCluster: true, kubeconfigFromEnv: true },
+    },
+  };
+  const legacy = {
+    ...reader,
+    id: "legacy",
+    verificationTarget: { context: "legacy-context", explicitKubeconfig: true },
+  };
+  const redactedLegacy = {
+    ...reader,
+    id: "redacted-legacy",
+    verificationTarget: { context: "protected-[redacted]" },
   };
   const admin = {
     ...reader,
     id: "admin",
     started: "2026-12-07T01:00:00Z",
     observed: "2026-12-07T01:01:00Z",
-    verificationTarget: { context: "admin" },
+    verificationTarget: { context: "admin", connection: {} },
   };
   cluster.cluster.context = "admin";
-  cluster.runs.push(unnamed, admin);
+  cluster.runs.push(
+    redirected,
+    contextFree,
+    inCluster,
+    legacy,
+    redactedLegacy,
+    admin,
+  );
 
-  await open(page, writeReportFixture(testInfo, "verification-target.html", doc));
-  await showState(page, { run: reader.id });
-  await page.locator('[data-toggle="MON-020"]').click();
+  await open(
+    page,
+    writeReportFixture(testInfo, "verification-target.html", doc),
+  );
+  await showState(page, { view: "fleet", cols: "MON-020" });
+  await page.locator('[data-runs="vm-backend"]').click();
+  await page
+    .locator('tr.run [data-run="vm-backend"][data-chk="MON-020"]')
+    .click();
   const card = page.locator("#chk-MON-020");
   const header = page.locator(".card .kv .mono");
   const command = card.locator(".cmd code").first();
-  const note = card.getByText("Replace <kubeconfig>", { exact: false });
-  await expect(header).toHaveText("reader");
-  await expect(note).toBeVisible();
-  await expect(command).toContainText(
-    "kubectl --kubeconfig '<kubeconfig>' --context 'reader'",
-  );
-  await card.getByRole("button", { name: "Copy" }).first().click();
-  await expect.poll(() => page.evaluate(() => globalThis.__copied)).toBe(await command.textContent());
+  const note = card.locator(".connection-note");
+  const expectCopy = async (prefix) => {
+    await expect(command).toHaveText(prefix);
+    await card.getByRole("button", { name: "Copy" }).first().click();
+    await expect
+      .poll(() => page.evaluate(() => globalThis.__copied))
+      .toBe(await command.textContent());
+  };
 
-  await showState(page, { run: unnamed.id });
+  await expect(header).toHaveText("reader");
+  await expect(note).toContainText(
+    "original KUBECONFIG list, in the same order",
+  );
+  await expect(note).toContainText("--as, --as-group, --as-uid, --token-file");
+  await expect(note).toContainText("https_proxy, no_proxy");
+  await expectCopy(
+    /^HTTPS_PROXY='<https_proxy>' NO_PROXY='<no_proxy>' KUBECONFIG='<kubeconfig files>' kubectl '<connection-flags>' --context 'reader'/,
+  );
+
+  await showState(page, { run: redirected.id });
+  await expect(header).toHaveText("source-context");
+  await expect(note).toContainText("Replace <kubeconfig>");
+  await expect(note).toContainText("--proxy-url, --server");
+  await expect(note).toContainText(
+    "Set proxy-url on the verification kubeconfig cluster",
+  );
+  await expectCopy(
+    /^kubectl --kubeconfig '<kubeconfig>' '<connection-flags>' --context 'source-context' /,
+  );
+
+  await showState(page, { run: contextFree.id });
   await expect(header).toHaveCount(0);
-  await expect(command).toContainText("kubectl --kubeconfig '<kubeconfig>' --context <context> ");
-  await expect(note).toBeVisible();
+  await expect(note).toContainText(
+    "Use the original kubeconfig with no current context",
+  );
+  await expect(note).toContainText("--server, --token-file");
+  await expect(note).toContainText(
+    "Set tokenFile on the verification kubeconfig user",
+  );
+  await expect(command).not.toContainText("--context");
+  await expectCopy(
+    /^kubectl --kubeconfig '<kubeconfig>' '<connection-flags>' /,
+  );
+
+  await showState(page, { run: inCluster.id });
+  await expect(header).toHaveCount(0);
+  await expect(note).toContainText("the Pod's in-cluster access and identity");
+  await expect(note).not.toContainText("original KUBECONFIG list");
+  await expectCopy(
+    /^kubectl --kubeconfig '<verification kubeconfig>' --context <context> /,
+  );
+
+  await showState(page, { run: legacy.id });
+  await expect(note).toContainText(
+    "Confirm that your configuration uses the original cluster and identity",
+  );
+  await expectCopy(
+    /^kubectl --kubeconfig '<kubeconfig>' '<connection-flags>' --context 'legacy-context' /,
+  );
+
+  await showState(page, { run: redactedLegacy.id });
+  await expect(header).toHaveText("protected-[redacted]");
+  await expect(note).toContainText("Replace <context>");
+  await expectCopy(/^kubectl '<connection-flags>' --context <context> /);
 
   await showState(page, { run: admin.id });
   await expect(header).toHaveText("admin");
-  await expect(command).toContainText("kubectl --context 'admin' ");
+  await expectCopy(/^kubectl --context 'admin' /);
   await expect(note).toHaveCount(0);
 });
 

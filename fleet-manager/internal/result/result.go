@@ -12,6 +12,7 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/evaluate"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/target"
 	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
 )
 
@@ -25,11 +26,11 @@ type RunInfo struct {
 }
 
 // Input holds a snapshot and the results evaluated against it with Catalog.
-// Cluster defaults to Context. Context is empty when no kubeconfig context identifies the target.
+// Cluster defaults to Context. Context is empty when no kubeconfig context identifies the cluster.
 type Input struct {
 	Cluster            string
 	Context            string
-	ExplicitKubeconfig bool
+	VerificationTarget VerificationTarget
 	Catalog            *catalog.Catalog
 	Snapshot           snapshot.Snapshot
 	Results            map[string]evaluate.Result
@@ -68,11 +69,13 @@ type Tool struct {
 	Limitation string `json:"limitation,omitempty"`
 }
 
-// VerificationTarget identifies the kubeconfig context used for a run.
-// An empty context leaves the context for the reader to select.
+// VerificationTarget records the context and connection prerequisites used for a run.
+// An empty context leaves the context for the reader to select unless Connection
+// records a context-free run. A nil Connection means the prerequisites are unknown.
 type VerificationTarget struct {
-	Context            string `json:"context"`
-	ExplicitKubeconfig bool   `json:"explicitKubeconfig,omitempty"`
+	Context            string                          `json:"context"`
+	ExplicitKubeconfig bool                            `json:"explicitKubeconfig,omitempty"`
+	Connection         *target.ConnectionPrerequisites `json:"connection,omitempty"`
 }
 
 // Run records the outcome and observations of one collection.
@@ -105,16 +108,14 @@ func Build(in Input) (ClusterResult, error) {
 		Services: reportedServices(in.Catalog.Checks, in.Results),
 		Tools:    []Tool{},
 		Runs: []Run{{
-			ID:               in.Run.ID,
-			CollectorVersion: in.Run.CollectorVersion,
-			VerificationTarget: VerificationTarget{
-				Context: in.Context, ExplicitKubeconfig: in.ExplicitKubeconfig,
-			},
-			Outcome:     in.Run.Outcome,
-			Started:     in.Run.Started.UTC(),
-			Observed:    in.Run.Observed.UTC(),
-			Limitations: readLimitations(in.Snapshot),
-			Results:     in.Results,
+			ID:                 in.Run.ID,
+			CollectorVersion:   in.Run.CollectorVersion,
+			VerificationTarget: in.VerificationTarget,
+			Outcome:            in.Run.Outcome,
+			Started:            in.Run.Started.UTC(),
+			Observed:           in.Run.Observed.UTC(),
+			Limitations:        readLimitations(in.Snapshot),
+			Results:            in.Results,
 		}},
 	}
 	if _, err := marshal(doc); err != nil {
