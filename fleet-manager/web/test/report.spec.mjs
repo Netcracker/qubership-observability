@@ -683,7 +683,7 @@ test("Service verdict changes appear in the comparison count, table, and fleet h
     `No entry → ✓As expected ${added.value}`,
   );
 
-  await showState(page, { view: "fleet", cols: "MON-050,LOG-001" });
+  await showState(page, { view: "fleet", cols: "MON-050,LOG-001,MON-020" });
   await page.locator('[data-runs="vm-backend"]').click();
   const earlier = page.locator(
     'tr.run [data-run="vm-backend"][data-chk="MON-050"]',
@@ -693,6 +693,14 @@ test("Service verdict changes appear in the comparison count, table, and fleet h
     'tr.run [data-run="vm-backend"][data-chk="LOG-001"]',
   );
   await expect(logging).toHaveClass(/\bchanged\b/);
+  const unchanged = page.locator(
+    'tr.run [data-run="vm-backend"][data-chk="MON-020"]',
+  );
+  await expect(unchanged).toBeVisible();
+  await expect.soft(unchanged).not.toHaveClass(/\bchanged\b/);
+  await expect
+    .soft(unchanged)
+    .not.toHaveAttribute("title", /differs from the counted run/);
 
   await page.locator("#q").fill(`${remains.namespace}/${remains.name}`);
   await expect(earlier).toContainText(`${remains.name}: ${remains.value}`);
