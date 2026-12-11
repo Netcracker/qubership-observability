@@ -1,0 +1,18 @@
+change: The collector cannot list VMSingle in an installation requesting only one component.
+why: A role may grant VMAgent read access without granting access to storage objects.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/victoriametrics/vmAgent/install
+        value: false
+deny:
+  - operator.victoriametrics.com/v1beta1/vmsingles
+expect:
+  MON-020:
+    status: limitation
+    value: unknown
+    reasonContains: vmsingles

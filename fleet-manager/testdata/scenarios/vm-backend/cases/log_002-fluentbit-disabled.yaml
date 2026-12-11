@@ -1,0 +1,20 @@
+change: Fluent Bit is installed for custom inputs only.
+why: A Fluent Bit-only deployment can use a custom input without standard container logging.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/fluentd
+      - op: add
+        path: /spec/fluentbit/containerLogging
+        value: false
+expect:
+  LOG-001:
+    status: ok
+    value: FluentBit
+  LOG-002:
+    status: disabled
+    value: Not configured

@@ -1,0 +1,31 @@
+change: The VictoriaMetrics operator is enabled and a previously created agent remains.
+why: An upgrade can disable both metrics workloads before the old VMAgent is removed.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/victoriametrics/vmAgent/install
+        value: false
+      - op: replace
+        path: /spec/victoriametrics/vmSingle/install
+        value: false
+      - op: remove
+        path: /spec/victoriametrics/vmAlert
+      - op: remove
+        path: /spec/victoriametrics/vmAlertManager
+      - op: remove
+        path: /spec/victoriametrics/vmAuth
+      - op: remove
+        path: /spec/victoriametrics/vmUser
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmsingles
+      namespace: monitoring
+      name: k8s
+    delete: true
+expect:
+  MON-020:
+    status: recorded
+    value: VictoriaMetrics observed

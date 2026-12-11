@@ -1,0 +1,509 @@
+{
+  "reads": [
+    "discovery.k8s.io/v1/endpointslices",
+    "monitoring.coreos.com/v1/prometheuses",
+    "monitoring.coreos.com/v1/servicemonitors",
+    "monitoring.netcracker.com/v1/platformmonitorings",
+    "operator.victoriametrics.com/v1beta1/vmagents",
+    "v1/namespaces",
+    "v1/services"
+  ],
+  "services": [
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0000",
+          "namespace": "ns-001",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0000",
+          "namespace": "ns-000",
+          "resource": "v1/services",
+          "value": ["http"]
+        }
+      ],
+      "monitor": "ns-001/monitor-0000",
+      "name": "service-0000",
+      "namespace": "ns-000",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "reason": "no ready endpoint on ports {\"http\"}",
+      "status": "problem",
+      "value": "no ready endpoint"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0001",
+          "namespace": "ns-001",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0000",
+          "namespace": "ns-001",
+          "resource": "v1/services",
+          "value": ["http"]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0000-abc",
+          "namespace": "ns-001",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": ["http"]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0000-abc",
+          "namespace": "ns-001",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [true]
+        }
+      ],
+      "monitor": "ns-001/monitor-0001",
+      "name": "service-0000",
+      "namespace": "ns-001",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0002",
+          "namespace": "ns-003",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0000",
+          "namespace": "ns-002",
+          "resource": "v1/services",
+          "value": ["http"]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0000-abc",
+          "namespace": "ns-002",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": ["http"]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0000-abc",
+          "namespace": "ns-002",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [false]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0000-ready",
+          "namespace": "ns-002",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": ["http"]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0000-ready",
+          "namespace": "ns-002",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [null]
+        }
+      ],
+      "monitor": "ns-003/monitor-0002",
+      "name": "service-0000",
+      "namespace": "ns-002",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0003",
+          "namespace": "ns-003",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0000",
+          "namespace": "ns-003",
+          "resource": "v1/services",
+          "value": ["other"]
+        }
+      ],
+      "monitor": "ns-003/monitor-0003",
+      "name": "service-0000",
+      "namespace": "ns-003",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents"
+      ],
+      "reason": "ports {\"http\"} are not named ports of the Service",
+      "status": "problem",
+      "value": "named port missing"
+    },
+    {
+      "monitor": "ns-005/monitor-0004",
+      "name": "",
+      "namespace": "ns-005",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents"
+      ],
+      "reason": "the monitor's namespaceSelector and selector match no Service",
+      "status": "problem",
+      "value": "no selected service"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0005",
+          "namespace": "ns-005",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0000",
+          "namespace": "ns-005",
+          "resource": "v1/services",
+          "value": ["http"]
+        }
+      ],
+      "monitor": "ns-005/monitor-0005",
+      "name": "service-0000",
+      "namespace": "ns-005",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents"
+      ],
+      "reason": "the monitor's labels do not match the backend's monitor selector",
+      "status": "problem",
+      "value": "monitor unselected"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0006",
+          "namespace": "ns-000",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0000",
+          "namespace": "ns-006",
+          "resource": "v1/services",
+          "value": ["http"]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0000-abc",
+          "namespace": "ns-006",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": ["http"]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0000-abc",
+          "namespace": "ns-006",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [true]
+        }
+      ],
+      "monitor": "ns-000/monitor-0006",
+      "name": "service-0000",
+      "namespace": "ns-006",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0007",
+          "namespace": "ns-000",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0001",
+          "namespace": "ns-000",
+          "resource": "v1/services",
+          "value": ["http"]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0001-abc",
+          "namespace": "ns-000",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": ["http"]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0001-abc",
+          "namespace": "ns-000",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [true]
+        }
+      ],
+      "monitor": "ns-000/monitor-0007",
+      "name": "service-0001",
+      "namespace": "ns-000",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0008",
+          "namespace": "ns-002",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0001",
+          "namespace": "ns-001",
+          "resource": "v1/services",
+          "value": ["http"]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0001-abc",
+          "namespace": "ns-001",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": ["http"]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0001-abc",
+          "namespace": "ns-001",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [true]
+        }
+      ],
+      "monitor": "ns-002/monitor-0008",
+      "name": "service-0001",
+      "namespace": "ns-001",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0009",
+          "namespace": "ns-002",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0001",
+          "namespace": "ns-002",
+          "resource": "v1/services",
+          "value": ["http"]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0001-abc",
+          "namespace": "ns-002",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": ["http"]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0001-abc",
+          "namespace": "ns-002",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [true]
+        }
+      ],
+      "monitor": "ns-002/monitor-0009",
+      "name": "service-0001",
+      "namespace": "ns-002",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0010",
+          "namespace": "ns-004",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0001",
+          "namespace": "ns-003",
+          "resource": "v1/services",
+          "value": ["http"]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0001-abc",
+          "namespace": "ns-003",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": ["http"]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0001-abc",
+          "namespace": "ns-003",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [true]
+        }
+      ],
+      "monitor": "ns-004/monitor-0010",
+      "name": "service-0001",
+      "namespace": "ns-003",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    },
+    {
+      "evidence": [
+        {
+          "field": "spec.endpoints[0].port",
+          "name": "monitor-0011",
+          "namespace": "ns-004",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "http"
+        },
+        {
+          "field": "spec.ports[].name",
+          "name": "service-0001",
+          "namespace": "ns-004",
+          "resource": "v1/services",
+          "value": ["http"]
+        },
+        {
+          "field": "ports[].name",
+          "name": "service-0001-abc",
+          "namespace": "ns-004",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": ["http"]
+        },
+        {
+          "field": "endpoints[].conditions.ready",
+          "name": "service-0001-abc",
+          "namespace": "ns-004",
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "value": [true]
+        }
+      ],
+      "monitor": "ns-004/monitor-0011",
+      "name": "service-0001",
+      "namespace": "ns-004",
+      "reads": [
+        "monitoring.coreos.com/v1/servicemonitors",
+        "v1/services",
+        "v1/namespaces",
+        "monitoring.netcracker.com/v1/platformmonitorings",
+        "monitoring.coreos.com/v1/prometheuses",
+        "operator.victoriametrics.com/v1beta1/vmagents",
+        "discovery.k8s.io/v1/endpointslices"
+      ],
+      "status": "ok",
+      "value": "selected and structurally wired"
+    }
+  ],
+  "status": "problem",
+  "value": "no ready endpoint"
+}

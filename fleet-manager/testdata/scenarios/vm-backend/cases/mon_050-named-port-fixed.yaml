@@ -1,0 +1,12 @@
+change: The demo ServiceMonitor uses the Service's real port name.
+why: The converted object can retain the broken port until reconciliation catches up.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo-missing-port
+    patch:
+      - op: add
+        path: /spec/endpoints/0/port
+        value: http
+expect: {}

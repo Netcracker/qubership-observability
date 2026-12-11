@@ -1,0 +1,16 @@
+change: The PodMonitor has an empty list of endpoints.
+why: Setting all endpoint templates off can leave the monitor present with no scrape job.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: add
+        path: /spec/podMetricsEndpoints
+        value: []
+expect:
+  MON-010:
+    status: problem
+    value: selector mismatch
+    reasonContains: The PodMonitor has no scrape endpoints

@@ -1,0 +1,15 @@
+change: FluentD and Fluent Bit HA are installed.
+why: A migration can keep FluentD while enabling the Fluent Bit aggregator.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: add
+        path: /spec/fluentbit/aggregator/install
+        value: true
+expect:
+  LOG-001:
+    status: ok
+    value: FluentD; FluentBit HA

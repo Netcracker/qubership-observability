@@ -1,0 +1,22 @@
+{
+  "apiVersion": "example.com/v1",
+  "kind": "WidgetList",
+  "items": [
+    {
+      "apiVersion": "example.com/v1",
+      "kind": "Widget",
+      "metadata": {
+        "name": "target",
+        "namespace": "alpha"
+      }
+    },
+    {
+      "apiVersion": "example.com/v1",
+      "kind": "Widget",
+      "metadata": {
+        "name": "other",
+        "namespace": "beta"
+      }
+    }
+  ]
+}

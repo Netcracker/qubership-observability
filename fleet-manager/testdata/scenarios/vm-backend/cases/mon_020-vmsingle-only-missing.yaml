@@ -1,0 +1,20 @@
+change: The requested VMSingle is missing in an installation requesting only one component.
+why: Deleting VMSingle during storage recovery can leave the VMAgent present before reconciliation.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/victoriametrics/vmAgent/install
+        value: false
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmsingles
+      namespace: monitoring
+      name: k8s
+    delete: true
+expect:
+  MON-020:
+    status: problem
+    value: VMSingle missing

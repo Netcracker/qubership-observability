@@ -1,0 +1,19 @@
+change: The conversion of one ServiceMonitor has not appeared yet.
+why: A ServiceMonitor can exist while the VictoriaMetrics operator has yet to convert it.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    delete: true
+expect:
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: limitation
+        value: unknown
+        reasonContains: no VMServiceScrape demo-app/demo converted from the ServiceMonitor

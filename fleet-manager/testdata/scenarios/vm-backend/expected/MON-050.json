@@ -1,0 +1,723 @@
+{
+  "status": "problem",
+  "value": "named port missing",
+  "services": [
+    {
+      "namespace": "demo-app",
+      "name": "demo",
+      "monitor": "demo-app-other/demo-by-expression",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "demo-app-other",
+          "name": "demo-by-expression",
+          "field": "spec.endpoints[0].port",
+          "value": "http"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "demo-app",
+          "name": "demo",
+          "field": "spec.ports[].name",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "demo-app",
+          "name": "demo-4k9wf",
+          "field": "ports[].name",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "demo-app",
+          "name": "demo-4k9wf",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "demo-app",
+      "name": "demo",
+      "monitor": "demo-app/demo",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "demo-app",
+          "name": "demo",
+          "field": "spec.endpoints[0].port",
+          "value": "http"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "demo-app",
+          "name": "demo",
+          "field": "spec.ports[].name",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "demo-app",
+          "name": "demo-4k9wf",
+          "field": "ports[].name",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "demo-app",
+          "name": "demo-4k9wf",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "demo-app",
+      "name": "demo",
+      "monitor": "demo-app/demo-missing-port",
+      "status": "problem",
+      "value": "named port missing",
+      "reason": "ports {\"does-not-exist\"} are not named ports of the Service",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "demo-app",
+          "name": "demo-missing-port",
+          "field": "spec.endpoints[0].port",
+          "value": "does-not-exist"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "demo-app",
+          "name": "demo",
+          "field": "spec.ports[].name",
+          "value": [
+            "http"
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka-monitoring",
+      "monitor": "kafka/kafka-service-monitor",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "prometheus-cli"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "kafka",
+          "name": "kafka-monitoring",
+          "field": "spec.ports[].name",
+          "value": [
+            "kafka-monitoring-statsd",
+            "kafka-monitoring-tcp",
+            "kafka-monitoring-udp",
+            "prometheus-cli"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kafka",
+          "name": "kafka-monitoring-pj566",
+          "field": "ports[].name",
+          "value": [
+            "kafka-monitoring-statsd",
+            "kafka-monitoring-udp",
+            "kafka-monitoring-tcp",
+            "prometheus-cli"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kafka",
+          "name": "kafka-monitoring-pj566",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka-1",
+      "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor-jmx-exporter",
+          "field": "spec.endpoints[0].port",
+          "value": "prometheus-http"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "kafka",
+          "name": "kafka-1",
+          "field": "spec.ports[].name",
+          "value": [
+            "kafka-client",
+            "external-kafka-client",
+            "nonencrypted-kafka-client",
+            "jolokia-http",
+            "prometheus-http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kafka",
+          "name": "kafka-1-9898h",
+          "field": "ports[].name",
+          "value": [
+            "jolokia-http",
+            "prometheus-http",
+            "external-kafka-client",
+            "kafka-client",
+            "nonencrypted-kafka-client"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kafka",
+          "name": "kafka-1-9898h",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "victorialogs",
+      "monitor": "logging/victorialogs",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "logging",
+          "name": "victorialogs",
+          "field": "spec.endpoints[0].port",
+          "value": "http"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "logging",
+          "name": "victorialogs",
+          "field": "spec.ports[].name",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "logging",
+          "name": "victorialogs-pxwlf",
+          "field": "ports[].name",
+          "value": [
+            "http"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "logging",
+          "name": "victorialogs-pxwlf",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "cert-exporter",
+      "monitor": "monitoring/cert-exporter",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "cert-exporter",
+          "field": "spec.endpoints[0].port",
+          "value": "metrics"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "monitoring",
+          "name": "cert-exporter",
+          "field": "spec.ports[].name",
+          "value": [
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "cert-exporter-9hq9h",
+          "field": "ports[].name",
+          "value": [
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "cert-exporter-9hq9h",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "kube-dns",
+      "monitor": "monitoring/monitoring-core-dns-service-monitor",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-core-dns-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "metrics"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "kube-system",
+          "name": "kube-dns",
+          "field": "spec.ports[].name",
+          "value": [
+            "dns",
+            "dns-tcp",
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kube-system",
+          "name": "kube-dns-5tvzf",
+          "field": "ports[].name",
+          "value": [
+            "dns",
+            "dns-tcp",
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kube-system",
+          "name": "kube-dns-5tvzf",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "etcd",
+      "monitor": "monitoring/monitoring-etcd-service-monitor",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-etcd-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "metrics"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "kube-system",
+          "name": "etcd",
+          "field": "spec.ports[].name",
+          "value": [
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kube-system",
+          "name": "etcd-pfz8d",
+          "field": "ports[].name",
+          "value": [
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "kube-system",
+          "name": "etcd-pfz8d",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "default",
+      "name": "kubernetes",
+      "monitor": "monitoring/monitoring-kube-apiserver-service-monitor",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-apiserver-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "https"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "default",
+          "name": "kubernetes",
+          "field": "spec.ports[].name",
+          "value": [
+            "https"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "default",
+          "name": "kubernetes",
+          "field": "ports[].name",
+          "value": [
+            "https"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "default",
+          "name": "kubernetes",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "kube-state-metrics",
+      "monitor": "monitoring/monitoring-kube-state-metrics",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-state-metrics",
+          "field": "spec.endpoints[0].port",
+          "value": "http-metrics"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-state-metrics",
+          "field": "spec.endpoints[1].port",
+          "value": "http-metrics"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-state-metrics",
+          "field": "spec.endpoints[2].port",
+          "value": "telemetry"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "monitoring",
+          "name": "kube-state-metrics",
+          "field": "spec.ports[].name",
+          "value": [
+            "http-metrics",
+            "telemetry"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "kube-state-metrics-xq96m",
+          "field": "ports[].name",
+          "value": [
+            "http-metrics",
+            "telemetry"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "kube-state-metrics-xq96m",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "kubelet",
+      "monitor": "monitoring/monitoring-kubelet-service-monitor",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kubelet-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "https-metrics"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kubelet-service-monitor",
+          "field": "spec.endpoints[1].port",
+          "value": "https-metrics"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kubelet-service-monitor",
+          "field": "spec.endpoints[2].port",
+          "value": "https-metrics"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "monitoring",
+          "name": "kubelet",
+          "field": "spec.ports[].name",
+          "value": [
+            "https-metrics",
+            "http-metrics",
+            "cadvisor"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "kubelet-p25mk",
+          "field": "ports[].name",
+          "value": [
+            "https-metrics",
+            "http-metrics",
+            "cadvisor"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "kubelet-p25mk",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "node-exporter",
+      "monitor": "monitoring/monitoring-node-exporter",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-node-exporter",
+          "field": "spec.endpoints[0].port",
+          "value": "metrics"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "monitoring",
+          "name": "node-exporter",
+          "field": "spec.ports[].name",
+          "value": [
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "node-exporter-kmcl4",
+          "field": "ports[].name",
+          "value": [
+            "metrics"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "node-exporter-kmcl4",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "victoriametrics-operator",
+      "monitor": "monitoring/monitoring-victoriametrics-operator",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-victoriametrics-operator",
+          "field": "spec.endpoints[0].port",
+          "value": "http"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "monitoring",
+          "name": "victoriametrics-operator",
+          "field": "spec.ports[].name",
+          "value": [
+            "http",
+            "webhook"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "victoriametrics-operator-kjqct",
+          "field": "ports[].name",
+          "value": [
+            "http",
+            "webhook"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "monitoring",
+          "name": "victoriametrics-operator-kjqct",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "otel",
+      "name": "qubership-open-telemetry-collector",
+      "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "exporter-prom"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "spec.endpoints[1].port",
+          "value": "self-telemetry"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector",
+          "field": "spec.ports[].name",
+          "value": [
+            "jaeger-compact",
+            "http-zipkin",
+            "grpc",
+            "c-tchan-trft",
+            "http-c-binary-trft",
+            "otlp",
+            "otlp-http",
+            "exporter-prom",
+            "sentry-receiver",
+            "pprof",
+            "self-telemetry"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-m55v8",
+          "field": "ports[].name",
+          "value": [
+            "exporter-prom",
+            "otlp-http",
+            "grpc",
+            "c-tchan-trft",
+            "jaeger-compact",
+            "sentry-receiver",
+            "pprof",
+            "http-zipkin",
+            "http-c-binary-trft",
+            "otlp",
+            "self-telemetry"
+          ]
+        },
+        {
+          "resource": "discovery.k8s.io/v1/endpointslices",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-m55v8",
+          "field": "endpoints[].conditions.ready",
+          "value": [
+            true
+          ]
+        }
+      ]
+    }
+  ]
+}

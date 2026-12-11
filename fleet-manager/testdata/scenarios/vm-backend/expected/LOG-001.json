@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "value": "FluentD; FluentBit",
+  "evidence": [
+    {
+      "resource": "logging.netcracker.com/v1/loggingservices",
+      "namespace": "logging",
+      "name": "logging",
+      "field": "spec.fluentd",
+      "value": "present"
+    },
+    {
+      "resource": "logging.netcracker.com/v1/loggingservices",
+      "namespace": "logging",
+      "name": "logging",
+      "field": "spec.fluentbit",
+      "value": "present"
+    }
+  ]
+}

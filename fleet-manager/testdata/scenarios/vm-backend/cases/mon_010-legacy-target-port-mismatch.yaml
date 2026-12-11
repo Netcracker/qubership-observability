@@ -1,0 +1,19 @@
+change: The PodMonitor uses an outdated numeric targetPort.
+why: >-
+  A monitor retained from an older chart can keep its deprecated numeric targetPort after a Deployment port change.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: remove
+        path: /spec/podMetricsEndpoints/0/port
+      - op: add
+        path: /spec/podMetricsEndpoints/0/targetPort
+        value: 9090
+expect:
+  MON-010:
+    status: problem
+    value: selector mismatch
+    reasonContains: endpoint ports {9090} are not container ports of Deployment monitoring-operator

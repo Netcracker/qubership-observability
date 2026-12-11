@@ -1,0 +1,3 @@
+# opa fmt indents Rego with tabs.
+[*.rego]
+indent_style = tab

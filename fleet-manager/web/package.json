@@ -1,0 +1,15 @@
+{
+  "name": "fleet-manager-report-tests",
+  "private": true,
+  "description": "Tests of the Fleet Manager report template",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

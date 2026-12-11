@@ -1,0 +1,2879 @@
+{
+  "schemaVersion": "0.3.0",
+  "report": {
+    "generatedAt": "2026-12-07T09:05:00Z",
+    "rendererVersion": "v0.0.0-report-fixture",
+    "collectionStart": "2026-12-07T00:00:00Z",
+    "collectionEnd": "2026-12-07T00:00:00Z"
+  },
+  "catalog": {
+    "schemaVersion": "0.3.0",
+    "catalog": {
+      "id": "qubership-fleet-manager",
+      "date": "2026-12-10"
+    },
+    "nodes": [
+      {
+        "id": "monitoring",
+        "parent": null,
+        "name": "Monitoring"
+      },
+      {
+        "id": "logging",
+        "parent": null,
+        "name": "Logging"
+      },
+      {
+        "id": "monitoring.operators",
+        "parent": "monitoring",
+        "name": "Operators and exporters"
+      },
+      {
+        "id": "logging.logging",
+        "parent": "logging",
+        "name": "Logging"
+      },
+      {
+        "id": "monitoring.operators.monitoring-operator",
+        "parent": "monitoring.operators",
+        "name": "Monitoring Operator"
+      },
+      {
+        "id": "monitoring.operators.metrics-backend",
+        "parent": "monitoring.operators",
+        "name": "Metrics backend"
+      },
+      {
+        "id": "monitoring.operators.application-scrape",
+        "parent": "monitoring.operators",
+        "name": "Application scrape wiring"
+      },
+      {
+        "id": "logging.logging.collectors",
+        "parent": "logging.logging",
+        "name": "Collectors"
+      },
+      {
+        "id": "logging.logging.inputs",
+        "parent": "logging.logging",
+        "name": "Inputs"
+      }
+    ],
+    "checks": [
+      {
+        "id": "LOG-001",
+        "node": "logging.logging.collectors",
+        "title": "Installed collectors",
+        "scope": "cluster",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Which log collectors the "
+              },
+              {
+                "type": "code",
+                "text": "LoggingService"
+              },
+              {
+                "type": "text",
+                "text": " asks the Qubership logging operator to install: FluentD, Fluent Bit, or Fluent Bit in HA mode (a forwarder on every node and a separate aggregator). Without a collector, container logs do not leave the cluster, whatever the destinations are set to."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Find the LoggingService",
+            "command": "kubectl --context \u003ccontext\u003e get loggingservices.logging.netcracker.com -A",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per LoggingService; its namespace and name are the "
+                  },
+                  {
+                    "type": "code",
+                    "text": "\u003cnamespace\u003e"
+                  },
+                  {
+                    "type": "text",
+                    "text": " and "
+                  },
+                  {
+                    "type": "code",
+                    "text": "\u003cname\u003e"
+                  },
+                  {
+                    "type": "text",
+                    "text": " below."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "See which collector sections it has",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get loggingservices.logging.netcracker.com \u003cname\u003e \\\n  -o jsonpath='{.spec.fluentd.dockerImage}{\"\\n\"}{.spec.fluentbit.dockerImage}{\"\\n\"}{.spec.fluentbit.aggregator.install}{\"\\n\"}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Line 1 is the FluentD image, line 2 the Fluent Bit image, line 3 the HA flag. The chart writes a collector's section only when the collector is installed, so an empty line means that collector is not installed."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "FluentD",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2, line 1 only."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The LoggingService installs FluentD, which the operator deploys on every node."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "FluentBit",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2, line 2 only, and line 3 is not "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The LoggingService installs Fluent Bit on every node, configured to send the logs straight to the destinations."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "FluentBit HA",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2, line 2 only, and line 3 is "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The LoggingService installs Fluent Bit on every node as a forwarder, and a separate Fluent Bit aggregator that sends the logs on."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "FluentD; FluentBit",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2, lines 1 and 2, and line 3 is not "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The LoggingService installs both FluentD and Fluent Bit; each reads the inputs its own settings enable."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "FluentD; FluentBit HA",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2, lines 1 and 2, and line 3 is "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The LoggingService installs FluentD and Fluent Bit with the aggregator; each reads the inputs its own settings enable."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "none",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 shows no rows, or step 2 shows empty lines 1 and 2."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The Qubership logging operator installs no collector, so container logs do not leave the cluster this way."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 shows several rows, is denied, or says the resource type does not exist."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell which collectors run. The reason names the cause."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The check reads what the "
+              },
+              {
+                "type": "code",
+                "text": "LoggingService"
+              },
+              {
+                "type": "text",
+                "text": " declares. It does not check that the collector DaemonSets are running or that logs reach a destination."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/log_001/rule.rego",
+          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: logging.netcracker.com/v1/loggingservices\npackage checks.log_001\n\nimport data.lib.kubernetes as k8s\nimport data.lib.logging\nimport rego.v1\n\nls := \"logging.netcracker.com/v1/loggingservices\"\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(ls) if not k8s.readable(ls)\n\n# No LoggingService anywhere: the Qubership logging operator manages no collector.\nresult := {\n\t\"status\": \"problem\",\n\t\"value\": \"none\",\n\t\"reason\": \"no LoggingService object in the cluster\",\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) == 0\n}\n\n# Several LoggingService objects: the catalog defines no value per installation.\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d LoggingService objects; LOG-001 reports one installation\", [count(k8s.items(ls))]),\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) \u003e 1\n}\n\nresult := r if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) == 1\n\tsome svc in k8s.items(ls)\n\tr := one(svc)\n}\n\none(svc) := {\n\t\"status\": \"problem\",\n\t\"value\": \"none\",\n\t\"reason\": \"the LoggingService has neither a fluentd nor a fluentbit section\",\n\t\"evidence\": [k8s.evidence(ls, svc, \"spec.fluentd, spec.fluentbit\", \"absent\")],\n} if count(logging.collectors(svc)) == 0\n\none(svc) := {\n\t\"status\": \"ok\",\n\t\"value\": concat(\"; \", cs),\n\t\"evidence\": [k8s.evidence(ls, svc, field_of[c], value_of[c]) | some c in cs],\n} if {\n\tcs := logging.collectors(svc)\n\tcount(cs) \u003e 0\n}\n\nvalue_of := {\"FluentD\": \"present\", \"FluentBit\": \"present\", \"FluentBit HA\": true}\n\nfield_of := {\n\t\"FluentD\": \"spec.fluentd\",\n\t\"FluentBit\": \"spec.fluentbit\",\n\t\"FluentBit HA\": \"spec.fluentbit.aggregator.install\",\n}\n"
+        },
+        "sources": [
+          {
+            "text": "qubership-logging-operator, chart values fluentd.install, fluentbit.install, fluentbit.aggregator.install",
+            "url": "https://github.com/Netcracker/qubership-logging-operator/blob/main/charts/qubership-logging-operator/values.yaml"
+          },
+          {
+            "text": "LoggingService template, collector sections",
+            "url": "https://github.com/Netcracker/qubership-logging-operator/blob/main/charts/qubership-logging-operator/templates/operator/loggingservice.observability.netcracker.com.yaml"
+          }
+        ]
+      },
+      {
+        "id": "LOG-002",
+        "node": "logging.logging.inputs",
+        "title": "Standard container log input",
+        "scope": "cluster",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether the "
+              },
+              {
+                "type": "code",
+                "text": "LoggingService"
+              },
+              {
+                "type": "text",
+                "text": " turns on the standard container input of every installed collector: the input that reads what every container writes to stdout and stderr. Most applications log only there. With this input off, application logs are not collected, even though the collector runs."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the container logging flags and explicit runtime",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get loggingservices.logging.netcracker.com \u003cname\u003e \\\n  -o jsonpath='{.spec.fluentd.containerLogging}{\"\\n\"}{.spec.fluentbit.containerLogging}{\"\\n\"}{.spec.containerRuntimeType}{\"\\n\"}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "code",
+                    "text": "\u003cnamespace\u003e"
+                  },
+                  {
+                    "type": "text",
+                    "text": " and "
+                  },
+                  {
+                    "type": "code",
+                    "text": "\u003cname\u003e"
+                  },
+                  {
+                    "type": "text",
+                    "text": " are those of the LoggingService (LOG-001). Line 1 is FluentD's flag, line 2 Fluent Bit's; only the collectors LOG-001 found count. An empty flag means the operator uses "
+                  },
+                  {
+                    "type": "code",
+                    "text": "false"
+                  },
+                  {
+                    "type": "text",
+                    "text": ". Line 3 is the runtime configured for Fluent Bit, when the LoggingService sets one."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read the node runtimes when Fluent Bit has no explicit runtime",
+            "command": "kubectl --context \u003ccontext\u003e get nodes \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.status.nodeInfo.containerRuntimeVersion}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One line per node; the runtime is the part before "
+                  },
+                  {
+                    "type": "code",
+                    "text": "://"
+                  },
+                  {
+                    "type": "text",
+                    "text": ", and an empty second column means the node reports none. Fluent Bit has a standard container input only for containerd, CRI-O, and Docker."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "Configured",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 shows "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": " for every installed collector. For Fluent Bit, the runtime in step 1, or every node runtime in step 2 when step 1 omits it, is containerd, cri-o, or docker."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The LoggingService turns on the standard container input of every installed collector."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "Not configured",
+            "status": "disabled",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Each installed collector has a "
+                  },
+                  {
+                    "type": "code",
+                    "text": "false"
+                  },
+                  {
+                    "type": "text",
+                    "text": " or unset flag in step 1, or is Fluent Bit with an explicit unsupported runtime."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "No installed collector is configured to read stdout and stderr, so application logs written there are not collected."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "Partly configured",
+            "status": "recorded",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One collector meets the conditions for Configured, and another meets the conditions for Not configured."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One collector is configured to read the container logs and the other is not; the reason names each collector's state."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is unavailable or LOG-001 finds several LoggingServices. Fluent Bit is enabled without an explicit runtime, and step 2 is unavailable, shows no nodes, or shows an empty or unsupported runtime."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell whether the container input is configured. The reason names the cause."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "LOG-001 finds no collector."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "There is no collector whose input could be checked."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The check reads the collector settings and the runtime that governs the standard input. A custom pipeline can still drop the records. The check cannot tell whether an application writes to stdout or logs reach a destination."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/log_002/rule.rego",
+          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: logging.netcracker.com/v1/loggingservices\n#     - resource: v1/nodes\npackage checks.log_002\n\nimport data.lib.kubernetes as k8s\nimport data.lib.logging\nimport rego.v1\n\nls := logging.loggingservices\n\nnodes := \"v1/nodes\"\n\n# Fluent Bit includes its standard container input only for these runtimes.\nfluentbit_runtimes := {\"containerd\", \"cri-o\", \"docker\"}\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(ls) if not k8s.readable(ls)\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no LoggingService object in the cluster\",\n\t\"reads\": [ls],\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) == 0\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d LoggingService objects; LOG-002 reports one installation\", [count(k8s.items(ls))]),\n} if {\n\tk8s.readable(ls)\n\tcount(k8s.items(ls)) \u003e 1\n}\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"the LoggingService installs no collector\",\n\t\"reads\": [ls],\n} if count(logging.collectors(logging.the_service)) == 0\n\nresult := combine(states) if {\n\tsvc := logging.the_service\n\tcount(logging.collectors(svc)) \u003e 0\n\tstates := {c: state(svc, c) | some c in logging.collectors(svc)}\n}\n\n# Per collector: \"Configured\", \"Not configured\", or \"Unknown: \u003creason\u003e\".\nstate(svc, c) := \"Not configured\" if {\n\tflag(svc, c) == false\n} else := \"Configured\" if {\n\tc == \"FluentD\"\n} else := \"Configured\" if {\n\tfluentbit_runtimes[runtime_override(svc)]\n} else := \"Not configured\" if {\n\truntime_override(svc) != \"\"\n} else := runtime_state\n\nruntime_override(svc) := k8s.field(svc.spec, \"containerRuntimeType\", \"\")\n\n# An omitted flag leaves the collector input disabled.\nflag(svc, c) := k8s.field(svc.spec[logging.section[c]], \"containerLogging\", false)\n\n# Every node must report a runtime in fluentbit_runtimes; a node that reports none\n# leaves the answer open.\nruntime_state := sprintf(\"Unknown: %s\", [k8s.reason(nodes)]) if {\n\tnot k8s.readable(nodes)\n} else := \"Unknown: no Node object in the cluster\" if {\n\tcount(k8s.items(nodes)) == 0\n} else := sprintf(\"Unknown: no container runtime reported by nodes %v\", [nodes_without_runtime]) if {\n\tcount(nodes_without_runtime) \u003e 0\n} else := sprintf(\"Unknown: unsupported container runtime %v\", [unsupported_runtimes]) if {\n\tcount(unsupported_runtimes) \u003e 0\n} else := \"Configured\"\n\n# The runtime is the part of status.nodeInfo.containerRuntimeVersion before \"://\".\nruntime(n) := split(n.status.nodeInfo.containerRuntimeVersion, \"://\")[0] if {\n\tis_string(n.status.nodeInfo.containerRuntimeVersion)\n\tn.status.nodeInfo.containerRuntimeVersion != \"\"\n}\n\nnodes_without_runtime := {n.metadata.name |\n\tsome n in k8s.items(nodes)\n\tnot runtime(n)\n}\n\nunsupported_runtimes := {rt |\n\tsome n in k8s.items(nodes)\n\trt := runtime(n)\n\tnot fluentbit_runtimes[rt]\n}\n\nevidence_for(svc, states) := array.concat(flags, overrides) if {\n\tflags := [k8s.evidence(ls, svc, sprintf(\"spec.%s.containerLogging\", [logging.section[c]]), observed) |\n\t\tsome c, _ in states\n\t\tobserved := k8s.field(svc.spec[logging.section[c]], \"containerLogging\", \"not set\")\n\t]\n\toverrides := [k8s.evidence(ls, svc, \"spec.containerRuntimeType\", rt) |\n\t\tsome c in [\"FluentBit\", \"FluentBit HA\"]\n\t\tstates[c]\n\t\tflag(svc, c) == true\n\t\trt := runtime_override(svc)\n\t\trt != \"\"\n\t]\n}\n\nall_are(states, v) if every _, s in states {\n\ts == v\n}\n\nany_unknown(states) if {\n\tsome _, s in states\n\tstartswith(s, \"Unknown\")\n}\n\n# Only a configured Fluent Bit or Fluent Bit HA input depends on Node runtimes.\nconfigured_reads(states) := [ls, nodes] if {\n\truntime_override(logging.the_service) == \"\"\n\tsome collector, state_value in states\n\tcollector != \"FluentD\"\n\tstate_value == \"Configured\"\n} else := [ls]\n\ncombine(states) := {\n\t\"status\": \"ok\", \"value\": \"Configured\",\n\t\"evidence\": evidence_for(logging.the_service, states),\n\t\"reads\": configured_reads(states),\n} if all_are(states, \"Configured\")\n\ncombine(states) := {\n\t\"status\": \"disabled\", \"value\": \"Not configured\",\n\t\"evidence\": evidence_for(logging.the_service, states),\n\t\"reads\": [ls],\n} if all_are(states, \"Not configured\")\n\ncombine(states) := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": concat(\"; \", [sprintf(\"%s: %s\", [c, s]) | some c, s in states; startswith(s, \"Unknown\")]),\n\t\"evidence\": evidence_for(logging.the_service, states),\n} if any_unknown(states)\n\n# One collector configured and another not: the value says so, and the reason names\n# each collector's state.\ncombine(states) := {\n\t\"status\": \"recorded\",\n\t\"value\": \"Partly configured\",\n\t\"reads\": configured_reads(states),\n\t\"reason\": concat(\"; \", [sprintf(\"%s: %s\", [c, s]) | some c, s in states]),\n\t\"evidence\": evidence_for(logging.the_service, states),\n} if {\n\tnot any_unknown(states)\n\tnot all_are(states, \"Configured\")\n\tnot all_are(states, \"Not configured\")\n}\n"
+        },
+        "sources": [
+          {
+            "text": "qubership-logging-operator, chart values fluentd.containerLogging, fluentbit.containerLogging",
+            "url": "https://github.com/Netcracker/qubership-logging-operator/blob/v14.33.0/charts/qubership-logging-operator/values.yaml"
+          },
+          {
+            "text": "Fluent Bit container inputs per runtime",
+            "url": "https://github.com/Netcracker/qubership-logging-operator/blob/v14.33.0/controllers/fluentbit/fluentbit.configmap/conf.d/fluent-bit.conf#L42-L48"
+          }
+        ]
+      },
+      {
+        "id": "MON-010",
+        "node": "monitoring.operators.monitoring-operator",
+        "title": "Monitoring operator self-monitor",
+        "scope": "cluster",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether a PodMonitor is configured to scrape the monitoring operator's own metrics: a PodMonitor named after the operator must select the operator's namespace and pods, on a port they expose. Without it, a failing or stuck operator is not visible in the metrics it manages for everyone else."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Find the operator Deployment",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get deployment \\\n  -l app.kubernetes.io/component=qubership-monitoring-operator \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\"\\n\"}{.spec.template.metadata.labels}{\"\\n\"}{.spec.template.spec.containers[*].ports}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "code",
+                    "text": "\u003cnamespace\u003e"
+                  },
+                  {
+                    "type": "text",
+                    "text": " is the PlatformMonitoring's namespace. The operator is found by its label, because its name can differ. Line 1 is its name, line 2 its pod labels, and line 3 its container ports, each with a "
+                  },
+                  {
+                    "type": "code",
+                    "text": "name"
+                  },
+                  {
+                    "type": "text",
+                    "text": " and a "
+                  },
+                  {
+                    "type": "code",
+                    "text": "containerPort"
+                  },
+                  {
+                    "type": "text",
+                    "text": " number."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read the operator's PodMonitor",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get podmonitors.monitoring.coreos.com \u003cname\u003e \\\n  -o jsonpath='{.spec.namespaceSelector.any}{\" \"}{.spec.namespaceSelector.matchNames}{\"\\n\"}{.spec.selector}{\"\\n\"}{range .spec.podMetricsEndpoints[*]}{.port}{\" \"}{.portNumber}{\" \"}{.targetPort}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "code",
+                    "text": "\u003cname\u003e"
+                  },
+                  {
+                    "type": "text",
+                    "text": " is the PodMonitor's name, which the chart sets to the operator's name from step 1."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Line 1 is "
+                  },
+                  {
+                    "type": "code",
+                    "text": ".spec.namespaceSelector.any"
+                  },
+                  {
+                    "type": "text",
+                    "text": ", then "
+                  },
+                  {
+                    "type": "code",
+                    "text": ".spec.namespaceSelector.matchNames"
+                  },
+                  {
+                    "type": "text",
+                    "text": ". When it starts with "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": ", the PodMonitor scrapes every namespace; otherwise it scrapes the namespaces listed, or its own namespace when none are. Line 2 is the selector. Each further line is one endpoint, and the port it scrapes is the first that is set: "
+                  },
+                  {
+                    "type": "code",
+                    "text": "port"
+                  },
+                  {
+                    "type": "text",
+                    "text": " (a name), "
+                  },
+                  {
+                    "type": "code",
+                    "text": "portNumber"
+                  },
+                  {
+                    "type": "text",
+                    "text": ", or "
+                  },
+                  {
+                    "type": "code",
+                    "text": "targetPort"
+                  },
+                  {
+                    "type": "text",
+                    "text": " (a name or a number). An endpoint with none of them scrapes every port."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "present",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 selects the namespace of step 1, every label of its line 2 is in the pod labels of step 1 with the same value. Step 2 lists at least one endpoint. Each endpoint that names or numbers a port matches a port in step 1."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A PodMonitor named after the operator selects the operator's pods on a port they expose."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "missing",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 says "
+                  },
+                  {
+                    "type": "code",
+                    "text": "NotFound"
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "No PodMonitor is configured for the operator, so a failing or stuck operator is not visible in the metrics."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "selector mismatch",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 does not select the namespace of step 1, lists no endpoints, specifies a label that is absent or has a different value in step 1, or specifies an endpoint port that does not match a port in step 1."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The PodMonitor exists but selects no port of the operator's pods."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 shows zero or several Deployments, the cluster has several PlatformMonitoring objects, a required read fails, or the selector uses "
+                  },
+                  {
+                    "type": "code",
+                    "text": "matchExpressions"
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell whether a PodMonitor selects the operator. The reason names the cause."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The cluster has no PlatformMonitoring (MON-020, step 1)."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "There is no PlatformMonitoring object to check."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The objects this check reads do not carry "
+              },
+              {
+                "type": "code",
+                "text": "monitoringOperator.podMonitor.install"
+              },
+              {
+                "type": "text",
+                "text": ". The check reports a PodMonitor turned off on purpose as "
+              },
+              {
+                "type": "code",
+                "text": "missing"
+              },
+              {
+                "type": "text",
+                "text": ". To confirm that choice on a Helm-managed installation, inspect the release values. The check cannot establish backend selection, pod readiness, or scrape success."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/mon_010/rule.rego",
+          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: apps/v1/deployments\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/podmonitors\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\npackage checks.mon_010\n\nimport data.lib.kubernetes as k8s\nimport data.lib.monitoring as mon\nimport data.lib.scrape\nimport rego.v1\n\npms := mon.platformmonitorings\n\ndeployments := \"apps/v1/deployments\"\n\npodmonitors := \"monitoring.coreos.com/v1/podmonitors\"\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(pms) if not k8s.readable(pms)\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no PlatformMonitoring object in the cluster\",\n\t\"reads\": [pms],\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) == 0\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d PlatformMonitoring objects; MON-010 reports one installation\", [count(k8s.items(pms))]),\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) \u003e 1\n}\n\nresult := k8s.limitation_for(deployments) if {\n\tmon.the_installation\n\tnot k8s.readable(deployments)\n}\n\nresult := k8s.limitation_for(podmonitors) if {\n\tmon.the_installation\n\tk8s.readable(deployments)\n\tnot k8s.readable(podmonitors)\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"no monitoring operator Deployment in namespace %s\", [mon.namespace]),\n} if {\n\tk8s.readable(deployments)\n\tk8s.readable(podmonitors)\n\tcount(operator_deployments) == 0\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d monitoring operator Deployments in namespace %s\", [count(operator_deployments), mon.namespace]),\n} if {\n\tk8s.readable(podmonitors)\n\tcount(operator_deployments) \u003e 1\n}\n\nresult := from_podmonitor(d) if {\n\tk8s.readable(podmonitors)\n\tcount(operator_deployments) == 1\n\tsome d in operator_deployments\n}\n\n# The operator's Deployment, found by the component label the chart sets; its name\n# follows monitoringOperator.name and may differ between installations.\noperator_deployments := [d |\n\tsome d in k8s.items_in(deployments, mon.namespace)\n\tk8s.labels(d)[\"app.kubernetes.io/component\"] == \"qubership-monitoring-operator\"\n]\n\n# The chart names the PodMonitor after the operator.\nself_monitors(d) := [pm | some pm in k8s.items_in(podmonitors, mon.namespace); pm.metadata.name == d.metadata.name]\n\n# The objects this check reads do not carry the Helm release's PodMonitor install flag.\nfrom_podmonitor(d) := {\n\t\"status\": \"problem\",\n\t\"value\": \"missing\",\n\t\"reason\": sprintf(\"no PodMonitor %s in namespace %s\", [d.metadata.name, mon.namespace]),\n} if count(self_monitors(d)) == 0\n\nfrom_podmonitor(d) := r if {\n\tsome pm in self_monitors(d)\n\tr := judge(d, pm)\n}\n\n# The steps in order; the first that fails decides.\njudge(d, pm) := {\n\t\"status\": \"problem\",\n\t\"value\": \"selector mismatch\",\n\t\"reason\": sprintf(\"spec.namespaceSelector does not select namespace %s\", [mon.namespace]),\n\t\"evidence\": [k8s.evidence(podmonitors, pm, \"spec.namespaceSelector\", pm.spec.namespaceSelector)],\n} if {\n\tnot scrape.target_namespace(pm, d.metadata.namespace)\n} else := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": \"the PodMonitor selector uses matchExpressions, which this rule does not evaluate\",\n\t\"evidence\": [k8s.evidence(podmonitors, pm, \"spec.selector\", pm.spec.selector)],\n} if {\n\tnot k8s.match_labels_only(pm.spec.selector)\n} else := {\n\t\"status\": \"problem\",\n\t\"value\": \"selector mismatch\",\n\t\"reason\": sprintf(\"spec.selector %v does not select the pod labels of Deployment %s\", [pm.spec.selector, d.metadata.name]),\n\t\"evidence\": [k8s.evidence(podmonitors, pm, \"spec.selector\", pm.spec.selector)],\n} if {\n\tnot k8s.match_labels_selects(pm.spec.selector, d.spec.template.metadata.labels)\n} else := {\n\t\"status\": \"problem\",\n\t\"value\": \"selector mismatch\",\n\t\"reason\": \"The PodMonitor has no scrape endpoints\",\n\t\"evidence\": [k8s.evidence(podmonitors, pm, \"spec.podMetricsEndpoints\", [])],\n} if {\n\tcount(scrape.endpoints(pm, \"podMetricsEndpoints\")) == 0\n} else := {\n\t\"status\": \"problem\",\n\t\"value\": \"selector mismatch\",\n\t\"reason\": sprintf(\"endpoint ports %v are not container ports of Deployment %s\", [missing_ports(d, pm), d.metadata.name]),\n\t\"evidence\": [k8s.evidence(podmonitors, pm, \"spec.podMetricsEndpoints[].port, portNumber, targetPort\", endpoint_ports(pm))],\n} if {\n\tcount(missing_ports(d, pm)) \u003e 0\n} else := {\n\t\"status\": \"ok\",\n\t\"value\": \"present\",\n\t\"evidence\": [\n\t\tk8s.evidence(podmonitors, pm, \"spec.selector\", pm.spec.selector),\n\t\tk8s.evidence(podmonitors, pm, \"spec.podMetricsEndpoints[].port, portNumber, targetPort\", endpoint_ports(pm)),\n\t],\n}\n\nendpoint_ports(pm) := {e.port | some e in scrape.endpoints(pm, \"podMetricsEndpoints\"); e.mode != \"unnamed\"}\n\n# Named ports match by name, numbers by containerPort.\ncontainer_ports(d) := {p.name | some c in d.spec.template.spec.containers; some p in c.ports; p.name} | {p.containerPort |\n\tsome c in d.spec.template.spec.containers\n\tsome p in c.ports\n}\n\nmissing_ports(d, pm) := endpoint_ports(pm) - container_ports(d)\n"
+        },
+        "sources": [
+          {
+            "text": "qubership-monitoring-operator, chart values monitoringOperator.podMonitor",
+            "url": "https://github.com/Netcracker/qubership-monitoring-operator/blob/main/charts/qubership-monitoring-operator/values.yaml"
+          },
+          {
+            "text": "operator PodMonitor template",
+            "url": "https://github.com/Netcracker/qubership-monitoring-operator/blob/main/charts/qubership-monitoring-operator/templates/operator/podmonitor.yaml"
+          }
+        ]
+      },
+      {
+        "id": "MON-020",
+        "node": "monitoring.operators.metrics-backend",
+        "title": "Requested and materialized backend",
+        "scope": "cluster",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Which metrics backend the monitoring installation asks for, VictoriaMetrics or Prometheus, and whether the operator created its objects for this installation. Missing requested objects can leave metrics without a scraper or storage."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Find the PlatformMonitoring",
+            "command": "kubectl --context \u003ccontext\u003e get platformmonitorings.monitoring.netcracker.com -A \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\" \"}{.metadata.uid}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per installation with its namespace, name, and UID. Use its namespace and name in the following commands."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "See which backend it asks for",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get platformmonitorings.monitoring.netcracker.com \u003cname\u003e \\\n  -o jsonpath='{\"VMAgent=\"}{.spec.victoriametrics.vmAgent.install}{\"\\nVMSingle=\"}{.spec.victoriametrics.vmSingle.install}{\"\\nPrometheus=\"}{.spec.prometheus.install}{\"\\n\"}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Each line shows one component's install flag. "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": " requests the component, "
+                  },
+                  {
+                    "type": "code",
+                    "text": "false"
+                  },
+                  {
+                    "type": "text",
+                    "text": " disables it, and an empty value means the flag is unset. When all three flags are false or unset, the check reports the backend objects it finds and treats an unsupported backend API as having no objects of that kind."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "VictoriaMetrics: find the agent and the storage",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get vmagents.operator.victoriametrics.com,vmsingles.operator.victoriametrics.com \\\n  -o jsonpath='{range .items[*]}{.kind}{\" \"}{.metadata.name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].kind}{\"/\"}{.metadata.ownerReferences[?(@.controller==true)].name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].uid}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Each line shows the backend's kind and name, followed by its controller's kind, name, and UID. A matching controller has kind "
+                  },
+                  {
+                    "type": "code",
+                    "text": "PlatformMonitoring"
+                  },
+                  {
+                    "type": "text",
+                    "text": " and the name and UID from step 1."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Prometheus: find the Prometheus object",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get prometheuses.monitoring.coreos.com \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].kind}{\"/\"}{.metadata.ownerReferences[?(@.controller==true)].name}{\" \"}{.metadata.ownerReferences[?(@.controller==true)].uid}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Each line shows a Prometheus name followed by its controller's kind, name, and UID. Match the controller as in step 3."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "VictoriaMetrics",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 requests VMAgent and VMSingle with Prometheus disabled or unset. Step 3 shows both VictoriaMetrics objects with the PlatformMonitoring as their controller."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The operator created the agent that scrapes metrics and the storage that keeps them."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "Prometheus",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 requests Prometheus alone, and step 4 shows a "
+                  },
+                  {
+                    "type": "code",
+                    "text": "Prometheus"
+                  },
+                  {
+                    "type": "text",
+                    "text": " whose controller is the PlatformMonitoring."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The operator created Prometheus."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "VMAgent missing",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 requests VMAgent without Prometheus, and step 3 finds no "
+                  },
+                  {
+                    "type": "code",
+                    "text": "VMAgent"
+                  },
+                  {
+                    "type": "text",
+                    "text": " controlled by the PlatformMonitoring."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The operator created no agent for the installation, so nothing is set up to scrape metrics."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "VMSingle missing",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 requests VMSingle without Prometheus. Step 3 finds no "
+                  },
+                  {
+                    "type": "code",
+                    "text": "VMSingle"
+                  },
+                  {
+                    "type": "text",
+                    "text": " controlled by the PlatformMonitoring, and it finds the VMAgent if step 2 also requests it."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The operator created no storage for the installation, so nothing is set up to keep the metrics."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "Prometheus missing",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 requests Prometheus alone, and step 4 finds no "
+                  },
+                  {
+                    "type": "code",
+                    "text": "Prometheus"
+                  },
+                  {
+                    "type": "text",
+                    "text": " controlled by the PlatformMonitoring."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The operator created no Prometheus for the installation, so nothing is set up to scrape metrics."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "VictoriaMetrics observed",
+            "status": "recorded",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 requests only VMAgent or only VMSingle, and step 3 finds that object. If step 2 requests neither backend, only step 3 finds objects controlled by the PlatformMonitoring."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The installation owns a VictoriaMetrics object."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "Prometheus observed",
+            "status": "recorded",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 asks for neither, and only step 4 finds an object controlled by the PlatformMonitoring."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The installation owns a Prometheus object."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "both backends observed",
+            "status": "recorded",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 asks for neither, and steps 3 and 4 each find objects controlled by the PlatformMonitoring."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The installation owns objects of both backends."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "no backend observed",
+            "status": "recorded",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 asks for neither, and steps 3 and 4 find no objects controlled by the PlatformMonitoring."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The installation owns no backend objects of the kinds this check reads."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "both backends requested",
+            "status": "recorded",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 2 shows Prometheus and at least one of VMAgent and VMSingle set to "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The installation explicitly requests both backends. The check gives both requests equal weight."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 shows several rows or a required list fails. An unsupported backend API gives this value only when the check needs it to verify an explicit request."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell whether the backend objects exist. The reason names the cause."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 shows no rows."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "There is no PlatformMonitoring object to check."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The check reads configuration only: it shows that the backend objects exist, not that their pods are ready or that metrics arrive. When the installation requests one backend, the verdict depends on the requested objects."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/mon_020/rule.rego",
+          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmagents\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmsingles\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/prometheuses\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\npackage checks.mon_020\n\nimport data.lib.kubernetes as k8s\nimport data.lib.monitoring as mon\nimport rego.v1\n\npms := mon.platformmonitorings\n\nvmagents := mon.vmagents\n\nvmsingles := mon.vmsingles\n\nprometheuses := mon.prometheuses\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(pms) if not k8s.readable(pms)\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no PlatformMonitoring object in the cluster\",\n\t\"reads\": [pms],\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) == 0\n}\n\nresult := {\n\t\"status\": \"limitation\",\n\t\"value\": \"unknown\",\n\t\"reason\": sprintf(\"%d PlatformMonitoring objects; MON-020 reports one installation\", [count(k8s.items(pms))]),\n} if {\n\tk8s.readable(pms)\n\tcount(k8s.items(pms)) \u003e 1\n}\n\nresult := requested_result(mon.the_installation)\n\nrequested_result(pm) := {\n\t\"status\": \"recorded\",\n\t\"value\": \"both backends requested\",\n\t\"reason\": \"PlatformMonitoring explicitly requests Prometheus and VictoriaMetrics\",\n\t\"evidence\": array.concat(vm_requested_facts, [prometheus_requested_fact]),\n\t\"reads\": [pms],\n} if {\n\tcount(vm_requested_fields) \u003e 0\n\tmon.prometheus_requested(pm)\n} else := vm_result(pm) if {\n\tcount(vm_requested_fields) \u003e 0\n} else := prometheus_result if {\n\tmon.prometheus_requested(pm)\n} else := observed_result\n\nbackend_resources := [vmagents, vmsingles, prometheuses]\n\nobserved_result := k8s.limitation_for(unavailable[0]) if {\n\tunavailable := [resource | some resource in backend_resources; not mon.observable(resource)]\n\tcount(unavailable) \u003e 0\n} else := {\n\t\"status\": \"recorded\",\n\t\"value\": observed_backend,\n\t\"reason\": \"PlatformMonitoring explicitly requests neither backend\",\n\t\"evidence\": [fact | some resource in mon.observed_reads(backend_resources); some fact in backend_facts(resource)],\n\t\"reads\": array.concat([pms], mon.observed_reads(backend_resources)),\n}\n\nobserved_backend := \"both backends observed\" if {\n\tvm_observed\n\tmon.materialized(prometheuses)\n} else := \"VictoriaMetrics observed\" if {\n\tvm_observed\n} else := \"Prometheus observed\" if {\n\tmon.materialized(prometheuses)\n} else := \"no backend observed\"\n\nvm_observed if mon.materialized(vmagents)\n\nvm_observed if mon.materialized(vmsingles)\n\nmissing(resource) if count(mon.owned(resource)) == 0\n\nvm_requested_fields contains \"spec.victoriametrics.vmAgent.install\" if mon.vm_agent_requested(mon.the_installation)\n\nvm_requested_fields contains \"spec.victoriametrics.vmSingle.install\" if mon.vm_single_requested(mon.the_installation)\n\nvm_requested_facts := [k8s.evidence(pms, mon.the_installation, field, true) |\n\tsome field in sort(vm_requested_fields)\n]\n\nprometheus_requested_fact := k8s.evidence(pms, mon.the_installation, \"spec.prometheus.install\", true)\n\n# One fact per backend object: the object the installation owns, the objects of that kind\n# that another object owns, or a complete read that found none.\nbackend_facts(resource) := [k8s.evidence(resource, o, \"\", \"exists\") |\n\tsome o in mon.owned(resource)\n] if mon.materialized(resource)\n\nbackend_facts(resource) := [k8s.evidence(resource, o, \"metadata.ownerReferences\", not_owned_value) |\n\tsome o in k8s.items_in(resource, mon.namespace)\n] if {\n\tmissing(resource)\n\tcount(k8s.items_in(resource, mon.namespace)) \u003e 0\n}\n\nbackend_facts(resource) := [k8s.absent(resource, mon.namespace)] if {\n\tmissing(resource)\n\tcount(k8s.items_in(resource, mon.namespace)) == 0\n}\n\nnot_owned_value := sprintf(\"no controller reference to PlatformMonitoring %s\", [mon.the_installation.metadata.name])\n\nvm_evidence := array.concat(array.concat(vm_requested_facts, backend_facts(vmagents)), backend_facts(vmsingles))\n\nvm_result(pm) := vm_pair_result if {\n\tmon.vm_agent_requested(pm)\n\tmon.vm_single_requested(pm)\n} else := vm_agent_only if {\n\tmon.vm_agent_requested(pm)\n} else := vm_storage_only if {\n\tmon.vm_single_requested(pm)\n}\n\nvmagent_missing := {\"status\": \"problem\", \"value\": \"VMAgent missing\", \"evidence\": array.concat(vm_requested_facts, backend_facts(vmagents)), \"reads\": [pms, vmagents]}\n\nvm_agent_only := k8s.limitation_for(vmagents) if {\n\tnot k8s.readable(vmagents)\n} else := vmagent_missing if {\n\tmissing(vmagents)\n} else := {\n\t\"status\": \"recorded\", \"value\": \"VictoriaMetrics observed\",\n\t\"reason\": vm_agent_only_reason,\n\t\"evidence\": array.concat(vm_requested_facts, backend_facts(vmagents)),\n\t\"reads\": [pms, vmagents],\n}\n\nvm_agent_only_reason := \"VMAgent has a remote-write destination configured. Local VMSingle was not requested.\" if {\n\tsome agent in mon.owned(vmagents)\n\tsome destination in agent.spec.remoteWrite\n\tdestination.url != \"\"\n} else := \"VMAgent exists. Local VMSingle was not requested.\"\n\nvm_storage_only := k8s.limitation_for(vmsingles) if {\n\tnot k8s.readable(vmsingles)\n} else := {\n\t\"status\": \"problem\", \"value\": \"VMSingle missing\",\n\t\"evidence\": array.concat(vm_requested_facts, backend_facts(vmsingles)),\n\t\"reads\": [pms, vmsingles],\n} if {\n\tmissing(vmsingles)\n} else := {\n\t\"status\": \"recorded\", \"value\": \"VictoriaMetrics observed\",\n\t\"reason\": \"VMSingle exists. VMAgent was not requested.\",\n\t\"evidence\": array.concat(vm_requested_facts, backend_facts(vmsingles)),\n\t\"reads\": [pms, vmsingles],\n}\n\nvm_pair_result := {\"status\": \"ok\", \"value\": \"VictoriaMetrics\", \"evidence\": vm_evidence, \"reads\": [pms, vmagents, vmsingles]} if {\n\tmon.materialized(vmagents)\n\tmon.materialized(vmsingles)\n}\n\nvm_pair_result := vmagent_missing if missing(vmagents)\n\nvm_pair_result := {\"status\": \"problem\", \"value\": \"VMSingle missing\", \"evidence\": vm_evidence, \"reads\": [pms, vmagents, vmsingles]} if {\n\tmon.materialized(vmagents)\n\tmissing(vmsingles)\n}\n\nvm_pair_result := k8s.limitation_for(vmagents) if not k8s.readable(vmagents)\n\nvm_pair_result := k8s.limitation_for(vmsingles) if {\n\tk8s.readable(vmagents)\n\tnot missing(vmagents)\n\tnot k8s.readable(vmsingles)\n}\n\nprometheus_evidence := array.concat(\n\t[prometheus_requested_fact],\n\tbackend_facts(prometheuses),\n)\n\nprometheus_result := {\"status\": \"ok\", \"value\": \"Prometheus\", \"evidence\": prometheus_evidence, \"reads\": [pms, prometheuses]} if mon.materialized(prometheuses)\n\nprometheus_result := {\"status\": \"problem\", \"value\": \"Prometheus missing\", \"evidence\": prometheus_evidence, \"reads\": [pms, prometheuses]} if missing(prometheuses)\n\nprometheus_result := k8s.limitation_for(prometheuses) if not k8s.readable(prometheuses)\n"
+        },
+        "sources": [
+          {
+            "text": "qubership-monitoring-operator, CreateResource, which sets the PlatformMonitoring as the controller of the objects it creates",
+            "url": "https://github.com/Netcracker/qubership-monitoring-operator/blob/v0.88.1/controllers/utils/common.go"
+          }
+        ]
+      },
+      {
+        "id": "MON-050",
+        "node": "monitoring.operators.application-scrape",
+        "title": "ServiceMonitor wiring",
+        "scope": "service",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether the active metrics backend selects a ServiceMonitor and whether ready endpoints exist for each named port on the Services that expose it. The scrape object is the ServiceMonitor for Prometheus and the VMServiceScrape with the same namespace and name for VMAgent. Its endpoints can target different Services."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "List the ServiceMonitors",
+            "command": "kubectl --context \u003ccontext\u003e get servicemonitors.monitoring.coreos.com -A \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\"\\t\"}{.metadata.labels}{\"\\t\"}{.spec.namespaceSelector}{\"\\t\"}{.spec.selector}{\"\\t\"}{range .spec.endpoints[*]}{\"[\"}{.port}{\",\"}{.targetPort}{\"]\"}{end}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One line per monitor with its namespace and name, labels, target namespace selector, Service selector, and endpoint records in "
+                  },
+                  {
+                    "type": "code",
+                    "text": "[port,targetPort]"
+                  },
+                  {
+                    "type": "text",
+                    "text": " form. A blank field means the endpoint omits that field."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read Prometheus selection",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get prometheuses.monitoring.coreos.com \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\"\\t\"}{.metadata.ownerReferences}{\"\\t\"}{.spec.serviceMonitorNamespaceSelector}{\"\\t\"}{.spec.serviceMonitorSelector}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Run this in each namespace listed by the PlatformMonitoring command. Each line shows the Prometheus identity, owners, monitor namespace selector, and monitor label selector."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read VMAgent selection",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get vmagents.operator.victoriametrics.com \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\"\\t\"}{.metadata.ownerReferences}{\"\\t\"}{.spec.serviceScrapeNamespaceSelector}{\"\\t\"}{.spec.serviceScrapeSelector}{\"\\t\"}{.spec.selectAllByDefault}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Run this in each namespace listed by the PlatformMonitoring command. Each line shows the VMAgent identity, owners, scrape namespace selector, scrape label selector, and "
+                  },
+                  {
+                    "type": "code",
+                    "text": "selectAllByDefault"
+                  },
+                  {
+                    "type": "text",
+                    "text": ". Match the controller reference on the Prometheus or VMAgent to the PlatformMonitoring in that namespace. The check reports a limitation if it finds neither kind, both kinds, or several objects of the same kind for that installation."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "List the VMServiceScrapes",
+            "command": "kubectl --context \u003ccontext\u003e get vmservicescrapes.operator.victoriametrics.com -A \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\"\\t\"}{.metadata.labels}{\"\\t\"}{.spec.namespaceSelector}{\"\\t\"}{.spec.selector}{\"\\t\"}{range .spec.endpoints[*]}{\"[\"}{.port}{\",\"}{.targetPort}{\"]\"}{end}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Each line shows the scrape's identity, labels, selectors, and endpoints in "
+                  },
+                  {
+                    "type": "code",
+                    "text": "[port,targetPort]"
+                  },
+                  {
+                    "type": "text",
+                    "text": " form. A blank "
+                  },
+                  {
+                    "type": "code",
+                    "text": "port"
+                  },
+                  {
+                    "type": "text",
+                    "text": " field means the endpoint omits a named port. Use the converted scrape to check wiring with VMAgent."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read the namespace labels",
+            "command": "kubectl --context \u003ccontext\u003e get namespaces \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.metadata.labels}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One line per namespace with the labels the backend's namespace selector reads."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read Service labels and port names",
+            "command": "kubectl --context \u003ccontext\u003e get services -A \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\"\\t\"}{.metadata.labels}{\"\\t\"}{.spec.ports[*].name}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One line per Service with its identity, labels, and named ports."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read EndpointSlice ports and readiness",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get endpointslices.discovery.k8s.io -l kubernetes.io/service-name=\u003cname\u003e \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.ports[*].name}{\"\\t\"}{range .endpoints[*]}{.addresses}{\":\"}{.conditions.ready}{\" \"}{end}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use the selected Service's namespace and name. Each line shows a slice's name, named ports, and the ready condition beside each endpoint's addresses."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Identify the PlatformMonitoring installation",
+            "command": "kubectl --context \u003ccontext\u003e get platformmonitorings.monitoring.netcracker.com -A \\\n  -o jsonpath='{range .items[*]}{.metadata.namespace}{\"/\"}{.metadata.name}{\" \"}{.metadata.uid}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Compare the backend's controller reference with the PlatformMonitoring's name and UID in the same namespace."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read the VictoriaMetrics operator watch scope",
+            "command": "kubectl --context \u003ccontext\u003e -n \u003cnamespace\u003e get deployments -l app.kubernetes.io/name=victoriametrics-operator \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.metadata.ownerReferences}{\"\\t\"}{range .spec.template.spec.containers[?(@.name==\"victoriametrics-operator\")]}{.env[?(@.name==\"WATCH_NAMESPACE\")].value}{end}{\"\\n\"}{end}'",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Use the PlatformMonitoring namespace. Match the Deployment's controller reference to that PlatformMonitoring's name and UID. When the "
+                  },
+                  {
+                    "type": "code",
+                    "text": "victoriametrics-operator"
+                  },
+                  {
+                    "type": "text",
+                    "text": " container sets "
+                  },
+                  {
+                    "type": "code",
+                    "text": "WATCH_NAMESPACE"
+                  },
+                  {
+                    "type": "text",
+                    "text": ", VMAgent matches monitored objects within those namespaces without using the Namespace labels."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "selected and structurally wired",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend selects the monitor. Every endpoint on its scrape object has a named "
+                  },
+                  {
+                    "type": "code",
+                    "text": "port"
+                  },
+                  {
+                    "type": "text",
+                    "text": " that at least one selected Service exposes in step 6. The Service in this entry exposes at least one of those ports, and step 7 shows a ready endpoint for every matching port."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend has the objects it needs to build scrape targets for the Service."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "monitor unselected",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend owned by the PlatformMonitoring excludes the monitor, regardless of its Service selector or endpoint ports. Compare the selectors in steps 2 and 3 with the object labels in steps 1 and 4 and the namespace labels in step 5. Prometheus selects no monitors with an unset monitor selector. VMAgent reads the converted scrape with the monitor's namespace and name. With both selectors unset, it selects that scrape only if "
+                  },
+                  {
+                    "type": "code",
+                    "text": "selectAllByDefault"
+                  },
+                  {
+                    "type": "text",
+                    "text": " is true. When a namespace selector applies, unset means the backend's own namespace and an empty selector matches all namespaces."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The active backend does not build targets from this monitor."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "no selected service",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend selects the monitor, but the scrape object's valid Service selector matches no Service in step 6 in the target namespaces. The scrape object targets all namespaces if "
+                  },
+                  {
+                    "type": "code",
+                    "text": "any"
+                  },
+                  {
+                    "type": "text",
+                    "text": " is true, the listed namespaces if "
+                  },
+                  {
+                    "type": "code",
+                    "text": "matchNames"
+                  },
+                  {
+                    "type": "text",
+                    "text": " is nonempty, and its own namespace otherwise."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The monitor has no Service from which to build scrape targets."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "no scrape endpoints",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend selects the monitor and its effective endpoint list is empty."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The selected monitor defines no scrape job."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "named port missing",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend selects the monitor and every endpoint on its scrape object has a named "
+                  },
+                  {
+                    "type": "code",
+                    "text": "port"
+                  },
+                  {
+                    "type": "text",
+                    "text": ". Step 6 finds selected Services, but at least one endpoint port is absent from all of them. Each selected Service gets an entry naming the missing ports, even when the EndpointSlice read in step 7 is unavailable."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The monitor and its Services disagree on the port names to scrape."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "no ready endpoint",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend selects the monitor. Every endpoint on its scrape object has a named "
+                  },
+                  {
+                    "type": "code",
+                    "text": "port"
+                  },
+                  {
+                    "type": "text",
+                    "text": " that at least one selected Service exposes in step 6. The Service in this entry exposes at least one of those ports. Step 7 succeeds but finds no slice with a ready endpoint for at least one matching port. An unset ready condition counts as ready."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "At least one configured scrape port has no ready Service endpoint."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 or 6 is unavailable, or the active backend, conversion, or monitor selection cannot be established. If the backend selects the monitor, an invalid Service selector also gives this value. If there is a selected Service, this value applies when the scrape object has an endpoint without a named "
+                  },
+                  {
+                    "type": "code",
+                    "text": "port"
+                  },
+                  {
+                    "type": "text",
+                    "text": " or when all named ports are present across the selected Services, this Service exposes a matching port, and the EndpointSlice read in step 7 is unavailable."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot establish the scrape wiring."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 succeeds and lists no monitors, and the Service read in step 6 succeeds."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "There is no ServiceMonitor to check."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The cluster result takes the worst entry, with problems ahead of limitations and limitations ahead of healthy entries. Read the reason on the corresponding service entry. The Service name is empty when the monitor selects no Service. An unavailable monitor or Service list has its reason on the cluster result."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The check covers ServiceMonitors and named endpoint ports. It does not evaluate endpoints configured by "
+              },
+              {
+                "type": "code",
+                "text": "targetPort"
+              },
+              {
+                "type": "text",
+                "text": " alone, query the backend's target list, or show that a scrape succeeds or metrics arrive."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/mon_050/rule.rego",
+          "source": "# METADATA\n# description: |\n#   For each selected monitor, check readiness on the named ports each selected Service\n#   exposes. Report ports absent from every selected Service on each selected Service.\n#   Report a monitor without any selected Service separately. The cluster result is the worst entry.\n# custom:\n#   scope: service\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/servicemonitors\n#     - resource: v1/services\n#     - resource: discovery.k8s.io/v1/endpointslices\n#     - resource: v1/namespaces\n#     - resource: apps/v1/deployments\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: monitoring.coreos.com/v1/prometheuses\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmagents\n#       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: operator.victoriametrics.com/v1beta1/vmservicescrapes\npackage checks.mon_050\n\nimport data.lib.kubernetes as k8s\nimport data.lib.scrape\nimport data.lib.selectors\nimport rego.v1\n\nservicemonitors := \"monitoring.coreos.com/v1/servicemonitors\"\n\nservices := \"v1/services\"\n\nendpointslices := \"discovery.k8s.io/v1/endpointslices\"\n\nok_value := \"selected and structurally wired\"\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nresult := k8s.limitation_for(servicemonitors) if not k8s.readable(servicemonitors)\n\nresult := k8s.limitation_for(services) if {\n\tk8s.readable(servicemonitors)\n\tnot k8s.readable(services)\n}\n\nresult := {\n\t\"status\": \"not_applicable\",\n\t\"value\": \"not applicable\",\n\t\"reason\": \"no ServiceMonitor in the cluster\",\n\t\"reads\": [servicemonitors, services],\n} if {\n\tk8s.readable(servicemonitors)\n\tk8s.readable(services)\n\tcount(k8s.items(servicemonitors)) == 0\n}\n\nresult := {\n\t\"status\": worst.status,\n\t\"value\": worst.value,\n\t\"services\": entries,\n\t\"reads\": sort({resource | some e in entries; some resource in e.reads}),\n} if {\n\tk8s.readable(services)\n\tcount(entries) \u003e 0\n\tworst := worst_entry(entries)\n}\n\nentries := [e |\n\tsome sm in k8s.items(servicemonitors)\n\tsome e in monitor_entries(sm, scrape.service_target(sm))\n]\n\n# --- Which Services a monitor selects ------------------------------------------------\n\nmonitor_entries(sm, target) := service_entries(sm, target, selected) if {\n\tselected := selected_services(target)\n\tcount(selected) \u003e 0\n}\n\nservice_entries(sm, target, selected) := entries_for_ports(sm, target, selected, matches, ports) if {\n\tports := {ep.port | some ep in target.endpoints; ep.mode == \"named\"}\n\tmatches := [[svc, matching] |\n\t\tsome svc in selected\n\t\tmatching := ports \u0026 service_port_names(svc)\n\t\tcount(matching) \u003e 0\n\t]\n}\n\nentries_for_ports(sm, target, selected, matches, ports) := [entry(sm, target, svc, ports) | some svc in selected] if {\n\thas_unnamed_port(target)\n} else := [entry(sm, target, svc, ports) | some svc in selected] if {\n\tcount(matches) == 0\n} else := [entry(sm, target, svc, missing) | some svc in selected] if {\n\tnot backend_verdict(target)\n\toffered := {port | some match in matches; some port in match[1]}\n\tmissing := ports - offered\n\tcount(missing) \u003e 0\n} else := [entry(sm, target, svc, matching) | some [svc, matching] in matches]\n\n# A monitor that selects no Service gets one entry with an empty name.\nmonitor_entries(sm, target) := [object.union(\n\t{\"namespace\": sm.metadata.namespace, \"name\": \"\", \"monitor\": monitor_id(sm)},\n\tmonitor_only_verdict(target),\n)] if {\n\tcount(selected_services(target)) == 0\n}\n\nmonitor_only_verdict(target) := v if {\n\tv := backend_verdict(target)\n} else := no_endpoints(target) if {\n\tcount(target.endpoints) == 0\n} else := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"the monitor's selector is invalid\"} if {\n\tnot selectors.valid(target.selector)\n} else := {\n\t\"status\": \"problem\", \"value\": \"no selected service\",\n\t\"reason\": \"the monitor's namespaceSelector and selector match no Service\",\n\t\"reads\": target_reads(target),\n}\n\nselected_services(target) := [svc |\n\tsome svc in candidate_services(target.namespaces)\n\tselectors.matches(target.selector, k8s.labels(svc))\n]\n\nservice_namespaces := {svc.metadata.namespace | some svc in k8s.items(services)}\n\n# Keep the snapshot index so a monitor spanning namespaces reports Services in snapshot order.\n# OPA indexes the inner comprehension on ns when it can bind ns by unification.\nservices_by_namespace := {ns: indexes |\n\tsome ns in service_namespaces\n\tindexes := [i | some i, svc in k8s.items(services); svc.metadata.namespace = ns]\n}\n\ncandidate_services(policy) := k8s.items(services) if policy.all\n\ncandidate_services(policy) := [k8s.items(services)[i] |\n\tsome i in sort(indexes)\n] if {\n\tnot policy.all\n\tindexes := {i |\n\t\tsome ns in policy.names\n\t\tsome i in services_by_namespace[ns]\n\t}\n}\n\nentry(sm, target, svc, ports) := object.union(v, {\n\t\"namespace\": svc.metadata.namespace, \"name\": svc.metadata.name, \"monitor\": monitor_id(sm),\n\t\"evidence\": array.concat(port_evidence(target, svc), object.get(v, \"evidence\", [])),\n}) if {\n\tv := verdict(target, svc, ports)\n}\n\nport_evidence(target, svc) := array.concat(monitor, [k8s.evidence(services, svc, \"spec.ports[].name\", names)]) if {\n\teps := object.get(target.object, [\"spec\", \"endpoints\"], [])\n\tmonitor := [k8s.evidence(target.resource, target.object, sprintf(\"spec.endpoints[%d].port\", [i]), k8s.field(ep, \"port\", \"not set\")) |\n\t\tsome i, ep in eps\n\t]\n\tnames := [port.name | some port in svc.spec.ports; port.name]\n}\n\nno_endpoints(target) := {\n\t\"status\": \"problem\", \"value\": \"no scrape endpoints\",\n\t\"reason\": sprintf(\"The %s has no scrape endpoints\", [target.object.kind]),\n\t\"reads\": target_reads(target),\n}\n\nverdict(target, svc, ports) := v if {\n\tv := backend_verdict(target)\n} else := no_endpoints(target) if {\n\tcount(target.endpoints) == 0\n} else := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"an endpoint has no named port\"} if {\n\thas_unnamed_port(target)\n} else := {\n\t\"status\": \"problem\", \"value\": \"named port missing\",\n\t\"reason\": sprintf(\"ports %v are not named ports of the Service\", [missing]),\n\t\"reads\": target_reads(target),\n} if {\n\tmissing := ports - service_port_names(svc)\n\tcount(missing) \u003e 0\n} else := k8s.limitation_for(endpointslices) if {\n\tnot k8s.readable(endpointslices)\n} else := {\n\t\"status\": \"problem\", \"value\": \"no ready endpoint\",\n\t\"reason\": sprintf(\"no ready endpoint on ports %v\", [not_ready]),\n\t\"reads\": endpoint_reads(target), \"evidence\": slice_evidence(svc),\n} if {\n\tnot_ready := ports - ready_ports(svc)\n\tcount(not_ready) \u003e 0\n} else := {\n\t\"status\": \"ok\", \"value\": ok_value, \"reads\": endpoint_reads(target), \"evidence\": slice_evidence(svc),\n}\n\nbackend_verdict(target) := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": target.selection.reason} if {\n\ttarget.selection.state == \"unknown\"\n} else := {\n\t\"status\": \"problem\", \"value\": \"monitor unselected\",\n\t\"reason\": target.selection.reason,\n\t\"reads\": target_reads(target),\n} if {\n\ttarget.selection.state == \"unselected\"\n}\n\ntarget_reads(target) := array.concat([servicemonitors, services], target.selection.reads)\n\nendpoint_reads(target) := array.concat(target_reads(target), [endpointslices])\n\nservice_port_names(svc) := {p.name | some p in svc.spec.ports; p.name}\n\nhas_unnamed_port(target) if {\n\tsome ep in target.endpoints\n\tep.mode == \"unnamed\"\n}\n\nslice_evidence(svc) := [fact |\n\tsome slice in slices_by_service[[svc.metadata.namespace, svc.metadata.name]]\n\tports := [p.name | some p in k8s.field(slice, \"ports\", []); p.name]\n\treadiness := [object.get(ep, [\"conditions\", \"ready\"], null) | some ep in k8s.field(slice, \"endpoints\", [])]\n\tsome fact in [\n\t\tk8s.evidence(endpointslices, slice, \"ports[].name\", ports),\n\t\tk8s.evidence(endpointslices, slice, \"endpoints[].conditions.ready\", readiness),\n\t]\n]\n\n# A port is ready when an EndpointSlice of the Service lists it and has a ready endpoint.\nready_ports(svc) := {p.name |\n\tsome slice in slices_by_service[[svc.metadata.namespace, svc.metadata.name]]\n\tsome e in k8s.field(slice, \"endpoints\", [])\n\tready(e)\n\tsome p in k8s.field(slice, \"ports\", [])\n}\n\nslice_services := {key |\n\tsome slice in k8s.items(endpointslices)\n\tkey := slice_service(slice)\n}\n\nslices_by_service := {key: slices |\n\tsome key in slice_services\n\tslices := [slice | some slice in k8s.items(endpointslices); key = slice_service(slice)]\n}\n\nslice_service(slice) := [slice.metadata.namespace, k8s.labels(slice)[\"kubernetes.io/service-name\"]]\n\n# The EndpointSlice API reference: a nil ready condition is to be read as true.\nready(e) if e.conditions.ready == true\n\nready(e) if not has_ready_condition(e)\n\nhas_ready_condition(e) if e.conditions.ready != null\n\nmonitor_id(sm) := sprintf(\"%s/%s\", [sm.metadata.namespace, sm.metadata.name])\n\n# --- The cluster result ------------------------------------------------------------\n\nrank := {\"problem\": 3, \"limitation\": 2, \"ok\": 1}\n\nworst_entry(es) := first if {\n\ttop := max({rank[x.status] | some x in es})\n\tcandidates := [e | some e in es; rank[e.status] == top]\n\tfirst := candidates[0]\n\n\t# A duplicate of the first top-ranked entry leaves worst_entry undefined.\n\t# MON-050 then returns the default limitation with value \"unknown\".\n\tcount([e | some e in candidates; e == first]) == 1\n}\n"
+        },
+        "sources": [
+          {
+            "text": "Prometheus Operator v0.90.1, ServiceMonitor port matching",
+            "url": "https://github.com/prometheus-operator/prometheus-operator/blob/v0.90.1/pkg/prometheus/promcfg.go#L1971-L1982"
+          },
+          {
+            "text": "Prometheus Operator v0.90.1, target namespace selection",
+            "url": "https://github.com/prometheus-operator/prometheus-operator/blob/v0.90.1/pkg/prometheus/promcfg.go#L2236-L2248"
+          },
+          {
+            "text": "VictoriaMetrics Operator v0.68.4, VMServiceScrape port matching",
+            "url": "https://github.com/VictoriaMetrics/operator/blob/v0.68.4/internal/controller/operator/factory/vmagent/servicescrape.go#L81-L102"
+          },
+          {
+            "text": "VictoriaMetrics Operator v0.68.4, conversion from ServiceMonitor to VMServiceScrape",
+            "url": "https://github.com/VictoriaMetrics/operator/blob/v0.68.4/internal/controller/operator/converter/apis.go#L104-L124"
+          },
+          {
+            "text": "Kubernetes EndpointSlice API, port names and endpoint readiness",
+            "url": "https://kubernetes.io/docs/reference/kubernetes-api/discovery/endpoint-slice-v1/"
+          }
+        ]
+      }
+    ]
+  },
+  "clusters": [
+    {
+      "schemaVersion": "0.3.0",
+      "catalog": {
+        "id": "qubership-fleet-manager",
+        "date": "2026-12-10"
+      },
+      "cluster": {
+        "name": "vm-backend",
+        "context": "",
+        "nodeCount": 3,
+        "namespaceCount": 15
+      },
+      "services": [
+        {
+          "namespace": "default",
+          "name": "kubernetes"
+        },
+        {
+          "namespace": "demo-app",
+          "name": "demo"
+        },
+        {
+          "namespace": "kafka",
+          "name": "kafka-1"
+        },
+        {
+          "namespace": "kafka",
+          "name": "kafka-monitoring"
+        },
+        {
+          "namespace": "kube-system",
+          "name": "etcd"
+        },
+        {
+          "namespace": "kube-system",
+          "name": "kube-dns"
+        },
+        {
+          "namespace": "logging",
+          "name": "victorialogs"
+        },
+        {
+          "namespace": "monitoring",
+          "name": "cert-exporter"
+        },
+        {
+          "namespace": "monitoring",
+          "name": "kube-state-metrics"
+        },
+        {
+          "namespace": "monitoring",
+          "name": "kubelet"
+        },
+        {
+          "namespace": "monitoring",
+          "name": "node-exporter"
+        },
+        {
+          "namespace": "monitoring",
+          "name": "victoriametrics-operator"
+        },
+        {
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector"
+        }
+      ],
+      "tools": [],
+      "runs": [
+        {
+          "id": "vm-backend",
+          "verificationTarget": {
+            "context": ""
+          },
+          "collectorVersion": "v0.0.0-scenario",
+          "outcome": "completed",
+          "started": "2026-12-07T00:00:00Z",
+          "observed": "2026-12-07T00:00:00Z",
+          "limitations": [],
+          "results": {
+            "LOG-001": {
+              "evidence": [
+                {
+                  "field": "spec.fluentd",
+                  "name": "logging",
+                  "namespace": "logging",
+                  "resource": "logging.netcracker.com/v1/loggingservices",
+                  "value": "present"
+                },
+                {
+                  "field": "spec.fluentbit",
+                  "name": "logging",
+                  "namespace": "logging",
+                  "resource": "logging.netcracker.com/v1/loggingservices",
+                  "value": "present"
+                }
+              ],
+              "status": "ok",
+              "value": "FluentD; FluentBit"
+            },
+            "LOG-002": {
+              "evidence": [
+                {
+                  "field": "spec.fluentbit.containerLogging",
+                  "name": "logging",
+                  "namespace": "logging",
+                  "resource": "logging.netcracker.com/v1/loggingservices",
+                  "value": true
+                },
+                {
+                  "field": "spec.fluentd.containerLogging",
+                  "name": "logging",
+                  "namespace": "logging",
+                  "resource": "logging.netcracker.com/v1/loggingservices",
+                  "value": true
+                },
+                {
+                  "field": "spec.containerRuntimeType",
+                  "name": "logging",
+                  "namespace": "logging",
+                  "resource": "logging.netcracker.com/v1/loggingservices",
+                  "value": "containerd"
+                }
+              ],
+              "status": "ok",
+              "value": "Configured"
+            },
+            "MON-010": {
+              "evidence": [
+                {
+                  "field": "spec.selector",
+                  "name": "monitoring-operator",
+                  "namespace": "monitoring",
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "value": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "monitoring-operator"
+                    }
+                  }
+                },
+                {
+                  "field": "spec.podMetricsEndpoints[].port, portNumber, targetPort",
+                  "name": "monitoring-operator",
+                  "namespace": "monitoring",
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "value": [
+                    "http"
+                  ]
+                }
+              ],
+              "status": "ok",
+              "value": "present"
+            },
+            "MON-020": {
+              "evidence": [
+                {
+                  "field": "spec.victoriametrics.vmAgent.install",
+                  "name": "platformmonitoring",
+                  "namespace": "monitoring",
+                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+                  "value": true
+                },
+                {
+                  "field": "spec.victoriametrics.vmSingle.install",
+                  "name": "platformmonitoring",
+                  "namespace": "monitoring",
+                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+                  "value": true
+                },
+                {
+                  "field": "",
+                  "name": "k8s",
+                  "namespace": "monitoring",
+                  "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+                  "value": "exists"
+                },
+                {
+                  "field": "",
+                  "name": "k8s",
+                  "namespace": "monitoring",
+                  "resource": "operator.victoriametrics.com/v1beta1/vmsingles",
+                  "value": "exists"
+                }
+              ],
+              "status": "ok",
+              "value": "VictoriaMetrics"
+            },
+            "MON-050": {
+              "services": [
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "demo-by-expression",
+                      "namespace": "demo-app-other",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "http"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "demo",
+                      "namespace": "demo-app",
+                      "resource": "v1/services",
+                      "value": [
+                        "http"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "demo-4k9wf",
+                      "namespace": "demo-app",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "http"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "demo-4k9wf",
+                      "namespace": "demo-app",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "demo-app-other/demo-by-expression",
+                  "name": "demo",
+                  "namespace": "demo-app",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "demo",
+                      "namespace": "demo-app",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "http"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "demo",
+                      "namespace": "demo-app",
+                      "resource": "v1/services",
+                      "value": [
+                        "http"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "demo-4k9wf",
+                      "namespace": "demo-app",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "http"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "demo-4k9wf",
+                      "namespace": "demo-app",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "demo-app/demo",
+                  "name": "demo",
+                  "namespace": "demo-app",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "demo-missing-port",
+                      "namespace": "demo-app",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "does-not-exist"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "demo",
+                      "namespace": "demo-app",
+                      "resource": "v1/services",
+                      "value": [
+                        "http"
+                      ]
+                    }
+                  ],
+                  "monitor": "demo-app/demo-missing-port",
+                  "name": "demo",
+                  "namespace": "demo-app",
+                  "reason": "ports {\"does-not-exist\"} are not named ports of the Service",
+                  "status": "problem",
+                  "value": "named port missing"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "kafka-service-monitor",
+                      "namespace": "kafka",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "prometheus-cli"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "kafka-monitoring",
+                      "namespace": "kafka",
+                      "resource": "v1/services",
+                      "value": [
+                        "kafka-monitoring-statsd",
+                        "kafka-monitoring-tcp",
+                        "kafka-monitoring-udp",
+                        "prometheus-cli"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "kafka-monitoring-pj566",
+                      "namespace": "kafka",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "kafka-monitoring-statsd",
+                        "kafka-monitoring-udp",
+                        "kafka-monitoring-tcp",
+                        "prometheus-cli"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "kafka-monitoring-pj566",
+                      "namespace": "kafka",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "kafka/kafka-service-monitor",
+                  "name": "kafka-monitoring",
+                  "namespace": "kafka",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "kafka-service-monitor-jmx-exporter",
+                      "namespace": "kafka",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "prometheus-http"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "kafka-1",
+                      "namespace": "kafka",
+                      "resource": "v1/services",
+                      "value": [
+                        "kafka-client",
+                        "external-kafka-client",
+                        "nonencrypted-kafka-client",
+                        "jolokia-http",
+                        "prometheus-http"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "kafka-1-9898h",
+                      "namespace": "kafka",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "jolokia-http",
+                        "prometheus-http",
+                        "external-kafka-client",
+                        "kafka-client",
+                        "nonencrypted-kafka-client"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "kafka-1-9898h",
+                      "namespace": "kafka",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+                  "name": "kafka-1",
+                  "namespace": "kafka",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "victorialogs",
+                      "namespace": "logging",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "http"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "victorialogs",
+                      "namespace": "logging",
+                      "resource": "v1/services",
+                      "value": [
+                        "http"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "victorialogs-pxwlf",
+                      "namespace": "logging",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "http"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "victorialogs-pxwlf",
+                      "namespace": "logging",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "logging/victorialogs",
+                  "name": "victorialogs",
+                  "namespace": "logging",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "cert-exporter",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "metrics"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "cert-exporter",
+                      "namespace": "monitoring",
+                      "resource": "v1/services",
+                      "value": [
+                        "metrics"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "cert-exporter-9hq9h",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "metrics"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "cert-exporter-9hq9h",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true,
+                        true,
+                        true,
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "monitoring/cert-exporter",
+                  "name": "cert-exporter",
+                  "namespace": "monitoring",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "monitoring-core-dns-service-monitor",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "metrics"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "kube-dns",
+                      "namespace": "kube-system",
+                      "resource": "v1/services",
+                      "value": [
+                        "dns",
+                        "dns-tcp",
+                        "metrics"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "kube-dns-5tvzf",
+                      "namespace": "kube-system",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "dns",
+                        "dns-tcp",
+                        "metrics"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "kube-dns-5tvzf",
+                      "namespace": "kube-system",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true,
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "monitoring/monitoring-core-dns-service-monitor",
+                  "name": "kube-dns",
+                  "namespace": "kube-system",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "monitoring-etcd-service-monitor",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "metrics"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "etcd",
+                      "namespace": "kube-system",
+                      "resource": "v1/services",
+                      "value": [
+                        "metrics"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "etcd-pfz8d",
+                      "namespace": "kube-system",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "metrics"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "etcd-pfz8d",
+                      "namespace": "kube-system",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "monitoring/monitoring-etcd-service-monitor",
+                  "name": "etcd",
+                  "namespace": "kube-system",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "monitoring-kube-apiserver-service-monitor",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "https"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "kubernetes",
+                      "namespace": "default",
+                      "resource": "v1/services",
+                      "value": [
+                        "https"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "kubernetes",
+                      "namespace": "default",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "https"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "kubernetes",
+                      "namespace": "default",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "monitoring/monitoring-kube-apiserver-service-monitor",
+                  "name": "kubernetes",
+                  "namespace": "default",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "monitoring-kube-state-metrics",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "http-metrics"
+                    },
+                    {
+                      "field": "spec.endpoints[1].port",
+                      "name": "monitoring-kube-state-metrics",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "http-metrics"
+                    },
+                    {
+                      "field": "spec.endpoints[2].port",
+                      "name": "monitoring-kube-state-metrics",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "telemetry"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "kube-state-metrics",
+                      "namespace": "monitoring",
+                      "resource": "v1/services",
+                      "value": [
+                        "http-metrics",
+                        "telemetry"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "kube-state-metrics-xq96m",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "http-metrics",
+                        "telemetry"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "kube-state-metrics-xq96m",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "monitoring/monitoring-kube-state-metrics",
+                  "name": "kube-state-metrics",
+                  "namespace": "monitoring",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "monitoring-kubelet-service-monitor",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "https-metrics"
+                    },
+                    {
+                      "field": "spec.endpoints[1].port",
+                      "name": "monitoring-kubelet-service-monitor",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "https-metrics"
+                    },
+                    {
+                      "field": "spec.endpoints[2].port",
+                      "name": "monitoring-kubelet-service-monitor",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "https-metrics"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "kubelet",
+                      "namespace": "monitoring",
+                      "resource": "v1/services",
+                      "value": [
+                        "https-metrics",
+                        "http-metrics",
+                        "cadvisor"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "kubelet-p25mk",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "https-metrics",
+                        "http-metrics",
+                        "cadvisor"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "kubelet-p25mk",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true,
+                        true,
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "monitoring/monitoring-kubelet-service-monitor",
+                  "name": "kubelet",
+                  "namespace": "monitoring",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "monitoring-node-exporter",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "metrics"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "node-exporter",
+                      "namespace": "monitoring",
+                      "resource": "v1/services",
+                      "value": [
+                        "metrics"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "node-exporter-kmcl4",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "metrics"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "node-exporter-kmcl4",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true,
+                        true,
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "monitoring/monitoring-node-exporter",
+                  "name": "node-exporter",
+                  "namespace": "monitoring",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "monitoring-victoriametrics-operator",
+                      "namespace": "monitoring",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "http"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "victoriametrics-operator",
+                      "namespace": "monitoring",
+                      "resource": "v1/services",
+                      "value": [
+                        "http",
+                        "webhook"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "victoriametrics-operator-kjqct",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "http",
+                        "webhook"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "victoriametrics-operator-kjqct",
+                      "namespace": "monitoring",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "monitoring/monitoring-victoriametrics-operator",
+                  "name": "victoriametrics-operator",
+                  "namespace": "monitoring",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                },
+                {
+                  "evidence": [
+                    {
+                      "field": "spec.endpoints[0].port",
+                      "name": "qubership-open-telemetry-collector-service-monitor",
+                      "namespace": "otel",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "exporter-prom"
+                    },
+                    {
+                      "field": "spec.endpoints[1].port",
+                      "name": "qubership-open-telemetry-collector-service-monitor",
+                      "namespace": "otel",
+                      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                      "value": "self-telemetry"
+                    },
+                    {
+                      "field": "spec.ports[].name",
+                      "name": "qubership-open-telemetry-collector",
+                      "namespace": "otel",
+                      "resource": "v1/services",
+                      "value": [
+                        "jaeger-compact",
+                        "http-zipkin",
+                        "grpc",
+                        "c-tchan-trft",
+                        "http-c-binary-trft",
+                        "otlp",
+                        "otlp-http",
+                        "exporter-prom",
+                        "sentry-receiver",
+                        "pprof",
+                        "self-telemetry"
+                      ]
+                    },
+                    {
+                      "field": "ports[].name",
+                      "name": "qubership-open-telemetry-collector-m55v8",
+                      "namespace": "otel",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        "exporter-prom",
+                        "otlp-http",
+                        "grpc",
+                        "c-tchan-trft",
+                        "jaeger-compact",
+                        "sentry-receiver",
+                        "pprof",
+                        "http-zipkin",
+                        "http-c-binary-trft",
+                        "otlp",
+                        "self-telemetry"
+                      ]
+                    },
+                    {
+                      "field": "endpoints[].conditions.ready",
+                      "name": "qubership-open-telemetry-collector-m55v8",
+                      "namespace": "otel",
+                      "resource": "discovery.k8s.io/v1/endpointslices",
+                      "value": [
+                        true
+                      ]
+                    }
+                  ],
+                  "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
+                  "name": "qubership-open-telemetry-collector",
+                  "namespace": "otel",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                }
+              ],
+              "status": "problem",
+              "value": "named port missing"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

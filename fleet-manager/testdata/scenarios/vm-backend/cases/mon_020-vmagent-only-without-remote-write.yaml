@@ -1,0 +1,29 @@
+change: An agent-only configuration has no observed remote-write destination.
+why: A scrape agent can exist before remote write is configured.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/victoriametrics/vmSingle/install
+        value: false
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmagents
+      namespace: monitoring
+      name: k8s
+    patch:
+      - op: add
+        path: /spec/remoteWrite
+        value: []
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmsingles
+      namespace: monitoring
+      name: k8s
+    delete: true
+expect:
+  MON-020:
+    status: recorded
+    value: VictoriaMetrics observed
+    reasonContains: Local VMSingle was not requested

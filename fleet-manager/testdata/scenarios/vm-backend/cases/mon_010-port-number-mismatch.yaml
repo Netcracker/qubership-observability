@@ -1,0 +1,19 @@
+change: The PodMonitor uses an outdated numeric portNumber.
+why: >-
+  A numeric PodMonitor can keep the old port after a Deployment changes its metrics listener.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: remove
+        path: /spec/podMetricsEndpoints/0/port
+      - op: add
+        path: /spec/podMetricsEndpoints/0/portNumber
+        value: 9090
+expect:
+  MON-010:
+    status: problem
+    value: selector mismatch
+    reasonContains: endpoint ports {9090} are not container ports of Deployment monitoring-operator

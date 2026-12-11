@@ -33,3 +33,7 @@ profile = black
 
 [*.sh]
 indent_size = 4
+
+[fleet-manager/Makefile]
+# Make requires tabs at the start of recipe lines.
+indent_style = tab

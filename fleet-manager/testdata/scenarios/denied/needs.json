@@ -1,0 +1,106 @@
+{
+  "apps/v1/deployments": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 8,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    }
+  ],
+  "discovery.k8s.io/v1/endpointslices": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 38,
+      "scope": "cluster"
+    }
+  ],
+  "logging.netcracker.com/v1/loggingservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t002-kind/loggingservices.logging.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "monitoring.coreos.com/v1/podmonitors": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t002-kind/podmonitors.monitoring.coreos.com.json",
+      "objectCount": 3,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    }
+  ],
+  "monitoring.coreos.com/v1/prometheuses": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t002-kind/prometheuses.monitoring.coreos.com.json",
+      "objectCount": 1,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    }
+  ],
+  "monitoring.coreos.com/v1/servicemonitors": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t002-kind/servicemonitors.monitoring.coreos.com.json",
+      "objectCount": 14,
+      "scope": "cluster"
+    }
+  ],
+  "monitoring.netcracker.com/v1/platformmonitorings": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t002-kind/platformmonitorings.monitoring.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmagents": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t002-kind/vmagents.operator.victoriametrics.com.json",
+      "objectCount": 1,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmservicescrapes": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t002-kind/vmservicescrapes.operator.victoriametrics.com.json",
+      "objectCount": 19,
+      "scope": "cluster"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmsingles": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t002-kind/vmsingles.operator.victoriametrics.com.json",
+      "objectCount": 1,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    }
+  ],
+  "v1/namespaces": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 15,
+      "scope": "cluster"
+    }
+  ],
+  "v1/nodes": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 3,
+      "scope": "cluster"
+    }
+  ],
+  "v1/services": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 38,
+      "scope": "cluster"
+    }
+  ]
+}

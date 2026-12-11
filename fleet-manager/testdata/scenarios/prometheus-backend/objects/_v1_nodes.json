@@ -1,0 +1,991 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "annotations": {
+          "node.alpha.kubernetes.io/ttl": "0",
+          "volumes.kubernetes.io/controller-managed-attach-detach": "true"
+        },
+        "labels": {
+          "beta.kubernetes.io/arch": "arm64",
+          "beta.kubernetes.io/os": "linux",
+          "kubernetes.io/arch": "arm64",
+          "kubernetes.io/hostname": "fleet-manager-control-plane",
+          "kubernetes.io/os": "linux",
+          "node-role.kubernetes.io/control-plane": "",
+          "node.kubernetes.io/exclude-from-external-load-balancers": ""
+        },
+        "name": "fleet-manager-control-plane",
+        "uid": "5145e631-a902-48b3-96f8-f40296e84b49"
+      },
+      "spec": {
+        "podCIDR": "10.244.0.0/24",
+        "podCIDRs": [
+          "10.244.0.0/24"
+        ],
+        "providerID": "kind://docker/fleet-manager/fleet-manager-control-plane",
+        "taints": [
+          {
+            "effect": "NoSchedule",
+            "key": "node-role.kubernetes.io/control-plane"
+          }
+        ]
+      },
+      "status": {
+        "addresses": [
+          {
+            "address": "172.18.0.5",
+            "type": "InternalIP"
+          },
+          {
+            "address": "fleet-manager-control-plane",
+            "type": "Hostname"
+          }
+        ],
+        "allocatable": {
+          "cpu": "10",
+          "ephemeral-storage": "954976684Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "20473852Ki",
+          "pods": "110"
+        },
+        "capacity": {
+          "cpu": "10",
+          "ephemeral-storage": "954976684Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "20473852Ki",
+          "pods": "110"
+        },
+        "conditions": [
+          {
+            "lastHeartbeatTime": "2026-11-30T13:07:26Z",
+            "lastTransitionTime": "2026-11-30T12:40:02Z",
+            "message": "kubelet has sufficient memory available",
+            "reason": "KubeletHasSufficientMemory",
+            "status": "False",
+            "type": "MemoryPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-11-30T13:07:26Z",
+            "lastTransitionTime": "2026-11-30T12:40:02Z",
+            "message": "kubelet has no disk pressure",
+            "reason": "KubeletHasNoDiskPressure",
+            "status": "False",
+            "type": "DiskPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-11-30T13:07:26Z",
+            "lastTransitionTime": "2026-11-30T12:40:02Z",
+            "message": "kubelet has sufficient PID available",
+            "reason": "KubeletHasSufficientPID",
+            "status": "False",
+            "type": "PIDPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-11-30T13:07:26Z",
+            "lastTransitionTime": "2026-11-30T12:40:23Z",
+            "message": "kubelet is posting ready status",
+            "reason": "KubeletReady",
+            "status": "True",
+            "type": "Ready"
+          }
+        ],
+        "daemonEndpoints": {
+          "kubeletEndpoint": {
+            "Port": 10250
+          }
+        },
+        "features": {
+          "supplementalGroupsPolicy": true
+        },
+        "images": [
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-fluentd@sha256:7529b70b6a84a78586ac74ebc0b6f71b48bd1df71f1f3300fa5017d0526dc280",
+              "ghcr.io/netcracker/qubership-fluentd:1.19.3-2"
+            ],
+            "sizeBytes": 146663831
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-apiserver-arm64:v1.35.0",
+              "registry.k8s.io/kube-apiserver:v1.35.0"
+            ],
+            "sizeBytes": 85010172
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-proxy-arm64:v1.35.0",
+              "registry.k8s.io/kube-proxy:v1.35.0"
+            ],
+            "sizeBytes": 74104521
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-controller-manager-arm64:v1.35.0",
+              "registry.k8s.io/kube-controller-manager:v1.35.0"
+            ],
+            "sizeBytes": 72164958
+          },
+          {
+            "names": [
+              "docker.io/fluent/fluent-bit@sha256:25435e66b8da34975a615979e1297163f93690011d4d1900b6fa542e84ffb35f",
+              "docker.io/fluent/fluent-bit:5.1.5"
+            ],
+            "sizeBytes": 50027985
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-scheduler-arm64:v1.35.0",
+              "registry.k8s.io/kube-scheduler:v1.35.0"
+            ],
+            "sizeBytes": 49817186
+          },
+          {
+            "names": [
+              "docker.io/kindest/kindnetd:v20251212-v0.29.0-alpha-105-g20ccfc88"
+            ],
+            "sizeBytes": 38502448
+          },
+          {
+            "names": [
+              "docker.io/joeelliott/cert-exporter@sha256:29b46d1af598ee6ddff9bd9edf0a73c05b225941ab2dadb3f8b18afbbcdc3531",
+              "docker.io/joeelliott/cert-exporter:v2.14.0"
+            ],
+            "sizeBytes": 26225442
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-provisioner:v20251212-v0.29.0-alpha-105-g20ccfc88"
+            ],
+            "sizeBytes": 22025314
+          },
+          {
+            "names": [
+              "registry.k8s.io/etcd:3.6.6-0"
+            ],
+            "sizeBytes": 21749640
+          },
+          {
+            "names": [
+              "registry.k8s.io/coredns/coredns:v1.13.1"
+            ],
+            "sizeBytes": 21168808
+          },
+          {
+            "names": [
+              "docker.io/prom/node-exporter@sha256:e9cff4fc67b1818f8c97adb115b9f12c9a54b533de86765d4a0effc01b357205",
+              "docker.io/prom/node-exporter:v1.11.1"
+            ],
+            "sizeBytes": 12372741
+          },
+          {
+            "names": [
+              "ghcr.io/jimmidyson/configmap-reload@sha256:b578b7599d65c0279f6e1aad201bba737b9b15e6a4f308281d9e26f765e6657f",
+              "ghcr.io/jimmidyson/configmap-reload:v0.15.0"
+            ],
+            "sizeBytes": 4324349
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-helper:v20251211-v0.29.0-alpha-100-g82a92c5d"
+            ],
+            "sizeBytes": 2954518
+          },
+          {
+            "names": [
+              "registry.k8s.io/pause:3.10"
+            ],
+            "sizeBytes": 267933
+          }
+        ],
+        "nodeInfo": {
+          "architecture": "arm64",
+          "bootID": "995c06b1-b8a0-4831-b0bc-ecec34c2fa5a",
+          "containerRuntimeVersion": "containerd://2.2.0",
+          "kernelVersion": "7.0.14-linuxkit",
+          "kubeProxyVersion": "",
+          "kubeletVersion": "v1.35.0",
+          "machineID": "ca029576e14f4cff9092af2e3b03e9ae",
+          "operatingSystem": "linux",
+          "osImage": "Debian GNU/Linux 12 (bookworm)",
+          "swap": {
+            "capacity": 1073737728
+          },
+          "systemUUID": "ca029576e14f4cff9092af2e3b03e9ae"
+        },
+        "runtimeHandlers": [
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": ""
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "runc"
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "test-handler"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "node.alpha.kubernetes.io/ttl": "0",
+          "volumes.kubernetes.io/controller-managed-attach-detach": "true"
+        },
+        "labels": {
+          "beta.kubernetes.io/arch": "arm64",
+          "beta.kubernetes.io/os": "linux",
+          "kubernetes.io/arch": "arm64",
+          "kubernetes.io/hostname": "fleet-manager-worker",
+          "kubernetes.io/os": "linux"
+        },
+        "name": "fleet-manager-worker",
+        "uid": "4c7763c1-a63a-4139-8654-d32c1ca6c998"
+      },
+      "spec": {
+        "podCIDR": "10.244.2.0/24",
+        "podCIDRs": [
+          "10.244.2.0/24"
+        ],
+        "providerID": "kind://docker/fleet-manager/fleet-manager-worker"
+      },
+      "status": {
+        "addresses": [
+          {
+            "address": "172.18.0.3",
+            "type": "InternalIP"
+          },
+          {
+            "address": "fleet-manager-worker",
+            "type": "Hostname"
+          }
+        ],
+        "allocatable": {
+          "cpu": "10",
+          "ephemeral-storage": "954976684Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "20473852Ki",
+          "pods": "110"
+        },
+        "capacity": {
+          "cpu": "10",
+          "ephemeral-storage": "954976684Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "20473852Ki",
+          "pods": "110"
+        },
+        "conditions": [
+          {
+            "lastHeartbeatTime": "2026-11-30T13:08:51Z",
+            "lastTransitionTime": "2026-11-30T12:40:17Z",
+            "message": "kubelet has sufficient memory available",
+            "reason": "KubeletHasSufficientMemory",
+            "status": "False",
+            "type": "MemoryPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-11-30T13:08:51Z",
+            "lastTransitionTime": "2026-11-30T12:40:17Z",
+            "message": "kubelet has no disk pressure",
+            "reason": "KubeletHasNoDiskPressure",
+            "status": "False",
+            "type": "DiskPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-11-30T13:08:51Z",
+            "lastTransitionTime": "2026-11-30T12:40:17Z",
+            "message": "kubelet has sufficient PID available",
+            "reason": "KubeletHasSufficientPID",
+            "status": "False",
+            "type": "PIDPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-11-30T13:08:51Z",
+            "lastTransitionTime": "2026-11-30T12:40:30Z",
+            "message": "kubelet is posting ready status",
+            "reason": "KubeletReady",
+            "status": "True",
+            "type": "Ready"
+          }
+        ],
+        "daemonEndpoints": {
+          "kubeletEndpoint": {
+            "Port": 10250
+          }
+        },
+        "features": {
+          "supplementalGroupsPolicy": true
+        },
+        "images": [
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-docker-kafka-4@sha256:4e27db6dd6490297028ef540b383a633fc59ae37c0cef65b4e969cad77a04b2c",
+              "ghcr.io/netcracker/qubership-docker-kafka-4:2.8.8"
+            ],
+            "sizeBytes": 501841841
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-kafka-monitoring@sha256:91a4557d1237d76e6100373c7d76d03fca8959cf8388918c72e94622906d5c0e",
+              "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+            ],
+            "sizeBytes": 303196713
+          },
+          {
+            "names": [
+              "docker.io/library/eclipse-temurin@sha256:b2711c65970c1227197c29c46e669bfdbb137524e9da0e664703a140ec25a040",
+              "docker.io/library/eclipse-temurin:21-jdk-jammy"
+            ],
+            "sizeBytes": 206797039
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-fluentd@sha256:7529b70b6a84a78586ac74ebc0b6f71b48bd1df71f1f3300fa5017d0526dc280",
+              "ghcr.io/netcracker/qubership-fluentd:1.19.3-2"
+            ],
+            "sizeBytes": 146663831
+          },
+          {
+            "names": [
+              "docker.io/prom/prometheus@sha256:5550dc63da361dc30f6fe02ac0e4dfc736ededfef3c8d12a634db04a67824d78",
+              "docker.io/prom/prometheus:v3.11.2"
+            ],
+            "sizeBytes": 141385987
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-apiserver-arm64:v1.35.0",
+              "registry.k8s.io/kube-apiserver:v1.35.0"
+            ],
+            "sizeBytes": 85010172
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-proxy-arm64:v1.35.0",
+              "registry.k8s.io/kube-proxy:v1.35.0"
+            ],
+            "sizeBytes": 74104521
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-controller-manager-arm64:v1.35.0",
+              "registry.k8s.io/kube-controller-manager:v1.35.0"
+            ],
+            "sizeBytes": 72164958
+          },
+          {
+            "names": [
+              "docker.io/istio/pilot@sha256:b59ada4fde64a098f5ec7a7e68f529f2509768a7da038a8b7d34ecce821231b5",
+              "docker.io/istio/pilot:1.23.3"
+            ],
+            "sizeBytes": 71672606
+          },
+          {
+            "names": [
+              "docker.io/jaegertracing/jaeger@sha256:d5e5fe1c2b2f663b07c28c6f7cc5a6e61aef076752dab8df8eeb6b0f5494c94b",
+              "docker.io/jaegertracing/jaeger:2.13.0"
+            ],
+            "sizeBytes": 52395790
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-deployment-status-provisioner@sha256:dee1aa791cd970dc4834b462c0ad1d0886c4b1830d561e705f0448c3a77c6bbd",
+              "ghcr.io/netcracker/qubership-deployment-status-provisioner:0.2.4"
+            ],
+            "sizeBytes": 52358382
+          },
+          {
+            "names": [
+              "docker.io/fluent/fluent-bit@sha256:25435e66b8da34975a615979e1297163f93690011d4d1900b6fa542e84ffb35f",
+              "docker.io/fluent/fluent-bit:5.1.5"
+            ],
+            "sizeBytes": 50027985
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-scheduler-arm64:v1.35.0",
+              "registry.k8s.io/kube-scheduler:v1.35.0"
+            ],
+            "sizeBytes": 49817186
+          },
+          {
+            "names": [
+              "ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java@sha256:9dad1c6e3e2ecee48fc164a19bcfde703510bee972c8cb421689fde89b5f89e9",
+              "ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.32.0"
+            ],
+            "sizeBytes": 47197276
+          },
+          {
+            "names": [
+              "docker.io/kindest/kindnetd:v20251212-v0.29.0-alpha-105-g20ccfc88"
+            ],
+            "sizeBytes": 38502448
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-kafka-operator@sha256:85c42579a91e0f762a55056ffe2aec6a4c3eb9be34146084f14dd269b0bd2859",
+              "ghcr.io/netcracker/qubership-kafka-operator:2.8.8"
+            ],
+            "sizeBytes": 36700952
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-logging-operator@sha256:ec2e01653e64336228eba6df031d052fba909e4815edbb9c7da421d35d70938a",
+              "ghcr.io/netcracker/qubership-logging-operator:14.33.0"
+            ],
+            "sizeBytes": 33564451
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-kube-events-reader@sha256:578fccc15888db32924f7803b38ff434d31b16cf1edf51106b2bcdb866c75126",
+              "ghcr.io/netcracker/qubership-kube-events-reader:2.10.0"
+            ],
+            "sizeBytes": 30906878
+          },
+          {
+            "names": [
+              "ghcr.io/stefanprodan/podinfo@sha256:862ca45e61b32392f7941a1bdfdbe5ff8b6899070135f1bdca1c287d0057fc94",
+              "ghcr.io/stefanprodan/podinfo:6.7.1"
+            ],
+            "sizeBytes": 30125084
+          },
+          {
+            "names": [
+              "docker.io/joeelliott/cert-exporter@sha256:29b46d1af598ee6ddff9bd9edf0a73c05b225941ab2dadb3f8b18afbbcdc3531",
+              "docker.io/joeelliott/cert-exporter:v2.14.0"
+            ],
+            "sizeBytes": 26225442
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-docker-kubectl@sha256:f61a834889d79a335f693dc0a955da9f05e4061eb9810cc4db928d3e6ffca6ca",
+              "ghcr.io/netcracker/qubership-docker-kubectl:0.0.11"
+            ],
+            "sizeBytes": 25517196
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/jaeger-readiness-probe@sha256:0f815d1e7d65a15fdcb1f7c037412fb35fc3e0fee7aeab381435a3de9c69fee0",
+              "ghcr.io/netcracker/jaeger-readiness-probe:main"
+            ],
+            "sizeBytes": 22474501
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-provisioner:v20251212-v0.29.0-alpha-105-g20ccfc88"
+            ],
+            "sizeBytes": 22025314
+          },
+          {
+            "names": [
+              "registry.k8s.io/etcd:3.6.6-0"
+            ],
+            "sizeBytes": 21749640
+          },
+          {
+            "names": [
+              "registry.k8s.io/coredns/coredns:v1.13.1"
+            ],
+            "sizeBytes": 21168808
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-open-telemetry-collector@sha256:ca34cf2460364b00ddea770f159d60050fa0991692be6c2459e6bcd06631fc41",
+              "ghcr.io/netcracker/qubership-open-telemetry-collector:v1.4.0"
+            ],
+            "sizeBytes": 19439369
+          },
+          {
+            "names": [
+              "ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator@sha256:771d341d89b2c0a31580293c0a9e09598e2c425b6cf342d31b91da16c2b952d9",
+              "ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.162.0"
+            ],
+            "sizeBytes": 19300432
+          },
+          {
+            "names": [
+              "docker.io/victoriametrics/operator@sha256:a2f673d6bab3e9fe81b352c2c29a11ff1cbf284c3268757f7f198455e757e301",
+              "docker.io/victoriametrics/operator:config-reloader-v0.68.4"
+            ],
+            "sizeBytes": 17735578
+          },
+          {
+            "names": [
+              "quay.io/prometheus-operator/prometheus-operator@sha256:52a6a92d915ea2fa94314748d99db7a94922e3fe63274f6182fc033b9126b573",
+              "quay.io/prometheus-operator/prometheus-operator:v0.90.1"
+            ],
+            "sizeBytes": 17322964
+          },
+          {
+            "names": [
+              "docker.io/victoriametrics/vmalert@sha256:b8b8f4004d27dbe98f6021ff27cec2f56bda3fa521b8196d2daae4f9ac6b239a",
+              "docker.io/victoriametrics/vmalert:v1.140.0"
+            ],
+            "sizeBytes": 16752016
+          },
+          {
+            "names": [
+              "docker.io/victoriametrics/vmagent@sha256:5cabfde8082b5e0865db4389030545b6c9ab56232f0301e29b4553b5a9d63bfa",
+              "docker.io/victoriametrics/vmagent:v1.140.0"
+            ],
+            "sizeBytes": 14914478
+          },
+          {
+            "names": [
+              "quay.io/jetstack/cert-manager-startupapicheck@sha256:ee42be19c579e5a80eab13758cc64001ae421effbd8b07030e729d33b29d3952",
+              "quay.io/jetstack/cert-manager-startupapicheck:v1.16.2"
+            ],
+            "sizeBytes": 12830672
+          },
+          {
+            "names": [
+              "quay.io/prometheus-operator/prometheus-config-reloader@sha256:693faa0b87243cddca2cffb13586e4e2778b0cdf319cb2e601ba7af3fd19ef7d",
+              "quay.io/prometheus-operator/prometheus-config-reloader:v0.90.1"
+            ],
+            "sizeBytes": 12751502
+          },
+          {
+            "names": [
+              "docker.io/prom/node-exporter@sha256:e9cff4fc67b1818f8c97adb115b9f12c9a54b533de86765d4a0effc01b357205",
+              "docker.io/prom/node-exporter:v1.11.1"
+            ],
+            "sizeBytes": 12372741
+          },
+          {
+            "names": [
+              "ghcr.io/jimmidyson/configmap-reload@sha256:b578b7599d65c0279f6e1aad201bba737b9b15e6a4f308281d9e26f765e6657f",
+              "ghcr.io/jimmidyson/configmap-reload:v0.15.0"
+            ],
+            "sizeBytes": 4324349
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-helper:v20251211-v0.29.0-alpha-100-g82a92c5d"
+            ],
+            "sizeBytes": 2954518
+          },
+          {
+            "names": [
+              "registry.k8s.io/pause:3.10"
+            ],
+            "sizeBytes": 267933
+          }
+        ],
+        "nodeInfo": {
+          "architecture": "arm64",
+          "bootID": "995c06b1-b8a0-4831-b0bc-ecec34c2fa5a",
+          "containerRuntimeVersion": "containerd://2.2.0",
+          "kernelVersion": "7.0.14-linuxkit",
+          "kubeProxyVersion": "",
+          "kubeletVersion": "v1.35.0",
+          "machineID": "ad256b6981894a0b9a0b58a1db8f505b",
+          "operatingSystem": "linux",
+          "osImage": "Debian GNU/Linux 12 (bookworm)",
+          "swap": {
+            "capacity": 1073737728
+          },
+          "systemUUID": "ad256b6981894a0b9a0b58a1db8f505b"
+        },
+        "runtimeHandlers": [
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": ""
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "runc"
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "test-handler"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "node.alpha.kubernetes.io/ttl": "0",
+          "volumes.kubernetes.io/controller-managed-attach-detach": "true"
+        },
+        "labels": {
+          "beta.kubernetes.io/arch": "arm64",
+          "beta.kubernetes.io/os": "linux",
+          "kubernetes.io/arch": "arm64",
+          "kubernetes.io/hostname": "fleet-manager-worker2",
+          "kubernetes.io/os": "linux"
+        },
+        "name": "fleet-manager-worker2",
+        "uid": "34ffde76-6485-4760-8c1b-be8c68dec28a"
+      },
+      "spec": {
+        "podCIDR": "10.244.1.0/24",
+        "podCIDRs": [
+          "10.244.1.0/24"
+        ],
+        "providerID": "kind://docker/fleet-manager/fleet-manager-worker2"
+      },
+      "status": {
+        "addresses": [
+          {
+            "address": "172.18.0.4",
+            "type": "InternalIP"
+          },
+          {
+            "address": "fleet-manager-worker2",
+            "type": "Hostname"
+          }
+        ],
+        "allocatable": {
+          "cpu": "10",
+          "ephemeral-storage": "954976684Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "20473852Ki",
+          "pods": "110"
+        },
+        "capacity": {
+          "cpu": "10",
+          "ephemeral-storage": "954976684Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "20473852Ki",
+          "pods": "110"
+        },
+        "conditions": [
+          {
+            "lastHeartbeatTime": "2026-11-30T13:08:52Z",
+            "lastTransitionTime": "2026-11-30T12:40:17Z",
+            "message": "kubelet has sufficient memory available",
+            "reason": "KubeletHasSufficientMemory",
+            "status": "False",
+            "type": "MemoryPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-11-30T13:08:52Z",
+            "lastTransitionTime": "2026-11-30T12:40:17Z",
+            "message": "kubelet has no disk pressure",
+            "reason": "KubeletHasNoDiskPressure",
+            "status": "False",
+            "type": "DiskPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-11-30T13:08:52Z",
+            "lastTransitionTime": "2026-11-30T12:40:17Z",
+            "message": "kubelet has sufficient PID available",
+            "reason": "KubeletHasSufficientPID",
+            "status": "False",
+            "type": "PIDPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-11-30T13:08:52Z",
+            "lastTransitionTime": "2026-11-30T12:40:30Z",
+            "message": "kubelet is posting ready status",
+            "reason": "KubeletReady",
+            "status": "True",
+            "type": "Ready"
+          }
+        ],
+        "daemonEndpoints": {
+          "kubeletEndpoint": {
+            "Port": 10250
+          }
+        },
+        "features": {
+          "supplementalGroupsPolicy": true
+        },
+        "images": [
+          {
+            "names": [
+              "docker.io/library/cassandra@sha256:8b774810a1a6cf1c5974c4a719b84b3f9096d5d12e923c56e3f8031a942e8bf9",
+              "docker.io/library/cassandra:4.1.8"
+            ],
+            "sizeBytes": 151888556
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-fluentd@sha256:7529b70b6a84a78586ac74ebc0b6f71b48bd1df71f1f3300fa5017d0526dc280",
+              "ghcr.io/netcracker/qubership-fluentd:1.19.3-2"
+            ],
+            "sizeBytes": 146663831
+          },
+          {
+            "names": [
+              "docker.io/istio/proxyv2@sha256:854fcfb9f3805c696f436e15fdf4828e004d0c31e4bfd4fa8a245588966302d2",
+              "docker.io/istio/proxyv2:1.23.3"
+            ],
+            "sizeBytes": 90377706
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-apiserver-arm64:v1.35.0",
+              "registry.k8s.io/kube-apiserver:v1.35.0"
+            ],
+            "sizeBytes": 85010172
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-proxy-arm64:v1.35.0",
+              "registry.k8s.io/kube-proxy:v1.35.0"
+            ],
+            "sizeBytes": 74104521
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-controller-manager-arm64:v1.35.0",
+              "registry.k8s.io/kube-controller-manager:v1.35.0"
+            ],
+            "sizeBytes": 72164958
+          },
+          {
+            "names": [
+              "docker.io/jaegertracing/jaeger@sha256:d5e5fe1c2b2f663b07c28c6f7cc5a6e61aef076752dab8df8eeb6b0f5494c94b",
+              "docker.io/jaegertracing/jaeger:2.13.0"
+            ],
+            "sizeBytes": 52395790
+          },
+          {
+            "names": [
+              "docker.io/fluent/fluent-bit@sha256:25435e66b8da34975a615979e1297163f93690011d4d1900b6fa542e84ffb35f",
+              "docker.io/fluent/fluent-bit:5.1.5"
+            ],
+            "sizeBytes": 50027985
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-scheduler-arm64:v1.35.0",
+              "registry.k8s.io/kube-scheduler:v1.35.0"
+            ],
+            "sizeBytes": 49817186
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-monitoring-operator@sha256:711949e292e898f5add615d0332f7ba169903a504e95565ad18c3dc4ebb40ba9",
+              "ghcr.io/netcracker/qubership-monitoring-operator:0.88.1"
+            ],
+            "sizeBytes": 38851419
+          },
+          {
+            "names": [
+              "docker.io/kindest/kindnetd:v20251212-v0.29.0-alpha-105-g20ccfc88"
+            ],
+            "sizeBytes": 38502448
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-kafka-service-operator@sha256:7c20cc73472ab0355d75a3c8b01c53e24ceefbb80288505ac747f493ed1daa70",
+              "ghcr.io/netcracker/qubership-kafka-service-operator:2.8.8"
+            ],
+            "sizeBytes": 36700966
+          },
+          {
+            "names": [
+              "docker.io/victoriametrics/operator@sha256:f49a9e9da8f54dd2ef17492aaa0bce28e47ed9fcf52cde06871e837aba9838c3",
+              "docker.io/victoriametrics/operator:v0.68.4"
+            ],
+            "sizeBytes": 34461105
+          },
+          {
+            "names": [
+              "docker.io/prom/alertmanager@sha256:58e117eabccebbff04e6643a3432d6315a2cc3a8c24ab5849bc628886bf08857",
+              "docker.io/prom/alertmanager:v0.32.0"
+            ],
+            "sizeBytes": 33549426
+          },
+          {
+            "names": [
+              "docker.io/joeelliott/cert-exporter@sha256:29b46d1af598ee6ddff9bd9edf0a73c05b225941ab2dadb3f8b18afbbcdc3531",
+              "docker.io/joeelliott/cert-exporter:v2.14.0"
+            ],
+            "sizeBytes": 26225442
+          },
+          {
+            "names": [
+              "ghcr.io/netcracker/qubership-docker-kubectl@sha256:f61a834889d79a335f693dc0a955da9f05e4061eb9810cc4db928d3e6ffca6ca",
+              "ghcr.io/netcracker/qubership-docker-kubectl:0.0.11"
+            ],
+            "sizeBytes": 25517196
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-provisioner:v20251212-v0.29.0-alpha-105-g20ccfc88"
+            ],
+            "sizeBytes": 22025314
+          },
+          {
+            "names": [
+              "registry.k8s.io/etcd:3.6.6-0"
+            ],
+            "sizeBytes": 21749640
+          },
+          {
+            "names": [
+              "registry.k8s.io/coredns/coredns:v1.13.1"
+            ],
+            "sizeBytes": 21168808
+          },
+          {
+            "names": [
+              "quay.io/jetstack/cert-manager-controller@sha256:0eec9c89554011c9aa16eea88ab89a91b32dc8d6eb96307b7fc2dcd6bbbc7fcf",
+              "quay.io/jetstack/cert-manager-controller:v1.16.2"
+            ],
+            "sizeBytes": 19406880
+          },
+          {
+            "names": [
+              "docker.io/victoriametrics/operator@sha256:a2f673d6bab3e9fe81b352c2c29a11ff1cbf284c3268757f7f198455e757e301",
+              "docker.io/victoriametrics/operator:config-reloader-v0.68.4"
+            ],
+            "sizeBytes": 17735578
+          },
+          {
+            "names": [
+              "registry.k8s.io/kube-state-metrics/kube-state-metrics@sha256:2bbc915567334b13632bf62c0a97084aff72a36e13c4dabd5f2f11c898c5bacd",
+              "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0"
+            ],
+            "sizeBytes": 17210429
+          },
+          {
+            "names": [
+              "docker.io/victoriametrics/victoria-metrics@sha256:5ea06e3a567249f8a23181208755f36dabd3b515f7023e9eb570fd4ae6c29203",
+              "docker.io/victoriametrics/victoria-metrics:v1.140.0"
+            ],
+            "sizeBytes": 17133455
+          },
+          {
+            "names": [
+              "quay.io/jetstack/cert-manager-webhook@sha256:64c4d5dd55d7d00e5b162e21887f9bffbf1e531ee0668eaf801fae9bd54e536d",
+              "quay.io/jetstack/cert-manager-webhook:v1.16.2"
+            ],
+            "sizeBytes": 16644883
+          },
+          {
+            "names": [
+              "quay.io/jetstack/cert-manager-cainjector@sha256:593abc7bf8b926d6fcb9c63b91504ad85e1379b25056aa5dee90b35505ab3211",
+              "quay.io/jetstack/cert-manager-cainjector:v1.16.2"
+            ],
+            "sizeBytes": 14074531
+          },
+          {
+            "names": [
+              "docker.io/victoriametrics/victoria-logs@sha256:251121fa882af99b95ba0c230a4a2f412ea602d2698c64a96c58dc9842bb755d",
+              "docker.io/victoriametrics/victoria-logs:v1.53.0"
+            ],
+            "sizeBytes": 12752972
+          },
+          {
+            "names": [
+              "docker.io/prom/node-exporter@sha256:e9cff4fc67b1818f8c97adb115b9f12c9a54b533de86765d4a0effc01b357205",
+              "docker.io/prom/node-exporter:v1.11.1"
+            ],
+            "sizeBytes": 12372741
+          },
+          {
+            "names": [
+              "docker.io/victoriametrics/vmauth@sha256:2f487320e3794e96b0ee8c854905009906764e6982290c380d7b0e678a5f54ef",
+              "docker.io/victoriametrics/vmauth:v1.140.0"
+            ],
+            "sizeBytes": 11424944
+          },
+          {
+            "names": [
+              "ghcr.io/jimmidyson/configmap-reload@sha256:b578b7599d65c0279f6e1aad201bba737b9b15e6a4f308281d9e26f765e6657f",
+              "ghcr.io/jimmidyson/configmap-reload:v0.15.0"
+            ],
+            "sizeBytes": 4324349
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-helper:v20251211-v0.29.0-alpha-100-g82a92c5d"
+            ],
+            "sizeBytes": 2954518
+          },
+          {
+            "names": [
+              "registry.k8s.io/pause:3.10"
+            ],
+            "sizeBytes": 267933
+          }
+        ],
+        "nodeInfo": {
+          "architecture": "arm64",
+          "bootID": "995c06b1-b8a0-4831-b0bc-ecec34c2fa5a",
+          "containerRuntimeVersion": "containerd://2.2.0",
+          "kernelVersion": "7.0.14-linuxkit",
+          "kubeProxyVersion": "",
+          "kubeletVersion": "v1.35.0",
+          "machineID": "ffefcd60f06843939f15d31606c69a76",
+          "operatingSystem": "linux",
+          "osImage": "Debian GNU/Linux 12 (bookworm)",
+          "swap": {
+            "capacity": 1073737728
+          },
+          "systemUUID": "ffefcd60f06843939f15d31606c69a76"
+        },
+        "runtimeHandlers": [
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": ""
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "runc"
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "test-handler"
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "List"
+}

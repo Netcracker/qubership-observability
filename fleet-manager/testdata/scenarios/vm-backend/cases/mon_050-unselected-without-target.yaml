@@ -1,0 +1,134 @@
+change: The demo monitor is outside the agent selector and also has no matching Service.
+why:
+  Independent selector changes to VMAgent and an application release can leave a ServiceMonitor unmatched on
+  both sides.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmagents
+      namespace: monitoring
+      name: k8s
+    patch:
+      - op: add
+        path: /spec/serviceScrapeSelector
+        value:
+          matchLabels:
+            scrape: enabled
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/selector
+        value:
+          matchLabels:
+            app: retired-demo
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/selector
+        value:
+          matchLabels:
+            app: retired-demo
+expect:
+  MON-050:
+    status: problem
+    value: monitor unselected
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: demo-app
+        name: ""
+        monitor: demo-app/demo
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: logging
+        name: victorialogs
+        monitor: logging/victorialogs
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: the monitor's labels do not match the backend's monitor selector

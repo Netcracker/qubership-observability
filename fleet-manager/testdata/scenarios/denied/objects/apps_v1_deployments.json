@@ -1,0 +1,1547 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/revision": "1",
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "certExporter",
+          "app.kubernetes.io/instance": "monitoring-cert-exporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cert-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "v2.14.0",
+          "name": "cert-exporter"
+        },
+        "name": "cert-exporter",
+        "namespace": "monitoring",
+        "uid": "f698a41e-d6f6-49c4-90e9-674a86aede59"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app": "cert-exporter"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "cert-exporter",
+              "app.kubernetes.io/component": "certExporter",
+              "app.kubernetes.io/instance": "monitoring-cert-exporter",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "cert-exporter",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "v2.14.0",
+              "name": "cert-exporter"
+            }
+          },
+          "spec": {
+            "affinity": {},
+            "containers": [
+              {
+                "args": [
+                  "--secrets-include-glob=*.crt",
+                  "--logtostderr",
+                  "--polling-period=1h0m0s"
+                ],
+                "command": [
+                  "./app"
+                ],
+                "image": "docker.io/joeelliott/cert-exporter:v2.14.0",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "cert-exporter",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  }
+                ],
+                "resources": {
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "256Mi"
+                  },
+                  "requests": {
+                    "cpu": "30m",
+                    "memory": "64Mi"
+                  }
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 2000,
+              "runAsUser": 2000
+            },
+            "serviceAccount": "cert-exporter",
+            "serviceAccountName": "cert-exporter",
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:50:27Z",
+            "lastUpdateTime": "2026-11-30T12:50:27Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:50:07Z",
+            "lastUpdateTime": "2026-11-30T12:50:27Z",
+            "message": "ReplicaSet \"cert-exporter-c6578c84d\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/revision": "1"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "kube-state-metrics",
+          "app.kubernetes.io/instance": "kube-state-metrics-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "kube-state-metrics",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v2.17.0",
+          "name": "kube-state-metrics",
+          "platform.monitoring.app": "kube-state-metrics"
+        },
+        "name": "kube-state-metrics",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "6344ae41-76cb-4511-8367-257f9bfb73ac"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "platform.monitoring.app": "kube-state-metrics"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "kube-state-metrics",
+              "app.kubernetes.io/instance": "kube-state-metrics-monitoring",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "kube-state-metrics",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v2.17.0",
+              "name": "kube-state-metrics",
+              "platform.monitoring.app": "kube-state-metrics"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "args": [
+                  "--resources=configmaps,cronjobs,daemonsets,deployments,endpointslices,jobs,limitranges,persistentvolumeclaims,poddisruptionbudgets,namespaces,nodes,pods,persistentvolumes,replicasets,replicationcontrollers,resourcequotas,services,statefulsets,secrets,storageclasses,horizontalpodautoscalers,ingresses,networkpolicies",
+                  "--metric-labels-allowlist=nodes=[*],pods=[*],namespaces=[*],deployments=[*],statefulsets=[*],daemonsets=[*],cronjobs=[*],jobs=[*],ingresses=[*],services=[*]"
+                ],
+                "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "kube-state-metrics",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http-metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8081,
+                    "name": "telemetry",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": 8080,
+                    "scheme": "HTTP"
+                  },
+                  "initialDelaySeconds": 5,
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "100Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "50Mi"
+                  }
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 2000,
+              "runAsUser": 2000
+            },
+            "serviceAccount": "monitoring-kube-state-metrics",
+            "serviceAccountName": "monitoring-kube-state-metrics",
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:51:02Z",
+            "lastUpdateTime": "2026-11-30T12:51:02Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:50:36Z",
+            "lastUpdateTime": "2026-11-30T12:51:02Z",
+            "message": "ReplicaSet \"kube-state-metrics-8559669f7\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/revision": "1",
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "qubership-monitoring-operator",
+          "app.kubernetes.io/instance": "monitoring-monitoring-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "monitoring-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "0.88.1",
+          "name": "monitoring-operator"
+        },
+        "name": "monitoring-operator",
+        "namespace": "monitoring",
+        "uid": "112caf16-aa86-4056-8434-68fcf31a9939"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "name": "monitoring-operator"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "qubership-monitoring-operator",
+              "app.kubernetes.io/instance": "monitoring-monitoring-operator",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "monitoring-operator",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "0.88.1",
+              "name": "monitoring-operator"
+            }
+          },
+          "spec": {
+            "affinity": {},
+            "containers": [
+              {
+                "args": [
+                  "--privilegedRights=true",
+                  "--pprof-enable=true",
+                  "--pprof-address=:9180"
+                ],
+                "command": [
+                  "/manager"
+                ],
+                "env": [
+                  {
+                    "name": "WATCH_NAMESPACE",
+                    "valueFrom": {
+                      "fieldRef": {
+                        "apiVersion": "v1",
+                        "fieldPath": "metadata.namespace"
+                      }
+                    }
+                  },
+                  {
+                    "name": "POD_NAME",
+                    "valueFrom": {
+                      "fieldRef": {
+                        "apiVersion": "v1",
+                        "fieldPath": "metadata.name"
+                      }
+                    }
+                  }
+                ],
+                "image": "ghcr.io/netcracker/qubership-monitoring-operator:0.88.1",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "monitoring-operator",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9180,
+                    "name": "pprof",
+                    "protocol": "TCP"
+                  }
+                ],
+                "resources": {
+                  "limits": {
+                    "cpu": "70m",
+                    "memory": "256Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 2000,
+              "runAsUser": 2000
+            },
+            "serviceAccount": "monitoring-operator",
+            "serviceAccountName": "monitoring-operator",
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:50:32Z",
+            "lastUpdateTime": "2026-11-30T12:50:32Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:50:07Z",
+            "lastUpdateTime": "2026-11-30T12:50:32Z",
+            "message": "ReplicaSet \"monitoring-operator-5c86764ff8\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/revision": "1"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "prometheus",
+          "app.kubernetes.io/instance": "prometheus-operator-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "prometheus-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.90.1",
+          "name": "prometheus-operator",
+          "platform.monitoring.app": "prometheus-operator"
+        },
+        "name": "prometheus-operator",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "f58fb82d-6264-4921-a080-64ee4e5e1a21"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "platform.monitoring.app": "prometheus-operator"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "prometheus",
+              "app.kubernetes.io/instance": "prometheus-operator-monitoring",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "prometheus-operator",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v0.90.1",
+              "name": "prometheus-operator",
+              "platform.monitoring.app": "prometheus-operator"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "args": [
+                  "--prometheus-config-reloader=quay.io/prometheus-operator/prometheus-config-reloader:v0.90.1",
+                  "--prometheus-instance-namespaces=monitoring",
+                  "--alertmanager-instance-namespaces=monitoring",
+                  "--kubelet-service=monitoring/kubelet"
+                ],
+                "image": "quay.io/prometheus-operator/prometheus-operator:v0.90.1",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "prometheus-operator",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "resources": {
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "250Mi"
+                  },
+                  "requests": {
+                    "cpu": "30m",
+                    "memory": "100Mi"
+                  }
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 2000,
+              "runAsUser": 2000
+            },
+            "serviceAccount": "monitoring-prometheus-operator",
+            "serviceAccountName": "monitoring-prometheus-operator",
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T13:07:30Z",
+            "lastUpdateTime": "2026-11-30T13:07:30Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T13:07:26Z",
+            "lastUpdateTime": "2026-11-30T13:07:30Z",
+            "message": "ReplicaSet \"prometheus-operator-8496989cf8\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/revision": "1"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmagent",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmagent-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMAgent",
+            "name": "k8s",
+            "uid": "5e7d3c04-12ed-4667-b0f1-9cfb02307ecd"
+          }
+        ],
+        "uid": "60ef8e26-1f56-44b6-b844-9dbcfc25929b"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "monitoring",
+            "app.kubernetes.io/instance": "k8s",
+            "app.kubernetes.io/name": "vmagent",
+            "managed-by": "vm-operator"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "monitoring",
+              "app.kubernetes.io/instance": "k8s",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "vmagent",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v1.140.0",
+              "managed-by": "vm-operator",
+              "name": "k8s"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "args": [
+                  "-httpListenAddr=:8429",
+                  "-promscrape.config=/etc/vmagent/config_out/vmagent.yaml",
+                  "-promscrape.maxScrapeSize=256MiB",
+                  "-promscrape.streamParse=true",
+                  "-remoteWrite.maxDiskUsagePerURL=1073741824",
+                  "-remoteWrite.tmpDataPath=/tmp/vmagent-remotewrite-data",
+                  "-remoteWrite.url=http://vmsingle-k8s.monitoring.svc:8428/api/v1/write"
+                ],
+                "image": "docker.io/victoriametrics/vmagent:v1.140.0",
+                "imagePullPolicy": "IfNotPresent",
+                "livenessProbe": {
+                  "failureThreshold": 10,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8429,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "name": "vmagent",
+                "ports": [
+                  {
+                    "containerPort": 8429,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 10,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8429,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "512Mi"
+                  },
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "256Mi"
+                  }
+                },
+                "securityContext": {
+                  "runAsUser": 2000
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "FallbackToLogsOnError",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/tmp/vmagent-remotewrite-data",
+                    "name": "persistent-queue-data"
+                  },
+                  {
+                    "mountPath": "/etc/vmagent/config_out",
+                    "name": "config-out",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/etc/vmagent-tls/certs",
+                    "name": "tls-assets",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/etc/vmagent/config",
+                    "name": "config",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/etc/vm/secrets/kube-etcd-client-certs",
+                    "name": "secret-kube-etcd-client-certs",
+                    "readOnly": true
+                  }
+                ]
+              },
+              {
+                "args": [
+                  "--config-envsubst-file=/etc/vmagent/config_out/vmagent.yaml",
+                  "--config-secret-key=vmagent.yaml.gz",
+                  "--config-secret-name=monitoring/vmagent-k8s",
+                  "--reload-url=http://127.0.0.1:8429/-/reload",
+                  "--webhook-method=POST"
+                ],
+                "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
+                "imagePullPolicy": "IfNotPresent",
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8435,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "name": "config-reloader",
+                "ports": [
+                  {
+                    "containerPort": 8435,
+                    "name": "reloader-http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8435,
+                    "scheme": "HTTP"
+                  },
+                  "initialDelaySeconds": 5,
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "25Mi"
+                  }
+                },
+                "securityContext": {
+                  "runAsUser": 2000
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "FallbackToLogsOnError",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/vmagent/config_out",
+                    "name": "config-out"
+                  }
+                ]
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "initContainers": [
+              {
+                "args": [
+                  "--config-envsubst-file=/etc/vmagent/config_out/vmagent.yaml",
+                  "--config-secret-key=vmagent.yaml.gz",
+                  "--config-secret-name=monitoring/vmagent-k8s",
+                  "--only-init-config",
+                  "--reload-url=http://127.0.0.1:8429/-/reload",
+                  "--webhook-method=POST"
+                ],
+                "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "config-init",
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "25Mi"
+                  }
+                },
+                "securityContext": {
+                  "runAsUser": 2000
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/vmagent/config_out",
+                    "name": "config-out"
+                  }
+                ]
+              }
+            ],
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 2000,
+              "runAsUser": 2000
+            },
+            "serviceAccount": "monitoring-vmagent",
+            "serviceAccountName": "monitoring-vmagent",
+            "terminationGracePeriodSeconds": 30,
+            "volumes": [
+              {
+                "emptyDir": {},
+                "name": "persistent-queue-data"
+              },
+              {
+                "name": "tls-assets",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "tls-assets-vmagent-k8s"
+                }
+              },
+              {
+                "emptyDir": {},
+                "name": "config-out"
+              },
+              {
+                "name": "config",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "vmagent-k8s"
+                }
+              },
+              {
+                "name": "secret-kube-etcd-client-certs",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "kube-etcd-client-certs"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:51:19Z",
+            "lastUpdateTime": "2026-11-30T12:51:19Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:50:50Z",
+            "lastUpdateTime": "2026-11-30T12:51:19Z",
+            "message": "ReplicaSet \"vmagent-k8s-65444bd868\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/revision": "1"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmalert",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmalert-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMAlert",
+            "name": "k8s",
+            "uid": "9b13d1b5-9291-44f1-981b-cbb0cf78011f"
+          }
+        ],
+        "uid": "76fd79e3-2af0-4d90-b519-50cf9decc66d"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "monitoring",
+            "app.kubernetes.io/instance": "k8s",
+            "app.kubernetes.io/name": "vmalert",
+            "managed-by": "vm-operator"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "monitoring",
+              "app.kubernetes.io/instance": "k8s",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "vmalert",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v1.140.0",
+              "managed-by": "vm-operator",
+              "name": "k8s"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "args": [
+                  "-datasource.url=http://vmsingle-k8s.monitoring.svc:8428",
+                  "-evaluationInterval=30s",
+                  "-httpListenAddr=:8080",
+                  "-notifier.url=http://vmalertmanager-k8s.monitoring.svc:9093",
+                  "-remoteWrite.url=http://vmsingle-k8s.monitoring.svc:8428",
+                  "-rule=\"/etc/vmalert/config/vm-k8s-rulefiles-0/*.yaml\""
+                ],
+                "image": "docker.io/victoriametrics/vmalert:v1.140.0",
+                "imagePullPolicy": "IfNotPresent",
+                "livenessProbe": {
+                  "failureThreshold": 10,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8080,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "name": "vmalert",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 10,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8080,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "200Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "150Mi"
+                  }
+                },
+                "securityContext": {
+                  "runAsUser": 2000
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "FallbackToLogsOnError",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/vmalert/remote_secrets",
+                    "name": "config",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/etc/vmalert-tls/certs",
+                    "name": "tls-assets",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/etc/vmalert/config/vm-k8s-rulefiles-0",
+                    "name": "vm-k8s-rulefiles-0"
+                  }
+                ]
+              },
+              {
+                "args": [
+                  "--reload-url=http://127.0.0.1:8080/-/reload",
+                  "--watched-dir=/etc/vmalert/config/vm-k8s-rulefiles-0",
+                  "--webhook-method=POST"
+                ],
+                "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
+                "imagePullPolicy": "IfNotPresent",
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8435,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "name": "config-reloader",
+                "ports": [
+                  {
+                    "containerPort": 8435,
+                    "name": "reloader-http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8435,
+                    "scheme": "HTTP"
+                  },
+                  "initialDelaySeconds": 5,
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "25Mi"
+                  }
+                },
+                "securityContext": {
+                  "runAsUser": 2000
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "FallbackToLogsOnError",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/vmalert/config/vm-k8s-rulefiles-0",
+                    "name": "vm-k8s-rulefiles-0"
+                  }
+                ]
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 2000,
+              "runAsUser": 2000
+            },
+            "serviceAccount": "monitoring-vmalert",
+            "serviceAccountName": "monitoring-vmalert",
+            "terminationGracePeriodSeconds": 30,
+            "volumes": [
+              {
+                "name": "config",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "vmalert-k8s"
+                }
+              },
+              {
+                "name": "tls-assets",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "tls-assets-vmalert-k8s"
+                }
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "vm-k8s-rulefiles-0"
+                },
+                "name": "vm-k8s-rulefiles-0"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:51:12Z",
+            "lastUpdateTime": "2026-11-30T12:51:12Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:50:50Z",
+            "lastUpdateTime": "2026-11-30T12:51:12Z",
+            "message": "ReplicaSet \"vmalert-k8s-6bccb495d6\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/revision": "1"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmauth",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmauth-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMAuth",
+            "name": "k8s",
+            "uid": "e519d8df-faa9-4a70-bcd5-dcb1edd747f9"
+          }
+        ],
+        "uid": "be191ff6-df8d-4098-b5aa-d1aa0ead874f"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "monitoring",
+            "app.kubernetes.io/instance": "k8s",
+            "app.kubernetes.io/name": "vmauth",
+            "managed-by": "vm-operator"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "monitoring",
+              "app.kubernetes.io/instance": "k8s",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "vmauth",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v1.140.0",
+              "managed-by": "vm-operator",
+              "name": "k8s"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "args": [
+                  "-auth.config=/opt/vmauth/config.yaml",
+                  "-httpListenAddr=:8427"
+                ],
+                "image": "docker.io/victoriametrics/vmauth:v1.140.0",
+                "imagePullPolicy": "IfNotPresent",
+                "livenessProbe": {
+                  "failureThreshold": 10,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8427,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "name": "vmauth",
+                "ports": [
+                  {
+                    "containerPort": 8427,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 10,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8427,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "200Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "100Mi"
+                  }
+                },
+                "securityContext": {
+                  "runAsGroup": 2000,
+                  "runAsUser": 2000
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "FallbackToLogsOnError",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/opt/vmauth",
+                    "name": "config-out"
+                  }
+                ]
+              },
+              {
+                "args": [
+                  "--config-envsubst-file=/opt/vmauth/config.yaml",
+                  "--config-secret-key=config.yaml.gz",
+                  "--config-secret-name=monitoring/vmauth-config-k8s",
+                  "--reload-url=http://127.0.0.1:8427/-/reload",
+                  "--webhook-method=POST"
+                ],
+                "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
+                "imagePullPolicy": "IfNotPresent",
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8435,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "name": "config-reloader",
+                "ports": [
+                  {
+                    "containerPort": 8435,
+                    "name": "reloader-http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8435,
+                    "scheme": "HTTP"
+                  },
+                  "initialDelaySeconds": 5,
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "25Mi"
+                  }
+                },
+                "securityContext": {
+                  "runAsGroup": 2000,
+                  "runAsUser": 2000
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "FallbackToLogsOnError",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/opt/vmauth",
+                    "name": "config-out"
+                  }
+                ]
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "initContainers": [
+              {
+                "args": [
+                  "--config-envsubst-file=/opt/vmauth/config.yaml",
+                  "--config-secret-key=config.yaml.gz",
+                  "--config-secret-name=monitoring/vmauth-config-k8s",
+                  "--only-init-config",
+                  "--reload-url=http://127.0.0.1:8427/-/reload",
+                  "--webhook-method=POST"
+                ],
+                "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "config-init",
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "25Mi"
+                  }
+                },
+                "securityContext": {
+                  "runAsGroup": 2000,
+                  "runAsUser": 2000
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/opt/vmauth",
+                    "name": "config-out"
+                  }
+                ]
+              }
+            ],
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 2000,
+              "runAsGroup": 2000,
+              "runAsUser": 2000
+            },
+            "serviceAccount": "monitoring-vmauth",
+            "serviceAccountName": "monitoring-vmauth",
+            "terminationGracePeriodSeconds": 30,
+            "volumes": [
+              {
+                "emptyDir": {},
+                "name": "config-out"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:51:42Z",
+            "lastUpdateTime": "2026-11-30T12:51:42Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:50:50Z",
+            "lastUpdateTime": "2026-11-30T12:51:42Z",
+            "message": "ReplicaSet \"vmauth-k8s-6bd84f675\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "deployment.kubernetes.io/revision": "1"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmsingle",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmsingle-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMSingle",
+            "name": "k8s",
+            "uid": "f6041315-e7db-4062-a55a-e818871f385e"
+          }
+        ],
+        "uid": "cec0ff40-2728-4d22-8e8d-81b3e07c87fb"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "monitoring",
+            "app.kubernetes.io/instance": "k8s",
+            "app.kubernetes.io/name": "vmsingle",
+            "managed-by": "vm-operator"
+          }
+        },
+        "strategy": {
+          "type": "Recreate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "monitoring",
+              "app.kubernetes.io/instance": "k8s",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "vmsingle",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v1.140.0",
+              "managed-by": "vm-operator",
+              "name": "k8s"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "args": [
+                  "-httpListenAddr=:8429",
+                  "-maxLabelsPerTimeseries=40",
+                  "-retentionPeriod=1d",
+                  "-search.maxPointsPerTimeseries=150000",
+                  "-storageDataPath=/victoria-metrics-data",
+                  "-vmalert.proxyURL=http://vmalert-k8s.monitoring.svc:8080"
+                ],
+                "image": "docker.io/victoriametrics/victoria-metrics:v1.140.0",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "vmsingle",
+                "ports": [
+                  {
+                    "containerPort": 8429,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 10,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8429,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 5
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "600m",
+                    "memory": "1500Mi"
+                  },
+                  "requests": {
+                    "cpu": "300m",
+                    "memory": "1000Mi"
+                  }
+                },
+                "securityContext": {
+                  "runAsGroup": 2000,
+                  "runAsUser": 2000
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "FallbackToLogsOnError",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/victoria-metrics-data",
+                    "name": "data"
+                  }
+                ]
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 2000,
+              "runAsGroup": 2000,
+              "runAsUser": 2000
+            },
+            "serviceAccount": "monitoring-vmsingle",
+            "serviceAccountName": "monitoring-vmsingle",
+            "terminationGracePeriodSeconds": 30,
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "vmsingle-k8s"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:51:07Z",
+            "lastUpdateTime": "2026-11-30T12:51:07Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:50:50Z",
+            "lastUpdateTime": "2026-11-30T12:51:07Z",
+            "message": "ReplicaSet \"vmsingle-k8s-5df486f44d\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    }
+  ],
+  "kind": "List"
+}

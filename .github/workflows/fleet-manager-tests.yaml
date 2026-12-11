@@ -1,0 +1,215 @@
+---
+name: Fleet Manager Tests
+run-name: Fleet Manager tests on ${{ github.ref_name }} (${{ github.event_name }})
+
+on:
+  # Pull requests are filtered in the changes job: a trigger-level path filter sees at most 3,000 changed files, so a
+  # large pull request could change the module and start no run.
+  pull_request:
+  push:
+    branches:
+      - main
+      # Stacked branches need checks before PRs exist. The feat/fleet-manager PR supplies its own checks.
+      - 'feat/fleet-manager-**'
+
+permissions: {}
+
+concurrency:
+  # A newer main push can skip tests, so each main commit gets its own group.
+  group: fleet-manager-tests-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: fleet-manager
+
+jobs:
+  changes:
+    name: Detect Fleet Manager changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tests: ${{ steps.filter.outputs.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && !github.event.deleted)
+        with:
+          # The diff needs the pull request base, or every commit of a main push.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide whether to run tests
+        id: filter
+        shell: bash
+        # Feature branch pushes test without a checkout here, so this step cannot rely on the module directory.
+        working-directory: ${{ github.workspace }}
+        env:
+          BEFORE: ${{ github.event.before }}
+          DELETED: ${{ github.event.deleted }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          paths=(fleet-manager/ .github/workflows/fleet-manager-tests.yaml)
+
+          if [[ "$DELETED" == 'true' ]]; then
+            echo 'tests=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$GITHUB_EVENT_NAME" == 'pull_request' ]]; then
+            # Three dots: only what the pull request adds, not what main gained since it branched.
+            range=("${BASE_SHA}...${HEAD_SHA}")
+          elif [[ "$GITHUB_REF" == 'refs/heads/main' && "$BEFORE" != '0000000000000000000000000000000000000000' ]]; then
+            # A trigger-level push path filter would also filter stacked feature branches.
+            if ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null &&
+               ! git fetch --no-tags origin "$BEFORE"; then
+              echo "::notice::Previous main tip ${BEFORE} is not available, running all tests"
+              echo 'tests=true' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            range=("$BEFORE" HEAD)
+          else
+            # Feature branches, and the first push of main, always test.
+            echo 'tests=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # List both endpoints of renames so moves out of the module still trigger tests.
+          changed="$(git diff --name-only --no-renames "${range[@]}" -- "${paths[@]}")"
+          if [[ -n "$changed" ]]; then
+            echo 'tests=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'tests=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::No Fleet Manager files changed, skipping its tests'
+          fi
+
+  unit-test:
+    name: Go unit tests
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: fleet-manager/go.mod
+          # Keep Go caches local to each job so CI exercises dependency and tool installation.
+          cache: false
+      - name: Run unit tests
+        env:
+          FLEET_TEST_IN_CLUSTER: "1"
+        run: |
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /var/run/secrets/kubernetes.io/serviceaccount
+          make unit-test
+
+  rego-test:
+    name: Rego tests
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: fleet-manager/go.mod
+          cache: false
+      - name: Run Rego tests
+        run: make rego-test
+
+  envtest:
+    name: Envtest scenarios
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: fleet-manager/go.mod
+          cache: false
+      - name: Run scenario tests
+        run: make envtest
+
+  report-test:
+    name: Report tests
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: fleet-manager/go.mod
+          cache: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Run report template tests
+        # The browser tests use the runner's Google Chrome, so no browser is downloaded.
+        run: make web-test
+      - name: Render the vm-backend report
+        run: make report
+      - name: Upload the vm-backend report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vm-backend-report
+          path: fleet-manager/bin/vm-backend.html
+          if-no-files-found: error
+          retention-days: 5
+      - name: Open the rendered vm-backend report in a browser
+        # Uploaded first, so a failing report can be downloaded and opened.
+        run: make report-test
+
+  ci-gate:
+    name: Fleet Manager CI Gate
+    needs: [changes, unit-test, rego-test, envtest, report-test]
+    # Report a result even when a test job fails, is cancelled, or is skipped.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require the expected Fleet Manager test results
+        if: >-
+          needs.changes.result != 'success' ||
+          (needs.changes.outputs.tests != 'false' &&
+            (needs.unit-test.result != 'success' ||
+             needs.rego-test.result != 'success' ||
+             needs.envtest.result != 'success' ||
+             needs.report-test.result != 'success'))
+        # The gate only reads job results and has no checkout.
+        working-directory: ${{ github.workspace }}
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          UNIT_RESULT: ${{ needs.unit-test.result }}
+          REGO_RESULT: ${{ needs.rego-test.result }}
+          ENVTEST_RESULT: ${{ needs.envtest.result }}
+          REPORT_RESULT: ${{ needs.report-test.result }}
+        run: |
+          printf 'Expected successful Fleet Manager jobs. Changes=%s, Go unit tests=%s, Rego tests=%s, envtest=%s, report tests=%s.\n' \
+            "$CHANGES_RESULT" "$UNIT_RESULT" "$REGO_RESULT" "$ENVTEST_RESULT" "$REPORT_RESULT" >&2
+          exit 1

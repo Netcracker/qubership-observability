@@ -1,0 +1,40 @@
+change: The demo ServiceMonitor uses an invalid selector expression.
+why: A manifest author can omit the values for an In selector. The ServiceMonitor schema allows the missing list.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/selector
+        value:
+          matchExpressions:
+            - key: app
+              operator: In
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/selector
+        value:
+          matchExpressions:
+            - key: app
+              operator: In
+expect:
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: demo-app
+        name: ""
+        monitor: demo-app/demo
+        status: limitation
+        value: unknown
+        reasonContains: the monitor's selector is invalid
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        removed: true

@@ -1,0 +1,59 @@
+change: Neither Service selected by the monitor exposes its admin port.
+why: >-
+  A team can deploy a second Service during a rollout while both Service manifests still omit the new admin port.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          port: admin
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          port: admin
+  - object:
+      resource: v1/services
+    add:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: demo-web
+        namespace: demo-app
+        labels:
+          app: demo
+      spec:
+        ports:
+          - name: web
+            port: 8080
+expect:
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: problem
+        value: named port missing
+        reasonContains: ports {"admin"} are not named ports of the Service
+      - namespace: demo-app
+        name: demo-web
+        monitor: demo-app/demo
+        status: problem
+        value: named port missing
+        reasonContains: ports {"admin"} are not named ports of the Service
+      - namespace: demo-app
+        name: demo-web
+        monitor: demo-app/demo-missing-port
+        status: problem
+        value: named port missing
+        reasonContains: ports {"does-not-exist"} are not named ports of the Service
