@@ -111,7 +111,7 @@ Small changes in configurations.
 1. Clone this repository
 
     ```bash
-    git clone git@github.com:Netcracker/qubership-observability-examples.git
+    git clone git@github.com:Netcracker/qubership-observability.git
     ```
 
 2. Navigate to `researches/frontend-rum/apihub-faro-docker-compose`
@@ -193,7 +193,7 @@ Small changes in configurations.
 1. Clone this repository
 
     ```bash
-    git clone git@github.com:Netcracker/qubership-observability-examples.git
+    git clone git@github.com:Netcracker/qubership-observability.git
     ```
 
 2. Navigate to `researches/frontend-rum/apihub-otel-browser-docker-compose`

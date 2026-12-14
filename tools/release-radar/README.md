@@ -42,7 +42,7 @@ Without `--publish`, the radar never writes. The workflow publishes; a local run
 Applications and their components live in [.github/radar-config.yaml](../../.github/radar-config.yaml).
 
 ```yaml
-hub-repo: Netcracker/qubership-observability-examples
+hub-repo: Netcracker/qubership-observability
 
 defaults:
   release-workflow: docker-release.yaml   # dispatched when release-method is `workflow`
