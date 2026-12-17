@@ -2,7 +2,7 @@ version: '3.9'
 services:
   ################################################# APIHUB components ################################################
   qubership-apihub-backend:
-    image: ghcr.io/netcracker/qubership-apihub-backend:dev@sha256:656b75ae19db0d44f4711a53e4a38decdf2d2b0a41438ff2c728bbdfab2eb152
+    image: ghcr.io/netcracker/qubership-apihub-backend:dev@sha256:8937e3aeb76b6d87035e5a8e41646a5cd7fa996f87251bd12761fdd4ea31f2e8
     #image: localhost/netcracker/qubership-apihub-backend:latest
     container_name: qubership-apihub-backend
     ports:
@@ -35,7 +35,7 @@ services:
         condition: service_healthy
 
   qubership-apihub-build-task-consumer:
-    image: ghcr.io/netcracker/qubership-apihub-build-task-consumer:dev@sha256:9867f80f632e43bc007bb4c742fef3a7c2bfbc6460f79a48e6df0057f536fd81
+    image: ghcr.io/netcracker/qubership-apihub-build-task-consumer:dev@sha256:14b341a3c391b2ce960e2786b6f031836a2be80c3e4a0b66cacf8c6b438839cc
     container_name: qubership-apihub-build-task-consumer
     ports:
     - "3001:3001"
@@ -87,7 +87,7 @@ services:
         condition: service_healthy
 
   qubership-api-linter-service:
-    image: ghcr.io/netcracker/qubership-api-linter-service:dev@sha256:3e704664aaea9e27a9d9ba5e9c669bec5e951ec4dac55950057526718f00f6a3
+    image: ghcr.io/netcracker/qubership-api-linter-service:dev@sha256:058374e29421324918c7c28132690a7fc7d66fc105af617f80398a4556bdc1ef
     container_name: qubership-api-linter-service
     ports:
     - "8091:8080"
@@ -113,7 +113,7 @@ services:
         condition: service_healthy
 
   qubership-apihub-agents-backend:
-    image: ghcr.io/netcracker/qubership-apihub-agents-backend:dev@sha256:ab447d0e85f1112b861359454ea40e9eec57021f59b09ad610267b917ec0fec9
+    image: ghcr.io/netcracker/qubership-apihub-agents-backend:dev@sha256:7b45cd6f9cfb3b67981b1d5058b6fd5b7b27dabaa1541e9b0921eed7ce500b69
     container_name: qubership-apihub-agents-backend
     ports:
     - "8092:8080"
@@ -139,7 +139,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: docker.io/postgres@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: docker.io/postgres@sha256:ffa9a6909478743bc0d0ad74a0540bba05b2986730665aa4ad8b092ec0422553
     container_name: postgres
     command:
     - "postgres"
