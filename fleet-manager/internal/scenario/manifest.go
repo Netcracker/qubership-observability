@@ -12,7 +12,7 @@ import (
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/open-policy-agent/opa/v1/ast"
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 	"k8s.io/apimachinery/pkg/util/validation"
 )
 
