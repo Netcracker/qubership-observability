@@ -160,6 +160,21 @@ func TestBuildDecodesMarkdownEscapesAndEntities(t *testing.T) {
 	}
 }
 
+func TestBuildPreservesAutolinkDestinationAndText(t *testing.T) {
+	const url = "https://example.com/docs"
+	check := strings.Replace(description, "Configuration only.", "<"+url+">", 1)
+	pack, err := catalog.Build(rulePack(check, nodes), identity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := catalog.Text{{Type: "paragraph", Content: []catalog.Inline{
+		{Type: "link", Href: url, Content: []catalog.Inline{{Type: "text", Text: url}}},
+	}}}
+	if got := pack.Checks[0].Limits; !reflect.DeepEqual(got, want) {
+		t.Errorf("parsed limits for <%s> = %+v, want %+v", url, got, want)
+	}
+}
+
 func TestBuildRejectsMalformedDescriptions(t *testing.T) {
 	for _, test := range []struct {
 		name, from, to string

@@ -1,22 +1,17 @@
 package catalog
 
 import (
-	"bufio"
 	"bytes"
-	"html"
 	"net/url"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/extension"
-	"github.com/yuin/goldmark/parser"
-	goldmarkhtml "github.com/yuin/goldmark/renderer/html"
-	"github.com/yuin/goldmark/text"
-	"github.com/yuin/goldmark/util"
+	"github.com/yuin/goldmark/v2/ast"
+	"github.com/yuin/goldmark/v2/extension"
+	"github.com/yuin/goldmark/v2/parser"
+	"github.com/yuin/goldmark/v2/text"
+	"github.com/yuin/goldmark/v2/util"
 )
 
 type Text []Block
@@ -38,9 +33,8 @@ type Inline struct {
 type markdown struct {
 	loc         location
 	source      []byte
-	starts      map[ast.Node]int
 	scalarLines []scalarLine
-	nested      map[ast.Node]int
+	nested      map[*ast.Link]int
 }
 
 var stepHeading = regexp.MustCompile(`^### ([1-9][0-9]*)\. (\S.*)$`)
@@ -145,31 +139,29 @@ func quotedPlaceholder(command string) (string, int) {
 }
 
 func (md markdown) command(node ast.Node) (string, error) {
-	fence, ok := node.(*ast.FencedCodeBlock)
-	if !ok || md.line(node) != "```bash" {
+	fence, ok := node.(*ast.CodeBlock)
+	if !ok || fence.CodeBlockKind != ast.CodeBlockKindFenced || md.line(node) != "```bash" {
 		return "", md.at(node).errorf("expected a fenced bash command")
 	}
-	var command strings.Builder
-	end := md.starts[node] + len("```bash\n")
-	for segment := range fence.Lines().Len() {
-		line := fence.Lines().At(segment)
-		command.Write(line.Value(md.source))
-		end = line.Stop
+	end := fence.Pos() + len("```bash\n")
+	if lines := fence.Value.Segments(); len(lines) > 0 {
+		end = lines[len(lines)-1].Stop
 	}
 	if end > len(md.source) || strings.TrimSpace(string(bytes.SplitN(md.source[end:], []byte("\n"), 2)[0])) != "```" {
 		return "", md.at(node).errorf("expected closing command fence")
 	}
-	if strings.TrimSpace(command.String()) == "" {
+	command := fence.Value.Str(md.source)
+	if strings.TrimSpace(command) == "" {
 		return "", md.at(node).errorf("command is empty")
 	}
-	return strings.TrimSuffix(command.String(), "\n"), nil
+	return strings.TrimSuffix(command, "\n"), nil
 }
 
 func (md markdown) blocks(first, stop ast.Node, loc location) (Text, error) {
 	var blocks Text
 	for node := first; node != stop; node = node.NextSibling() {
 		switch n := node.(type) {
-		case *ast.Paragraph, *ast.TextBlock:
+		case *ast.Paragraph:
 			content, err := md.inlines(n, false, false)
 			if err != nil {
 				return nil, err
@@ -179,6 +171,9 @@ func (md markdown) blocks(first, stop ast.Node, loc location) (Text, error) {
 			ordered := n.IsOrdered()
 			block := Block{Type: "list", Ordered: &ordered}
 			for item := n.FirstChild(); item != nil; item = item.NextSibling() {
+				if _, ok := extension.TaskStatusOf(item); ok {
+					return nil, md.at(item).errorf("task lists are unsupported")
+				}
 				children, err := md.blocks(item.FirstChild(), nil, md.at(item))
 				if err != nil {
 					return nil, err
@@ -205,18 +200,16 @@ func (md markdown) inlines(parent ast.Node, bold, link bool) ([]Inline, error) {
 			if n.HardLineBreak() {
 				return nil, md.at(n).errorf("hard line breaks are unsupported")
 			}
-			inline = Inline{Type: "text", Text: markdownLiteral(n.Value(md.source))}
+			inline = Inline{Type: "text", Text: n.Value.Value(md.source)}
 			if n.SoftLineBreak() {
 				inline.Text += " "
 			}
 		case *ast.CodeSpan:
-			var code strings.Builder
-			for child := n.FirstChild(); child != nil; child = child.NextSibling() {
-				code.WriteString(strings.ReplaceAll(string(child.(*ast.Text).Value(md.source)), "\n", " "))
-			}
-			inline = Inline{Type: "code", Text: code.String()}
+			inline = Inline{Type: "code", Text: n.Value.Value(md.source)}
 		case *ast.Emphasis:
-			if n.Level != 2 || bold {
+			return nil, md.at(n).errorf("only non-nested bold emphasis is supported")
+		case *ast.Strong:
+			if bold {
 				return nil, md.at(n).errorf("only non-nested bold emphasis is supported")
 			}
 			content, err := md.inlines(n, true, link)
@@ -225,7 +218,8 @@ func (md markdown) inlines(parent ast.Node, bold, link bool) ([]Inline, error) {
 			}
 			inline = Inline{Type: "bold", Content: content}
 		case *ast.Link:
-			if n.Title != nil {
+			// An explicitly empty title still has a source position.
+			if n.Title.Index() != (text.Index{}) || !n.Title.IsEmpty() {
 				return nil, md.at(n).errorf("link titles are unsupported")
 			}
 			if offset, nested := md.nested[n]; nested {
@@ -238,12 +232,12 @@ func (md markdown) inlines(parent ast.Node, bold, link bool) ([]Inline, error) {
 			if err != nil {
 				return nil, err
 			}
-			inline = Inline{Type: "link", Href: markdownLiteral(n.Destination), Content: content}
+			inline = Inline{Type: "link", Href: n.Destination.Value(md.source), Content: content}
 		case *ast.AutoLink:
 			if link {
 				return nil, md.at(n).errorf("links cannot contain links")
 			}
-			inline = Inline{Type: "link", Href: string(n.URL(md.source)), Content: []Inline{{Type: "text", Text: string(n.Label(md.source))}}}
+			inline = Inline{Type: "link", Href: n.Destination.Str(md.source), Content: []Inline{{Type: "text", Text: n.Label.Str(md.source)}}}
 		default:
 			return nil, md.at(node).errorf("unsupported Markdown inline %s", node.Kind())
 		}
@@ -276,14 +270,6 @@ func webURL(href string, httpsOnly bool) bool {
 	return err == nil && u.Hostname() != ""
 }
 
-func markdownLiteral(data []byte) string {
-	var escaped strings.Builder
-	writer := bufio.NewWriter(&escaped)
-	goldmarkhtml.DefaultWriter.Write(writer, data)
-	_ = writer.Flush() // A strings.Builder write always succeeds.
-	return html.UnescapeString(escaped.String())
-}
-
 func (md markdown) at(node ast.Node) location {
 	return md.atOffset(md.offset(node))
 }
@@ -305,117 +291,79 @@ func (md markdown) atOffset(offset int) location {
 
 func (md markdown) offset(node ast.Node) int {
 	for current := node; current != nil; current = current.Parent() {
-		if start, ok := md.nodeStart(current); ok {
-			return start
+		if pos := current.Pos(); pos >= 0 {
+			return pos
 		}
 	}
 	return len(md.source)
 }
 
-func (md markdown) nodeStart(node ast.Node) (int, bool) {
-	if start, ok := md.starts[node]; ok {
-		return start, true
-	}
-	if n, ok := node.(*ast.Text); ok {
-		return n.Segment.Start, true
-	}
-	if node.Type() == ast.TypeBlock && node.Lines().Len() != 0 {
-		return node.Lines().At(0).Start, true
-	}
-	for child := node.FirstChild(); child != nil; child = child.NextSibling() {
-		if start, ok := md.nodeStart(child); ok {
-			return start, true
-		}
-	}
-	return 0, false
-}
-
 func (md markdown) line(node ast.Node) string {
-	start := md.offset(node)
+	if node == nil {
+		return ""
+	}
+	offset := md.offset(node)
+	start := bytes.LastIndexByte(md.source[:offset], '\n') + 1
 	return strings.TrimRight(string(bytes.SplitN(md.source[start:], []byte("\n"), 2)[0]), " \t")
 }
 
 func parseMarkdown(loc location, source []byte, scalarLines []scalarLine) (markdown, ast.Node, error) {
-	md := markdown{loc: loc, source: source, scalarLines: scalarLines, starts: map[ast.Node]int{}, nested: map[ast.Node]int{}}
-	blocks := parser.DefaultBlockParsers()
-	for i, entry := range blocks {
-		blocks[i].Value = blockPosition{entry.Value.(parser.BlockParser), md.starts}
-	}
-	inlines := parser.DefaultInlineParsers()
-	for i, entry := range inlines {
-		inlines[i].Value = inlinePosition{entry.Value.(parser.InlineParser), &md}
-	}
-	var reference *location
-	transform := util.Prioritized(referenceDefinitions{md, &reference}, 100)
-	p := parser.NewParser(
-		parser.WithBlockParsers(blocks...),
-		parser.WithInlineParsers(inlines...),
-		parser.WithParagraphTransformers(transform),
+	md := markdown{loc: loc, source: source, scalarLines: scalarLines, nested: map[*ast.Link]int{}}
+	// Use CommonMark's parser order with a link parser that detects rejected nested links.
+	p := parser.New(
+		parser.WithDefaultParsers(false),
+		parser.WithBlockParsers(
+			util.Prioritized[parser.BlockParser](parser.NewSetextHeadingParser(), 100),
+			util.Prioritized[parser.BlockParser](parser.NewThematicBreakParser(), 200),
+			util.Prioritized[parser.BlockParser](parser.NewListParser(), 300),
+			util.Prioritized[parser.BlockParser](parser.NewListItemParser(), 400),
+			util.Prioritized[parser.BlockParser](parser.NewCodeBlockParser(), 500),
+			util.Prioritized[parser.BlockParser](parser.NewATXHeadingParser(), 600),
+			util.Prioritized[parser.BlockParser](parser.NewFencedCodeBlockParser(), 700),
+			util.Prioritized[parser.BlockParser](parser.NewBlockquoteParser(), 800),
+			util.Prioritized[parser.BlockParser](parser.NewHTMLBlockParser(), 900),
+			util.Prioritized[parser.BlockParser](parser.NewParagraphParser(), 1000),
+		),
+		parser.WithInlineParsers(
+			util.Prioritized[parser.InlineParser](parser.NewCodeSpanParser(), 100),
+			util.Prioritized[parser.InlineParser](catalogLinkParser{parser.NewLinkParser(), &md}, 200),
+			util.Prioritized[parser.InlineParser](parser.NewAutoLinkParser(), 300),
+			util.Prioritized[parser.InlineParser](parser.NewRawHTMLParser(), 400),
+			util.Prioritized[parser.InlineParser](parser.NewEmphasisParser(), 500),
+		),
+		parser.WithParagraphTransformers(util.Prioritized(parser.LinkReferenceParagraphTransformer, 100)),
+		parser.WithExtensions(extension.NewTableParser(), extension.NewStrikethroughParser(), extension.NewTaskListItemParser()),
 	)
-	gm := goldmark.New(goldmark.WithParser(p), goldmark.WithExtensions(extension.Table, extension.Strikethrough, extension.TaskList))
-	root := gm.Parser().Parse(text.NewReader(source))
-	if reference != nil {
-		return md, nil, reference.errorf("link reference definitions are unsupported")
-	}
-	return md, root, nil
+	root := p.Parse(source)
+	err := ast.Walk(root, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
+		if entering && node.Kind() == ast.KindLinkReferenceDefinition {
+			return ast.WalkStop, md.at(node).errorf("link reference definitions are unsupported")
+		}
+		return ast.WalkContinue, nil
+	})
+	return md, root, err
 }
 
-type referenceDefinitions struct {
-	md    markdown
-	found **location
-}
-
-func (p referenceDefinitions) Transform(node *ast.Paragraph, reader text.Reader, pc parser.Context) {
-	count := node.Lines().Len()
-	if count == 0 {
-		return
-	}
-	start := node.Lines().At(0).Start
-	parser.LinkReferenceParagraphTransformer.Transform(node, reader, pc)
-	if node.Lines().Len() != count && *p.found == nil {
-		loc := p.md.atOffset(start)
-		*p.found = &loc
-	}
-}
-
-type blockPosition struct {
-	parser.BlockParser
-	starts map[ast.Node]int
-}
-
-func (p blockPosition) Open(parent ast.Node, reader text.Reader, pc parser.Context) (ast.Node, parser.State) {
-	_, segment := reader.PeekLine()
-	node, state := p.BlockParser.Open(parent, reader, pc)
-	if node != nil {
-		p.starts[node] = segment.Start
-	}
-	return node, state
-}
-
-type inlinePosition struct {
+type catalogLinkParser struct {
 	parser.InlineParser
 	md *markdown
 }
 
-func (p inlinePosition) Parse(parent ast.Node, reader text.Reader, pc parser.Context) ast.Node {
+func (p catalogLinkParser) Parse(parent ast.Node, reader text.Reader, pc parser.Context) ast.Node {
 	line, segment := reader.PeekLine()
-	if slices.Contains(p.Trigger(), byte('[')) && bytes.HasPrefix(line, []byte("](")) && pc.IsInLinkLabel() {
+	if bytes.HasPrefix(line, []byte("](")) && pc.IsInLinkLabel() {
 		p.markNestedLink(parent, segment.Start)
 	}
-	node := p.InlineParser.Parse(parent, reader, pc)
-	if node != nil {
-		p.md.starts[node] = segment.Start
-	}
-	return node
+	return p.InlineParser.Parse(parent, reader, pc)
 }
 
-func (p inlinePosition) CloseBlock(parent ast.Node, reader text.Reader, pc parser.Context) {
+func (p catalogLinkParser) CloseBlock(parent ast.Node, reader text.Reader, pc parser.Context) {
 	if closer, ok := p.InlineParser.(parser.CloseBlocker); ok {
 		closer.CloseBlock(parent, reader, pc)
 	}
 }
 
-func (p inlinePosition) markNestedLink(parent ast.Node, closeOffset int) {
+func (p catalogLinkParser) markNestedLink(parent ast.Node, closeOffset int) {
 	// Goldmark leaves an outer link label as text if the label already contains a link.
 	// Parse the destination with a plain label to distinguish nested syntax from literal brackets.
 	var inner *ast.Link
@@ -423,13 +371,16 @@ func (p inlinePosition) markNestedLink(parent ast.Node, closeOffset int) {
 		if link, ok := node.(*ast.Link); ok {
 			inner = link
 		}
-		start, tracked := p.md.starts[node]
-		if !tracked || node.Type() != ast.TypeInline || p.md.source[start] != '[' || node.Kind() == ast.KindLink {
+		if _, textNode := node.(*ast.Text); textNode {
+			continue
+		}
+		start := node.Pos()
+		if start < 0 || start >= closeOffset || p.md.source[start] != '[' || node.Kind() == ast.KindLink {
 			continue
 		}
 		if inner != nil {
 			probe := append([]byte("[label"), p.md.source[closeOffset:]...)
-			root := goldmark.DefaultParser().Parse(text.NewReader(probe))
+			root := parser.New().Parse(probe)
 			if paragraph := root.FirstChild(); paragraph != nil {
 				if _, ok := paragraph.FirstChild().(*ast.Link); ok {
 					p.md.nested[inner] = start
