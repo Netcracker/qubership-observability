@@ -37,45 +37,45 @@ summary() {
 # shellcheck disable=SC2016 # GraphQL variables, not shell expansions.
 project_query='
 query($owner: String!, $project: Int!, $field: String!) {
-  organization(login: $owner) {
-    projectV2(number: $project) {
-      id
-      field(name: $field) {
-        ... on ProjectV2IterationField {
-          id
-          configuration {
-            iterations { id title startDate duration }
-            completedIterations { id }
-          }
+    organization(login: $owner) {
+        projectV2(number: $project) {
+            id
+            field(name: $field) {
+                ... on ProjectV2IterationField {
+                    id
+                    configuration {
+                        iterations { id title startDate duration }
+                        completedIterations { id }
+                    }
+                }
+            }
         }
-      }
     }
-  }
 }'
 
 # shellcheck disable=SC2016 # GraphQL variables, not shell expansions.
 items_query='
 query($projectId: ID!, $field: String!, $endCursor: String) {
-  node(id: $projectId) {
-    ... on ProjectV2 {
-      items(first: 100, after: $endCursor) {
-        pageInfo { hasNextPage endCursor }
-        nodes {
-          id
-          iteration: fieldValueByName(name: $field) {
-            ... on ProjectV2ItemFieldIterationValue { iterationId title }
-          }
-          status: fieldValueByName(name: "Status") {
-            ... on ProjectV2ItemFieldSingleSelectValue { name }
-          }
-          content {
-            __typename
-            ... on Issue { number title state url repository { nameWithOwner } }
-          }
+    node(id: $projectId) {
+        ... on ProjectV2 {
+            items(first: 100, after: $endCursor) {
+                pageInfo { hasNextPage endCursor }
+                nodes {
+                    id
+                    iteration: fieldValueByName(name: $field) {
+                        ... on ProjectV2ItemFieldIterationValue { iterationId title }
+                    }
+                    status: fieldValueByName(name: "Status") {
+                        ... on ProjectV2ItemFieldSingleSelectValue { name }
+                    }
+                    content {
+                        __typename
+                        ... on Issue { number title state url repository { nameWithOwner } }
+                    }
+                }
+            }
         }
-      }
     }
-  }
 }'
 
 project_json=$(gh api graphql -f query="$project_query" -f owner="$owner" -F project="$project" -f field="$field")
