@@ -35,7 +35,7 @@ services:
         condition: service_healthy
 
   qubership-apihub-build-task-consumer:
-    image: ghcr.io/netcracker/qubership-apihub-build-task-consumer:dev@sha256:047002ab7356990a11b753e8d41f599931c398db615a2b990667da8e36171a41
+    image: ghcr.io/netcracker/qubership-apihub-build-task-consumer:dev@sha256:aed7a02bd321bd11acfcd443ba5e62a60e41faae52faefa0d547b064e99d17f7
     container_name: qubership-apihub-build-task-consumer
     ports:
     - "3001:3001"
