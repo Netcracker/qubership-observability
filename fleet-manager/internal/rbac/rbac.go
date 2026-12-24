@@ -38,8 +38,8 @@ type manifest struct {
 }
 
 // Manifests returns the ClusterRole for validated rule needs. If account is set, it
-// also returns a ServiceAccount, ClusterRoleBinding, and token Secret for that account.
-func Manifests(needs map[string][]snapshot.Need, name, account, namespace string) []manifest {
+// also returns a ServiceAccount and ClusterRoleBinding, optionally followed by a token Secret.
+func Manifests(needs map[string][]snapshot.Need, name, account, namespace string, tokenSecret bool) []manifest {
 	permissions := make(map[resource]access)
 	for _, rule := range needs {
 		for _, need := range rule {
@@ -96,16 +96,19 @@ func Manifests(needs map[string][]snapshot.Need, name, account, namespace string
 	if account == "" {
 		return []manifest{role}
 	}
-	return []manifest{
+	objects := []manifest{
 		role,
 		{"v1", "ServiceAccount", map[string]any{"name": account, "namespace": namespace}, nil},
 		{apiVersion, "ClusterRoleBinding", map[string]any{"name": name}, map[string]any{
 			"roleRef":  map[string]string{"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": name},
 			"subjects": []map[string]string{{"kind": "ServiceAccount", "name": account, "namespace": namespace}},
 		}},
-		{"v1", "Secret", map[string]any{
+	}
+	if tokenSecret {
+		objects = append(objects, manifest{"v1", "Secret", map[string]any{
 			"name": account, "namespace": namespace,
 			"annotations": map[string]string{"kubernetes.io/service-account.name": account},
-		}, map[string]any{"type": "kubernetes.io/service-account-token"}},
+		}, map[string]any{"type": "kubernetes.io/service-account-token"}})
 	}
+	return objects
 }

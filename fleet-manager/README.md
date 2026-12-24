@@ -63,6 +63,11 @@ The role alone grants no access. Rerun `collect` and `render` after the binding 
 names need separate grants for named Secrets. See [RBAC](docs/Design.md#rbac) for the grants, default Consul access,
 and dedicated service account options.
 
+For a dedicated account, `./fleet-manager rbac --service-account reader --namespace observability` prints the role,
+account, and binding. After an administrator applies them, request a short-lived token with
+`kubectl create token reader --namespace observability --duration 1h`. Add `--token-secret` to `rbac` only if you
+need a token that does not expire.
+
 ## Run the tests
 
 From `fleet-manager/`, run `make unit-test rego-test envtest web-test report-test`.

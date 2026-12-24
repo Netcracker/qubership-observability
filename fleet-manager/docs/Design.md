@@ -141,25 +141,28 @@ fallback.
 ### `rbac`
 
 Prints the objects a cluster administrator applies so that `collect` can read what the rules need: a `ClusterRole`
-built from the rules' declared resources, and, with `--service-account`, a `ServiceAccount`, a `ClusterRoleBinding`, and
-a token `Secret` for central collection.
+built from the rules' declared resources and, with `--service-account`, a `ServiceAccount` and a `ClusterRoleBinding`.
 
 | Flag | Default | Meaning | Phase |
 | --- | --- | --- | --- |
 | `--name` | `fleet-manager-reader` | Name of the `ClusterRole` | MVP |
-| `--service-account` | off | Also print a `ServiceAccount` with this name, its binding, and a token `Secret` | MVP |
-| `--namespace` | `fleet-manager` | Existing namespace for the account and token Secret. Requires `--service-account` | MVP |
+| `--service-account` | off | Also print a `ServiceAccount` with this name and its binding | MVP |
+| `--namespace` | `fleet-manager` | Existing namespace for the account. Requires `--service-account` | MVP |
+| `--token-secret` | off | Print a `Secret` for a token that does not expire. Requires `--service-account` | MVP |
 
 Without `--service-account`, an administrator must bind the role to the collector's existing identity separately.
 For a dedicated account, review the following bundle before applying it. The namespace must already exist.
-The bundle requests a long-lived token Secret. Applying it does not switch the identity in your kubeconfig.
+Applying the bundle does not switch the identity in your kubeconfig.
 
 ```bash
 fleet-manager rbac --service-account reader --namespace observability > reader.yaml
 ```
 
-The binding takes the role name. The token Secret takes the service account name in the same namespace. The
-command prints manifests to standard output without connecting to a cluster.
+The binding takes the role name. The command prints manifests to standard output without connecting to a cluster.
+After applying the bundle, request a short-lived token with
+`kubectl create token <name> --namespace <namespace> --duration <d>`, for example
+`kubectl create token reader --namespace observability --duration 1h`.
+Only `--token-secret` adds a token `Secret`. It uses the account's name and namespace.
 
 The generated role omits installation-specific Secret names for [MongoDB monitoring](../rules/checks/mon_056/check.md).
 In the installation namespace, grant the collector `get` only on the Secrets referenced by the ServiceMonitor's
@@ -304,10 +307,11 @@ result. If a refresh prevents a read after discovery has received a response oth
 | Kubernetes Job checking its own cluster | The Pod's service account, bound to the `ClusterRole` from `fleet-manager rbac` |
 | Kubernetes Job checking another cluster (central run) | A kubeconfig per target, mounted from a `Secret`, with a token of the target cluster's Fleet Manager service account |
 
-The service account in a target cluster is created once from `fleet-manager rbac --service-account fleet-manager`. The
-token comes either from the token `Secret` it prints, which does not expire, or from
-`kubectl create token --duration`, which does. Token lifetime and rotation for central runs are part of the PRD's open
-question on credential storage.
+Create the account once in each target cluster by applying the output of
+`fleet-manager rbac --service-account fleet-manager`. To request a short-lived token for the target's kubeconfig,
+run `kubectl create token <name> --namespace <namespace> --duration <d>` in that cluster's context.
+Adding `--token-secret` to `rbac` requests a token that does not expire. Token lifetime and rotation for central
+runs are part of the PRD's open question on credential storage.
 
 ### What `collect` does with credentials
 

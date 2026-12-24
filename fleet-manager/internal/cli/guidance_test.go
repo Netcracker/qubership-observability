@@ -78,7 +78,11 @@ func TestRenderEmptyDirectoryWarns(t *testing.T) {
 
 func TestRBACHelpExplainsSeparateGrants(t *testing.T) {
 	stdout, _ := runCLI(t, 0, "rbac", "--help")
-	for _, want := range []string{"Bind the ClusterRole", "long-lived token Secret", "MongoDB monitoring needs a separate grant"} {
+	for _, want := range []string{
+		"Bind the ClusterRole", "without a token Secret", "--token-secret", "The token does not expire",
+		"kubectl create token <name> --namespace <namespace> --duration <d>",
+		"MongoDB monitoring needs a separate grant",
+	} {
 		if !bytes.Contains(stdout, []byte(want)) {
 			t.Errorf("rbac --help = %s, want %q", stdout, want)
 		}
@@ -106,5 +110,25 @@ func TestUnknownHelpTopic(t *testing.T) {
 				t.Errorf("help %s wrote %d bytes to stdout and %s to stderr, want only a topic error with root help on stderr", topic, len(stdout), stderr)
 			}
 		})
+	}
+}
+
+func TestRBACTokenSecretAppendsAccountSecret(t *testing.T) {
+	args := []string{"rbac", "--service-account", "collector", "--namespace", "observability"}
+	bundle, _ := runCLI(t, 0, args...)
+	got, _ := runCLI(t, 0, append(args, "--token-secret")...)
+	const secret = `---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    kubernetes.io/service-account.name: collector
+  name: collector
+  namespace: observability
+type: kubernetes.io/service-account-token
+`
+	want := append(bundle, secret...)
+	if !bytes.Equal(got, want) {
+		t.Errorf("rbac --token-secret should append the account Secret, got:\n%s\nwant:\n%s", got, want)
 	}
 }

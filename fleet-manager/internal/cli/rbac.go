@@ -16,10 +16,15 @@ import (
 
 func newRBACCommand(pack fs.FS) *cobra.Command {
 	var name, account, namespace string
+	var tokenSecret bool
 	cmd := &cobra.Command{
-		Use:     "rbac",
-		Short:   "Print Kubernetes manifests for the built-in checks' read access",
-		Long:    "Print YAML for an administrator to review. Bind the ClusterRole to the collector's identity.\nWith --service-account, the YAML includes the binding and a long-lived token Secret.\nMongoDB monitoring needs a separate grant for the Secrets named by its ServiceMonitor.",
+		Use:   "rbac",
+		Short: "Print Kubernetes manifests for the built-in checks' read access",
+		Long: `Print YAML for an administrator to review. Bind the ClusterRole to the collector's identity.
+With --service-account, the YAML includes the account and binding without a token Secret.
+After applying the manifests, request a short-lived token with:
+  kubectl create token <name> --namespace <namespace> --duration <d>
+MongoDB monitoring needs a separate grant for the Secrets named by its ServiceMonitor.`,
 		Example: "  fleet-manager rbac > reader.yaml\n  fleet-manager rbac --service-account reader --namespace default > account.yaml",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -31,6 +36,9 @@ func newRBACCommand(pack fs.FS) *cobra.Command {
 			}
 			if cmd.Flags().Changed("namespace") && account == "" {
 				return fmt.Errorf("--namespace requires --service-account")
+			}
+			if tokenSecret && account == "" {
+				return fmt.Errorf("--token-secret requires --service-account")
 			}
 			if cmd.Flags().Changed("service-account") {
 				if problems := validation.IsDNS1123Subdomain(account); len(problems) > 0 {
@@ -47,7 +55,7 @@ func newRBACCommand(pack fs.FS) *cobra.Command {
 			var output bytes.Buffer
 			encoder := yaml.NewEncoder(&output)
 			encoder.SetIndent(2)
-			for _, object := range rbac.Manifests(needs, name, account, namespace) {
+			for _, object := range rbac.Manifests(needs, name, account, namespace, tokenSecret) {
 				if err := encoder.Encode(object); err != nil {
 					return fmt.Errorf("encode RBAC manifest: %w", err)
 				}
@@ -63,7 +71,8 @@ func newRBACCommand(pack fs.FS) *cobra.Command {
 	}
 	flags := cmd.Flags()
 	flags.StringVar(&name, "name", "fleet-manager-reader", "ClusterRole name")
-	flags.StringVar(&account, "service-account", "", "Also print a ServiceAccount, ClusterRoleBinding, and token Secret")
+	flags.StringVar(&account, "service-account", "", "Also print a ServiceAccount and ClusterRoleBinding")
 	flags.StringVar(&namespace, "namespace", "fleet-manager", "Existing namespace (requires --service-account)")
+	flags.BoolVar(&tokenSecret, "token-secret", false, "Also print a token Secret (requires --service-account). The token does not expire.")
 	return cmd
 }

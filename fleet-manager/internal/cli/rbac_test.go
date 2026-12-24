@@ -40,7 +40,6 @@ func TestRBACServiceAccountUsesDefaultNamespace(t *testing.T) {
 		{"ClusterRole", identity{Name: "fleet-manager-reader"}},
 		{"ServiceAccount", identity{"fleet-manager", "fleet-manager"}},
 		{"ClusterRoleBinding", identity{Name: "fleet-manager-reader"}},
-		{"Secret", identity{"fleet-manager", "fleet-manager"}},
 	}
 	for _, object := range want {
 		var got manifestIdentity
@@ -50,6 +49,9 @@ func TestRBACServiceAccountUsesDefaultNamespace(t *testing.T) {
 		if got != object {
 			t.Errorf("manifest kind and identity = %+v, want %+v", got, object)
 		}
+	}
+	if err := decoder.Decode(new(manifestIdentity)); err != io.EOF {
+		t.Errorf("expected EOF after ClusterRoleBinding, got %v", err)
 	}
 }
 
@@ -139,6 +141,7 @@ func TestRBACRejectsInvalidFlagsWithoutPrintingManifests(t *testing.T) {
 		{"invalid role name", []string{"--name=observability/reader"}, "invalid --name"},
 		{"empty service account", []string{"--service-account="}, "--service-account"},
 		{"namespace without an account", []string{"--namespace=monitoring"}, "--namespace requires --service-account"},
+		{"token secret without an account", []string{"--token-secret"}, "--token-secret requires --service-account"},
 		{"invalid namespace", []string{"--service-account=collector", "--namespace=monitoring.prod"}, "--namespace"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
