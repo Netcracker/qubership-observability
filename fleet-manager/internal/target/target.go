@@ -41,7 +41,7 @@ func (o *Options) AddFlags(flags *pflag.FlagSet) {
 	o.connectionFlags.StringVar(&o.tokenFile, "token-file", "", "Path to the file containing the bearer token")
 	flags.AddFlagSet(o.connectionFlags)
 	flags.StringVar(&o.kubeconfig, "kubeconfig", "", "Path to the kubeconfig file")
-	flags.StringVar(&o.ClusterName, "cluster-name", "", "Cluster name to use in the result")
+	flags.StringVar(&o.ClusterName, "cluster-name", "", "Result name (defaults to the context name, required without a matching context)")
 }
 
 // Target holds the connection configuration and the redacted target identity for collection.
@@ -121,12 +121,12 @@ func (o *Options) Resolve() (Target, error) {
 	kubeconfigContext := contextName
 	selected := raw.Contexts[contextName]
 	if contextName != "" && selected == nil {
-		return Target{}, invalid("kubeconfig context does not exist (check --context or current-context)")
+		return Target{}, invalid("kubeconfig context does not exist (run kubectl config get-contexts and select --context)")
 	}
 
 	config, err := loader.ClientConfig()
 	if err != nil {
-		return Target{}, invalid("cannot configure Kubernetes connection from the kubeconfig and connection flags")
+		return Target{}, invalid("cannot configure Kubernetes connection from the kubeconfig and connection flags (check --kubeconfig and the current context)")
 	}
 	if config.Username != "" || config.Password != "" {
 		return Target{}, invalid("Kubernetes basic authentication is unsupported")

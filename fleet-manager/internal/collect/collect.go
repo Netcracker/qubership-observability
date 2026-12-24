@@ -306,6 +306,9 @@ func RunTargetWithStatus(ctx context.Context, connection target.Target, rules ma
 	ctxErr := ctx.Err()
 	deadlineReached = errors.Is(ctxErr, context.DeadlineExceeded) || client.rateLimitDeadline
 	if logger != nil {
+		if client.forbidden {
+			logger.WarnContext(ctx, "Kubernetes denied reads (HTTP 403). Ask an administrator to review fleet-manager rbac and the collector's role bindings")
+		}
 		logger.DebugContext(ctx, "Kubernetes collection finished", "cluster", snap.Cluster,
 			"resources", len(snap.Kubernetes), "interrupted", ctxErr != nil || deadlineReached)
 	}

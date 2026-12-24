@@ -17,7 +17,10 @@ func TestRenderWritesReport(t *testing.T) {
 	path := vmBackendResult(t, dir)
 	t.Chdir(dir)
 
-	runCLI(t, 0, "render", filepath.Base(path))
+	stdout, stderr := runCLI(t, 0, "render", filepath.Base(path))
+	if len(stdout) != 0 || !bytes.Contains(stderr, []byte("Open this file in a browser")) || !bytes.Contains(stderr, []byte("path=report.html")) || bytes.Contains(stderr, []byte("No results found")) {
+		t.Errorf("render stdout length = %d, stderr = %s, want only a report.html opening hint on stderr", len(stdout), stderr)
+	}
 	html := readFile(t, "report.html")
 	marker := []byte(`<script id="report-data" type="application/json">`)
 	if got := bytes.Count(html, marker); got != 1 {

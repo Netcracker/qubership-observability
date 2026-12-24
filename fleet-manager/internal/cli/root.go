@@ -29,7 +29,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 
 	logger, _ := logs.logger(stderr)
-	logger.ErrorContext(ctx, err.Error(), "command", cmd.CommandPath())
+	logger.ErrorContext(ctx, err.Error(), "command", cmd.CommandPath(), "help", cmd.CommandPath()+" --help")
 	if errors.Is(err, collect.ErrDiscoveryUnavailable) {
 		return 2
 	}
@@ -41,6 +41,7 @@ func newRootCommand(logs *logOptions) *cobra.Command {
 	root := &cobra.Command{
 		Use:           "fleet-manager",
 		Short:         "Check Kubernetes observability installations and build reports",
+		Example:       "  fleet-manager collect -o cluster.json\n  fleet-manager render cluster.json",
 		Version:       build.Version,
 		SilenceErrors: true,
 		SilenceUsage:  true,
@@ -56,7 +57,7 @@ func newRootCommand(logs *logOptions) *cobra.Command {
 	flags := root.PersistentFlags()
 	flags.StringVar(&logs.level, "log-level", "info", "Minimum log level (debug, info, warn, error)")
 	flags.StringVar(&logs.format, "log-format", "text", "Log format (text, json)")
-	root.AddCommand(newCollectCommand(logs, build.Version), newRenderCommand(build.Version), newVersionCommand(build), newRBACCommand(rules.Embedded()))
+	root.AddCommand(newCollectCommand(logs, build.Version), newRenderCommand(logs, build.Version), newVersionCommand(build), newRBACCommand(rules.Embedded()))
 	return root
 }
 

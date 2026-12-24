@@ -25,6 +25,7 @@ type client struct {
 	limiter           flowcontrol.RateLimiter
 	tokenBucket       bool
 	rateLimitDeadline bool
+	forbidden         bool
 	credentials       []string
 }
 
@@ -122,6 +123,9 @@ func (c *client) getJSON(ctx context.Context, segments []string, query url.Value
 	}
 	defer func() { _ = resp.Body.Close() }()
 
+	if resp.StatusCode == http.StatusForbidden {
+		c.forbidden = true
+	}
 	if resp.StatusCode != http.StatusOK {
 		if privateLimit > 0 {
 			return resp.StatusCode, ""

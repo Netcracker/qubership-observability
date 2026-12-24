@@ -38,7 +38,15 @@ func TestCollectWritesResultAndSnapshot(t *testing.T) {
 	config := writeKubeconfig(t, dir, server.URL)
 	t.Chdir(dir)
 
-	runCLI(t, 0, "collect", "--kubeconfig", config, "--dump-snapshot", "snapshot.json")
+	_, stderr := runCLI(t, 0, "collect", "--kubeconfig", config, "--dump-snapshot", "snapshot.json")
+	for _, want := range []string{"Reading Kubernetes resources", "Evaluating checks", "Result saved. Run fleet-manager render with this file", "path=demo-context.json", "outcome=completed", "elapsed="} {
+		if !bytes.Contains(stderr, []byte(want)) {
+			t.Errorf("collect stderr = %s, want %q", stderr, want)
+		}
+	}
+	if bytes.Contains(stderr, []byte("fleet-manager rbac")) {
+		t.Errorf("successful reads stderr = %s, want no RBAC warning", stderr)
+	}
 	doc := decodeResult(t, readFile(t, "demo-context.json"))
 	if got, want := doc.Runs[0].CollectorVersion, buildversion.Current().Version; got != want {
 		t.Errorf("collect result runs[0].collectorVersion = %q, want %q", got, want)
@@ -374,7 +382,7 @@ func TestCollectExitCodes(t *testing.T) {
 		{
 			name: "discovery unreachable", server: unreachable.URL,
 			output: filepath.Join(dir, "unreachable.json"), want: 2,
-			stderr: "cannot reach or authenticate to the Kubernetes API server during discovery",
+			stderr: "cannot reach or authenticate to the Kubernetes API server during discovery (check network access",
 		},
 		{
 			name: "unknown context", server: server.URL, flags: []string{"--context", "absent"},
@@ -382,7 +390,7 @@ func TestCollectExitCodes(t *testing.T) {
 		},
 		{
 			name: "unwritable output", server: server.URL,
-			output: filepath.Join(dir, "absent", "result.json"), want: 1,
+			output: filepath.Join(dir, "absent", "result.json"), want: 1, stderr: "writable directory",
 		},
 		{
 			name: "invalid timeout", server: server.URL, flags: []string{"--timeout", "0s"},
@@ -431,7 +439,7 @@ func TestCollectReportsConnectionSetupErrorsBeforeDiscovery(t *testing.T) {
 		name, config, diagnostic string
 		flags                    []string
 	}{
-		{"absent cluster", strings.Replace(base, "cluster: demo", "cluster: missing", 1), "cannot configure Kubernetes connection", nil},
+		{"absent cluster", strings.Replace(base, "cluster: demo", "cluster: missing", 1), "check --kubeconfig and the current context", nil},
 		{"basic auth", strings.Replace(base, "user: {}", "user: {username: user, password: password}", 1), "basic authentication is unsupported", nil},
 		{"non-HTTP server", strings.Replace(base, server.URL, "ftp://example.test", 1), "must be an HTTP or HTTPS URL", nil},
 		{"malformed CA", base, "cannot configure Kubernetes HTTP transport", []string{"--certificate-authority", badCA}},
@@ -892,5 +900,19 @@ func TestCollectReportsAuthenticationDiagnostic(t *testing.T) {
 	_, stderr := runCLI(t, 2, "collect", "--kubeconfig", config, "-o", "-")
 	if !bytes.Contains(stderr, []byte("HTTP 401: Unauthorized as demo-user")) {
 		t.Errorf("stderr = %q, want the API's authentication diagnostic", stderr)
+	}
+}
+
+func TestCollectWarnWritesFileWithoutInfoLogs(t *testing.T) {
+	server := serveKubernetes(t, emptyCoreList)
+	dir := t.TempDir()
+	config := writeKubeconfig(t, dir, server.URL)
+	output := filepath.Join(dir, "result.json")
+	_, stderr := runCLI(t, 0, "collect", "--kubeconfig", config, "--log-level", "warn", "-o", output)
+	decodeResult(t, readFile(t, output))
+	for _, message := range []string{"Reading Kubernetes resources", "Evaluating checks", "Result saved", "fleet-manager render"} {
+		if bytes.Contains(stderr, []byte(message)) {
+			t.Errorf("collect --log-level warn printed %q", message)
+		}
 	}
 }

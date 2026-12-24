@@ -17,9 +17,11 @@ import (
 func newRBACCommand(pack fs.FS) *cobra.Command {
 	var name, account, namespace string
 	cmd := &cobra.Command{
-		Use:   "rbac",
-		Short: "Print Kubernetes manifests for the built-in checks' read access",
-		Args:  cobra.NoArgs,
+		Use:     "rbac",
+		Short:   "Print Kubernetes manifests for the built-in checks' read access",
+		Long:    "Print YAML for an administrator to review. Bind the ClusterRole to the collector's identity.\nWith --service-account, the YAML includes the binding and a long-lived token Secret.",
+		Example: "  fleet-manager rbac > reader.yaml\n  fleet-manager rbac --service-account reader --namespace default > account.yaml",
+		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if name == "" {
 				return fmt.Errorf("--name requires a ClusterRole name")
@@ -62,6 +64,6 @@ func newRBACCommand(pack fs.FS) *cobra.Command {
 	flags := cmd.Flags()
 	flags.StringVar(&name, "name", "fleet-manager-reader", "ClusterRole name")
 	flags.StringVar(&account, "service-account", "", "Also print a ServiceAccount, ClusterRoleBinding, and token Secret")
-	flags.StringVar(&namespace, "namespace", "fleet-manager", "Existing namespace for the ServiceAccount and token Secret")
+	flags.StringVar(&namespace, "namespace", "fleet-manager", "Existing namespace (requires --service-account)")
 	return cmd
 }
