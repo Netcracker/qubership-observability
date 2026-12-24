@@ -37,25 +37,30 @@ type manifest struct {
 	Fields     map[string]any `yaml:",inline"`
 }
 
+// ResourceRead resolves a validated need to its API group, resource and fixed object names.
+// The core API group is empty, as in a ClusterRole.
+func ResourceRead(need snapshot.Need) (group, plural string, names []string) {
+	key, names := need.Resource, need.Names
+	if need.Derived != nil {
+		key, names = need.Derived.Resource, need.Derived.ResourceNames
+	}
+	parts := strings.Split(key, "/")
+	if len(parts) == 3 {
+		group = parts[0]
+	}
+	return group, parts[len(parts)-1], names
+}
+
 // Manifests returns the ClusterRole for validated rule needs. If account is set, it
 // also returns a ServiceAccount and ClusterRoleBinding, optionally followed by a token Secret.
 func Manifests(needs map[string][]snapshot.Need, name, account, namespace string, tokenSecret bool) []manifest {
 	permissions := make(map[resource]access)
 	for _, rule := range needs {
 		for _, need := range rule {
-			resourceKey, names := need.Resource, need.Names
-			if need.Derived != nil {
-				if need.Derived.ExternalGrant {
-					continue
-				}
-				resourceKey, names = need.Derived.Resource, need.Derived.ResourceNames
+			if need.Derived != nil && need.Derived.ExternalGrant {
+				continue
 			}
-			parts := strings.Split(resourceKey, "/")
-			plural := parts[len(parts)-1]
-			group := ""
-			if len(parts) == 3 {
-				group = parts[0]
-			}
+			group, plural, names := ResourceRead(need)
 			key := resource{group, plural}
 			grants := permissions[key]
 			if need.Derived != nil && need.Derived.Get {

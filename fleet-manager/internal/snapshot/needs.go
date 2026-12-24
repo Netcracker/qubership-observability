@@ -21,12 +21,21 @@ type Need struct {
 	Derived    *NamedConfigurationNeed
 }
 
+// NameScope describes whether configuration object names vary across installations.
+type NameScope uint8
+
+const (
+	FixedNames NameScope = iota + 1
+	InstallationSpecificNames
+)
+
 // NamedConfigurationNeed describes the names and namespace source of a registered configuration extractor.
 type NamedConfigurationNeed struct {
 	Resource        string
 	NamespaceSource string
 	NamePattern     string
 	ResourceNames   []string
+	NameScope       NameScope
 	Get             bool // Allow named gets for runtime-discovered names.
 	ExternalGrant   bool // Names must be granted by installation-specific Roles.
 }
@@ -135,14 +144,16 @@ func parseNeed(entry any) (Need, error) {
 		name, _ := derived.(string)
 		if len(fields) == 1 && name == LoggingForwarderConfig {
 			return Need{Resource: name, Derived: &NamedConfigurationNeed{
-				Resource: "v1/configmaps", NamespaceSource: LoggingServices,
+				NameScope: FixedNames,
+				Resource:  "v1/configmaps", NamespaceSource: LoggingServices,
 				NamePattern:   "mounted Fluent Bit forwarder configuration",
 				ResourceNames: []string{"logging-fluentbit-forwarder"},
 			}}, nil
 		}
 		if len(fields) == 1 && name == LoggingConfig {
 			return Need{Resource: name, Derived: &NamedConfigurationNeed{
-				Resource: "v1/secrets", NamespaceSource: LoggingServices,
+				NameScope: FixedNames,
+				Resource:  "v1/secrets", NamespaceSource: LoggingServices,
 				NamePattern:   "mounted logging collector configuration",
 				ResourceNames: []string{"logging-fluentd", "logging-fluentbit", "logging-fluentbit-aggregator"},
 			}}, nil
@@ -160,18 +171,21 @@ func parseNeed(entry any) (Need, error) {
 				return Need{}, fmt.Errorf("profilingConfigs requires a ConfigMap keys projection")
 			}
 			return Need{Resource: name, Projection: projection, Derived: &NamedConfigurationNeed{
-				Resource: resource, Get: true,
+				NameScope: InstallationSpecificNames,
+				Resource:  resource, Get: true,
 			}}, nil
 		}
 		if name == MongoDBAuth && len(fields) == 1 {
 			return Need{Resource: name, Derived: &NamedConfigurationNeed{
-				Resource: "v1/secrets", NamespaceSource: ServiceMonitors,
+				NameScope: InstallationSpecificNames,
+				Resource:  "v1/secrets", NamespaceSource: ServiceMonitors,
 				NamePattern: "basicAuth Secret references of mongodb-prometheus-exporter-service-monitor", ExternalGrant: true,
 			}}, nil
 		}
 		if len(fields) == 1 && name == ConsulMonitorSecrets {
 			return Need{Resource: name, Derived: &NamedConfigurationNeed{
-				Resource: "v1/secrets", NamePattern: "Consul ServiceMonitor TLS and ACL references",
+				NameScope: InstallationSpecificNames,
+				Resource:  "v1/secrets", NamePattern: "Consul ServiceMonitor TLS and ACL references",
 				ResourceNames: []string{"consul-bootstrap-acl-token", "consul-ca-cert", "consul-outer-ca-cert"},
 			}}, nil
 		}
@@ -179,7 +193,8 @@ func parseNeed(entry any) (Need, error) {
 			return Need{}, fmt.Errorf("want a registered derived fact without list options")
 		}
 		return Need{Resource: ScrapeJobs, Derived: &NamedConfigurationNeed{
-			Resource: "v1/secrets", NamespaceSource: VMAgents,
+			NameScope: InstallationSpecificNames,
+			Resource:  "v1/secrets", NamespaceSource: VMAgents,
 			NamePattern:   "vmagent-<name> (vmagent for legacy agent vmagent)",
 			ResourceNames: []string{"vmagent-k8s", "vmagent"},
 		}}, nil

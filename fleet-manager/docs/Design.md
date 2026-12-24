@@ -20,7 +20,7 @@ The commands and flags marked MVP are available. Other phases describe planned w
 | `render` | Build one HTML report from result files | MVP |
 | `help [command]` | Show help. An unknown topic prints an error with `fleet-manager --help` on stderr and exits 1 | MVP |
 | `rbac` | Print the Kubernetes objects that grant the read access the built-in rules need | MVP |
-| `checks list` | List the embedded checks: ID, report row, resources read | Planned |
+| `checks list` | List the embedded checks: ID, report row, resources read | MVP |
 | `version` | Print the binary, schema, and catalog versions | MVP |
 | `fleet run` | Run `collect` for every target in a targets file, as child processes, N at a time | Fleet |
 | `fleet status` | Summarize a run directory: done, failed, interrupted, not started | Fleet |
@@ -137,6 +137,32 @@ Several results for one cluster, such as a run and its resume, are grouped under
 collected results is the current one, and the older runs stay available for comparison.
 When a run qualifies as current, its source file supplies the cluster metadata. See [Renderer](#6-renderer) for the
 fallback.
+
+### `checks list`
+
+`fleet-manager checks list` reads the embedded catalog without loading a kubeconfig or contacting Kubernetes.
+It writes one row per check to stdout, sorted by ID. Run `fleet-manager checks` for help.
+
+| Flag | Default | Meaning | Phase |
+| --- | --- | --- | --- |
+| `-o`, `--output` | `table` | Print a plain table or a JSON array (`-o json`) | MVP |
+
+| Column | JSON field | Meaning |
+| --- | --- | --- |
+| ID | `id` | Check ID, for example `MON-050` |
+| REPORT ROW | `row` | Root, area, and check title, for example `Applications / Metrics / ServiceMonitor wiring` |
+| READS | `reads` | Array of `group/resource` strings, comma-separated in the table. The core API group appears as `core`. |
+| (installation-specific names) | `installationDependentReads` | Subset of `reads` whose object names depend on the installation. |
+
+Reads come from the same rule declarations as `rbac`. Brackets list the names granted by default.
+For example, `MON-050` shows `core/secrets[vmagent,vmagent-k8s] (installation-specific names)` because the
+collector also reads `vmagent-<name>` for managed VMAgents. For `MON-062`, Consul ServiceMonitors can name
+other Secrets in `bearerTokenSecret` and `tlsConfig.ca.secret`. Applications can also reference profiling ConfigMaps by name.
+The table leaves logging configuration reads unmarked because only the namespace varies.
+JSON uses the same strings in both arrays without the table suffix and returns an empty array when none apply.
+
+`rbac` grants only the default Secret names. For MongoDB credentials (`MON-056`), there are no default names,
+so the read appears as `core/secrets (installation-specific names)`. See [RBAC](#rbac) for separate grants.
 
 ### `rbac`
 

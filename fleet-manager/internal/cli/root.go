@@ -62,6 +62,7 @@ func newRootCommand(logs *logOptions) *cobra.Command {
 	flags := root.PersistentFlags()
 	flags.StringVar(&logs.level, "log-level", "info", "Minimum log level (debug, info, warn, error)")
 	flags.StringVar(&logs.format, "log-format", "text", "Log format (text, json)")
+	root.AddCommand(newChecksCommand())
 	root.AddCommand(newCollectCommand(logs, build.Version), newRenderCommand(logs, build.Version), newVersionCommand(build), newRBACCommand(rules.Embedded()))
 	// Keep Cobra's help output, but reject unknown topics before it prints usage and returns success.
 	root.InitDefaultHelpCmd()

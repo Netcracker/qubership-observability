@@ -48,6 +48,14 @@ To install the CLI, run `go install ./cmd/fleet-manager` from this directory. Ad
 `go env GOBIN` to your `PATH`. If the command prints nothing, use `$(go env GOPATH)/bin`.
 Run the installed CLI as `fleet-manager` instead of `./fleet-manager`.
 
+## Inspect the built-in checks
+
+Run `./fleet-manager checks list` to see each check's ID, report row, and Kubernetes reads before collecting.
+The command uses the embedded catalog and needs no kubeconfig or cluster connection. For scripts, run
+`./fleet-manager checks list -o json` to get an array of objects with `id`, `row`, `reads`, and
+`installationDependentReads`.
+The [command reference](docs/Design.md#checks-list) explains how to read the resource names.
+
 ## Resolve access problems
 
 If `collect` exits with code 2, check API connectivity, TLS settings, and credentials. If Kubernetes denies reads
