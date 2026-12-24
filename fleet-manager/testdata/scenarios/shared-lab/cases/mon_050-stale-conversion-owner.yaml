@@ -1,0 +1,24 @@
+change: A VMServiceScrape still refers to the previous UID of its same-named ServiceMonitor.
+why: Recreating a ServiceMonitor assigns a new UID while a scrape from the previous conversion can remain visible.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: fm-sample
+      name: sample-diag
+    patch:
+      - { op: replace, path: /metadata/ownerReferences/0/uid, value: stale-servicemonitor-uid }
+expect:
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: fm-sample
+        name: sample-diag
+        monitor: fm-sample/sample-diag
+        removed: true
+      - namespace: fm-sample
+        name: ''
+        monitor: fm-sample/sample-diag
+        status: problem
+        value: conversion owner mismatch
+        reasonContains: controller reference

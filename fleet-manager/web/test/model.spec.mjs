@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { loadModel, loadModelWithoutRawJSON, readFixture } from "./model.mjs";
+import { workloadReport } from "./workloads.mjs";
 
 // These tests run the report-model block of web/report.html in Node, with no browser.
 
@@ -36,20 +37,143 @@ test("indexCatalog orders checks by the catalog's node order, not by the order o
   const { catalog } = readFixture("single-cluster.json");
   const index = indexCatalog(catalog);
   expect(catalog.checks.map((c) => c.id)).toEqual([
+    "HLT-001",
+    "HLT-002",
+    "HLT-003",
+    "HLT-004",
+    "HLT-005",
     "LOG-001",
     "LOG-002",
+    "LOG-003",
+    "LOG-005",
+    "LOG-006",
+    "LOG-007",
+    "LOG-009",
+    "MON-001",
     "MON-010",
-    "MON-020",
+    "MON-011",
+    "MON-030",
+    "MON-032",
+    "MON-033",
+    "MON-040",
+    "MON-041",
+    "MON-042",
+    "MON-043",
+    "MON-044",
+    "MON-045",
+    "MON-046",
+    "MON-047",
     "MON-050",
+    "MON-051",
+    "MON-052",
+    "MON-053",
+    "MON-054",
+    "MON-055",
+    "MON-056",
+    "MON-057",
+    "MON-061",
+    "MON-062",
+    "MON-063",
+    "MON-064",
+    "PRF-EBPF-001",
+    "PRF-QUB-001",
+    "PRF-QUB-002",
+    "PRF-QUB-004",
+    "SCR-001",
+    "TRC-001",
+    "TRC-004",
+    "TRC-005",
+    "TRC-008",
+    "TRC-012",
+    "TRC-013",
   ]);
   expect(index.CHECKS_DFS.map((c) => c.id)).toEqual([
+    "HLT-001",
+    "HLT-005",
+    "MON-001",
     "MON-010",
-    "MON-020",
-    "MON-050",
+    "MON-011",
+    "SCR-001",
+    "MON-033",
+    "MON-030",
+    "MON-032",
+    "MON-040",
+    "MON-041",
+    "MON-042",
+    "MON-043",
+    "MON-044",
+    "MON-045",
+    "MON-046",
+    "MON-047",
+    "HLT-002",
     "LOG-001",
+    "LOG-009",
+    "LOG-003",
     "LOG-002",
+    "LOG-005",
+    "LOG-006",
+    "LOG-007",
+    "HLT-004",
+    "PRF-QUB-001",
+    "PRF-EBPF-001",
+    "HLT-003",
+    "TRC-008",
+    "TRC-012",
+    "TRC-013",
+    "MON-050",
+    "MON-051",
+    "MON-052",
+    "MON-053",
+    "MON-055",
+    "MON-061",
+    "MON-057",
+    "MON-056",
+    "MON-062",
+    "MON-054",
+    "MON-063",
+    "MON-064",
+    "TRC-001",
+    "TRC-005",
+    "TRC-004",
+    "PRF-QUB-002",
+    "PRF-QUB-004",
   ]);
-  expect(index.AREAS.map((a) => a.key)).toEqual(["MON", "LOG"]);
+  expect(index.AREAS.map((a) => a.key)).toEqual([
+    "MOH", "MON", "LOH", "LOG", "PRH", "PRQ", "PRE", "TRH", "TRC", "APM", "APC", "APT", "APP",
+  ]);
+});
+
+test("indexCatalog names the root of each area and check, Applications included", () => {
+  const { indexCatalog } = loadModel("indexCatalog");
+  const { AREAS, BY_ID } = indexCatalog(readFixture("tree.json").catalog);
+  expect(AREAS.map((a) => [a.root, a.name])).toEqual([
+    ["Monitoring", "Health"],
+    ["Monitoring", "Operators and exporters"],
+    ["Logging", "Health"],
+    ["Logging", "Logging"],
+    ["Profiling", "Health"],
+    ["Tracing", "Health"],
+    ["Applications", "Metrics"],
+    ["Applications", "Infrastructure components"],
+  ]);
+  expect(BY_ID["INF-001"].root).toBe("Applications");
+});
+
+test.describe("soleCheck", () => {
+  // tree.json's Monitoring / Health holds MON-001, and Applications / Infrastructure components INF-001 and INF-002
+  const soleCheckOf = (key) => {
+    const { indexCatalog, soleCheck } = loadModel("indexCatalog", "soleCheck");
+    const { AREA } = indexCatalog(readFixture("tree.json").catalog);
+    return soleCheck(AREA[key])?.id ?? null;
+  };
+
+  test("returns the check of an area that holds one", () => {
+    expect(soleCheckOf("MOH")).toBe("MON-001");
+  });
+
+  test("returns null for an area that holds two", () => {
+    expect(soleCheckOf("APC")).toBeNull();
+  });
 });
 
 test.describe("defaultColumns", () => {
@@ -65,11 +189,22 @@ test.describe("defaultColumns", () => {
       "MON-050",
       "LOG-001",
       "LOG-002",
-      "LOG-003",
+      "LOG-009",
       "LOG-004",
       "LOG-005",
     ];
     expect(defaultColumns(catalogOf(ids))).toEqual(ids);
+  });
+
+  test("leaves out the sole check of each area, since the area's cell shows it", () => {
+    const { indexCatalog, defaultColumns } = loadModel(
+      "indexCatalog",
+      "defaultColumns",
+    );
+    // each of tree.json's nine checks is the sole check of its area, except INF-001 and INF-002 in Infrastructure
+    // components
+    const { CHECKS_DFS } = indexCatalog(readFixture("tree.json").catalog);
+    expect(defaultColumns(CHECKS_DFS)).toEqual(["INF-001", "INF-002"]);
   });
 
   test("shows no check of a catalog with 11 checks", () => {
@@ -84,7 +219,7 @@ test.describe("defaultColumns", () => {
           "MON-050",
           "LOG-001",
           "LOG-002",
-          "LOG-003",
+          "LOG-009",
           "LOG-004",
           "LOG-005",
           "LOG-006",
@@ -108,6 +243,41 @@ test("fromDoc keeps the monitor, status, reason, and evidence of each service en
     v: "named port missing",
     reason: 'ports {"does-not-exist"} are not named ports of the Service',
     evidence: [
+      {
+        resource: "monitoring.coreos.com/v1/servicemonitors",
+        namespace: "demo-app",
+        name: "demo-missing-port",
+        field: "metadata.name",
+        value: "demo-missing-port",
+      },
+      {
+        resource: "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+        namespace: "demo-app",
+        name: "demo-missing-port",
+        field: "metadata.name",
+        value: "demo-missing-port",
+      },
+      {
+        resource: "v1/secrets",
+        namespace: "monitoring",
+        name: "vmagent-k8s",
+        field: "scrape_configs[].job_name",
+        value: "serviceScrape/demo-app/demo-missing-port/0",
+      },
+      {
+        resource: "operator.victoriametrics.com/v1beta1/vmagents",
+        namespace: "monitoring",
+        name: "k8s",
+        field: "metadata.name",
+        value: "k8s",
+      },
+      {
+        resource: "monitoring.netcracker.com/v1/platformmonitorings",
+        namespace: "monitoring",
+        name: "platformmonitoring",
+        field: "metadata.name",
+        value: "platformmonitoring",
+      },
       {
         resource: "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         namespace: "demo-app",
@@ -378,6 +548,19 @@ test.describe("fillCommand", () => {
       "kubectl -n 'apps' get endpointslices.discovery.k8s.io 'demo-abc'",
     ],
     [
+      "fills a metadata.name field selector from the focused monitor's converted object",
+      [
+        "kubectl -n <namespace> get vmpodscrapes.operator.victoriametrics.com --field-selector metadata.name=<name>",
+        "kind-a",
+        service("apps", "", [
+          entry("monitoring.coreos.com/v1/podmonitors", "apps", "demo"),
+          entry("operator.victoriametrics.com/v1beta1/vmpodscrapes", "apps", "demo-converted"),
+        ]),
+        [entry("operator.victoriametrics.com/v1beta1/vmpodscrapes", "other", "other-name")],
+      ],
+      "kubectl -n 'apps' get vmpodscrapes.operator.victoriametrics.com --field-selector metadata.name='demo-converted'",
+    ],
+    [
       "fills a label selector's name with the focused entry's Service, not with the objects the command lists",
       [
         slicesOfService,
@@ -440,7 +623,7 @@ test.describe("fillCommand", () => {
     test(name, () => {
       const { fillCommand } = loadModel("fillCommand");
       const [command, context, focus, evidence] = args;
-      expect(fillCommand(command, { context }, focus, evidence)).toBe(want);
+      expect(fillCommand(command, { context, connection: {} }, focus, evidence)).toBe(want);
     });
   }
 });
@@ -514,14 +697,14 @@ test("an evidence number above 2^53 is shown with the digits the report document
     value,
   });
   // JSON.stringify cannot write a number it cannot hold, so the digits replace a marker.
-  doc.clusters[0].runs[0].results["MON-020"].evidence = [
+  doc.clusters[0].runs[0].results["MON-010"].evidence = [
     entry("BIG"),
     entry({ observed: "BIG" }),
   ];
   const text = JSON.stringify(doc).replaceAll('"BIG"', "9007199254740993");
 
   const run = fromDoc(parseReportData(text).clusters[0]).counted;
-  expect(run.results["MON-020"].evidence.map(evidenceText)).toEqual([
+  expect(run.results["MON-010"].evidence.map(evidenceText)).toEqual([
     "apps/v1/deployments monitoring/operator: metadata.generation = 9007199254740993",
     'apps/v1/deployments monitoring/operator: metadata.generation = {"observed":9007199254740993}',
   ]);
@@ -608,6 +791,138 @@ test.describe("reasonBanner labels the reason by the status of the result that g
     const { reasonBanner } = loadModel("reasonBanner");
     expect(reasonBanner({ s: "ok", v: "present" })).toBeNull();
   });
+});
+
+test("fromDoc keeps the identity, status, reason, and evidence of each workload entry", () => {
+  const { fromDoc } = loadModel("fromDoc");
+  const cluster = fromDoc(readFixture("tree.json").clusters[0]);
+  expect(cluster.counted.results["MON-001"].wl[0]).toEqual({
+    ns: "monitoring",
+    kind: "Deployment",
+    name: "vmagent",
+    s: "prob",
+    v: "CrashLoopBackOff",
+    reason: "37 restarts",
+    evidence: [
+      {
+        resource: "v1/pods",
+        namespace: "monitoring",
+        name: "vmagent-k8s-6d9f7c5b8-x2xkq",
+        field: "status.containerStatuses[].state.waiting.reason",
+        value: "CrashLoopBackOff",
+      },
+      {
+        resource: "v1/pods",
+        namespace: "monitoring",
+        name: "vmagent-k8s-6d9f7c5b8-x2xkq",
+        field: "status.containerStatuses[].restartCount",
+        value: 37,
+      },
+    ],
+  });
+});
+
+test("fromDoc reads an empty workloads array as no workload entries", () => {
+  const { fromDoc } = loadModel("fromDoc");
+  const doc = clusterDoc(["run", "completed", null, "2026-12-07T08:03:00Z"]);
+  doc.runs[0].results["MON-001"] = {
+    status: "not_applicable",
+    value: "not applicable",
+    workloads: [],
+  };
+  expect(fromDoc(doc).counted.results["MON-001"].wl).toBeUndefined();
+});
+
+test("focusEntry takes the first workload entry with the result's status", () => {
+  const { focusEntry } = loadModel("focusEntry");
+  const entries = [
+    { kind: "Deployment", name: "a", s: "ok" },
+    { kind: "Deployment", name: "b", s: "prob" },
+    { kind: "Pod", name: "c", s: "prob" },
+  ];
+  expect(focusEntry({ s: "prob", wl: entries })).toEqual(entries[1]);
+});
+
+test.describe("workloadTally", () => {
+  const entry = (ns, kind, name) => ({ ns, kind, name });
+  for (const [name, entries, want] of [
+    ["counts an empty list as no workloads", [], []],
+    [
+      "counts a workload listed twice once",
+      [entry("apps", "Deployment", "api"), entry("apps", "Deployment", "api")],
+      ["apps/Deployment/api"],
+    ],
+    [
+      "counts one name in two namespaces twice",
+      [entry("apps", "Deployment", "api"), entry("web", "Deployment", "api")],
+      ["apps/Deployment/api", "web/Deployment/api"],
+    ],
+    [
+      "counts one name of two kinds twice",
+      [entry("apps", "Deployment", "api"), entry("apps", "StatefulSet", "api")],
+      ["apps/Deployment/api", "apps/StatefulSet/api"],
+    ],
+  ]) {
+    test(name, () => {
+      const { workloadTally } = loadModel("workloadTally");
+      expect(
+        workloadTally(entries).map((x) => `${x.ns}/${x.kind}/${x.name}`),
+      ).toEqual(want);
+    });
+  }
+});
+
+test.describe("workloadValue", () => {
+  const entry = (name, s, v) => ({ ns: "monitoring", kind: "Deployment", name, s, v });
+  for (const [name, result, want] of [
+    [
+      "names the first workload with the result's status and counts the workloads that share it",
+      {
+        s: "prob",
+        v: "CrashLoopBackOff",
+        wl: [
+          entry("grafana", "ok", "ready"),
+          entry("vmagent", "prob", "CrashLoopBackOff"),
+          entry("vmalert", "prob", "ImagePullBackOff"),
+        ],
+      },
+      "2 of 3 workloads: vmagent CrashLoopBackOff",
+    ],
+    [
+      "uses the singular for a result with one workload",
+      { s: "lim", v: "unknown", wl: [entry("vmagent", "lim", "unknown")] },
+      "1 of 1 workload: vmagent unknown",
+    ],
+    [
+      "is the value of the first entry of a result that is ok",
+      {
+        s: "ok",
+        v: "ready",
+        wl: [entry("vmagent", "ok", "ready"), entry("vmalert", "ok", "ready")],
+      },
+      "ready",
+    ],
+    [
+      "is the result's own value when no entry has its status",
+      {
+        s: "lim",
+        v: "unknown",
+        reason: "access denied",
+        wl: [entry("vmagent", "ok", "ready")],
+      },
+      "unknown",
+    ],
+    [
+      "is the result's own value when it has no workload entries",
+      { s: "na", v: "not applicable" },
+      "not applicable",
+    ],
+  ]) {
+    test(name, () => {
+      const { workloadValue } = loadModel("workloadValue");
+      expect(workloadValue(result)).toBe(want);
+    });
+  }
 });
 
 test("focusEntry takes the first service entry with the result's status, and no other", () => {
@@ -1230,6 +1545,59 @@ test.describe("checkStats", () => {
   });
 });
 
+test.describe("checkStats of a workload-scoped check", () => {
+  const APT001 = { id: "APT-001", scope: "workload" };
+  const summary = (stats) => ({
+    rows: stats.rows.map((r) => ({
+      s: r.s,
+      v: r.v,
+      clusters: r.clusters.size,
+      wls: r.wls,
+    })),
+    affectedWl: stats.affectedWl,
+  });
+
+  test("counts the workloads of several hundred entries per cluster, each cluster's apart", () => {
+    const { checkStats, fromDoc } = loadModel("checkStats", "fromDoc");
+    // both clusters name their workloads app-000 onwards, so a name shared by the clusters counts once in each
+    const fleet = workloadReport([
+      { name: "big-01", enabled: 212, disabled: 70, unknown: 18 },
+      { name: "big-02", enabled: 250, disabled: 0, unknown: 0 },
+    ]).clusters.map(fromDoc);
+    expect(summary(checkStats(APT001, fleet))).toEqual({
+      rows: [
+        { s: "prob", v: "disabled", clusters: 1, wls: 70 },
+        { s: "lim", v: "unknown", clusters: 1, wls: 18 },
+        { s: "ok", v: "enabled", clusters: 2, wls: 462 },
+      ],
+      affectedWl: 70,
+    });
+  });
+
+  test("counts a workload that a result lists twice once", () => {
+    const { checkStats } = loadModel("checkStats");
+    const api = { ns: "apps", kind: "Deployment", name: "api", s: "prob", v: "disabled" };
+    const fleet = [
+      { name: "a", counted: { results: { "APT-001": { s: "prob", v: "disabled", wl: [api, api] } } } },
+    ];
+    expect(summary(checkStats(APT001, fleet))).toEqual({
+      rows: [{ s: "prob", v: "disabled", clusters: 1, wls: 1 }],
+      affectedWl: 1,
+    });
+  });
+
+  test("counts a result with no workload entries by its own status and value", () => {
+    const { checkStats } = loadModel("checkStats");
+    const fleet = [
+      { name: "a", counted: { results: { "APT-001": { s: "na", v: "not applicable" } } } },
+    ];
+    expect(summary(checkStats(APT001, fleet))).toEqual({
+      rows: [{ s: "na", v: "not applicable", clusters: 1, wls: 0 }],
+      affectedWl: 0,
+    });
+  });
+});
+
 test("familyState counts only confirmed installations as present, and a limitation as unknown", () => {
   const { indexCatalog, fromDoc, familyState } = loadModel(
     "indexCatalog",
@@ -1402,6 +1770,26 @@ test("run comparison matches Service verdicts by monitor, namespace, and name", 
   expect(differs({ s: "prob", v: "agent missing" }, { s: "prob", v: "storage missing" })).toBe(true);
 });
 
+test("run comparison matches workload verdicts by namespace, kind, and name", () => {
+  const { differs } = loadModel("differs");
+  const agent = { ns: "monitoring", kind: "Deployment", name: "vmagent", s: "prob", v: "CrashLoopBackOff" };
+  const grafana = { ...agent, name: "grafana", s: "ok", v: "ready" };
+  const before = { s: "prob", v: "CrashLoopBackOff", wl: [agent, grafana] };
+  const compared = (wl) => ({ ...before, wl });
+  for (const [label, after, want] of [
+    ["reordered entries", compared([grafana, agent]), false],
+    ["changed explanation", compared([{ ...agent, reason: "38 restarts" }, grafana]), false],
+    ["changed workload status", compared([{ ...agent, s: "lim", v: "unknown" }, grafana]), true],
+    ["changed workload value", compared([{ ...agent, v: "ImagePullBackOff" }, grafana]), true],
+    ["changed workload kind", compared([{ ...agent, kind: "StatefulSet" }, grafana]), true],
+    ["changed workload namespace", compared([{ ...agent, ns: "other" }, grafana]), true],
+    ["added entry", compared([agent, grafana, { ...grafana, name: "vmalert" }]), true],
+    ["removed entry", compared([agent]), true],
+  ]) {
+    expect.soft(differs(before, after), label).toBe(want);
+  }
+});
+
 test("the comparison carries both verdicts for changed Service identities", () => {
   const { resultDifference } = loadModel("resultDifference");
   const kept = {
@@ -1444,5 +1832,38 @@ test("proxy templates restore precedence and clear unspecified bypass settings",
   ]) {
     const target = { context: "reader", connection: { proxyEnvironment } };
     expect(verificationSettings(target).invocation).toBe(want);
+  }
+});
+
+test.describe("verification commands in a multi-command step", () => {
+  const commands = [
+    "kubectl --context <context> get pods -A",
+    "kubectl --context <context> get services -A",
+    "fleet-manager collect --context <context> --output <result>",
+  ];
+  for (const [name, target, prefix, flags] of [
+    [
+      "explicit kubeconfig and impersonation",
+      { context: "demo", explicitKubeconfig: true, connection: { flags: ["as", "as-group"] } },
+      "",
+      " --kubeconfig '<kubeconfig>' '<connection-flags>' --context 'demo'",
+    ],
+    [
+      "KUBECONFIG with no context",
+      { context: "", connection: { kubeconfigFromEnv: true, noContext: true } },
+      "KUBECONFIG='<kubeconfig files>' ",
+      " '<connection-flags>'",
+    ],
+  ]) {
+    test(name, () => {
+      const { fillCommand } = loadModel("fillCommand");
+      expect(fillCommand(commands.join("\n"), target, null, [])).toBe(
+        [
+          prefix + "kubectl" + flags + " get pods -A",
+          prefix + "kubectl" + flags + " get services -A",
+          prefix + "fleet-manager collect" + flags + " --output <result>",
+        ].join("\n"),
+      );
+    });
   }
 });

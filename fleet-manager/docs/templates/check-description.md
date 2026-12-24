@@ -3,7 +3,7 @@
 # The format is described in docs/Design.md, section 4, "Check descriptions".
 title: <Row title in the report>
 node: <leaf node ID from rules/nodes.yaml>
-scope: <cluster | service>
+scope: <cluster | service | workload>
 # Optional: `presence: true` when the check establishes whether its component node is installed,
 # `draft: true` when the check is not in the reviewed catalog.
 values:

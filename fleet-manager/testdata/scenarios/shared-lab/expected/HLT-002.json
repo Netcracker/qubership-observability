@@ -1,0 +1,41 @@
+{
+  "status": "ok",
+  "value": "healthy",
+  "workloads": [
+    {
+      "namespace": "logging",
+      "kind": "DaemonSet",
+      "name": "logging-fluentbit",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "logging",
+      "kind": "DaemonSet",
+      "name": "logging-fluentd",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "logging",
+      "kind": "Deployment",
+      "name": "events-reader",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "logging",
+      "kind": "Deployment",
+      "name": "logging-operator",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "logging",
+      "kind": "StatefulSet",
+      "name": "victorialogs",
+      "status": "ok",
+      "value": "healthy"
+    }
+  ]
+}

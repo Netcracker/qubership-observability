@@ -12,6 +12,7 @@ import (
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/buildversion"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/collect"
+	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 )
 
 // Run executes args with the given output streams. It returns 0 on success,
@@ -55,7 +56,7 @@ func newRootCommand(logs *logOptions) *cobra.Command {
 	flags := root.PersistentFlags()
 	flags.StringVar(&logs.level, "log-level", "info", "Minimum log level (debug, info, warn, error)")
 	flags.StringVar(&logs.format, "log-format", "text", "Log format (text, json)")
-	root.AddCommand(newCollectCommand(logs, build.Version), newRenderCommand(build.Version), newVersionCommand(build))
+	root.AddCommand(newCollectCommand(logs, build.Version), newRenderCommand(build.Version), newVersionCommand(build), newRBACCommand(rules.Embedded()))
 	return root
 }
 

@@ -1430,7 +1430,7 @@
         "labels": {
           "app.kubernetes.io/component": "victoriametrics",
           "app.kubernetes.io/instance": "kubelet-monitoring",
-          "app.kubernetes.io/managed-by": "prometheus-operator",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
           "app.kubernetes.io/name": "kubelet",
           "app.kubernetes.io/part-of": "monitoring",
           "app.kubernetes.io/version": "v0.68.4",
@@ -1470,16 +1470,16 @@
             "targetPort": 10250
           },
           {
-            "name": "cadvisor",
-            "port": 4194,
-            "protocol": "TCP",
-            "targetPort": 4194
-          },
-          {
             "name": "http-metrics",
             "port": 10255,
             "protocol": "TCP",
             "targetPort": 10255
+          },
+          {
+            "name": "cadvisor",
+            "port": 4194,
+            "protocol": "TCP",
+            "targetPort": 4194
           }
         ],
         "sessionAffinity": "None",
@@ -1548,107 +1548,6 @@
     },
     {
       "metadata": {
-        "labels": {
-          "app.kubernetes.io/managed-by": "prometheus-operator",
-          "managed-by": "prometheus-operator",
-          "operated-prometheus": "true"
-        },
-        "name": "prometheus-operated",
-        "namespace": "monitoring",
-        "ownerReferences": [
-          {
-            "apiVersion": "monitoring.coreos.com/v1",
-            "kind": "Prometheus",
-            "name": "k8s",
-            "uid": "7193eb50-65f5-4774-b98b-72936cadc23e"
-          }
-        ],
-        "uid": "8ae58ffe-ffd7-4f4c-a650-6c84bf308129"
-      },
-      "spec": {
-        "clusterIP": "None",
-        "clusterIPs": [
-          "None"
-        ],
-        "internalTrafficPolicy": "Cluster",
-        "ipFamilies": [
-          "IPv4"
-        ],
-        "ipFamilyPolicy": "SingleStack",
-        "ports": [
-          {
-            "name": "web",
-            "port": 9090,
-            "protocol": "TCP",
-            "targetPort": "web"
-          }
-        ],
-        "selector": {
-          "app.kubernetes.io/name": "prometheus"
-        },
-        "sessionAffinity": "None",
-        "type": "ClusterIP"
-      },
-      "status": {
-        "loadBalancer": {}
-      }
-    },
-    {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/component": "prometheus",
-          "app.kubernetes.io/instance": "prometheus-operator-monitoring",
-          "app.kubernetes.io/managed-by": "monitoring-operator",
-          "app.kubernetes.io/name": "prometheus-operator",
-          "app.kubernetes.io/part-of": "monitoring",
-          "app.kubernetes.io/version": "v0.90.1",
-          "name": "prometheus-operator",
-          "platform.monitoring.app": "prometheus-operator"
-        },
-        "name": "prometheus-operator",
-        "namespace": "monitoring",
-        "ownerReferences": [
-          {
-            "apiVersion": "monitoring.netcracker.com/v1",
-            "blockOwnerDeletion": true,
-            "controller": true,
-            "kind": "PlatformMonitoring",
-            "name": "platformmonitoring",
-            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
-          }
-        ],
-        "uid": "8d6daa5d-2936-4f00-adaa-9558e97c2eef"
-      },
-      "spec": {
-        "clusterIP": "None",
-        "clusterIPs": [
-          "None"
-        ],
-        "internalTrafficPolicy": "Cluster",
-        "ipFamilies": [
-          "IPv4"
-        ],
-        "ipFamilyPolicy": "SingleStack",
-        "ports": [
-          {
-            "name": "http",
-            "port": 8080,
-            "protocol": "TCP",
-            "targetPort": "http"
-          }
-        ],
-        "selector": {
-          "platform.monitoring.app": "prometheus-operator"
-        },
-        "sessionAffinity": "None",
-        "type": "ClusterIP"
-      },
-      "status": {
-        "loadBalancer": {}
-      }
-    },
-    {
-      "metadata": {
         "annotations": {
           "meta.helm.sh/release-name": "monitoring-operator",
           "meta.helm.sh/release-namespace": "monitoring"
@@ -1684,6 +1583,65 @@
         ],
         "selector": {
           "app.kubernetes.io/name": "qubership-monitoring-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics-operator",
+          "app.kubernetes.io/instance": "victoriametrics-operator-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "victoriametrics-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.68.4",
+          "name": "victoriametrics-operator"
+        },
+        "name": "victoriametrics-operator",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "e603c776-086a-4fb6-8aed-ba4fb676105e"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 8080,
+            "protocol": "TCP",
+            "targetPort": 8080
+          },
+          {
+            "name": "webhook",
+            "port": 443,
+            "protocol": "TCP",
+            "targetPort": 9443
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/name": "victoriametrics-operator"
         },
         "sessionAffinity": "None",
         "type": "ClusterIP"

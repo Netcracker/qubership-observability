@@ -1,0 +1,145 @@
+change: Deny the nodes list when evaluating mounted configurations.
+why: Collector configuration can be readable under RBAC while a separate inventory list is denied.
+deny: [v1/nodes]
+edits:
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentd
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentd
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluentd/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentbit
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentbit
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluent-bit/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/containerRuntimeType
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentd }
+      stringData:
+        input-k8s-container.conf: |-
+          <source>
+           @type tail
+           path /var/log/pods/*/*/*.log
+           exclude_path ["/var/log/pods/logging_events-reader-*_*/events-reader/*.log"]
+          </source>
+        fluent.conf: |-
+          @include /fluentd/etc/input-k8s-container.conf
+          <match **>
+           @type http
+           endpoint http://victorialogs.logging.svc:9428/write
+          </match>
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentbit }
+      stringData:
+        fluent-bit.conf: |-
+          [INPUT]
+           Name tail
+           Path /var/log/pods/*/*/*.log
+expect:
+  LOG-002:
+    status: limitation
+    value: unknown
+  LOG-003:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no exclusions
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+  LOG-005:
+    status: recorded
+    value: sources not collected
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: sources not collected
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: sources not collected
+  LOG-007:
+    status: problem
+    value: no destination
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: problem
+        value: no destination
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: destinations recorded
+  LOG-006:
+    status: ok
+    value: no custom parts
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no custom parts
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: no custom parts

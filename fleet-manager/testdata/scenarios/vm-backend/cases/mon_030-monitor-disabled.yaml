@@ -1,0 +1,15 @@
+change: Turn off the kube-state-metrics ServiceMonitor.
+why: PlatformMonitoring can set kubeStateMetrics.serviceMonitor.install to false.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/kubeStateMetrics/serviceMonitor/install
+        value: false
+expect:
+  MON-030:
+    status: disabled
+    value: monitor disabled

@@ -25,7 +25,7 @@ type listPage struct {
 	Items json.RawMessage `json:"items"`
 }
 
-func (c *client) list(ctx context.Context, segments []string, metadataOnly bool, pageSize int64) snapshot.Read {
+func (c *client) list(ctx context.Context, segments []string, metadataOnly bool, pageSize int64, planned snapshot.PlannedRead) snapshot.Read {
 	read := result(snapshot.OK, "")
 	query := url.Values{"limit": {strconv.FormatInt(pageSize, 10)}}
 	accept := "application/json"
@@ -74,7 +74,7 @@ func (c *client) list(ctx context.Context, segments []string, metadataOnly bool,
 			}
 			resourceVersion = version
 		}
-		items, ok := page.decodeItems(metadataOnly)
+		items, ok := page.decodeItems(metadataOnly, planned)
 		if !ok {
 			return result(snapshot.Failed, "Kubernetes list response does not contain a valid items array")
 		}
@@ -91,7 +91,7 @@ func (c *client) list(ctx context.Context, segments []string, metadataOnly bool,
 	}
 }
 
-func (p listPage) decodeItems(metadataOnly bool) ([]any, bool) {
+func (p listPage) decodeItems(metadataOnly bool, planned snapshot.PlannedRead) ([]any, bool) {
 	decoder := json.NewDecoder(bytes.NewReader(p.Items))
 	decoder.UseNumber()
 	var items []map[string]any
@@ -104,14 +104,10 @@ func (p listPage) decodeItems(metadataOnly bool) ([]any, bool) {
 			return nil, false
 		}
 		if metadataOnly {
-			item = map[string]any{
-				"apiVersion": "meta.k8s.io/v1",
-				"kind":       "PartialObjectMetadata",
-				"metadata":   item["metadata"],
-			}
+			item = snapshot.SecretMetadata(item)
 		}
 		stripMetadata(item)
-		objects = append(objects, item)
+		objects = append(objects, planned.Project(item))
 	}
 	return objects, true
 }

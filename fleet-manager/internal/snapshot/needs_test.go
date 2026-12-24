@@ -123,6 +123,35 @@ func TestParseNeedsRejectsInvalidMetadata(t *testing.T) {
 	}
 }
 
+func TestParseNeedsRequiresFullVMAgentOwnershipScope(t *testing.T) {
+	for _, anchor := range []string{
+		"",
+		"anchor:monitoring.netcracker.com/v1/platformmonitorings?labelSelector=team=one",
+		"anchor:v1/services",
+	} {
+		t.Run(anchor, func(t *testing.T) {
+			source := "[{derived: vmagentScrapeJobs}, {resource: " + snapshot.PlatformMonitorings +
+				"}, {resource: v1/services}, {resource: " + snapshot.VMAgents
+			if anchor != "" {
+				source += ", namespaces: '" + anchor + "'"
+			}
+			err := parseNeedsError(t, needsModule(source+"}]"))
+			if !strings.Contains(err, "anchored to "+snapshot.PlatformMonitorings+" without a label selector") {
+				t.Errorf("ParseNeeds() error = %q, want the required VMAgent ownership scope", err)
+			}
+		})
+	}
+	t.Run("named get", func(t *testing.T) {
+		source := "[{derived: vmagentScrapeJobs}, {resource: " + snapshot.PlatformMonitorings +
+			"}, {resource: " + snapshot.VMAgents + ", namespaces: 'anchor:" + snapshot.PlatformMonitorings +
+			"', names: [k8s]}]"
+		err := parseNeedsError(t, needsModule(source))
+		if !strings.Contains(err, "requires a list of "+snapshot.VMAgents) {
+			t.Errorf("ParseNeeds() error = %q, want the VMAgent list requirement", err)
+		}
+	})
+}
+
 func TestParseNeedsRequiresOneAnnotation(t *testing.T) {
 	for _, test := range []struct {
 		name, source, want string

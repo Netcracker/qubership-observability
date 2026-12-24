@@ -1,5 +1,5 @@
 change: The cluster no longer serves PodMonitor.
-why: Removing the Prometheus operator's PodMonitor CRD during a partial uninstall removes its API and its objects.
+why: Removing the PodMonitor CRD during a partial uninstall removes its API and its objects.
 omitCRDs:
   - podmonitors.monitoring.coreos.com
 expect:
@@ -7,3 +7,33 @@ expect:
     status: limitation
     value: unknown
     reasonContains: does not serve
+  LOG-009:
+    status: problem
+    value: missing
+  MON-051:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: jaeger
+        name: ""
+        monitor: jaeger/jaeger-collector
+        removed: true
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentbit-all-pods
+        removed: true
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentd-pod-monitor
+        removed: true
+      - namespace: logging
+        name: ""
+        monitor: logging/logging-operator-metrics
+        removed: true
+      - namespace: monitoring
+        name: ""
+        monitor: monitoring/monitoring-operator
+        removed: true
+  MON-001:
+    status: limitation
+    value: unknown

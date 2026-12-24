@@ -1,0 +1,37 @@
+change: Reference a filter processor with no definition in otherwise valid YAML.
+why: Removing a processor definition during a ConfigMap edit can leave its ID referenced by the trace pipeline.
+edits:
+  - object:
+      resource: v1/configmaps
+      namespace: otel
+      name: opentelemetry-collector-config
+    patch:
+      - op: replace
+        path: /data/otel.yaml
+        value: |
+          processors: {}
+          service:
+            pipelines:
+              traces:
+                receivers: [otlp]
+                processors: [filter/removesessiontraces]
+                exporters: [otlp]
+expect:
+  TRC-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+  TRC-012:
+    status: limitation
+    value: unknown
+    reasonContains: cannot read sampling configuration from otel.yaml

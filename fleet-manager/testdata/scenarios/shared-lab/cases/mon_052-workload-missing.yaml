@@ -1,0 +1,18 @@
+change: The expected metrics workload is missing.
+why: The component operator may not have reconciled its Deployment yet after the custom resource was installed.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: postgres
+      name: monitoring-collector
+    delete: true
+expect:
+  MON-052:
+    status: problem
+    value: workload missing
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        status: problem
+        value: workload missing

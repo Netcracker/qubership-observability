@@ -1,0 +1,75 @@
+{
+  "status": "ok",
+  "value": "scraped",
+  "reason": "Operator metrics exporter: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "clickhouse",
+      "name": "clickhouse-service-monitor",
+      "field": "metadata.name",
+      "value": "clickhouse-service-monitor"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/clickhouse/clickhouse-service-monitor/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ],
+  "services": [
+    {
+      "namespace": "clickhouse",
+      "name": "cluster",
+      "monitor": "clickhouse/clickhouse-service-monitor",
+      "status": "ok",
+      "value": "scraped",
+      "reason": "Operator metrics exporter: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "clickhouse",
+          "name": "clickhouse-service-monitor",
+          "field": "metadata.name",
+          "value": "clickhouse-service-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/clickhouse/clickhouse-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    }
+  ]
+}

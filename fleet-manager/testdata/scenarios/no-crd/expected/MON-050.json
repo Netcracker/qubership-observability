@@ -8,10 +8,24 @@
       "monitor": "demo-app-other/demo-by-expression",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "demo-app-other",
+          "name": "demo-by-expression",
+          "field": "metadata.name",
+          "value": "demo-by-expression"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "demo-app-other",
+          "name": "demo-by-expression",
+          "field": "metadata.name",
+          "value": "demo-by-expression"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "demo-app-other",
           "name": "demo-by-expression",
           "field": "spec.endpoints[0].port",
@@ -34,10 +48,24 @@
       "monitor": "demo-app/demo",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "demo-app",
+          "name": "demo",
+          "field": "metadata.name",
+          "value": "demo"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "demo-app",
+          "name": "demo",
+          "field": "metadata.name",
+          "value": "demo"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "demo-app",
           "name": "demo",
           "field": "spec.endpoints[0].port",
@@ -60,10 +88,24 @@
       "monitor": "demo-app/demo-missing-port",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "demo-app",
+          "name": "demo-missing-port",
+          "field": "metadata.name",
+          "value": "demo-missing-port"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "demo-app",
+          "name": "demo-missing-port",
+          "field": "metadata.name",
+          "value": "demo-missing-port"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "demo-app",
           "name": "demo-missing-port",
           "field": "spec.endpoints[0].port",
@@ -86,10 +128,24 @@
       "monitor": "kafka/kafka-service-monitor",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "kafka",
           "name": "kafka-service-monitor",
           "field": "spec.endpoints[0].port",
@@ -115,10 +171,24 @@
       "monitor": "kafka/kafka-service-monitor-jmx-exporter",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor-jmx-exporter",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor-jmx-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor-jmx-exporter",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor-jmx-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "kafka",
           "name": "kafka-service-monitor-jmx-exporter",
           "field": "spec.endpoints[0].port",
@@ -145,10 +215,24 @@
       "monitor": "logging/victorialogs",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "logging",
+          "name": "victorialogs",
+          "field": "metadata.name",
+          "value": "victorialogs"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "logging",
+          "name": "victorialogs",
+          "field": "metadata.name",
+          "value": "victorialogs"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "logging",
           "name": "victorialogs",
           "field": "spec.endpoints[0].port",
@@ -171,10 +255,24 @@
       "monitor": "monitoring/cert-exporter",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "cert-exporter",
+          "field": "metadata.name",
+          "value": "cert-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "cert-exporter",
+          "field": "metadata.name",
+          "value": "cert-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "cert-exporter",
           "field": "spec.endpoints[0].port",
@@ -197,10 +295,24 @@
       "monitor": "monitoring/monitoring-core-dns-service-monitor",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-core-dns-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-core-dns-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-core-dns-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-core-dns-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-core-dns-service-monitor",
           "field": "spec.endpoints[0].port",
@@ -225,10 +337,24 @@
       "monitor": "monitoring/monitoring-etcd-service-monitor",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-etcd-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-etcd-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-etcd-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-etcd-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-etcd-service-monitor",
           "field": "spec.endpoints[0].port",
@@ -251,10 +377,24 @@
       "monitor": "monitoring/monitoring-kube-apiserver-service-monitor",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-apiserver-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-kube-apiserver-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-apiserver-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-kube-apiserver-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-kube-apiserver-service-monitor",
           "field": "spec.endpoints[0].port",
@@ -277,24 +417,38 @@
       "monitor": "monitoring/monitoring-kube-state-metrics",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-state-metrics",
+          "field": "metadata.name",
+          "value": "monitoring-kube-state-metrics"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-state-metrics",
+          "field": "metadata.name",
+          "value": "monitoring-kube-state-metrics"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-kube-state-metrics",
           "field": "spec.endpoints[0].port",
           "value": "http-metrics"
         },
         {
-          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-kube-state-metrics",
           "field": "spec.endpoints[1].port",
           "value": "http-metrics"
         },
         {
-          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-kube-state-metrics",
           "field": "spec.endpoints[2].port",
@@ -318,24 +472,38 @@
       "monitor": "monitoring/monitoring-kubelet-service-monitor",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-kubelet-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-kubelet-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kubelet-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-kubelet-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-kubelet-service-monitor",
           "field": "spec.endpoints[0].port",
           "value": "https-metrics"
         },
         {
-          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-kubelet-service-monitor",
           "field": "spec.endpoints[1].port",
           "value": "https-metrics"
         },
         {
-          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-kubelet-service-monitor",
           "field": "spec.endpoints[2].port",
@@ -360,10 +528,24 @@
       "monitor": "monitoring/monitoring-node-exporter",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-node-exporter",
+          "field": "metadata.name",
+          "value": "monitoring-node-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-node-exporter",
+          "field": "metadata.name",
+          "value": "monitoring-node-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-node-exporter",
           "field": "spec.endpoints[0].port",
@@ -386,10 +568,24 @@
       "monitor": "monitoring/monitoring-victoriametrics-operator",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-victoriametrics-operator",
+          "field": "metadata.name",
+          "value": "monitoring-victoriametrics-operator"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-victoriametrics-operator",
+          "field": "metadata.name",
+          "value": "monitoring-victoriametrics-operator"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-victoriametrics-operator",
           "field": "spec.endpoints[0].port",
@@ -413,17 +609,31 @@
       "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
       "status": "limitation",
       "value": "unknown",
-      "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
       "evidence": [
         {
           "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "metadata.name",
+          "value": "qubership-open-telemetry-collector-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "metadata.name",
+          "value": "qubership-open-telemetry-collector-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "otel",
           "name": "qubership-open-telemetry-collector-service-monitor",
           "field": "spec.endpoints[0].port",
           "value": "exporter-prom"
         },
         {
-          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "otel",
           "name": "qubership-open-telemetry-collector-service-monitor",
           "field": "spec.endpoints[1].port",

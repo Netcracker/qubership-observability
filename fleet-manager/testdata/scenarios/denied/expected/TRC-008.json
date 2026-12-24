@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "value": "installed",
+  "evidence": [
+    {
+      "resource": "apps/v1/deployments",
+      "namespace": "otel",
+      "name": "qubership-open-telemetry-collector",
+      "field": "spec.template.spec.containers[].image",
+      "value": {
+        "image": "ghcr.io/netcracker/qubership-open-telemetry-collector:v1.4.0",
+        "version": "v1.4.0"
+      }
+    }
+  ]
+}

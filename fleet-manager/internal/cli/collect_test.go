@@ -2,6 +2,8 @@ package cli_test
 
 import (
 	"bytes"
+	"compress/gzip"
+	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
@@ -17,6 +19,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"k8s.io/client-go/tools/clientcmd"
 	"k8s.io/klog/v2"
@@ -244,6 +247,104 @@ func TestCollectSnapshotOmitsConnectionCredentials(t *testing.T) {
 	if redacted := strings.NewReplacer(token, "[test token]", username, "[test username]", password, "[test password]").
 		Replace(read.Error); redacted != want {
 		t.Errorf("snapshot v1/nodes error = %q, want %q", redacted, want)
+	}
+}
+
+func TestCollectKeepsOnlyScrapeJobNamesFromNamedSecret(t *testing.T) {
+	const canary = "test-secret-value-should-not-leave-extractor"
+	const secretPath = "/api/v1/namespaces/monitoring/secrets/vmagent-k8s"
+	const job = "serviceScrape/monitoring/sample/0"
+	encodeConfig := func(config string) string {
+		t.Helper()
+		var compressed bytes.Buffer
+		writer := gzip.NewWriter(&compressed)
+		if _, err := io.WriteString(writer, config); err != nil {
+			t.Fatal(err)
+		}
+		if err := writer.Close(); err != nil {
+			t.Fatal(err)
+		}
+		return base64.StdEncoding.EncodeToString(compressed.Bytes())
+	}
+	valid := encodeConfig(fmt.Sprintf("scrape_configs:\n- job_name: %s\n  bearer_token: %s\n", job, canary))
+	for _, tc := range []struct {
+		name    string
+		code    int
+		data    string
+		padding int
+		want    string
+	}{
+		{"readable", http.StatusOK, valid, 0, "ok"},
+		{"absent", http.StatusNotFound, "", 0, "absent"},
+		{"forbidden with payload in diagnostic", http.StatusForbidden, "", 0, "forbidden"},
+		{"missing configuration key", http.StatusOK, "", 0, "failed"},
+		{"invalid gzip", http.StatusOK, base64.StdEncoding.EncodeToString([]byte(canary)), 0, "failed"},
+		{"invalid YAML", http.StatusOK, encodeConfig("scrape_configs: [" + canary), 0, "failed"},
+		{"non-string job name", http.StatusOK, encodeConfig("scrape_configs: [{job_name: 17}]"), 0, "failed"},
+		{"oversized API response", http.StatusOK, valid, 2 << 20, "failed"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/apis/monitoring.netcracker.com/v1":
+					_, _ = io.WriteString(w, `{"groupVersion":"monitoring.netcracker.com/v1","resources":[{"name":"platformmonitorings","namespaced":true}]}`)
+				case "/apis/monitoring.netcracker.com/v1/platformmonitorings":
+					_, _ = io.WriteString(w, `{"items":[{"metadata":{"namespace":"monitoring","name":"platform","uid":"installation-id"}}]}`)
+				case "/apis/operator.victoriametrics.com/v1beta1":
+					_, _ = io.WriteString(w, `{"groupVersion":"operator.victoriametrics.com/v1beta1","resources":[{"name":"vmagents","namespaced":true}]}`)
+				case "/apis/operator.victoriametrics.com/v1beta1/vmagents":
+					_, _ = io.WriteString(w, `{"items":[{"metadata":{"namespace":"monitoring","name":"k8s","ownerReferences":[{"apiVersion":"monitoring.netcracker.com/v1","kind":"PlatformMonitoring","name":"platform","uid":"installation-id","controller":true}]}}]}`)
+				case secretPath:
+					w.WriteHeader(tc.code)
+					if tc.code != http.StatusOK {
+						_, _ = io.WriteString(w, canary)
+						return
+					}
+					if tc.padding > 0 {
+						_, _ = io.WriteString(w, strings.Repeat(" ", tc.padding))
+					}
+					secretData := map[string]string{"unrelated": canary}
+					if tc.data != "" {
+						secretData["vmagent.yaml.gz"] = tc.data
+					}
+					_ = json.NewEncoder(w).Encode(map[string]any{"data": secretData})
+				default:
+					if strings.Contains(r.URL.Path, "/secrets") {
+						t.Errorf("unexpected Secret request %s %s", r.Method, r.URL.Path)
+					}
+					http.NotFound(w, r)
+				}
+			}))
+			t.Cleanup(server.Close)
+			dir := t.TempDir()
+			dump := filepath.Join(dir, "snapshot.json")
+			stdout, stderr := runCLI(t, 0, "collect", "--kubeconfig", writeKubeconfig(t, dir, server.URL),
+				"--log-level", "debug", "--dump-snapshot", dump, "-o", "-")
+			data := readFile(t, dump)
+			for name, output := range map[string][]byte{"result": stdout, "log": stderr, "snapshot dump": data} {
+				if bytes.Contains(output, []byte(canary)) || bytes.Contains(output, []byte(base64.StdEncoding.EncodeToString([]byte(canary)))) || (tc.data != "" && bytes.Contains(output, []byte(tc.data))) {
+					t.Errorf("%s contains Secret content", name)
+				}
+			}
+			var snap snapshot.Snapshot
+			if err := json.Unmarshal(data, &snap); err != nil {
+				t.Fatal(err)
+			}
+			read := snap.Derived[snapshot.ScrapeJobs]
+			if read.Outcome != snapshot.OK || len(read.Items) != 1 {
+				t.Fatalf("scrape job read outcome=%s, count=%d, want ok and one agent", read.Outcome, len(read.Items))
+			}
+			fact := read.Items[0].(map[string]any)
+			if fact["outcome"] != tc.want {
+				t.Errorf("agent outcome = %v, want %s", fact["outcome"], tc.want)
+			}
+			if tc.want == "ok" && !bytes.Contains(data, []byte(job)) {
+				t.Errorf("snapshot does not contain job %q", job)
+			}
+			if tc.want != "ok" && !strings.Contains(fmt.Sprint(fact["error"]), "monitoring/vmagent-k8s") {
+				t.Error("failure diagnostic does not identify the Secret")
+			}
+		})
 	}
 }
 
@@ -494,12 +595,16 @@ func TestCollectWritesStdoutAndLogsToStderr(t *testing.T) {
 func TestCollectFromSnapshotWithoutClusterAccess(t *testing.T) {
 	dir := t.TempDir()
 	saved := writeFile(t, dir, "snapshot.json", []byte(`{
-		"snapshotVersion":1,"cluster":"replay","kubernetes":{"v1/nodes":{"scope":"cluster","outcome":"ok","items":[]}}
+		"snapshotVersion":1,"cluster":"replay","observedAt":"2026-12-07T08:30:04.25Z","kubernetes":{"v1/nodes":{"scope":"cluster","outcome":"ok","items":[]}}
 	}`))
 
 	stdout, _ := runCLI(t, 0, "collect", "--from-snapshot", saved,
 		"--kubeconfig", filepath.Join(dir, "unavailable-kubeconfig"), "-o", "-")
 	doc := decodeResult(t, stdout)
+	if got, want := doc.Runs[0].Observed.Format(time.RFC3339Nano), "2026-12-07T08:30:04.25Z"; got != want {
+		t.Errorf("replay run observed = %s, want snapshot time %s", got, want)
+	}
+
 	if got, want := doc.Runs[0].CollectorVersion, buildversion.Current().Version; got != want {
 		t.Errorf("collect result runs[0].collectorVersion = %q, want %q", got, want)
 	}
@@ -528,8 +633,13 @@ func TestCollectReplayKeepsDefaultOutputInWorkingDirectory(t *testing.T) {
 	saved := writeFile(t, dir, "snapshot.json", []byte(`{"snapshotVersion":1,"cluster":"replay","kubernetes":{}}`))
 	t.Chdir(dir)
 
+	started := time.Now()
 	runCLI(t, 0, "collect", "--from-snapshot", saved, "--cluster-name", "../outside")
+	finished := time.Now()
 	doc := decodeResult(t, readFile(t, "..%2Foutside.json"))
+	if got := doc.Runs[0].Observed; got.Before(started) || got.After(finished) {
+		t.Errorf("old snapshot replay observed = %s, want a timestamp in [%s, %s]", got, started, finished)
+	}
 	if got := doc.Cluster.Name; got != "../outside" {
 		t.Errorf("result cluster name = %q, want %q", got, "../outside")
 	}

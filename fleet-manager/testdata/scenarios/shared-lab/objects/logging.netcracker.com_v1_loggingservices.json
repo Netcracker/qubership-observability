@@ -1,0 +1,80 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "logging.netcracker.com/v1",
+      "kind": "LoggingService",
+      "metadata": {
+        "name": "logging",
+        "namespace": "logging",
+        "uid": "74f3fc00-f2b2-4b0b-af9b-7a7a694c3cd7"
+      },
+      "spec": {
+        "containerRuntimeType": "containerd",
+        "fluentbit": {
+          "aggregator": {
+            "customFilterConf": "",
+            "customLuaScriptConf": {},
+            "customOutputConf": "",
+            "graylogOutput": true,
+            "install": false,
+            "output": {
+              "http": {
+                "enabled": false
+              },
+              "loki": {
+                "enabled": false
+              },
+              "otel": {
+                "enabled": false
+              }
+            }
+          },
+          "containerLogging": true,
+          "customFilterConf": "",
+          "customInputConf": "",
+          "customLuaScriptConf": {},
+          "customOutputConf": "",
+          "graylogOutput": false,
+          "kubeApiserverAuditLogging": true,
+          "kubeAuditLogging": true,
+          "output": {
+            "http": {
+              "enabled": true
+            },
+            "loki": {
+              "enabled": false
+            },
+            "otel": {
+              "enabled": false
+            }
+          },
+          "systemAuditLogging": true,
+          "systemLogType": "varlogmessages",
+          "systemLogging": true
+        },
+        "fluentd": {
+          "containerLogging": true,
+          "customFilterConf": "",
+          "customInputConf": "",
+          "customOutputConf": "",
+          "graylogOutput": false,
+          "kubeApiserverAuditLogging": true,
+          "kubeAuditLogging": true,
+          "output": {
+            "http": {
+              "enabled": true
+            },
+            "loki": {
+              "enabled": false
+            }
+          },
+          "systemAuditLogging": true,
+          "systemLogType": "varlogmessages",
+          "systemLogging": true
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

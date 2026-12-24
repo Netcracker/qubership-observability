@@ -31,6 +31,14 @@ need. Run the commands from `fleet-manager/`.
    `./fleet-manager version` prints the build's version, commit, and schema. Every result and report records the
    version of the build that made it. `make build VERSION=v0.1.0` builds `bin/fleet-manager` with a release version.
 
+   Print the ClusterRole an administrator can use to grant the collector access.
+
+   ```bash
+   ./fleet-manager rbac > fleet-manager-reader.yaml
+   ```
+
+   To generate a service account, binding, and token Secret as well, see the [RBAC flags](docs/Design.md#rbac).
+
 2. Collect from a cluster. Replace `demo-context` with your kubeconfig context name.
 
    ```bash
@@ -47,7 +55,8 @@ To try the report without cluster access, render the saved result at `testdata/s
 
 ## Run the tests
 
-From `fleet-manager/`, run `make unit-test rego-test envtest web-test report-test`. See the
+From `fleet-manager/`, run `make unit-test rego-test envtest web-test report-test`.
+Run `make denial-matrix-full` before opening a pull request. See the
 [test setup and targets](docs/Design.md#9-testing) for prerequisites.
 
 ## Documents

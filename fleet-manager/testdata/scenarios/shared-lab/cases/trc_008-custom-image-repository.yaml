@@ -1,0 +1,16 @@
+change: The OpenTelemetry Collector Deployment uses a renamed image repository.
+why: The collector chart's imageRepository and imageTag values can point to a private mirror under another name.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: otel
+      name: qubership-open-telemetry-collector
+    patch:
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: registry.example.com/tracing/otel-gateway:v1.4.0
+expect:
+  TRC-008:
+    status: limitation
+    value: unknown
+    reasonContains: no recognized collector image with a version in otel/qubership-open-telemetry-collector

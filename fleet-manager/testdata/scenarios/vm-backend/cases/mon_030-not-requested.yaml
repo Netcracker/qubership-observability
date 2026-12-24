@@ -1,0 +1,20 @@
+change: Turn off kube-state-metrics and remove its workload.
+why: Turning off kubeStateMetrics.install removes the exporter workload.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/kubeStateMetrics/install
+        value: false
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: kube-state-metrics
+    delete: true
+expect:
+  MON-030:
+    status: recorded
+    value: not requested

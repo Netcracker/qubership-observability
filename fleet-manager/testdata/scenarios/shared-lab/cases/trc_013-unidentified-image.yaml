@@ -1,0 +1,22 @@
+change: Rename the Jaeger collector container and use a custom image repository.
+why: The Jaeger chart supports overriding both collector.name and the collector image repository.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: jaeger
+      name: jaeger-collector
+    patch:
+      - op: replace
+        path: /spec/template/spec/containers/0/name
+        value: jaeger-ingest
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: registry.example.com/tracing/ingest:2.13.0
+      - op: add
+        path: /status/observedGeneration
+        value: 100
+expect:
+  TRC-013:
+    status: limitation
+    value: unknown
+    reasonContains: no collector image version

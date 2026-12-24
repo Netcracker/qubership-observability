@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-diag
+  namespace: fm-sample
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-diag
+  template:
+    metadata:
+      labels:
+        app: sample-diag
+        app.kubernetes.io/technology: python
+    spec:
+      containers:
+      - name: http
+        image: python:3.13.5-alpine
+        command:
+        - python
+        - /app/server.py
+        ports:
+        - name: http
+          containerPort: 8080
+        volumeMounts:
+        - name: server
+          mountPath: /app
+          readOnly: true
+        env:
+        - name: TRACING_ENABLED
+          value: 'true'
+        - name: TRACING_SAMPLER_PROBABILISTIC
+          value: '0.1'
+        - name: NC_DIAGNOSTIC_MODE
+          value: prod
+        - name: NC_DIAGNOSTIC_ESC_ENABLED
+          value: 'true'
+        - name: NC_DIAGNOSTIC_AGENT_SERVICE
+          value: nc-diagnostic-agent
+      volumes:
+      - name: server
+        configMap:
+          name: sample-server

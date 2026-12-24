@@ -18,3 +18,84 @@ expect:
   LOG-002:
     status: ok
     value: Configured
+  LOG-009:
+    status: problem
+    value: partly wired
+  LOG-003:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit-forwarder
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        removed: true
+  LOG-005:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit-forwarder
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        removed: true
+  LOG-007:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit-forwarder
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        removed: true
+      - namespace: logging
+        kind: StatefulSet
+        name: logging-fluentbit-aggregator
+        status: limitation
+        value: unknown
+  LOG-006:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit-forwarder
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        removed: true
+      - namespace: logging
+        kind: StatefulSet
+        name: logging-fluentbit-aggregator
+        status: limitation
+        value: unknown

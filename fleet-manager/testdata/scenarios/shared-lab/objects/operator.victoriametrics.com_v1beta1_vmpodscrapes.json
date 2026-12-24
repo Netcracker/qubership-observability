@@ -1,0 +1,538 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMPodScrape",
+      "metadata": {
+        "name": "sample-otel",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PodMonitor",
+            "name": "sample-otel",
+            "uid": "f0c8d61d-98af-4918-8120-3dc0850d3ceb"
+          }
+        ],
+        "uid": "4be2c281-6add-4d4e-a548-8b9633d2eb42"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "attach_metadata": {},
+            "path": "/metrics",
+            "port": "http"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app": "sample-otel"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:41:35Z",
+            "lastUpdateTime": "2026-12-18T08:41:02Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMPodScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "jaeger",
+          "meta.helm.sh/release-namespace": "jaeger"
+        },
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector",
+          "app.kubernetes.io/part-of": "jaeger",
+          "name": "jaeger-collector"
+        },
+        "name": "jaeger-collector",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PodMonitor",
+            "name": "jaeger-collector",
+            "uid": "428d6ab1-5dc3-4bc6-9582-90f39aa862d3"
+          }
+        ],
+        "uid": "ec3ed9d3-2710-4baa-aa64-35663f04baeb"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "jobLabel": "k8s",
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "metrics",
+            "scheme": "http"
+          }
+        ],
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/component",
+              "operator": "In",
+              "values": [
+                "collector",
+                "query"
+              ]
+            }
+          ]
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:41:35Z",
+            "lastUpdateTime": "2026-12-18T08:32:46Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMPodScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "logging",
+          "meta.helm.sh/release-namespace": "logging"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "fluentbit-all-pods",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/processed-by-operator": "prometheus-operator",
+          "name": "fluentbit-all-pods"
+        },
+        "name": "fluentbit-all-pods",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PodMonitor",
+            "name": "fluentbit-all-pods",
+            "uid": "a6023e4b-84ca-4667-b02b-18c98a5739c0"
+          }
+        ],
+        "uid": "8d08566a-2374-4c69-b574-20ef62a6a12c"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "jobLabel": "fluentbit",
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "log-to-metrics"
+          },
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "path": "/api/v2/metrics/prometheus",
+            "port": "http"
+          },
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "reload-metrics"
+          }
+        ],
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "logging-fluentbit",
+                "logging-fluentbit-forwarder",
+                "logging-fluentbit-aggregator"
+              ]
+            }
+          ]
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:40:14Z",
+            "lastUpdateTime": "2026-12-18T08:38:58Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMPodScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "logging",
+          "meta.helm.sh/release-namespace": "logging"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "fluentd-pod-monitor",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/processed-by-operator": "prometheus-operator",
+          "name": "fluentd-pod-monitor"
+        },
+        "name": "fluentd-pod-monitor",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PodMonitor",
+            "name": "fluentd-pod-monitor",
+            "uid": "bccc6c71-8903-453b-99c3-3faaeb66561d"
+          }
+        ],
+        "uid": "ea4eef83-0178-4d29-9edd-86e02588097f"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "metrics",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "logging-fluentd"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:40:14Z",
+            "lastUpdateTime": "2026-12-18T09:13:11Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMPodScrape",
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "logging-operator-metrics-logging",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-operator-metrics",
+          "app.kubernetes.io/part-of": "logging-service",
+          "name": "logging-operator-metrics"
+        },
+        "name": "logging-operator-metrics",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PodMonitor",
+            "name": "logging-operator-metrics",
+            "uid": "2674d6f0-c9c6-4d4a-8a86-15dd3d634920"
+          }
+        ],
+        "uid": "0efc9f5b-36ba-45a4-8aeb-81e9da74ba21"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "port": "http-metrics",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "name": "logging-operator"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:40:14Z",
+            "lastUpdateTime": "2026-12-18T08:24:31Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMPodScrape",
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-grafana-operator-pod-monitor-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-grafana-operator-pod-monitor",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v4.10.1",
+          "name": "monitoring-grafana-operator-pod-monitor"
+        },
+        "name": "monitoring-grafana-operator-pod-monitor",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PodMonitor",
+            "name": "monitoring-grafana-operator-pod-monitor",
+            "uid": "c0dc2f8e-2c08-4a7b-9e08-715127643e52"
+          }
+        ],
+        "uid": "ef40dc8d-d25f-48e9-a07e-2d9f4cf7ec9f"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "jobLabel": "grafana-operator-pod-monitor",
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "metricRelabelConfigs": [
+              {
+                "action": "drop",
+                "regex": "controller_runtime_reconcile_time_seconds_bucket;(0.005|0.01|0.025|0.05|0.15|0.2|0.25|0.3|0.35|0.4|0.45|0.6|0.7|0.8|0.9|1.25|1.5|1.75|2.5|3|3.5|4|4.5|6|7|8|9|15|20|25|40|50)",
+                "sourceLabels": [
+                  "__name__",
+                  "le"
+                ]
+              }
+            ],
+            "port": "metrics",
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "name": "grafana-operator"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:40:14Z",
+            "lastUpdateTime": "2026-12-18T08:20:23Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMPodScrape",
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-grafana-pod-monitor-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-grafana-pod-monitor",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "12.4.3",
+          "k8s-app": "grafana-pod-monitor",
+          "name": "monitoring-grafana-pod-monitor"
+        },
+        "name": "monitoring-grafana-pod-monitor",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PodMonitor",
+            "name": "monitoring-grafana-pod-monitor",
+            "uid": "031a4422-65d3-4a6f-99e0-84f5ad333ecb"
+          }
+        ],
+        "uid": "bdafcec5-f09d-4200-90d4-e4af6ea65010"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "port": "grafana-http",
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app": "grafana"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:40:15Z",
+            "lastUpdateTime": "2026-12-18T08:44:08Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMPodScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "qubership-monitoring-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "monitoring-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+          "name": "monitoring-operator"
+        },
+        "name": "monitoring-operator",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PodMonitor",
+            "name": "monitoring-operator",
+            "uid": "f59e396f-1057-442b-b117-a723766d28fa"
+          }
+        ],
+        "uid": "1fcde86a-d32e-4b61-a9ed-4cb86632eac0"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "metricRelabelConfigs": [
+              {
+                "action": "drop",
+                "regex": "controller_runtime_reconcile_time_seconds_bucket;(0.005|0.01|0.025|0.05|0.15|0.2|0.25|0.3|0.35|0.4|0.45|0.6|0.7|0.8|0.9|1.25|1.5|1.75|2.5|3|3.5|4|4.5|6|7|8|9|15|20|25|40|50)",
+                "sourceLabels": [
+                  "__name__",
+                  "le"
+                ]
+              }
+            ],
+            "port": "http",
+            "scheme": "http"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "monitoring-operator"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:40:15Z",
+            "lastUpdateTime": "2026-12-18T08:30:41Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    }
+  ],
+  "kind": "List"
+}

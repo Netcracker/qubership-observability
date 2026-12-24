@@ -1,0 +1,19 @@
+change: The scrape leaves its endpoint port implicit.
+why: A manifest can use relabeling to set the address instead of specifying a container port.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmpodscrapes
+      namespace: fm-sample
+      name: sample-otel
+    patch:
+      - { "op": "replace", "path": "/spec/podMetricsEndpoints/0", "value": {} }
+expect:
+  MON-051:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: fm-sample
+        name: ""
+        monitor: fm-sample/sample-otel
+        status: limitation
+        value: unknown

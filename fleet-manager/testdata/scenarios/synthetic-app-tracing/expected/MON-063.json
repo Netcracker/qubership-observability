@@ -1,0 +1,15 @@
+{
+  "status": "recorded",
+  "value": "monitoring not enabled",
+  "reason": "Operator metrics exporter: the expected ServiceMonitor was not found",
+  "services": [
+    {
+      "namespace": "postgres",
+      "name": "clickhouseinstallation",
+      "monitor": "postgres/clickhouse-service-monitor",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "Operator metrics exporter: the expected ServiceMonitor was not found"
+    }
+  ]
+}

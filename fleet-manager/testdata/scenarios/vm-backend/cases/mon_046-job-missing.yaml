@@ -1,0 +1,90 @@
+change: Install the SSL exporter monitor before VMAgent configures its scrape job.
+why: The generated VMAgent configuration can lag behind a new monitor.
+edits:
+- object:
+    resource: apps/v1/daemonsets
+  add:
+    apiVersion: apps/v1
+    kind: DaemonSet
+    metadata: &id002
+      name: ssl-exporter
+      namespace: monitoring
+      labels: &id001
+        app.kubernetes.io/name: ssl-exporter
+    spec:
+      selector: &id003
+        matchLabels: *id001
+      template:
+        metadata:
+          labels: *id001
+        spec:
+          containers:
+          - name: ssl-exporter
+            image: ssl-exporter:fixture
+            ports:
+            - name: http
+              containerPort: 9219
+    status:
+      observedGeneration: 1
+      desiredNumberScheduled: 1
+      currentNumberScheduled: 1
+      numberReady: 1
+      numberMisscheduled: 0
+- object:
+    resource: v1/services
+  add:
+    apiVersion: v1
+    kind: Service
+    metadata: *id002
+    spec:
+      selector: *id001
+      ports:
+      - name: http
+        port: 9219
+        targetPort: http
+- object:
+    resource: monitoring.coreos.com/v1/servicemonitors
+  add:
+    apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      name: ssl-exporter
+      namespace: monitoring
+      labels: *id001
+      uid: 06d5d99e-7dac-4a2d-b95b-04f1a9255d19
+    spec:
+      selector: *id003
+      endpoints:
+      - port: http
+- object:
+    resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+  add:
+    apiVersion: operator.victoriametrics.com/v1beta1
+    kind: VMServiceScrape
+    metadata:
+      name: ssl-exporter
+      namespace: monitoring
+      labels: *id001
+      ownerReferences:
+      - apiVersion: monitoring.coreos.com/v1
+        kind: ServiceMonitor
+        name: ssl-exporter
+        uid: 06d5d99e-7dac-4a2d-b95b-04f1a9255d19
+        controller: true
+    spec:
+      selector: *id003
+      endpoints:
+      - port: http
+expect:
+  MON-046:
+    status: problem
+    value: monitor not wired
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+    - namespace: monitoring
+      name: ssl-exporter
+      monitor: monitoring/ssl-exporter
+      status: problem
+      value: monitor unselected

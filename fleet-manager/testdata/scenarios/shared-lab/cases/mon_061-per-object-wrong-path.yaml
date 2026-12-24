@@ -1,0 +1,50 @@
+change: Point the RabbitMQ per-object monitor at the standard endpoint.
+why: A monitor customization can change the path while leaving the per-object scrape job configured.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+    add:
+      apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata:
+        name: rabbitmq-per-object-service-monitor
+        namespace: rabbitmq
+        labels:
+          app.kubernetes.io/part-of: rabbitmq
+      spec:
+        namespaceSelector:
+          matchNames:
+            - rabbitmq
+        selector:
+          matchLabels:
+            app: rmqlocal
+        endpoints:
+          - port: 15692-tcp
+            path: /metrics
+            scheme: http
+addScrapeJobs:
+  monitoring/k8s:
+    - serviceScrape/rabbitmq/rabbitmq-per-object-service-monitor/0
+expect:
+  MON-061:
+    status: problem
+    value: monitor not wired
+    reasonContains: expected metrics path
+    services:
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-per-object-service-monitor
+        status: problem
+        value: monitor not wired
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: rabbitmq
+        name: rabbitmq
+        monitor: rabbitmq/rabbitmq-per-object-service-monitor
+        status: limitation
+        value: unknown
+  SCR-001:
+    status: ok
+    value: configuration readable

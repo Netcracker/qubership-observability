@@ -1,0 +1,22 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "workloads": [
+    {
+      "namespace": "logging",
+      "kind": "DaemonSet",
+      "name": "logging-fluentbit",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "Mounted collector configuration is unavailable"
+    },
+    {
+      "namespace": "logging",
+      "kind": "DaemonSet",
+      "name": "logging-fluentd",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "Mounted collector configuration is unavailable"
+    }
+  ]
+}

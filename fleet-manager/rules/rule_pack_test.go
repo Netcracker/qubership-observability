@@ -67,7 +67,7 @@ func TestRulePackFiles(t *testing.T) {
 
 func TestEmbeddedCatalog(t *testing.T) {
 	pack := buildCatalog(t)
-	for _, id := range []string{"LOG-001", "LOG-002", "MON-010", "MON-020", "MON-050"} {
+	for _, id := range []string{"LOG-001", "LOG-002", "MON-010", "MON-050", "SCR-001"} {
 		if !slices.ContainsFunc(pack.Checks, func(check catalog.Check) bool { return check.ID == id }) {
 			t.Errorf("embedded catalog is missing required check %s", id)
 		}

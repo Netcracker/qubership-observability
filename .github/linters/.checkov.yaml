@@ -8,5 +8,4 @@ skip-path:
 - fleet-manager/internal/scenario/testdata/capture/
 - fleet-manager/testdata/scenarios/denied/objects/
 - fleet-manager/testdata/scenarios/no-crd/objects/
-- fleet-manager/testdata/scenarios/prometheus-backend/objects/
 - fleet-manager/testdata/scenarios/vm-backend/objects/

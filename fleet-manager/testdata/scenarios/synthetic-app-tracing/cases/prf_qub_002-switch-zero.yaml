@@ -1,0 +1,44 @@
+change: Set the agent switch to '0' in dev mode.
+why: String-valued Helm overrides can supply alternate spellings or an empty value.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: dev
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_ESC_ENABLED
+      value: '0'
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_AGENT_SERVICE
+      value: profiles.example.org
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+      reasonContains: NC_DIAGNOSTIC_ESC_ENABLED does not disable the agent
+  PRF-QUB-004:
+    status: recorded
+    value: external destination
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: recorded
+      value: external destination
+      reasonContains: profiles.example.org

@@ -1,0 +1,54 @@
+{
+  "status": "ok",
+  "value": "scraped",
+  "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "network-latency-exporter",
+      "field": "metadata.name",
+      "value": "network-latency-exporter"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+      "namespace": "monitoring",
+      "name": "network-latency-exporter",
+      "field": "metadata.name",
+      "value": "network-latency-exporter"
+    },
+    {
+      "resource": "v1/services",
+      "namespace": "monitoring",
+      "name": "network-latency-exporter",
+      "field": "spec.ports[].name",
+      "value": [
+        "metrics",
+        "telegraf-statsd",
+        "telegraf-tcp",
+        "telegraf-udp"
+      ]
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/monitoring/network-latency-exporter/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ]
+}

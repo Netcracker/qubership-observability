@@ -164,6 +164,12 @@ func TestValidateReportRejectsInvalidDocuments(t *testing.T) {
 			patchOperation{"remove", monService + "/monitor", nil},
 			monService, "missing property 'monitor'",
 		},
+		{
+			"run-level workloads",
+			patchOperation{"add", "/clusters/0/runs/0/workloads", json.RawMessage(
+				`[{"namespace":"monitoring","kind":"Deployment","name":"vmagent","ready":1,"desired":1}]`)},
+			"/clusters/0/runs/0", "additional properties 'workloads' not allowed",
+		},
 
 		{
 			"check without summary",
@@ -350,6 +356,7 @@ func TestValidateReportRejectsInvalidDocuments(t *testing.T) {
 	report := readFixture(t, "report.json")
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			doc := patchFixture(t, report, tt.operation)
 			err := schema.ValidateReport(doc)
 			want := "at '" + tt.location + "': " + tt.message
@@ -510,6 +517,38 @@ func TestValidateCatalogRejectsInvalidDocuments(t *testing.T) {
 	}
 }
 
+func TestValidateNodeAcceptsTheFixedRootsAndAreas(t *testing.T) {
+	for _, node := range []string{
+		`{"id":"applications","parent":null,"name":"Applications"}`,
+		`{"id":"monitoring.health","parent":"monitoring","name":"Health"}`,
+		`{"id":"logging.health","parent":"logging","name":"Health"}`,
+		`{"id":"profiling.health","parent":"profiling","name":"Health"}`,
+		`{"id":"tracing.health","parent":"tracing","name":"Health"}`,
+		`{"id":"applications.metrics","parent":"applications","name":"Metrics"}`,
+		`{"id":"applications.infrastructure","parent":"applications","name":"Infrastructure components"}`,
+		`{"id":"applications.tracing","parent":"applications","name":"Tracing"}`,
+		`{"id":"applications.profiling","parent":"applications","name":"Profiling"}`,
+		`{"id":"monitoring.health.workloads","parent":"monitoring.health","name":"Workloads","draft":true}`,
+	} {
+		if err := schema.ValidateNode([]byte(node)); err != nil {
+			t.Errorf("ValidateNode(%s) = %v, want nil", node, err)
+		}
+	}
+}
+
+func TestValidateNodeRejectsARootOrAreaTheSchemaDoesNotFix(t *testing.T) {
+	for _, node := range []string{
+		`{"id":"metrics","parent":null,"name":"Metrics"}`,
+		`{"id":"monitoring.infrastructure","parent":"monitoring","name":"Infrastructure"}`,
+		`{"id":"applications.health","parent":"applications","name":"Health"}`,
+	} {
+		err := schema.ValidateNode([]byte(node))
+		if err == nil || !strings.Contains(err.Error(), "/id") {
+			t.Errorf("ValidateNode(%s) = %v, want an error at /id", node, err)
+		}
+	}
+}
+
 func catalogFixture(t *testing.T) json.RawMessage {
 	t.Helper()
 	var report struct {
@@ -532,6 +571,67 @@ func TestValidateResult(t *testing.T) {
 	}`)
 	if err := schema.ValidateResult(doc); err != nil {
 		t.Errorf("ValidateResult(%s) = %v, want nil", doc, err)
+	}
+}
+
+func TestValidateResultAcceptsWorkloadEntriesOfEachKind(t *testing.T) {
+	for _, kind := range []string{"Deployment", "StatefulSet", "DaemonSet", "Pod"} {
+		doc := []byte(`{"status":"problem","value":"CrashLoopBackOff","workloads":[
+			{"namespace":"monitoring","kind":"` + kind + `","name":"vmagent","status":"problem","value":"CrashLoopBackOff",
+				"reason":"37 restarts","evidence":[]}
+		]}`)
+		if err := schema.ValidateResult(doc); err != nil {
+			t.Errorf("ValidateResult(%s) = %v, want nil", doc, err)
+		}
+	}
+}
+
+func TestValidateResultRejectsIncompleteWorkloads(t *testing.T) {
+	base := []byte(`{"status":"ok","value":"ready","workloads":[
+		{"namespace":"monitoring","kind":"Deployment","name":"vmagent","status":"ok","value":"ready"}
+	]}`)
+	for _, test := range []struct {
+		name      string
+		operation patchOperation
+		want      string
+	}{
+		{
+			"reads on workload result",
+			patchOperation{"add", "/workloads/0/reads", json.RawMessage(`["apps/v1/deployments"]`)},
+			"at '/workloads/0': additional properties 'reads' not allowed",
+		},
+		{
+			"workload without kind",
+			patchOperation{"remove", "/workloads/0/kind", nil},
+			"at '/workloads/0': missing property 'kind'",
+		},
+		{
+			"workload kind that is not a controller or a pod",
+			patchOperation{"replace", "/workloads/0/kind", json.RawMessage(`"ReplicaSet"`)},
+			"at '/workloads/0/kind': value must be one of",
+		},
+		{
+			"workload without a namespace",
+			patchOperation{"replace", "/workloads/0/namespace", json.RawMessage(`""`)},
+			"at '/workloads/0/namespace': minLength",
+		},
+		{
+			"workload without a name",
+			patchOperation{"replace", "/workloads/0/name", json.RawMessage(`""`)},
+			"at '/workloads/0/name': minLength",
+		},
+		{
+			"service and workload entries in one result",
+			patchOperation{"add", "/services", json.RawMessage(`[]`)},
+			"at '': 'not' failed",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			doc := patchFixture(t, base, test.operation)
+			if err := schema.ValidateResult(doc); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Errorf("ValidateResult(%s) = %v, want error containing %q", doc, err, test.want)
+			}
+		})
 	}
 }
 

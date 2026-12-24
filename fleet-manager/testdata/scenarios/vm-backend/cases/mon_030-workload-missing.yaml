@@ -1,0 +1,12 @@
+change: Remove the requested kube-state-metrics workload.
+why: The exporter workload can be absent while the operator retries a rejected creation.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: kube-state-metrics
+    delete: true
+expect:
+  MON-030:
+    status: problem
+    value: workload missing

@@ -28,7 +28,7 @@ func BenchmarkMON050(b *testing.B) {
 		{2000, 800},
 		{5000, 2000},
 	} {
-		snap := mon050Snapshot("victoriametrics", 500, size.services, size.monitors)
+		snap := mon050Snapshot(500, size.services, size.monitors)
 		b.Run(fmt.Sprintf("%d-services/%d-monitors", size.services, size.monitors), func(b *testing.B) {
 			b.Run("MON-050", func(b *testing.B) {
 				onlyMON050 := *runner
@@ -59,9 +59,9 @@ func benchmarkMON050Snapshot(b *testing.B, runner *Evaluator, snap snapshot.Snap
 	}
 }
 
-func mon050Snapshot(backend string, namespaceCount, serviceCount, monitorCount int) snapshot.Snapshot {
+func mon050Snapshot(namespaceCount, serviceCount, monitorCount int) snapshot.Snapshot {
 	snap := snapshot.Snapshot{
-		Cluster:         fmt.Sprintf("mon050-%s-%d-%d-%d", backend, namespaceCount, serviceCount, monitorCount),
+		Cluster:         fmt.Sprintf("mon050-victoriametrics-%d-%d-%d", namespaceCount, serviceCount, monitorCount),
 		SnapshotVersion: snapshot.Version,
 		Kubernetes:      make(map[string]snapshot.Entry),
 	}
@@ -69,8 +69,7 @@ func mon050Snapshot(backend string, namespaceCount, serviceCount, monitorCount i
 		"v1/namespaces", mon050Services, mon050Slices, mon050Monitors, mon050Scrapes,
 		"monitoring.netcracker.com/v1/platformmonitorings",
 		"operator.victoriametrics.com/v1beta1/vmagents",
-		"operator.victoriametrics.com/v1beta1/vmsingles",
-		"monitoring.coreos.com/v1/prometheuses", "monitoring.coreos.com/v1/podmonitors",
+		"monitoring.coreos.com/v1/podmonitors",
 		"logging.netcracker.com/v1/loggingservices", "v1/nodes", "apps/v1/deployments",
 	} {
 		snap.Kubernetes[resource] = snapshot.Entry{
@@ -78,7 +77,7 @@ func mon050Snapshot(backend string, namespaceCount, serviceCount, monitorCount i
 		}
 	}
 	namespace := func(i int) string { return fmt.Sprintf("ns-%03d", i%namespaceCount) }
-	addMON050Backend(snap, backend, namespace(0))
+	addMON050Backend(snap, namespace(0))
 	for i := range namespaceCount {
 		addMON050Item(snap, "v1/namespaces", map[string]any{
 			"metadata": map[string]any{"name": namespace(i), "labels": map[string]any{"scrape": "enabled"}},
@@ -108,6 +107,7 @@ func mon050Snapshot(backend string, namespaceCount, serviceCount, monitorCount i
 			}},
 		})
 	}
+	jobs := make([]any, 0, monitorCount)
 	for i := range monitorCount {
 		target := i % serviceCount
 		app := fmt.Sprintf("app-%04d", target)
@@ -136,35 +136,33 @@ func mon050Snapshot(backend string, namespaceCount, serviceCount, monitorCount i
 		metadata := map[string]any{
 			"name": fmt.Sprintf("monitor-%04d", i), "namespace": monitorNamespace, "labels": labels,
 		}
-		addMON050Item(snap, mon050Monitors, map[string]any{"metadata": metadata, "spec": spec})
-		if backend == "victoriametrics" {
-			addMON050Item(snap, mon050Scrapes, map[string]any{"kind": "VMServiceScrape", "metadata": metadata, "spec": spec})
+		if i%19 != 5 {
+			jobs = append(jobs, fmt.Sprintf("serviceScrape/%s/%s/0", monitorNamespace, metadata["name"]))
 		}
+		addMON050Item(snap, mon050Monitors, map[string]any{"metadata": metadata, "spec": spec})
+		addMON050Item(snap, mon050Scrapes, map[string]any{"kind": "VMServiceScrape", "metadata": metadata, "spec": spec})
 	}
+	snap.Derived = map[string]snapshot.Read{snapshot.ScrapeJobs: {Outcome: snapshot.OK, Items: []any{
+		map[string]any{"namespace": namespace(0), "agent": "k8s", "secret": "vmagent-k8s", "outcome": "ok", "items": jobs},
+	}}}
 	return snap
 }
 
-func addMON050Backend(snap snapshot.Snapshot, backend, namespace string) {
+func addMON050Backend(snap snapshot.Snapshot, namespace string) {
 	const installation = "platformmonitoring"
 	sel := map[string]any{"matchLabels": map[string]any{"scrape": "enabled"}}
-	platformSpec := map[string]any{"prometheus": map[string]any{"install": true}}
-	backendResource := "monitoring.coreos.com/v1/prometheuses"
-	backendSpec := map[string]any{"serviceMonitorSelector": sel, "serviceMonitorNamespaceSelector": sel}
-	if backend == "victoriametrics" {
-		platformSpec = map[string]any{"victoriametrics": map[string]any{"vmOperator": map[string]any{"image": "vm-operator"}}}
-		backendResource = "operator.victoriametrics.com/v1beta1/vmagents"
-		backendSpec = map[string]any{"serviceScrapeSelector": sel, "serviceScrapeNamespaceSelector": sel}
-	}
+	platformSpec := map[string]any{"victoriametrics": map[string]any{"vmOperator": map[string]any{"image": "vm-operator"}}}
+	agentSpec := map[string]any{"serviceScrapeSelector": sel, "serviceScrapeNamespaceSelector": sel}
 	addMON050Item(snap, "monitoring.netcracker.com/v1/platformmonitorings", map[string]any{
 		"metadata": map[string]any{"name": installation, "namespace": namespace},
 		"spec":     platformSpec,
 	})
-	addMON050Item(snap, backendResource, map[string]any{
+	addMON050Item(snap, "operator.victoriametrics.com/v1beta1/vmagents", map[string]any{
 		"metadata": map[string]any{
 			"name": "k8s", "namespace": namespace,
 			"ownerReferences": []any{map[string]any{"controller": true, "kind": "PlatformMonitoring", "name": installation}},
 		},
-		"spec": backendSpec,
+		"spec": agentSpec,
 	})
 }
 

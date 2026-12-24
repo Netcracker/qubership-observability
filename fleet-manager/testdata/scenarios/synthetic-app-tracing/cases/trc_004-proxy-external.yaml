@@ -1,0 +1,22 @@
+change: Forward the diag proxy to an external collector.
+why: Central trace storage can run on a separate cluster.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: nc-diagnostic-agent
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "JAEGER_COLLECTOR_HOST", "value": "collector.example:4317" }]
+expect:
+  TRC-004:
+    status: recorded
+    value: external destination
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: recorded
+        value: external destination
+        reasonContains: "collector.example:4317"

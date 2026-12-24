@@ -1,0 +1,43 @@
+change: Replace the Jaeger collector Service with an ExternalName Service that still has the collector selector.
+why: An installation can switch to a DNS alias and leave the old selector in its Service manifest.
+edits:
+  - object:
+      resource: v1/services
+      namespace: jaeger
+      name: jaeger-collector
+    patch:
+      - op: replace
+        path: /spec
+        value:
+          type: ExternalName
+          externalName: jaeger.example.invalid
+          selector:
+            app.kubernetes.io/component: collector
+            app.kubernetes.io/name: jaeger-collector
+          ports:
+            - name: otlp-grpc
+              port: 4317
+expect:
+  TRC-004:
+    status: recorded
+    value: external destination
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: recorded
+        value: external destination
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: recorded
+        value: external destination
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: recorded
+        value: external destination
+  TRC-013:
+    status: problem
+    value: service misconfigured
+    reasonContains: Service does not select the collector Pod template

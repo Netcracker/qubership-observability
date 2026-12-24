@@ -1,0 +1,26 @@
+change: The ServiceMonitor for the metric endpoint is missing.
+why: Helm allows enabling the metrics component while leaving ServiceMonitor creation disabled.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: postgres
+      name: postgres-service-monitor
+    delete: true
+expect:
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: postgres
+        name: monitoring-collector
+        monitor: postgres/postgres-service-monitor
+        removed: true
+  MON-052:
+    status: problem
+    value: monitor missing
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        status: problem
+        value: monitor missing

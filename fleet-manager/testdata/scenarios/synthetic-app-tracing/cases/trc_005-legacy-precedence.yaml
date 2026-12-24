@@ -1,0 +1,22 @@
+change: Leave the legacy sampler probability set during an OpenTelemetry migration.
+why: A Helm release can retain its legacy value while adding the OpenTelemetry settings.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: sample-diag
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "TRACING_ENABLED", "value": "true" }, { "name": "TRACING_SAMPLER_PROBABILISTIC", "value": "1" }, { "name": "OTEL_TRACES_SAMPLER", "value": "parentbased_traceidratio" }, { "name": "OTEL_TRACES_SAMPLER_ARG", "value": "0.01" }]
+expect:
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: recorded
+        value: fraction recorded
+        reasonContains: "Sampling fraction: 1"

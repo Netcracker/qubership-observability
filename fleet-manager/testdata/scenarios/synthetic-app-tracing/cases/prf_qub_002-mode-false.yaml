@@ -1,0 +1,23 @@
+change: Set the diagnostic mode to false.
+why: A boolean-like chart override can be passed as a literal mode.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: 'false'
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: disabled
+      value: disabled

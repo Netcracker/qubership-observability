@@ -1,0 +1,29 @@
+change: Change the converted node exporter scrape selector.
+why: Manual changes to a scrape object can drift from the exporter Service during reconciliation.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: monitoring
+      name: monitoring-node-exporter
+    patch:
+      - op: replace
+        path: /spec/selector
+        value: { "matchLabels": { "platform.monitoring.app": "node-exporter-renamed" } }
+expect:
+  MON-032:
+    status: problem
+    value: monitor not wired
+    reasonContains: 'VMServiceScrape: ServiceMonitor does not select'
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        removed: true
+      - namespace: monitoring
+        name: ""
+        monitor: monitoring/monitoring-node-exporter
+        status: problem
+        value: no selected service

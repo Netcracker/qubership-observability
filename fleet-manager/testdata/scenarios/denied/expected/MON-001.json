@@ -1,0 +1,35 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "logging/logging-operator: unknown (Secret monitoring/vmagent-k8s is forbidden (HTTP 403))",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "logging",
+      "name": "logging-operator-metrics",
+      "field": "metadata.name",
+      "value": "logging-operator-metrics"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "forbidden"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ]
+}

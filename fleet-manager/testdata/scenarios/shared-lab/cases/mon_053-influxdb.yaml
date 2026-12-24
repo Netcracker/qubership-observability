@@ -1,0 +1,28 @@
+change: KafkaService configures the monitoring agent in InfluxDB mode.
+why: The Kafka chart supports InfluxDB for the agent, and the lag exporter can still expose a scrape endpoint.
+edits:
+  - object:
+      resource: netcracker.com/v7/kafkaservices
+      namespace: kafka
+      name: kafka
+    patch:
+      - op: replace
+        path: /spec/monitoring/monitoringType
+        value: influxdb
+expect:
+  MON-053:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        status: recorded
+        value: monitoring not enabled
+        reasonContains: requests InfluxDB monitoring
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: recorded
+        value: monitoring not enabled
+        reasonContains: requests InfluxDB monitoring

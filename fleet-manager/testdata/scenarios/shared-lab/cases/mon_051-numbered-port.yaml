@@ -1,0 +1,19 @@
+change: The scrape references an old container port number.
+why: A change to the metrics listener can leave a scrape configured for its previous port.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmpodscrapes
+      namespace: fm-sample
+      name: sample-otel
+    patch:
+      - { "op": "replace", "path": "/spec/podMetricsEndpoints/0", "value": { "portNumber": 9090 } }
+expect:
+  MON-051:
+    status: problem
+    value: numbered port missing
+    services:
+      - namespace: fm-sample
+        name: ""
+        monitor: fm-sample/sample-otel
+        status: problem
+        value: numbered port missing

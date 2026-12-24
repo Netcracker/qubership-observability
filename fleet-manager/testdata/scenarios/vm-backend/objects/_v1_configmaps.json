@@ -1,0 +1,27 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "name": "istio-ca-root-cert",
+        "namespace": "otel"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "otel"
+      }
+    },
+    {
+      "data": {
+        "otel.yaml": "receivers:\n  jaeger:\n    protocols:\n      thrift_http:\n        endpoint: \":14268\"\n      grpc:\n        endpoint: \":14250\"\n  otlp:\n    protocols:\n      grpc:\n        endpoint: \":4317\"\n      http:\n        endpoint: \":4318\"\n  zipkin:\n    endpoint: \":9411\"\nexporters:\n  prometheus:\n    endpoint: \":8889\"\n  otlp:\n    endpoint: \"jaeger-collector.jaeger.svc:4317\"\n    tls:\n      insecure: true\n  graylogexporter:\n    endpoint: :12201\n    connection_pool_size: 1\n    max_message_send_retry_count: 1\n    max_successive_send_error_count: 5\n    queue_size: 1000\n    successive_send_error_freeze_time: 1m\n    field_mapping:\n      full-message: log\n      host: hostname\n      level: level\n      short-message: log\n      version: \"1.1\"\n  debug:\n    verbosity: detailed\n    sampling_initial: 10\n    sampling_thereafter: 200\nprocessors:\n  logdedup:\n    exclude_fields:\n    - attributes.time\n    - attributes.timestamp\n    - attributes.fluent\\.tag\n    - attributes.full_message\n    - attributes.first_observed_timestamp\n    - attributes.last_observed_timestamp\n    interval: 10s\n    log_count_attribute: logdup_count\n  batch:\n    send_batch_max_size: 10000\n    timeout: 0s\n  tail_sampling:\n    decision_cache:\n      non_sampled_cache_size: 22500\n      sampled_cache_size: 75000\n    decision_wait: 31s\n    expected_new_traces_per_sec: 200\n    num_traces: 7500\n    policies:\n    - composite:\n        composite_sub_policy:\n        - name: string_attribute\n          string_attribute:\n            enabled_regex_matching: true\n            key: key\n            values:\n            - testvalue*\n          type: string_attribute\n        - name: probabilistic\n          probabilistic:\n            sampling_percentage: 10\n          type: probabilistic\n        - name: status_code\n          status_code:\n            status_codes:\n            - OK\n          type: status_code\n        max_total_spans_per_second: 2000000\n        policy_order:\n        - string_attribute\n        - probabilistic\n        - status_code\n        - always_sample\n        rate_allocation:\n        - percent: 45\n          policy: string_attribute\n        - percent: 10\n          policy: probabilistic\n        - percent: 45\n          policy: status_code\n      name: composite-policy\n      type: composite\nconnectors:\n  spanmetrics:\n    histogram:\n      explicit:\n        buckets:\n          - 2ms\n          - 4ms\n          - 6ms\n          - 8ms\n          - 10ms\n          - 50ms\n          - 100ms\n          - 200ms\n          - 400ms\n          - 800ms\n          - 1s\n          - 1400ms\n          - 2s\n          - 5s\n          - 10s\n          - 15s\n    dimensions:\n      - name: destinationPageUrl\n        default: UNKNOWN\n      - name: error\n        default: UNKNOWN\n      - name: spanStatus\n        default: UNKNOWN\n    aggregation_cardinality_limit: 5000\n    aggregation_temporality: \"AGGREGATION_TEMPORALITY_CUMULATIVE\"\n    metrics_flush_interval: 15s\nextensions:\n  health_check:\n    endpoint: \"0.0.0.0:13133\"\n  pprof:\n    endpoint: \":1777\"\nservice:\n  extensions: [health_check, pprof]\n  pipelines:\n    traces:\n      receivers: [jaeger, otlp, zipkin]\n      processors: [batch, tail_sampling]\n      exporters: [otlp, spanmetrics]\n    metrics:\n      receivers: [spanmetrics]\n      exporters: [prometheus]\n    logs:\n      receivers: [otlp]\n      processors: [logdedup, batch]\n      exporters: [graylogexporter]\n  telemetry:\n    logs:\n      level: \"debug\"\n    metrics:\n      readers:\n      - pull:\n          exporter:\n             prometheus:\n               host: '0.0.0.0'\n               port: 8888\n"
+      },
+      "metadata": {
+        "name": "opentelemetry-collector-config",
+        "namespace": "otel"
+      }
+    }
+  ],
+  "kind": "List"
+}

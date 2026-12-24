@@ -1,0 +1,35 @@
+{
+  "status": "problem",
+  "value": "job missing",
+  "reason": "logging/logging-operator: job missing (Configured jobs are missing for scrape endpoints: [\"podScrape/logging/logging-operator-metrics/0\"])",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "logging",
+      "name": "logging-operator-metrics",
+      "field": "metadata.name",
+      "value": "logging-operator-metrics"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "25 jobs"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+change: The expected Service no longer exposes the metrics port.
+why: A chart customization can rename a Service port without updating its ServiceMonitor.
+edits:
+  - object:
+      resource: v1/services
+      namespace: postgres
+      name: monitoring-collector
+    patch:
+      - op: replace
+        path: /spec/ports/1/name
+        value: renamed-metrics
+expect:
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: postgres
+        name: monitoring-collector
+        monitor: postgres/postgres-service-monitor
+        status: problem
+        value: named port missing
+  MON-052:
+    status: problem
+    value: monitor not wired
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        status: problem
+        value: monitor not wired

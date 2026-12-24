@@ -1,0 +1,93 @@
+change: Remove the proxy upstream settings while a collector Service exists in profiler.
+why: An empty ESC_COLLECTOR_NS chart override omits the setting while leaving the proxy Service listener declared.
+edits:
+- object:
+    resource: v1/namespaces
+  add:
+    apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: profiler
+- object:
+    resource: apps/v1/statefulsets
+  add:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    status:
+      observedGeneration: 1
+    metadata:
+      name: custom-profiler-collector
+      namespace: profiler
+    spec:
+      serviceName: esc-collector-service
+      replicas: 0
+      selector:
+        matchLabels: &id001
+          app: custom-profiler-collector
+      template:
+        metadata:
+          labels: *id001
+        spec:
+          containers:
+          - name: profiler-backend
+            image: ghcr.io/netcracker/profiler-backend:1.0.0
+            args:
+            - collect
+            ports:
+            - name: agent
+              containerPort: 1715
+- object:
+    resource: v1/services
+  add:
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: esc-collector-service
+      namespace: profiler
+    spec:
+      selector: *id001
+      ports:
+      - port: 1715
+        targetPort: agent
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: prod
+expect:
+  PRF-QUB-001:
+    status: ok
+    value: present
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+  PRF-QUB-004:
+    status: problem
+    value: broken path
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: problem
+      value: broken path
+      reasonContains: No collector host or namespace configured
+  HLT-004:
+    status: disabled
+    value: scaled to zero
+    workloads:
+    - kind: StatefulSet
+      name: custom-profiler-collector
+      namespace: profiler
+      status: disabled
+      value: scaled to zero

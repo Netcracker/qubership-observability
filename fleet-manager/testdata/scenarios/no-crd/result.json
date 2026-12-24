@@ -2,7 +2,7 @@
   "schemaVersion": "0.3.0",
   "catalog": {
     "id": "qubership-fleet-manager",
-    "date": "2026-12-10"
+    "date": "2026-12-24"
   },
   "cluster": {
     "name": "no-crd",
@@ -18,6 +18,10 @@
     {
       "namespace": "demo-app",
       "name": "demo"
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka"
     },
     {
       "namespace": "kafka",
@@ -76,10 +80,158 @@
       "started": "2026-12-07T00:00:00Z",
       "observed": "2026-12-07T00:00:00Z",
       "limitations": [
+        "clickhouse.altinity.com/v1/clickhouseinstallations (unsupported): HTTP 404: 404 page not found",
+        "integreatly.org/v1alpha1/grafanas (unsupported): HTTP 404: 404 page not found",
         "logging.netcracker.com/v1/loggingservices (unsupported): HTTP 404: 404 page not found",
-        "operator.victoriametrics.com/v1beta1/vmagents in namespace \"monitoring\" (unsupported)"
+        "netcracker.com/v1/dbaasredisadapters (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/opensearchservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/patronicores (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/patroniservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/zookeeperservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/cassandrasupplservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/mongodbsupplservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/zookeeperservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v2/dbaasredisadapters (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v2/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
+        "operator.victoriametrics.com/v1beta1/vmagents (unsupported)",
+        "route.openshift.io/v1/routes (unsupported): HTTP 404: 404 page not found"
       ],
       "results": {
+        "HLT-001": {
+          "status": "problem",
+          "value": "unhealthy",
+          "workloads": [
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "monitoring-operator",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "victoriametrics-operator",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "vmagent-k8s",
+              "status": "problem",
+              "value": "unhealthy",
+              "reason": "expected workload missing"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "vmalert-k8s",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "vmauth-k8s",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "vmsingle-k8s",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "StatefulSet",
+              "name": "vmalertmanager-k8s",
+              "status": "ok",
+              "value": "healthy"
+            }
+          ]
+        },
+        "HLT-002": {
+          "status": "ok",
+          "value": "healthy",
+          "workloads": [
+            {
+              "namespace": "logging",
+              "kind": "DaemonSet",
+              "name": "logging-fluentbit",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "logging",
+              "kind": "DaemonSet",
+              "name": "logging-fluentd",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "logging",
+              "kind": "Deployment",
+              "name": "events-reader",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "logging",
+              "kind": "Deployment",
+              "name": "logging-operator",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "logging",
+              "kind": "StatefulSet",
+              "name": "victorialogs",
+              "status": "ok",
+              "value": "healthy"
+            }
+          ]
+        },
+        "HLT-003": {
+          "status": "ok",
+          "value": "healthy",
+          "workloads": [
+            {
+              "namespace": "jaeger",
+              "kind": "Deployment",
+              "name": "jaeger-collector",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "jaeger",
+              "kind": "Deployment",
+              "name": "jaeger-query",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "otel",
+              "kind": "Deployment",
+              "name": "qubership-open-telemetry-collector",
+              "status": "ok",
+              "value": "healthy"
+            }
+          ]
+        },
+        "HLT-004": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "HLT-005": {
+          "status": "recorded",
+          "value": "exposure unconfirmed",
+          "reason": "Jaeger query (jaeger/jaeger-query): no route found; the Helm exposure setting is unavailable"
+        },
         "LOG-001": {
           "status": "limitation",
           "value": "unknown",
@@ -90,10 +242,63 @@
           "value": "unknown",
           "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
         },
+        "LOG-003": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-005": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-006": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-007": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-009": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "MON-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "logging/logging-operator: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+          "evidence": [
+            {
+              "resource": "monitoring.coreos.com/v1/podmonitors",
+              "namespace": "logging",
+              "name": "logging-operator-metrics",
+              "field": "metadata.name",
+              "value": "logging-operator-metrics"
+            }
+          ]
+        },
         "MON-010": {
           "status": "ok",
           "value": "present",
           "evidence": [
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "metadata.name",
+              "value": "platformmonitoring"
+            },
+            {
+              "resource": "apps/v1/deployments",
+              "namespace": "monitoring",
+              "name": "monitoring-operator",
+              "field": "metadata.name",
+              "value": "monitoring-operator"
+            },
             {
               "resource": "monitoring.coreos.com/v1/podmonitors",
               "namespace": "monitoring",
@@ -116,10 +321,138 @@
             }
           ]
         },
-        "MON-020": {
+        "MON-011": {
           "status": "limitation",
           "value": "unknown",
-          "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+          "reason": "monitoring/platformmonitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+          "evidence": [
+            {
+              "resource": "monitoring.coreos.com/v1/servicemonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-victoriametrics-operator",
+              "field": "metadata.name",
+              "value": "monitoring-victoriametrics-operator"
+            }
+          ]
+        },
+        "MON-030": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "monitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+          "evidence": [
+            {
+              "resource": "monitoring.coreos.com/v1/servicemonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-kube-state-metrics",
+              "field": "metadata.name",
+              "value": "monitoring-kube-state-metrics"
+            }
+          ]
+        },
+        "MON-032": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "monitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+          "evidence": [
+            {
+              "resource": "monitoring.coreos.com/v1/servicemonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-node-exporter",
+              "field": "metadata.name",
+              "value": "monitoring-node-exporter"
+            }
+          ]
+        },
+        "MON-033": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "monitoring/platformmonitoring Kubernetes API server: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents); monitoring/platformmonitoring Kubelet and cAdvisor: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents); monitoring/platformmonitoring CoreDNS: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents); monitoring/platformmonitoring NGINX Ingress: excluded by the platform (monitor installation is off); monitoring/platformmonitoring etcd: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+          "evidence": [
+            {
+              "resource": "monitoring.coreos.com/v1/servicemonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-kube-apiserver-service-monitor",
+              "field": "metadata.name",
+              "value": "monitoring-kube-apiserver-service-monitor"
+            },
+            {
+              "resource": "monitoring.coreos.com/v1/servicemonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-kubelet-service-monitor",
+              "field": "metadata.name",
+              "value": "monitoring-kubelet-service-monitor"
+            },
+            {
+              "resource": "monitoring.coreos.com/v1/servicemonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-core-dns-service-monitor",
+              "field": "metadata.name",
+              "value": "monitoring-core-dns-service-monitor"
+            },
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "spec.kubernetesMonitors.nginxIngressPodMonitor.install",
+              "value": false
+            },
+            {
+              "resource": "monitoring.coreos.com/v1/servicemonitors",
+              "namespace": "monitoring",
+              "name": "monitoring-etcd-service-monitor",
+              "field": "metadata.name",
+              "value": "monitoring-etcd-service-monitor"
+            }
+          ]
+        },
+        "MON-040": {
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-041": {
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-042": {
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-043": {
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-044": {
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-045": {
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-046": {
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-047": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "monitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+          "evidence": [
+            {
+              "resource": "monitoring.coreos.com/v1/servicemonitors",
+              "namespace": "monitoring",
+              "name": "cert-exporter",
+              "field": "metadata.name",
+              "value": "cert-exporter"
+            }
+          ]
         },
         "MON-050": {
           "status": "limitation",
@@ -131,10 +464,24 @@
               "monitor": "demo-app-other/demo-by-expression",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "demo-app-other",
+                  "name": "demo-by-expression",
+                  "field": "metadata.name",
+                  "value": "demo-by-expression"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "demo-app-other",
+                  "name": "demo-by-expression",
+                  "field": "metadata.name",
+                  "value": "demo-by-expression"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "demo-app-other",
                   "name": "demo-by-expression",
                   "field": "spec.endpoints[0].port",
@@ -157,10 +504,24 @@
               "monitor": "demo-app/demo",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "demo-app",
+                  "name": "demo",
+                  "field": "metadata.name",
+                  "value": "demo"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "demo-app",
+                  "name": "demo",
+                  "field": "metadata.name",
+                  "value": "demo"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "demo-app",
                   "name": "demo",
                   "field": "spec.endpoints[0].port",
@@ -183,10 +544,24 @@
               "monitor": "demo-app/demo-missing-port",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "demo-app",
+                  "name": "demo-missing-port",
+                  "field": "metadata.name",
+                  "value": "demo-missing-port"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "demo-app",
+                  "name": "demo-missing-port",
+                  "field": "metadata.name",
+                  "value": "demo-missing-port"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "demo-app",
                   "name": "demo-missing-port",
                   "field": "spec.endpoints[0].port",
@@ -209,10 +584,24 @@
               "monitor": "kafka/kafka-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor",
+                  "field": "metadata.name",
+                  "value": "kafka-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor",
+                  "field": "metadata.name",
+                  "value": "kafka-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "kafka",
                   "name": "kafka-service-monitor",
                   "field": "spec.endpoints[0].port",
@@ -238,10 +627,24 @@
               "monitor": "kafka/kafka-service-monitor-jmx-exporter",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor-jmx-exporter",
+                  "field": "metadata.name",
+                  "value": "kafka-service-monitor-jmx-exporter"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor-jmx-exporter",
+                  "field": "metadata.name",
+                  "value": "kafka-service-monitor-jmx-exporter"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "kafka",
                   "name": "kafka-service-monitor-jmx-exporter",
                   "field": "spec.endpoints[0].port",
@@ -268,10 +671,24 @@
               "monitor": "logging/victorialogs",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "logging",
+                  "name": "victorialogs",
+                  "field": "metadata.name",
+                  "value": "victorialogs"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "logging",
+                  "name": "victorialogs",
+                  "field": "metadata.name",
+                  "value": "victorialogs"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "logging",
                   "name": "victorialogs",
                   "field": "spec.endpoints[0].port",
@@ -294,10 +711,24 @@
               "monitor": "monitoring/cert-exporter",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "cert-exporter",
+                  "field": "metadata.name",
+                  "value": "cert-exporter"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "monitoring",
+                  "name": "cert-exporter",
+                  "field": "metadata.name",
+                  "value": "cert-exporter"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "cert-exporter",
                   "field": "spec.endpoints[0].port",
@@ -320,10 +751,24 @@
               "monitor": "monitoring/monitoring-core-dns-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-core-dns-service-monitor",
+                  "field": "metadata.name",
+                  "value": "monitoring-core-dns-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "monitoring",
+                  "name": "monitoring-core-dns-service-monitor",
+                  "field": "metadata.name",
+                  "value": "monitoring-core-dns-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-core-dns-service-monitor",
                   "field": "spec.endpoints[0].port",
@@ -348,10 +793,24 @@
               "monitor": "monitoring/monitoring-etcd-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-etcd-service-monitor",
+                  "field": "metadata.name",
+                  "value": "monitoring-etcd-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "monitoring",
+                  "name": "monitoring-etcd-service-monitor",
+                  "field": "metadata.name",
+                  "value": "monitoring-etcd-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-etcd-service-monitor",
                   "field": "spec.endpoints[0].port",
@@ -374,10 +833,24 @@
               "monitor": "monitoring/monitoring-kube-apiserver-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kube-apiserver-service-monitor",
+                  "field": "metadata.name",
+                  "value": "monitoring-kube-apiserver-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kube-apiserver-service-monitor",
+                  "field": "metadata.name",
+                  "value": "monitoring-kube-apiserver-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-kube-apiserver-service-monitor",
                   "field": "spec.endpoints[0].port",
@@ -400,24 +873,38 @@
               "monitor": "monitoring/monitoring-kube-state-metrics",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kube-state-metrics",
+                  "field": "metadata.name",
+                  "value": "monitoring-kube-state-metrics"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kube-state-metrics",
+                  "field": "metadata.name",
+                  "value": "monitoring-kube-state-metrics"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-kube-state-metrics",
                   "field": "spec.endpoints[0].port",
                   "value": "http-metrics"
                 },
                 {
-                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-kube-state-metrics",
                   "field": "spec.endpoints[1].port",
                   "value": "http-metrics"
                 },
                 {
-                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-kube-state-metrics",
                   "field": "spec.endpoints[2].port",
@@ -441,24 +928,38 @@
               "monitor": "monitoring/monitoring-kubelet-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kubelet-service-monitor",
+                  "field": "metadata.name",
+                  "value": "monitoring-kubelet-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "monitoring",
+                  "name": "monitoring-kubelet-service-monitor",
+                  "field": "metadata.name",
+                  "value": "monitoring-kubelet-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-kubelet-service-monitor",
                   "field": "spec.endpoints[0].port",
                   "value": "https-metrics"
                 },
                 {
-                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-kubelet-service-monitor",
                   "field": "spec.endpoints[1].port",
                   "value": "https-metrics"
                 },
                 {
-                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-kubelet-service-monitor",
                   "field": "spec.endpoints[2].port",
@@ -483,10 +984,24 @@
               "monitor": "monitoring/monitoring-node-exporter",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-node-exporter",
+                  "field": "metadata.name",
+                  "value": "monitoring-node-exporter"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "monitoring",
+                  "name": "monitoring-node-exporter",
+                  "field": "metadata.name",
+                  "value": "monitoring-node-exporter"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-node-exporter",
                   "field": "spec.endpoints[0].port",
@@ -509,10 +1024,24 @@
               "monitor": "monitoring/monitoring-victoriametrics-operator",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-victoriametrics-operator",
+                  "field": "metadata.name",
+                  "value": "monitoring-victoriametrics-operator"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "monitoring",
+                  "name": "monitoring-victoriametrics-operator",
+                  "field": "metadata.name",
+                  "value": "monitoring-victoriametrics-operator"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "monitoring",
                   "name": "monitoring-victoriametrics-operator",
                   "field": "spec.endpoints[0].port",
@@ -536,17 +1065,31 @@
               "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
               "status": "limitation",
               "value": "unknown",
-              "reason": "no Prometheus or VMAgent owned by PlatformMonitoring",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
               "evidence": [
                 {
                   "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector-service-monitor",
+                  "field": "metadata.name",
+                  "value": "qubership-open-telemetry-collector-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector-service-monitor",
+                  "field": "metadata.name",
+                  "value": "qubership-open-telemetry-collector-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "otel",
                   "name": "qubership-open-telemetry-collector-service-monitor",
                   "field": "spec.endpoints[0].port",
                   "value": "exporter-prom"
                 },
                 {
-                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
                   "namespace": "otel",
                   "name": "qubership-open-telemetry-collector-service-monitor",
                   "field": "spec.endpoints[1].port",
@@ -572,6 +1115,631 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        "MON-051": {
+          "status": "limitation",
+          "value": "unknown",
+          "services": [
+            {
+              "namespace": "jaeger",
+              "name": "",
+              "monitor": "jaeger/jaeger-collector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "jaeger",
+                  "name": "jaeger-collector",
+                  "field": "metadata.name",
+                  "value": "jaeger-collector"
+                }
+              ]
+            },
+            {
+              "namespace": "logging",
+              "name": "",
+              "monitor": "logging/fluentbit-all-pods",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "logging",
+                  "name": "fluentbit-all-pods",
+                  "field": "metadata.name",
+                  "value": "fluentbit-all-pods"
+                }
+              ]
+            },
+            {
+              "namespace": "logging",
+              "name": "",
+              "monitor": "logging/fluentd-pod-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "logging",
+                  "name": "fluentd-pod-monitor",
+                  "field": "metadata.name",
+                  "value": "fluentd-pod-monitor"
+                }
+              ]
+            },
+            {
+              "namespace": "logging",
+              "name": "",
+              "monitor": "logging/logging-operator-metrics",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "logging",
+                  "name": "logging-operator-metrics",
+                  "field": "metadata.name",
+                  "value": "logging-operator-metrics"
+                }
+              ]
+            },
+            {
+              "namespace": "monitoring",
+              "name": "",
+              "monitor": "monitoring/monitoring-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-operator",
+                  "field": "metadata.name",
+                  "value": "monitoring-operator"
+                }
+              ]
+            }
+          ]
+        },
+        "MON-052": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1/patroniservices"
+        },
+        "MON-053": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "Monitoring agent: The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+          "evidence": [
+            {
+              "resource": "netcracker.com/v7/kafkaservices",
+              "namespace": "kafka",
+              "name": "kafka",
+              "field": "spec.monitoring.dockerImage",
+              "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+            }
+          ],
+          "services": [
+            {
+              "namespace": "kafka",
+              "name": "kafka",
+              "monitor": "kafka/kafka-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Monitoring agent: The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v7/kafkaservices",
+                  "namespace": "kafka",
+                  "name": "kafka",
+                  "field": "spec.monitoring.dockerImage",
+                  "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+                }
+              ]
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka",
+              "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Broker JMX metrics: The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v7/kafkaservices",
+                  "namespace": "kafka",
+                  "name": "kafka",
+                  "field": "spec.monitoring.dockerImage",
+                  "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+                }
+              ]
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka",
+              "monitor": "kafka/kafka-lag-exporter-service-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Consumer lag exporter: the custom resource does not request this metrics endpoint",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v7/kafkaservices",
+                  "namespace": "kafka",
+                  "name": "kafka",
+                  "field": "spec.monitoring.lagExporter.dockerImage",
+                  "value": "not set"
+                }
+              ]
+            }
+          ]
+        },
+        "MON-054": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1/zookeeperservices"
+        },
+        "MON-055": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v2/dbaasredisadapters"
+        },
+        "MON-056": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1alpha1/mongodbsupplservices"
+        },
+        "MON-057": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1alpha1/cassandrasupplservices"
+        },
+        "MON-061": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v2/rabbitmqservices"
+        },
+        "MON-062": {
+          "status": "not_applicable",
+          "value": "not installed",
+          "reason": "no local installation was found"
+        },
+        "MON-063": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve clickhouse.altinity.com/v1/clickhouseinstallations"
+        },
+        "MON-064": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1/opensearchservices"
+        },
+        "PRF-EBPF-001": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "PRF-QUB-001": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "PRF-QUB-002": {
+          "status": "recorded",
+          "value": "not set",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "cert-manager-controller: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "cert-manager-cainjector: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "cert-manager-webhook: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "demo: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "istio-proxy: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "discovery: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "manager: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            }
+          ]
+        },
+        "PRF-QUB-004": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "not_applicable",
+              "value": "not applicable"
+            }
+          ]
+        },
+        "SCR-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+        },
+        "TRC-001": {
+          "status": "recorded",
+          "value": "not set",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "cert-manager-controller: not set (TRACING_ENABLED is unset)"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "cert-manager-cainjector: not set (TRACING_ENABLED is unset)"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "cert-manager-webhook: not set (TRACING_ENABLED is unset)"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "demo: not set (TRACING_ENABLED is unset)"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "istio-proxy: not set (TRACING_ENABLED is unset)"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "discovery: not set (TRACING_ENABLED is unset)"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "manager: not set (TRACING_ENABLED is unset)"
+            }
+          ]
+        },
+        "TRC-004": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "not_applicable",
+              "value": "not applicable"
+            }
+          ]
+        },
+        "TRC-005": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "not_applicable",
+              "value": "not applicable"
+            }
+          ]
+        },
+        "TRC-008": {
+          "status": "ok",
+          "value": "installed",
+          "evidence": [
+            {
+              "resource": "apps/v1/deployments",
+              "namespace": "otel",
+              "name": "qubership-open-telemetry-collector",
+              "field": "spec.template.spec.containers[].image",
+              "value": {
+                "image": "ghcr.io/netcracker/qubership-open-telemetry-collector:v1.4.0",
+                "version": "v1.4.0"
+              }
+            }
+          ]
+        },
+        "TRC-012": {
+          "status": "recorded",
+          "value": "policies and filters recorded",
+          "evidence": [
+            {
+              "resource": "v1/configmaps",
+              "namespace": "otel",
+              "name": "opentelemetry-collector-config",
+              "field": "data.otel.yaml",
+              "value": {
+                "tail_sampling": {
+                  "decision_cache": {
+                    "non_sampled_cache_size": 22500,
+                    "sampled_cache_size": 75000
+                  },
+                  "decision_wait": "31s",
+                  "expected_new_traces_per_sec": 200,
+                  "num_traces": 7500,
+                  "policies": [
+                    {
+                      "composite": {
+                        "composite_sub_policy": [
+                          {
+                            "name": "string_attribute",
+                            "string_attribute": {
+                              "enabled_regex_matching": true,
+                              "key": "key"
+                            },
+                            "type": "string_attribute"
+                          },
+                          {
+                            "name": "probabilistic",
+                            "probabilistic": {
+                              "sampling_percentage": 10
+                            },
+                            "type": "probabilistic"
+                          },
+                          {
+                            "name": "status_code",
+                            "status_code": {
+                              "status_codes": [
+                                "OK"
+                              ]
+                            },
+                            "type": "status_code"
+                          }
+                        ],
+                        "max_total_spans_per_second": 2000000,
+                        "policy_order": [
+                          "string_attribute",
+                          "probabilistic",
+                          "status_code",
+                          "always_sample"
+                        ],
+                        "rate_allocation": [
+                          {
+                            "percent": 45,
+                            "policy": "string_attribute"
+                          },
+                          {
+                            "percent": 10,
+                            "policy": "probabilistic"
+                          },
+                          {
+                            "percent": 45,
+                            "policy": "status_code"
+                          }
+                        ]
+                      },
+                      "name": "composite-policy",
+                      "type": "composite"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "TRC-013": {
+          "status": "ok",
+          "value": "installed",
+          "evidence": [
+            {
+              "resource": "apps/v1/deployments",
+              "namespace": "jaeger",
+              "name": "jaeger-collector",
+              "field": "spec.template.spec.containers[].image",
+              "value": {
+                "image": "jaegertracing/jaeger:2.13.0",
+                "version": "2.13.0"
+              }
+            },
+            {
+              "resource": "v1/services",
+              "namespace": "jaeger",
+              "name": "jaeger-collector",
+              "field": "spec.selector",
+              "value": {
+                "app.kubernetes.io/component": "collector",
+                "app.kubernetes.io/name": "jaeger-collector"
+              }
             }
           ]
         }

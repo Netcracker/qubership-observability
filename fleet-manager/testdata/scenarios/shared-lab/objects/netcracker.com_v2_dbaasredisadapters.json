@@ -1,0 +1,19 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "netcracker.com/v2",
+      "kind": "DbaasRedisAdapter",
+      "metadata": {
+        "name": "dbaas-redis-service",
+        "namespace": "redis"
+      },
+      "spec": {
+        "monitoringAgent": {
+          "install": true
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

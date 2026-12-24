@@ -1,0 +1,142 @@
+change: Use the Docker container symlink path layout.
+why: Docker logging uses the pod, namespace, container name, and container ID in the symlink name.
+edits:
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentd
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentd
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluentd/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentbit
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentbit
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluent-bit/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: replace
+        path: /spec/containerRuntimeType
+        value: docker
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentd }
+      stringData:
+        fluent.conf: |-
+          <source>
+           @type tail
+           path /var/log/containers/*.log
+           exclude_path ["/var/log/containers/events-reader-*_logging_events-reader-*.log"]
+          </source>
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentbit }
+      stringData:
+        fluent-bit.conf: |-
+          [INPUT]
+           Name tail
+           Path /var/log/pods/*/*/*.log
+           Exclude_Path /var/log/pods/logging_*/*/*.log
+expect:
+  LOG-003:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: exclusions recorded
+        reasonContains: "logging/events-reader-74bf9df7bd-g254b"
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: limitation
+        value: unknown
+        reasonContains: conflicts with the mounted container input
+  LOG-005:
+    status: recorded
+    value: sources not collected
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: sources not collected
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: sources not collected
+  LOG-007:
+    status: problem
+    value: no destination
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: problem
+        value: no destination
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: problem
+        value: no destination
+  LOG-002:
+    status: ok
+    value: Configured
+  LOG-006:
+    status: ok
+    value: no custom parts
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no custom parts
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: no custom parts

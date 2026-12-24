@@ -1,0 +1,27 @@
+{
+  "status": "ok",
+  "value": "healthy",
+  "workloads": [
+    {
+      "namespace": "jaeger",
+      "kind": "Deployment",
+      "name": "jaeger-collector",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "jaeger",
+      "kind": "Deployment",
+      "name": "jaeger-query",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "otel",
+      "kind": "Deployment",
+      "name": "qubership-open-telemetry-collector",
+      "status": "ok",
+      "value": "healthy"
+    }
+  ]
+}

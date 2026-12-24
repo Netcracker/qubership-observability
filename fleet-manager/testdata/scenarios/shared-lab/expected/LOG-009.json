@@ -1,0 +1,119 @@
+{
+  "status": "ok",
+  "value": "present",
+  "reason": "logging/logging FluentD: present; logging/logging FluentBit: present",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "logging",
+      "name": "fluentd-pod-monitor",
+      "field": "metadata.name",
+      "value": "fluentd-pod-monitor"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "podScrape/logging/fluentd-pod-monitor/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "v1/pods",
+      "namespace": "logging",
+      "name": "logging-fluentd-b6t25",
+      "field": "metadata.name",
+      "value": "logging-fluentd-b6t25"
+    },
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "logging",
+      "name": "fluentbit-all-pods",
+      "field": "metadata.name",
+      "value": "fluentbit-all-pods"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "podScrape/logging/fluentbit-all-pods/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "podScrape/logging/fluentbit-all-pods/1"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "podScrape/logging/fluentbit-all-pods/2"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "v1/pods",
+      "namespace": "logging",
+      "name": "logging-fluentbit-4pzkp",
+      "field": "metadata.name",
+      "value": "logging-fluentbit-4pzkp"
+    }
+  ]
+}

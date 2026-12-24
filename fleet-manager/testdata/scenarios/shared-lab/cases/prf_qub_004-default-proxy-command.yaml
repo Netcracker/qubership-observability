@@ -1,0 +1,89 @@
+change: Remove the collector command from the default-proxy path.
+why: A selected backend alone cannot prove the collector is running.
+edits:
+- object:
+    resource: apps/v1/statefulsets
+    namespace: profiler
+    name: profiler-backend-collector
+  patch:
+  - op: remove
+    path: /spec/template/spec/containers/0/args
+  - op: add
+    path: /spec/template/spec/containers/0/ports
+    value:
+    - name: agent
+      containerPort: 1715
+  - op: add
+    path: /status/observedGeneration
+    value: 100
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env
+    value:
+    - name: NC_DIAGNOSTIC_MODE
+      value: prod
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: nc-diagnostic-agent
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env
+    value:
+    - name: ESC_COLLECTOR_HOST
+      value: profiler-backend-collector-agent.profiler.svc
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: ok
+      value: enabled
+      reasonContains: properties file
+  PRF-QUB-004:
+    status: limitation
+    value: unknown
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: limitation
+      value: unknown
+      reasonContains: command is unavailable
+  TRC-001:
+    status: recorded
+    value: not set
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: recorded
+      value: not set
+  TRC-004:
+    status: ok
+    value: OpenTelemetry Collector to Jaeger
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: not_applicable
+      value: not applicable
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: not_applicable
+      value: not applicable
+  PRF-QUB-001:
+    status: limitation
+    value: unknown

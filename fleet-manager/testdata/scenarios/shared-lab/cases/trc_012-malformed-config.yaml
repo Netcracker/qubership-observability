@@ -1,0 +1,30 @@
+change: Replace the Collector configuration with malformed YAML.
+why: The ConfigMap API accepts arbitrary text in its data fields, including syntax errors from manual edits.
+edits:
+  - object:
+      resource: v1/configmaps
+      namespace: otel
+      name: opentelemetry-collector-config
+    patch:
+      - op: replace
+        path: /data/otel.yaml
+        value: 'processors: ['
+expect:
+  TRC-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+  TRC-012:
+    status: limitation
+    value: unknown
+    reasonContains: cannot read sampling configuration from otel.yaml

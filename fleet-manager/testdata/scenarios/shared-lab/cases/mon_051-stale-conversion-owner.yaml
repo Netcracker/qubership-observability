@@ -1,0 +1,24 @@
+change: The Logging Operator VMPodScrape still refers to a previous UID of its PodMonitor.
+why: Recreating a PodMonitor assigns a new UID while a scrape from the previous conversion can remain visible.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmpodscrapes
+      namespace: logging
+      name: logging-operator-metrics
+    patch:
+      - { op: replace, path: /metadata/ownerReferences/0/uid, value: stale-podmonitor-uid }
+expect:
+  MON-051:
+    status: problem
+    value: conversion owner mismatch
+    services:
+      - namespace: logging
+        name: ""
+        monitor: logging/logging-operator-metrics
+        status: problem
+        value: conversion owner mismatch
+        reasonContains: controller reference
+  MON-001:
+    status: problem
+    value: conversion owner mismatch
+    reasonContains: controller reference

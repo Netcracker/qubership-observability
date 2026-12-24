@@ -97,6 +97,9 @@ time.sleep(6)
                 crd-whitespace) printf ' \n\t\n' ;;
                 crd-items-object) echo '{"items":{}}' ;;
                 crd-multiple-lists) printf '%s\n' '{"items":[]}' '{"items":[]}' ;;
+                agents)
+                        echo '{"items":[{"spec":{"group":"operator.victoriametrics.com","names":{"plural":"vmagents"},"versions":[{"name":"v1beta1","storage":true}]}}]}'
+                        ;;
                 crd-empty-list) echo '{"items":[]}' ;;
                 *)
                         cat <<'JSON'
@@ -128,6 +131,12 @@ time.sleep(6)
 JSON
                         ;;
                 esac
+                ;;
+        'get --raw /apis/operator.victoriametrics.com/v1beta1/vmagents?limit=500')
+                echo '{"items":[{"metadata":{"namespace":"demo","name":"vmagent"}},{"metadata":{"namespace":"demo","name":"k8s"}}]}'
+                ;;
+        'get --raw /api/v1/namespaces/demo/secrets/vmagent' | 'get --raw /api/v1/namespaces/demo/secrets/vmagent-k8s')
+                echo "scrape_configs: [{job_name: demo}]" | gzip | base64 | jq -Rs '{data:{"vmagent.yaml.gz":rtrimstr("\n")}}'
                 ;;
         'get --raw /apis')
                 if [[ "$FAULT" == discovery-enumeration ]]; then
@@ -224,13 +233,16 @@ PY
         esac
         code=200
         body='{"kind":"PartialObjectMetadataList","items":[]}'
+        if [[ "$FAULT" == agents && "$url" == */api/v1/secrets* ]]; then
+                body='{"items":[{"metadata":{"namespace":"demo","name":"vmagent"}},{"metadata":{"namespace":"demo","name":"vmagent-k8s"}}]}'
+        fi
         if [[ "$(<"$FAKE_PROXY_IDENTITY")" == restricted ]] && denied_list "$url"; then
                 code=403
                 body='{"kind":"Status","status":"Failure","reason":"Forbidden","code":403}'
         fi
         if [[ "$FAULT" == no-crd ]]; then
                 code=404
-                body='404 page not found'
+                body='synthetic upstream 404 body'
         fi
         printf '%s\n' "$body" >"$dest"
         if "$print_code"; then

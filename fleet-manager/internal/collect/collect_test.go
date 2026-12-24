@@ -2,6 +2,7 @@ package collect
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -16,6 +17,7 @@ import (
 	"net/http"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -240,6 +242,7 @@ func TestRunTreatsDiscoveryResponseErrorsAsReadLimitations(t *testing.T) {
 }
 
 func TestRunEmptyListEncodesAnArray(t *testing.T) {
+	started := time.Now()
 	snap := run(t, t.Context(), func(req *http.Request) (*http.Response, error) {
 		if req.URL.Path == "/api/v1" {
 			return reply(200, coreDiscovery), nil
@@ -247,6 +250,11 @@ func TestRunEmptyListEncodesAnArray(t *testing.T) {
 		return reply(200, emptyList), nil
 	}, need("v1/pods"))
 	requireRead(t, "v1/pods", snap.Kubernetes["v1/pods"].Cluster, snapshot.OK, 0, "")
+	finished := time.Now()
+	if snap.ObservedAt == nil || snap.ObservedAt.Before(started) || snap.ObservedAt.After(finished) {
+		t.Errorf("collect.Run() observedAt = %v, want a timestamp in [%s, %s]", snap.ObservedAt, started, finished)
+	}
+	snap.ObservedAt = nil
 	data, err := json.Marshal(snap)
 	if err != nil {
 		t.Fatal(err)
@@ -336,6 +344,64 @@ func TestRunKeepsNamespaceOutcomesForSelectedAnchors(t *testing.T) {
 	}
 	requireRead(t, "deployments in allowed", entry.Namespaces["allowed"], snapshot.OK, 1, "")
 	requireRead(t, "deployments in denied", entry.Namespaces["denied"], snapshot.Forbidden, 0, "test-user cannot list")
+}
+
+func TestRunFallsBackToNamespaceReadsWhenClusterListsAreUnreadable(t *testing.T) {
+	const (
+		deployments   = "apps/v1/deployments"
+		podMonitors   = "monitoring.coreos.com/v1/podmonitors"
+		serviceAnchor = "v1/services"
+	)
+	config := configFor(func(req *http.Request) (*http.Response, error) {
+		switch req.URL.Path {
+		case "/api/v1":
+			return reply(200, coreDiscovery), nil
+		case "/apis/apps/v1":
+			return reply(200, deploymentDiscovery), nil
+		case "/apis/monitoring.coreos.com/v1":
+			return reply(200, `{"groupVersion":"monitoring.coreos.com/v1","resources":[{"name":"podmonitors","namespaced":true}]}`), nil
+		case "/api/v1/services":
+			return reply(200, `{"items":[{"metadata":{"namespace":"monitoring","name":"operator"}}]}`), nil
+		case "/apis/apps/v1/deployments":
+			return reply(500, ""), nil
+		case "/apis/monitoring.coreos.com/v1/podmonitors":
+			return reply(403, forbiddenStatus), nil
+		case "/apis/apps/v1/namespaces/monitoring/deployments", "/apis/monitoring.coreos.com/v1/namespaces/monitoring/podmonitors":
+			return reply(200, `{"items":[{"metadata":{"namespace":"monitoring","name":"operator"}}]}`), nil
+		default:
+			t.Errorf("unexpected list request %s", req.URL.Path)
+			return reply(500, ""), nil
+		}
+	})
+	anchor := snapshot.Scope{Anchor: serviceAnchor}
+	anchored := []snapshot.Need{need(serviceAnchor), {Resource: deployments, Scope: anchor}, {Resource: podMonitors, Scope: anchor}}
+	cluster := []snapshot.Need{need(deployments), need(podMonitors)}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	snap, err := Run(ctx, config, "test-cluster", map[string][]snapshot.Need{"anchored": anchored, "cluster": cluster}, 0, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.Marshal(snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var replay snapshot.Snapshot
+	if err := json.Unmarshal(body, &replay); err != nil {
+		t.Fatal(err)
+	}
+	for _, captured := range []snapshot.Snapshot{snap, replay} {
+		clusterView, anchoredView := snapshot.View(cluster, captured), snapshot.View(anchored, captured)
+		for resource, outcome := range map[string]snapshot.Outcome{deployments: snapshot.Failed, podMonitors: snapshot.Forbidden} {
+			if got := clusterView[resource].(map[string]any)["outcome"]; got != string(outcome) {
+				t.Errorf("cluster-wide view for %s = %v, want %s", resource, clusterView[resource], outcome)
+			}
+			got := anchoredView[resource].(map[string]any)
+			if got["outcome"] != string(snapshot.OK) || len(got["items"].([]any)) != 1 {
+				t.Errorf("anchored view for %s = %v, want one readable item", resource, got)
+			}
+		}
+	}
 }
 
 func TestRunUnreadableAnchorLeavesDependentReadNotCollected(t *testing.T) {
@@ -723,6 +789,360 @@ func TestRunKeepsBoundedRedactedPlainTextDiagnostics(t *testing.T) {
 			if read.Error != tc.message {
 				t.Errorf("diagnostic length = %d, want %d, diagnostic starts with %q, want %q",
 					len(read.Error), len(tc.message), read.Error[:min(50, len(read.Error))], tc.message[:min(50, len(tc.message))])
+			}
+		})
+	}
+}
+
+func TestRunProjectsPodsBeforeSnapshot(t *testing.T) {
+	pods := need("v1/pods")
+	pods.Projection = &snapshot.Projection{
+		Fields: []string{"spec.containers.image"},
+		Env:    []string{"ENDPOINT", "FROM_SECRET"},
+	}
+	snap := run(t, t.Context(), func(req *http.Request) (*http.Response, error) {
+		if req.URL.Path == "/api/v1" {
+			return reply(200, coreDiscovery), nil
+		}
+		return reply(200, `{"items":[{
+			"kind":"Pod","apiVersion":"v1","metadata":{"name":"app","namespace":"default","annotations":{"drop":"value"}},
+			"spec":{"containers":[{"name":"app","image":"image","args":["drop"],"env":[
+				{"name":"ENDPOINT","value":"https://user:password@example.test/path"},
+				{"name":"ENDPOINT_HEADERS","value":"token"},
+				{"name":"FROM_SECRET","valueFrom":{"secretKeyRef":{"name":"config","key":"endpoint"}}}
+			],"envFrom":[{"configMapRef":{"name":"app"}}]}]}
+		}]}`), nil
+	}, pods)
+	items := snap.Kubernetes[pods.Resource].Cluster.Items
+	got, err := json.Marshal(items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `[{"apiVersion":"v1","kind":"Pod","metadata":{"name":"app","namespace":"default"},"spec":{"containers":[{"env":[{"name":"ENDPOINT","value":"https://example.test/path"},{"name":"FROM_SECRET","valueFrom":{"secretKeyRef":{"key":"endpoint","name":"config"}}}],"envFrom":[{"configMapRef":{"name":"app"}}],"image":"image","name":"app"}]}}]`
+	if string(got) != want {
+		t.Errorf("collect.Run() pod items = %s, want %s", got, want)
+	}
+}
+
+func TestRunRejectsNamedNeedsBeforeContactingKubernetes(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	config := configFor(func(req *http.Request) (*http.Response, error) {
+		t.Errorf("collector sent %s %s, want no Kubernetes request for an unsupported named get", req.Method, req.URL.Path)
+		return reply(http.StatusInternalServerError, ""), nil
+	})
+	needs := map[string][]snapshot.Need{"check": {
+		{Resource: "apps/v1/deployments"},
+		{Resource: "v1/secrets", Scope: snapshot.Scope{Anchor: "apps/v1/deployments"}, Names: []string{"vmagent"}},
+	}}
+	got, err := Run(ctx, config, "test-cluster", needs, 0, nil)
+	if got.Kubernetes != nil || err == nil || !strings.Contains(err.Error(), `needs a named get of "v1/secrets"`) {
+		t.Errorf("Run with a named Secret returned snapshot %+v and error %v, want no snapshot and a named-get error",
+			got, err)
+	}
+}
+
+func TestDecodeScrapeJobsLimitsDecompressedBytes(t *testing.T) {
+	const document = "scrape_configs: [{job_name: serviceScrape/apps/sample/0}]"
+	for _, tc := range []struct {
+		name string
+		size int
+		want bool
+	}{
+		{"at the limit", maxScrapeConfigBytes, true},
+		{"over the limit", maxScrapeConfigBytes + 1, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var compressed bytes.Buffer
+			writer := gzip.NewWriter(&compressed)
+			if _, err := io.WriteString(writer, strings.Repeat(" ", tc.size-len(document)-1)+"\n"+document); err != nil {
+				t.Fatal(err)
+			}
+			if err := writer.Close(); err != nil {
+				t.Fatal(err)
+			}
+			jobs, valid := decodeScrapeJobs(compressed.Bytes())
+			if valid != tc.want {
+				t.Fatalf("decodeScrapeJobs at %d bytes accepted=%t, want %t", tc.size, valid, tc.want)
+			}
+			if valid && !reflect.DeepEqual(jobs, []any{"serviceScrape/apps/sample/0"}) {
+				t.Errorf("decoded job names = %v, want the sample job", jobs)
+			}
+		})
+	}
+}
+
+func TestRunReadsNamedSecretOnlyForSelectedDerivedNeed(t *testing.T) {
+	pm := need(snapshot.PlatformMonitorings)
+	agents := snapshot.Need{Resource: snapshot.VMAgents, Scope: snapshot.Scope{Anchor: pm.Resource}}
+	derived := snapshot.Need{Resource: snapshot.ScrapeJobs, Derived: &snapshot.NamedConfigurationNeed{}}
+	for _, tc := range []struct {
+		name  string
+		needs []snapshot.Need
+		want  int
+	}{
+		{"ordinary reads only", []snapshot.Need{pm, agents}, 0},
+		{"derived fact", []snapshot.Need{pm, agents, derived}, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			gets := 0
+			snap := run(t, t.Context(), func(req *http.Request) (*http.Response, error) {
+				switch req.URL.Path {
+				case "/apis/monitoring.netcracker.com/v1":
+					return reply(200, `{"groupVersion":"monitoring.netcracker.com/v1","resources":[{"name":"platformmonitorings","namespaced":true}]}`), nil
+				case "/apis/monitoring.netcracker.com/v1/platformmonitorings":
+					return reply(200, `{"items":[{"metadata":{"namespace":"monitoring","name":"platform","uid":"installation-id"}}]}`), nil
+				case "/apis/operator.victoriametrics.com/v1beta1":
+					return reply(200, `{"groupVersion":"operator.victoriametrics.com/v1beta1","resources":[{"name":"vmagents","namespaced":true}]}`), nil
+				case "/apis/operator.victoriametrics.com/v1beta1/namespaces/monitoring/vmagents":
+					return reply(200, `{"items":[{"metadata":{"namespace":"monitoring","name":"other"}},{"metadata":{"namespace":"monitoring","name":"k8s","ownerReferences":[{"apiVersion":"monitoring.netcracker.com/v1","kind":"PlatformMonitoring","name":"platform","uid":"installation-id","controller":true}]}}]}`), nil
+				case "/api/v1/namespaces/monitoring/secrets/vmagent-k8s":
+					gets++
+					return reply(404, "missing"), nil
+				default:
+					t.Errorf("unexpected request %s %s", req.Method, req.URL.Path)
+					return reply(404, ""), nil
+				}
+			}, tc.needs...)
+			if gets != tc.want {
+				t.Errorf("named Secret GETs = %d, want %d", gets, tc.want)
+			}
+			if _, found := snap.Derived[snapshot.ScrapeJobs]; found != (tc.want > 0) {
+				t.Errorf("scrape job fact present = %t with %d expected GETs", found, tc.want)
+			}
+		})
+	}
+}
+
+func TestScrapeJobFactsKeepsKnownAgentsWhenAnotherNamespaceIsForbidden(t *testing.T) {
+	platform := func(namespace string) any {
+		return map[string]any{"metadata": map[string]any{
+			"name": "platform", "namespace": namespace, "uid": namespace + "-uid",
+		}}
+	}
+	agent := map[string]any{"metadata": map[string]any{
+		"name": "k8s", "namespace": "readable",
+		"ownerReferences": []any{map[string]any{
+			"apiVersion": "monitoring.netcracker.com/v1", "kind": "PlatformMonitoring",
+			"name": "platform", "uid": "readable-uid", "controller": true,
+		}},
+	}}
+	snap := snapshot.Snapshot{Kubernetes: map[string]snapshot.Entry{
+		snapshot.PlatformMonitorings: {Scope: snapshot.Cluster, Cluster: snapshot.Read{
+			Outcome: snapshot.OK, Items: []any{platform("readable"), platform("denied")},
+		}},
+		snapshot.VMAgents: {Scope: snapshot.Namespaces, Namespaces: map[string]snapshot.Read{
+			"readable": {Outcome: snapshot.OK, Items: []any{agent}},
+			"denied":   {Outcome: snapshot.Forbidden},
+		}},
+	}}
+	var requested [][2]string
+	read := ScrapeJobFacts(snap, func(namespace, name string) (int, []byte) {
+		requested = append(requested, [2]string{namespace, name})
+		return http.StatusNotFound, nil
+	})
+	if want := [][2]string{{"readable", "vmagent-k8s"}}; !reflect.DeepEqual(requested, want) {
+		t.Errorf("named GETs = %v, want %v", requested, want)
+	}
+	if read.Outcome != snapshot.OK || len(read.Items) != 2 {
+		t.Fatalf("scrape job read outcome=%s, count=%d, want ok and two records", read.Outcome, len(read.Items))
+	}
+	for i, want := range []string{"failed", "absent"} {
+		if got := read.Items[i].(map[string]any)["outcome"]; got != want {
+			t.Errorf("record %v outcome = %v, want %s", read.Items[i], got, want)
+		}
+	}
+}
+
+func TestProfilingSignals(t *testing.T) {
+	tests := []struct {
+		name, tool, config string
+		want               []any
+		valid              bool
+	}{
+		{
+			name: "alloy signals from component declarations and trace output",
+			tool: "alloy",
+			config: `
+pyroscope.ebpf "profiles" { forward_to = [] }
+prometheus.scrape "metrics" { forward_to = [] }
+beyla.ebpf "requests" { output { traces = [otelcol.processor.batch.requests.input] } }
+otelcol.processor.batch "requests" { output {} }
+`,
+			want: []any{"metrics", "profiles", "traces"}, valid: true,
+		},
+		{
+			name: "alloy has no trace route and ignores commented components",
+			tool: "alloy",
+			config: `
+// pyroscope.ebpf "ignored" {}
+/* prometheus.scrape "ignored" {} */
+beyla.ebpf "requests" { output { traces = [] } }
+otelcol.receiver.otlp "network" { output {} }
+`,
+			want: []any{}, valid: true,
+		},
+		{
+			name: "alloy config is malformed",
+			tool: "alloy", config: `prometheus.scrape "unfinished" {`, valid: false,
+		},
+		{
+			name: "beyla OTLP traces and metrics",
+			tool: "beyla",
+			config: `
+otel_traces_export:
+  endpoint: http://otel-collector:4318
+otel_metrics_export:
+  endpoint: http://otel-collector:4318
+`,
+			want: []any{"metrics", "traces"}, valid: true,
+		},
+		{
+			name: "beyla prometheus metrics only",
+			tool: "beyla", config: "prometheus_export:\n  port: 9090", want: []any{"metrics"}, valid: true,
+		},
+		{
+			name: "beyla has no enabled exporters",
+			tool: "beyla", config: "prometheus_export:\n  port: 0", want: []any{}, valid: true,
+		},
+		{
+			name: "beyla config is malformed",
+			tool: "beyla", config: "prometheus_export: [", valid: false,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, valid := profilingSignals(tc.tool, tc.config)
+			if valid != tc.valid || !slices.Equal(got, tc.want) {
+				t.Errorf("profilingSignals() = %v, %t; want %v, %t", got, valid, tc.want, tc.valid)
+			}
+		})
+	}
+}
+
+func TestRunReadsOnlyMountedProfilingConfigMap(t *testing.T) {
+	deployments := snapshot.Need{
+		Resource: "apps/v1/deployments",
+		Projection: &snapshot.Projection{
+			Args: []string{"run"},
+			Fields: []string{
+				"spec.template.spec.containers.name", "spec.template.spec.containers.image",
+				"spec.template.spec.containers.volumeMounts", "spec.template.spec.volumes",
+			},
+		},
+	}
+	profiling := snapshot.Need{
+		Resource: snapshot.ProfilingConfigs, Projection: &snapshot.Projection{Keys: []string{"config.alloy"}},
+		Derived: &snapshot.NamedConfigurationNeed{Resource: "v1/configmaps", Get: true},
+	}
+	var gets int
+	snap := run(t, t.Context(), func(req *http.Request) (*http.Response, error) {
+		switch req.URL.Path {
+		case "/apis/apps/v1":
+			return reply(200, `{"groupVersion":"apps/v1","resources":[{"name":"deployments","namespaced":true}]}`), nil
+		case "/apis/apps/v1/deployments":
+			return reply(200, `{"items":[
+				{"metadata":{"namespace":"profiling","name":"mounted"},
+				 "spec":{"template":{"spec":{
+					"containers":[{"name":"alloy","image":"mirror.example.org:5000/grafana/alloy:v1",
+					"args":["run","/etc/alloy/custom.alloy","--credential=synthetic-argument-marker"],
+					"volumeMounts":[{"name":"config","mountPath":"/etc/alloy/custom.alloy","subPath":"custom.alloy"}]}],
+					"volumes":[{"name":"config","configMap":{"name":"mounted-alloy"}}]
+				 }}}},
+				{"metadata":{"namespace":"profiling","name":"private"},
+				 "spec":{"template":{"spec":{
+					"containers":[{"name":"alloy","image":"grafana/alloy:v1",
+					"args":["run","/etc/alloy/config.alloy"],
+					"volumeMounts":[{"name":"config","mountPath":"/etc/alloy"}]}],
+					"volumes":[{"name":"config","secret":{"secretName":"private-alloy"}}]
+				 }}}}
+			]}`), nil
+		case "/api/v1/namespaces/profiling/configmaps/mounted-alloy":
+			gets++
+			return reply(200, `{"data":{"custom.alloy":"prometheus.scrape \"test\" {}","other":"synthetic-config-marker"}}`), nil
+		default:
+			t.Errorf("unexpected request %s %s", req.Method, req.URL.Path)
+			return reply(404, ""), nil
+		}
+	}, deployments, profiling)
+	if gets != 1 {
+		t.Errorf("named ConfigMap reads = %d, want 1", gets)
+	}
+	body, err := json.Marshal(snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, marker := range []string{"synthetic-argument-marker", "synthetic-config-marker", "prometheus.scrape"} {
+		if bytes.Contains(body, []byte(marker)) {
+			t.Errorf("snapshot retained %q", marker)
+		}
+	}
+	facts := snap.Derived[snapshot.ProfilingConfigs].Items
+	expected := []any{
+		map[string]any{"resource": deployments.Resource, "namespace": "profiling", "workload": "mounted",
+			"container": "alloy", "tool": "alloy", "signals": []any{"metrics"}},
+		map[string]any{"resource": deployments.Resource, "namespace": "profiling", "workload": "private",
+			"container": "alloy", "tool": "alloy"},
+	}
+	if !reflect.DeepEqual(facts, expected) {
+		t.Errorf("profiling config facts = %v, want %v", facts, expected)
+	}
+}
+
+func TestRunProjectsOnlyMongoDBMonitorSecretKeyPresence(t *testing.T) {
+	const canary = "synthetic-private-marker"
+	tests := []struct {
+		name, body, outcome string
+		status              int
+		keys                []string
+	}{
+		{"referenced keys", `{"data":{"username":"` + canary + `","password":"` + canary + `","unreferenced":"` + canary + `"}}`,
+			"ok", http.StatusOK, []string{"password", "username"}},
+		{"successful response without data", `{}`, "ok", http.StatusOK, []string{}},
+		{"absent", canary, "absent", http.StatusNotFound, []string{}},
+		{"forbidden", canary, "unavailable", http.StatusForbidden, []string{}},
+		{"malformed", `{"data":{"username":"` + canary, "unavailable", http.StatusOK, []string{}},
+		{"oversized", `{"data":{"username":"` + strings.Repeat(canary, maxSecretResponseBytes/len(canary)+1) + `"}}`,
+			"unavailable", http.StatusOK, []string{}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			gets := 0
+			snap := run(t, t.Context(), func(req *http.Request) (*http.Response, error) {
+				switch req.URL.Path {
+				case "/apis/netcracker.com/v1alpha1":
+					return reply(200, `{"groupVersion":"netcracker.com/v1alpha1","resources":[{"name":"mongodbsupplservices","namespaced":true}]}`), nil
+				case "/apis/netcracker.com/v1alpha1/mongodbsupplservices":
+					return reply(200, `{"items":[{"metadata":{"namespace":"mongo","name":"mongo"},"spec":{"prometheusExporter":{"install":true}}}]}`), nil
+				case "/apis/monitoring.coreos.com/v1":
+					return reply(200, `{"groupVersion":"monitoring.coreos.com/v1","resources":[{"name":"servicemonitors","namespaced":true}]}`), nil
+				case "/apis/monitoring.coreos.com/v1/servicemonitors":
+					return reply(200, `{"items":[{"metadata":{"namespace":"mongo","name":"mongodb-prometheus-exporter-service-monitor"},"spec":{"endpoints":[{"basicAuth":{"username":{"name":"credentials","key":"username"},"password":{"name":"credentials","key":"password"}}}]}},{"metadata":{"namespace":"other","name":"mongodb-prometheus-exporter-service-monitor"},"spec":{"endpoints":[{"basicAuth":{"username":{"name":"unrelated","key":"username"}}}]}}]}`), nil
+				case "/api/v1/namespaces/mongo/secrets/credentials":
+					gets++
+					return reply(tc.status, tc.body), nil
+				default:
+					t.Errorf("unexpected request %s %s", req.Method, req.URL.Path)
+					return reply(404, ""), nil
+				}
+			}, need(snapshot.MongoDBServices), need(snapshot.ServiceMonitors),
+				snapshot.Need{Resource: snapshot.MongoDBAuth, Derived: &snapshot.NamedConfigurationNeed{}})
+			if gets != 1 {
+				t.Errorf("MongoDB credential Secret GET count = %d, want 1", gets)
+			}
+			facts := snap.Derived[snapshot.MongoDBAuth]
+			want := []any{map[string]any{
+				"namespace": "mongo", "name": "credentials", "keys": tc.keys, "outcome": tc.outcome,
+			}}
+			if !reflect.DeepEqual(facts.Items, want) {
+				t.Errorf("MongoDB key facts = %v, want %v", facts.Items, want)
+			}
+			body, err := json.Marshal(snap)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if bytes.Contains(body, []byte(canary)) {
+				t.Error("snapshot contains the private response marker")
 			}
 		})
 	}

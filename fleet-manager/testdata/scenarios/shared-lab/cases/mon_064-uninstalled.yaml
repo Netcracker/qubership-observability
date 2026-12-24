@@ -1,0 +1,17 @@
+change: The component is uninstalled.
+why: Uninstalling the component chart removes its installation objects.
+edits:
+  - object:
+      resource: netcracker.com/v1/opensearchservices
+      namespace: opensearch
+      name: opensearch
+    delete: true
+expect:
+  MON-064:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: opensearch
+        name: opensearch
+        monitor: opensearch/opensearch-service-monitor
+        removed: true

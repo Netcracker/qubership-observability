@@ -114,7 +114,11 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 			run.Outcome = "partial"
 		}
 	}
-	run.Observed = time.Now()
+	if snap.ObservedAt != nil {
+		run.Observed = *snap.ObservedAt
+	} else {
+		run.Observed = time.Now()
+	}
 
 	output := o.output
 	if output == "" {

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: invalid-sampling-env
+  namespace: fm-sample
+data:
+  TRACING_ENABLED: 'true'
+  TRACING_SAMPLER_PROBABILISTIC: '0'
+  NC_DIAGNOSTIC_MODE: prod
+  NC_DIAGNOSTIC_ESC_ENABLED: 'true'
+  NC_DIAGNOSTIC_AGENT_SERVICE: nc-diagnostic-agent
+  TRACING_HOST: qubership-open-telemetry-collector.otel.svc

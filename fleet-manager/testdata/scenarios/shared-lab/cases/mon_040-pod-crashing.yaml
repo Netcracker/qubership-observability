@@ -1,0 +1,15 @@
+change: A blackbox-exporter container repeatedly crashes.
+why: Kubernetes reports CrashLoopBackOff after repeated exporter process exits.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: blackbox-exporter-7f99676596-8d86k
+    patch:
+      - op: add
+        path: /status/containerStatuses
+        value: [{ "name": "blackbox-exporter", "image": "docker.io/prom/blackbox-exporter:v0.27.0", "imageID": "", "ready": false, "restartCount": 5, "state": { "waiting": { "reason": "CrashLoopBackOff" } } }]
+expect:
+  MON-040:
+    status: problem
+    value: pods not ready

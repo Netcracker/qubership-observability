@@ -1,0 +1,320 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "name": "sample-diag",
+        "namespace": "fm-sample",
+        "uid": "8b5a7533-9874-4991-be89-67bdf5de957d"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "path": "/metrics",
+            "port": "http"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app": "sample-diag"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "kafka-service",
+          "meta.helm.sh/release-namespace": "kafka"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-lag-exporter-service-monitor",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "kafka-lag-exporter-service-monitor",
+        "namespace": "kafka",
+        "uid": "0d2bed02-f101-49f5-9342-2330ee9d19a7"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "path": "/metrics",
+            "port": "http",
+            "scrapeTimeout": "50s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kafka"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "kafka-monitoring",
+            "name": "kafka-monitoring"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "kafka-service",
+          "meta.helm.sh/release-namespace": "kafka"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-service-monitor",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "kafka-service-monitor",
+        "namespace": "kafka",
+        "uid": "734108a3-389e-46ff-a5c1-168cd57489c8"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "prometheus-cli",
+            "scheme": "http",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kafka"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "kafka-monitoring",
+            "name": "kafka-monitoring"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "kafka-service",
+          "meta.helm.sh/release-namespace": "kafka"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-service-monitor-jmx-exporter",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "kafka-service-monitor-jmx-exporter",
+        "namespace": "kafka",
+        "uid": "6919d36f-515f-49bc-8ee6-b7a68501c3e1"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "prometheus-http",
+            "scheme": "http",
+            "scrapeTimeout": "50s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kafka"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "clusterName": "kafka",
+            "component": "kafka"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "otel",
+          "meta.helm.sh/release-namespace": "otel"
+        },
+        "labels": {
+          "app": "open-telemetry-collector",
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-open-telemetry-collector"
+        },
+        "name": "qubership-open-telemetry-collector-service-monitor",
+        "namespace": "otel",
+        "uid": "cf063176-3406-49a9-acab-6eb4ffc41f7e"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "exporter-prom",
+            "scheme": "http"
+          },
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "self-telemetry",
+            "scheme": "http"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app": "open-telemetry-collector"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "patroni-services",
+          "meta.helm.sh/release-namespace": "postgres"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "backrest-exporter-monitor",
+          "app.kubernetes.io/part-of": "platform-monitoring",
+          "k8s-app": "backrest-exporter-monitor",
+          "name": "backrest-exporter-monitor"
+        },
+        "name": "backrest-exporter-monitor",
+        "namespace": "postgres",
+        "uid": "3f4aaf62-fc5d-491c-b180-7e4df6fdacd1"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "brexporter",
+            "scheme": "http",
+            "scrapeTimeout": "20s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "postgres"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "pgbackrest-exporter"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "patroni-services",
+          "meta.helm.sh/release-namespace": "postgres"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "postgres-service-monitor",
+          "app.kubernetes.io/part-of": "platform-monitoring",
+          "k8s-app": "postgres-service-monitor",
+          "name": "postgres-service-monitor"
+        },
+        "name": "postgres-service-monitor",
+        "namespace": "postgres",
+        "uid": "2e010b43-19f4-4cea-a26e-474ba30d65b1"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "prometheus-port",
+            "scheme": "http",
+            "scrapeTimeout": "20s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "postgres"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "monitoring-collector"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "patroni-services",
+          "meta.helm.sh/release-namespace": "postgres"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "query-exporter-service-monitor",
+          "app.kubernetes.io/part-of": "platform-monitoring",
+          "k8s-app": "query-exporter-service-monitor",
+          "name": "query-exporter-service-monitor"
+        },
+        "name": "query-exporter-service-monitor",
+        "namespace": "postgres",
+        "uid": "c0e52174-9529-4b66-8d2f-738ae6196325"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "web",
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "postgres"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "query-exporter"
+          }
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

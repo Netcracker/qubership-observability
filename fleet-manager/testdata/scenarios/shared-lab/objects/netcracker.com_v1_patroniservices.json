@@ -1,0 +1,26 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "netcracker.com/v1",
+      "kind": "PatroniServices",
+      "metadata": {
+        "name": "patroni-services",
+        "namespace": "postgres",
+        "uid": "ea917d8d-f706-4530-8b23-8e162dcf4bf3"
+      },
+      "spec": {
+        "metricCollector": {
+          "image": "ghcr.io/netcracker/pgskipper-docker-monitoring-agent:1.55.6"
+        },
+        "pgBackRestExporter": {
+          "install": true
+        },
+        "queryExporter": {
+          "install": true
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

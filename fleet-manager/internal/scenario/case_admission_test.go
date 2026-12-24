@@ -13,12 +13,15 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/evaluate"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/jsondiff"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
 )
 
-func (c *replayCluster) replayCases(t *testing.T, dir, name string, data replayData, runner *evaluate.Evaluator) {
+func (c *replayCluster) replayCases(t *testing.T, dir, name string, data replayData, runner *evaluate.Evaluator,
+	api replayAPIs, uids map[types.UID]types.UID,
+) {
 	t.Helper()
 	cases, err := readCases(dir)
 	if err != nil {
@@ -26,6 +29,12 @@ func (c *replayCluster) replayCases(t *testing.T, dir, name string, data replayD
 	}
 	needs := runner.Needs()
 	plan := snapshot.MergeNeeds(slices.Collect(maps.Values(needs))...)
+	_, resetsRoles := api["rbac.authorization.k8s.io/v1/clusterroles"]
+	_, resetsBindings := api["rbac.authorization.k8s.io/v1/clusterrolebindings"]
+	// Denied collection creates RBAC objects outside the recorded baseline.
+	baselineReady := len(data.versions.Identity.Deny) == 0 || (!resetsRoles && !resetsBindings)
+	const apiServiceResource = "apiregistration.k8s.io/v1/apiservices"
+	discoveryChanged := false
 	for _, test := range cases {
 		if len(test.Edits) == 0 {
 			continue
@@ -33,29 +42,40 @@ func (c *replayCluster) replayCases(t *testing.T, dir, name string, data replayD
 		stopReplay := false
 		t.Run(filepath.Base(test.file), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
-			defer func() {
-				stopReplay = stopReplay || ctx.Err() != nil
-				cancel()
-			}()
+			defer cancel()
 			authored, operations, err := caseObjects(data, test)
 			if err != nil {
 				t.Fatal(err)
 			}
-			api, err := c.reset(ctx, data, needs)
-			if err != nil {
-				stopReplay = true
-				t.Fatal(err)
+			if !baselineReady {
+				_, resetsCRDs := api[crdResource]
+				_, resetsAPIServices := api[apiServiceResource]
+				if discoveryChanged || resetsCRDs || resetsAPIServices {
+					api, err = c.reset(ctx, data, needs)
+				} else {
+					err = c.resetObjectLists(ctx, data, api)
+				}
+				if err != nil {
+					stopReplay = true
+					t.Fatal(err)
+				}
+				uids, err = c.load(ctx, data, api)
+				if err != nil {
+					stopReplay = true
+					t.Fatal(err)
+				}
 			}
-			uids, err := c.load(ctx, data, api)
-			if err != nil {
-				stopReplay = true
-				t.Fatal(err)
-			}
+			baselineReady = false
+			discoveryChanged = slices.ContainsFunc(operations, func(edit editedObject) bool {
+				return edit.ref.Resource == crdResource || edit.ref.Resource == apiServiceResource
+			})
 			admitted, err := c.admitCase(ctx, data, operations, api, uids)
 			if err != nil {
+				stopReplay = ctx.Err() != nil
 				t.Fatal(err)
 			}
-			compareCaseResults(t, ctx, runner, name, data, test, plan, authored, admitted)
+			cancel()
+			compareCaseResults(t, t.Context(), runner, name, data, test, plan, authored, admitted)
 		})
 		if stopReplay {
 			return
@@ -67,11 +87,12 @@ func compareCaseResults(t *testing.T, ctx context.Context, runner *evaluate.Eval
 	test ruleCase, plan map[string]snapshot.PlannedRead, authored, admitted map[string]snapshot.Entry,
 ) {
 	t.Helper()
-	want, err := caseSnapshot(name, data, test, plan, authored)
+	profiling := runner.Needs()["PRF-EBPF-001"]
+	want, err := caseSnapshot(name, data, test, plan, authored, profiling...)
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := caseSnapshot(name, data, test, plan, admitted)
+	got, err := caseSnapshot(name, data, test, plan, admitted, profiling...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,6 +128,13 @@ func (c *replayCluster) admitCase(ctx context.Context, data replayData, edits []
 		if obj == nil {
 			entry.Cluster.Items = slices.Delete(items, index, index+1)
 		} else {
+			if index == -1 {
+				recordedUID, _, _ := unstructured.NestedString(edit.item.(map[string]any), "metadata", "uid")
+				if recordedUID != "" {
+					uids[types.UID(recordedUID)] = obj.GetUID()
+					originalUIDs[obj.GetUID()] = types.UID(recordedUID)
+				}
+			}
 			mapReplayUIDs(obj, originalUIDs)
 			if index == -1 {
 				entry.Cluster.Items = append(items, obj.Object)
@@ -116,8 +144,41 @@ func (c *replayCluster) admitCase(ctx context.Context, data replayData, edits []
 			}
 		}
 		objects[key] = entry
+		for _, ref := range otherCaseVersions(objects, edit.ref) {
+			if err := c.refreshCaseVersion(ctx, objects, ref, originalUIDs); err != nil {
+				return nil, err
+			}
+		}
 	}
 	return objects, nil
+}
+
+func (c *replayCluster) refreshCaseVersion(ctx context.Context, objects map[string]snapshot.Entry, ref ObjectRef,
+	originalUIDs map[types.UID]types.UID,
+) error {
+	resource := c.admin.Resource(resourceGVR(ref.Resource)).Namespace(ref.Namespace)
+	obj, err := resource.Get(ctx, ref.Name, metav1.GetOptions{})
+	entry := objects[ref.Resource]
+	items := slices.Clone(entry.Cluster.Items)
+	index := slices.IndexFunc(items, func(item any) bool { return objectRef(ref.Resource, item) == ref })
+	switch {
+	case apierrors.IsNotFound(err):
+		if index >= 0 {
+			entry.Cluster.Items = slices.Delete(items, index, index+1)
+		}
+	case err != nil:
+		return fmt.Errorf("refresh case object through %v: %w", ref, err)
+	default:
+		mapReplayUIDs(obj, originalUIDs)
+		if index >= 0 {
+			items[index] = obj.Object
+			entry.Cluster.Items = items
+		} else {
+			entry.Cluster.Items = append(items, obj.Object)
+		}
+	}
+	objects[ref.Resource] = entry
+	return nil
 }
 
 func (c *replayCluster) admitOperation(ctx context.Context, edit editedObject, api replayAPI, uids map[types.UID]types.UID) (*unstructured.Unstructured, error) {
@@ -156,6 +217,7 @@ func (c *replayCluster) admitOperation(ctx context.Context, edit editedObject, a
 		if err != nil {
 			return nil, err
 		}
+		obj.SetUID("")
 		remapOwners(obj, uids)
 	}
 	status, hasStatus := obj.Object["status"]

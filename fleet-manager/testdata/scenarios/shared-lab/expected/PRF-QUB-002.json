@@ -1,0 +1,46 @@
+{
+  "status": "recorded",
+  "value": "not set",
+  "workloads": [
+    {
+      "namespace": "fm-health",
+      "kind": "Deployment",
+      "name": "crashing",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "crash: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-diag",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "http: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-invalid",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "http: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-otel",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "http: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "ingress-system",
+      "kind": "Deployment",
+      "name": "traefik",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "traefik: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    }
+  ]
+}

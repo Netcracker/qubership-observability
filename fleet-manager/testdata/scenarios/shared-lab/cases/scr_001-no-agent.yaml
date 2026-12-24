@@ -1,0 +1,393 @@
+change: The installation has no VMAgent.
+why: An installation can exist before its VMAgent is created.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmagents
+      namespace: monitoring
+      name: k8s
+    delete: true
+expect:
+  HLT-001:
+    status: problem
+    value: unhealthy
+    workloads:
+      - namespace: monitoring
+        kind: Deployment
+        name: vmagent-k8s
+        status: problem
+        value: unhealthy
+  LOG-009:
+    status: limitation
+    value: unknown
+  MON-001:
+    status: limitation
+    value: unknown
+  MON-011:
+    status: limitation
+    value: unknown
+  MON-030:
+    status: limitation
+    value: unknown
+  MON-032:
+    status: limitation
+    value: unknown
+  MON-033:
+    status: limitation
+    value: unknown
+  MON-040:
+    status: limitation
+    value: unknown
+  MON-041:
+    status: limitation
+    value: unknown
+  MON-042:
+    status: limitation
+    value: unknown
+  MON-043:
+    status: limitation
+    value: unknown
+  MON-044:
+    status: limitation
+    value: unknown
+  MON-045:
+    status: limitation
+    value: unknown
+  MON-047:
+    status: limitation
+    value: unknown
+  MON-050:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        name: sample-diag
+        monitor: fm-sample/sample-diag
+        status: limitation
+        value: unknown
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: blackbox-exporter
+        monitor: monitoring/blackbox-exporter
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: cloud-events-exporter
+        monitor: monitoring/cloud-events-exporter
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: goldpinger-exporter
+        monitor: monitoring/goldpinger-exporter
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: json-exporter
+        monitor: monitoring/json-exporter-self
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: network-latency-exporter
+        monitor: monitoring/network-latency-exporter
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: version-exporter
+        monitor: monitoring/version-exporter
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        status: limitation
+        value: unknown
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: postgres
+        name: monitoring-collector
+        monitor: postgres/postgres-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: postgres
+        name: query-exporter
+        monitor: postgres/query-exporter-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: postgres
+        name: backrest-exporter
+        monitor: postgres/backrest-exporter-monitor
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: cassandra
+        name: ''
+        monitor: cassandra/cassandra-operator-exporter-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: cassandra
+        name: cassandra-metrics
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: clickhouse
+        name: ''
+        monitor: clickhouse/clickhouse-backup-daemon-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: clickhouse
+        name: chi-cluster-replicated-0-0
+        monitor: clickhouse/clickhouse-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: clickhouse
+        name: clickhouse-metrics
+        monitor: clickhouse/clickhouse-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: consul
+        name: consul-server
+        monitor: consul/consul-server-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: mongodb
+        name: mongodb-prometheus-exporter
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: opensearch
+        name: opensearch-monitoring
+        monitor: opensearch/opensearch-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: rabbitmq
+        name: rabbitmq
+        monitor: rabbitmq/rabbitmq-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: redis
+        name: redis-monitoring-agent
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: zookeeper
+        name: zookeeper-1
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+      - namespace: zookeeper
+        name: zookeeper-monitoring
+        monitor: zookeeper/zookeeper-service-monitor
+        status: limitation
+        value: unknown
+  MON-051:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: fm-sample
+        name: ''
+        monitor: fm-sample/sample-otel
+        status: limitation
+        value: unknown
+      - namespace: jaeger
+        name: ''
+        monitor: jaeger/jaeger-collector
+        status: limitation
+        value: unknown
+      - namespace: logging
+        name: ''
+        monitor: logging/fluentbit-all-pods
+        status: limitation
+        value: unknown
+      - namespace: logging
+        name: ''
+        monitor: logging/fluentd-pod-monitor
+        status: limitation
+        value: unknown
+      - namespace: logging
+        name: ''
+        monitor: logging/logging-operator-metrics
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: ''
+        monitor: monitoring/monitoring-grafana-operator-pod-monitor
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: ''
+        monitor: monitoring/monitoring-grafana-pod-monitor
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: ''
+        monitor: monitoring/monitoring-operator
+        status: limitation
+        value: unknown
+  MON-052:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/query-exporter-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/backrest-exporter-monitor
+        status: limitation
+        value: unknown
+  MON-053:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-054:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+  MON-055:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-056:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-057:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: limitation
+        value: unknown
+  SCR-001:
+    status: not_applicable
+    value: not applicable
+  MON-061:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-service-monitor
+        status: limitation
+        value: unknown
+  MON-062:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: limitation
+        value: unknown
+  MON-063:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: clickhouse
+        name: cluster
+        monitor: clickhouse/clickhouse-service-monitor
+        status: limitation
+        value: unknown
+  MON-064:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: opensearch
+        name: opensearch
+        monitor: opensearch/opensearch-service-monitor
+        status: limitation
+        value: unknown

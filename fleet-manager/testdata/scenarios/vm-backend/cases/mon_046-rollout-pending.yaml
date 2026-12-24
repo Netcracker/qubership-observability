@@ -1,0 +1,137 @@
+change: The SSL exporter DaemonSet has yet to observe an update.
+why: A controller can still report the previous generation immediately after a change.
+addScrapeJobs:
+  monitoring/k8s:
+  - serviceScrape/monitoring/ssl-exporter/0
+edits:
+- object:
+    resource: apps/v1/daemonsets
+  add:
+    apiVersion: apps/v1
+    kind: DaemonSet
+    metadata:
+      generation: 1
+      name: ssl-exporter
+      namespace: monitoring
+      labels: &id001
+        app.kubernetes.io/name: ssl-exporter
+    spec:
+      selector:
+        matchLabels: *id001
+      template:
+        metadata:
+          labels: *id001
+        spec:
+          containers:
+          - name: ssl-exporter
+            image: ssl-exporter:fixture
+            ports:
+            - name: http
+              containerPort: 9219
+    status:
+      observedGeneration: 0
+      desiredNumberScheduled: 1
+      currentNumberScheduled: 1
+      numberReady: 1
+      numberMisscheduled: 0
+- object:
+    resource: v1/services
+  add:
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: ssl-exporter
+      namespace: monitoring
+      labels: &id002
+        app.kubernetes.io/name: ssl-exporter
+    spec:
+      selector: *id002
+      ports:
+      - name: http
+        port: 9219
+        targetPort: http
+- object:
+    resource: monitoring.coreos.com/v1/servicemonitors
+  add:
+    apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      name: ssl-exporter
+      namespace: monitoring
+      labels: *id002
+      uid: 06d5d99e-7dac-4a2d-b95b-04f1a9255d19
+    spec:
+      selector: &id003
+        matchLabels: *id002
+      endpoints:
+      - port: http
+- object:
+    resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+  add:
+    apiVersion: operator.victoriametrics.com/v1beta1
+    kind: VMServiceScrape
+    metadata:
+      name: ssl-exporter
+      namespace: monitoring
+      labels: *id002
+      ownerReferences:
+      - apiVersion: monitoring.coreos.com/v1
+        kind: ServiceMonitor
+        name: ssl-exporter
+        uid: 06d5d99e-7dac-4a2d-b95b-04f1a9255d19
+        controller: true
+    spec:
+      selector: *id003
+      endpoints:
+      - port: http
+expect:
+  MON-046:
+    status: recorded
+    value: workload starting or rolling out
+  SCR-001:
+    status: ok
+    value: configuration readable
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+    - namespace: monitoring
+      name: ssl-exporter
+      monitor: monitoring/ssl-exporter
+      status: problem
+      value: no ready endpoint
+  LOG-009:
+    status: problem
+    value: partly wired
+  MON-051:
+    status: problem
+    value: monitor unselected
+    services:
+    - namespace: jaeger
+      name: ""
+      monitor: jaeger/jaeger-collector
+      status: problem
+      value: monitor unselected
+    - namespace: logging
+      name: ""
+      monitor: logging/fluentbit-all-pods
+      status: problem
+      value: monitor unselected
+    - namespace: logging
+      name: ""
+      monitor: logging/fluentd-pod-monitor
+      status: problem
+      value: monitor unselected
+    - namespace: logging
+      name: ""
+      monitor: logging/logging-operator-metrics
+      status: problem
+      value: monitor unselected
+    - namespace: monitoring
+      name: ""
+      monitor: monitoring/monitoring-operator
+      status: problem
+      value: monitor unselected
+  MON-001:
+    status: problem
+    value: job missing

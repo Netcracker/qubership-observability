@@ -1,18 +1,35 @@
 {
   "reads": [
-    "apps/v1/deployments",
     "discovery.k8s.io/v1/endpointslices",
-    "monitoring.coreos.com/v1/prometheuses",
     "monitoring.coreos.com/v1/servicemonitors",
-    "monitoring.netcracker.com/v1/platformmonitorings",
-    "operator.victoriametrics.com/v1beta1/vmagents",
     "operator.victoriametrics.com/v1beta1/vmservicescrapes",
-    "v1/namespaces",
-    "v1/services"
+    "v1/services",
+    "vmagentScrapeJobs"
   ],
   "services": [
     {
       "evidence": [
+        {
+          "field": "metadata.name",
+          "name": "monitor-0000",
+          "namespace": "ns-001",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "monitor-0000"
+        },
+        {
+          "field": "metadata.name",
+          "name": "monitor-0000",
+          "namespace": "ns-001",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "value": "monitor-0000"
+        },
+        {
+          "field": "scrape_configs[].job_name",
+          "name": "vmagent-k8s",
+          "namespace": "ns-000",
+          "resource": "v1/secrets",
+          "value": "serviceScrape/ns-001/monitor-0000/0"
+        },
         {
           "field": "spec.endpoints[0].port",
           "name": "monitor-0000",
@@ -25,21 +42,27 @@
           "name": "service-0000",
           "namespace": "ns-000",
           "resource": "v1/services",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "ports[].name",
           "name": "service-0000-abc",
           "namespace": "ns-000",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-abc",
           "namespace": "ns-000",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [true]
+          "value": [
+            true
+          ]
         }
       ],
       "monitor": "ns-001/monitor-0000",
@@ -48,11 +71,7 @@
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
-        "v1/namespaces",
-        "apps/v1/deployments",
-        "monitoring.netcracker.com/v1/platformmonitorings",
-        "monitoring.coreos.com/v1/prometheuses",
-        "operator.victoriametrics.com/v1beta1/vmagents",
+        "vmagentScrapeJobs",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "discovery.k8s.io/v1/endpointslices"
       ],
@@ -61,6 +80,27 @@
     },
     {
       "evidence": [
+        {
+          "field": "metadata.name",
+          "name": "monitor-0001",
+          "namespace": "ns-001",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "monitor-0001"
+        },
+        {
+          "field": "metadata.name",
+          "name": "monitor-0001",
+          "namespace": "ns-001",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "value": "monitor-0001"
+        },
+        {
+          "field": "scrape_configs[].job_name",
+          "name": "vmagent-k8s",
+          "namespace": "ns-000",
+          "resource": "v1/secrets",
+          "value": "serviceScrape/ns-001/monitor-0001/0"
+        },
         {
           "field": "spec.endpoints[0].port",
           "name": "monitor-0001",
@@ -73,21 +113,27 @@
           "name": "service-0000",
           "namespace": "ns-001",
           "resource": "v1/services",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "ports[].name",
           "name": "service-0000-abc",
           "namespace": "ns-001",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-abc",
           "namespace": "ns-001",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [true]
+          "value": [
+            true
+          ]
         }
       ],
       "monitor": "ns-001/monitor-0001",
@@ -96,11 +142,7 @@
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
-        "v1/namespaces",
-        "apps/v1/deployments",
-        "monitoring.netcracker.com/v1/platformmonitorings",
-        "monitoring.coreos.com/v1/prometheuses",
-        "operator.victoriametrics.com/v1beta1/vmagents",
+        "vmagentScrapeJobs",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "discovery.k8s.io/v1/endpointslices"
       ],
@@ -109,6 +151,27 @@
     },
     {
       "evidence": [
+        {
+          "field": "metadata.name",
+          "name": "monitor-0002",
+          "namespace": "ns-003",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "monitor-0002"
+        },
+        {
+          "field": "metadata.name",
+          "name": "monitor-0002",
+          "namespace": "ns-003",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "value": "monitor-0002"
+        },
+        {
+          "field": "scrape_configs[].job_name",
+          "name": "vmagent-k8s",
+          "namespace": "ns-000",
+          "resource": "v1/secrets",
+          "value": "serviceScrape/ns-003/monitor-0002/0"
+        },
         {
           "field": "spec.endpoints[0].port",
           "name": "monitor-0002",
@@ -121,21 +184,27 @@
           "name": "service-0000",
           "namespace": "ns-002",
           "resource": "v1/services",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "ports[].name",
           "name": "service-0000-abc",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0000-abc",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [false]
+          "value": [
+            false
+          ]
         }
       ],
       "monitor": "ns-003/monitor-0002",
@@ -144,11 +213,7 @@
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
-        "v1/namespaces",
-        "apps/v1/deployments",
-        "monitoring.netcracker.com/v1/platformmonitorings",
-        "monitoring.coreos.com/v1/prometheuses",
-        "operator.victoriametrics.com/v1beta1/vmagents",
+        "vmagentScrapeJobs",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "discovery.k8s.io/v1/endpointslices"
       ],
@@ -158,6 +223,27 @@
     },
     {
       "evidence": [
+        {
+          "field": "metadata.name",
+          "name": "monitor-0003",
+          "namespace": "ns-003",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "monitor-0003"
+        },
+        {
+          "field": "metadata.name",
+          "name": "monitor-0003",
+          "namespace": "ns-003",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "value": "monitor-0003"
+        },
+        {
+          "field": "scrape_configs[].job_name",
+          "name": "vmagent-k8s",
+          "namespace": "ns-000",
+          "resource": "v1/secrets",
+          "value": "serviceScrape/ns-003/monitor-0003/0"
+        },
         {
           "field": "spec.endpoints[0].port",
           "name": "monitor-0003",
@@ -170,7 +256,9 @@
           "name": "service-0000",
           "namespace": "ns-003",
           "resource": "v1/services",
-          "value": ["other"]
+          "value": [
+            "other"
+          ]
         }
       ],
       "monitor": "ns-003/monitor-0003",
@@ -179,11 +267,7 @@
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
-        "v1/namespaces",
-        "apps/v1/deployments",
-        "monitoring.netcracker.com/v1/platformmonitorings",
-        "monitoring.coreos.com/v1/prometheuses",
-        "operator.victoriametrics.com/v1beta1/vmagents",
+        "vmagentScrapeJobs",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes"
       ],
       "reason": "ports {\"http\"} are not named ports of the Service",
@@ -191,17 +275,36 @@
       "value": "named port missing"
     },
     {
+      "evidence": [
+        {
+          "field": "metadata.name",
+          "name": "monitor-0004",
+          "namespace": "ns-000",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "monitor-0004"
+        },
+        {
+          "field": "metadata.name",
+          "name": "monitor-0004",
+          "namespace": "ns-000",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "value": "monitor-0004"
+        },
+        {
+          "field": "scrape_configs[].job_name",
+          "name": "vmagent-k8s",
+          "namespace": "ns-000",
+          "resource": "v1/secrets",
+          "value": "serviceScrape/ns-000/monitor-0004/0"
+        }
+      ],
       "monitor": "ns-000/monitor-0004",
       "name": "",
       "namespace": "ns-000",
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
-        "v1/namespaces",
-        "apps/v1/deployments",
-        "monitoring.netcracker.com/v1/platformmonitorings",
-        "monitoring.coreos.com/v1/prometheuses",
-        "operator.victoriametrics.com/v1beta1/vmagents",
+        "vmagentScrapeJobs",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes"
       ],
       "reason": "the monitor's namespaceSelector and selector match no Service",
@@ -210,6 +313,27 @@
     },
     {
       "evidence": [
+        {
+          "field": "metadata.name",
+          "name": "monitor-0005",
+          "namespace": "ns-000",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "monitor-0005"
+        },
+        {
+          "field": "metadata.name",
+          "name": "monitor-0005",
+          "namespace": "ns-000",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "value": "monitor-0005"
+        },
+        {
+          "field": "scrape_configs[].job_name",
+          "name": "vmagent-k8s",
+          "namespace": "ns-000",
+          "resource": "v1/secrets",
+          "value": "7 jobs"
+        },
         {
           "field": "spec.endpoints[0].port",
           "name": "monitor-0005",
@@ -222,7 +346,9 @@
           "name": "service-0001",
           "namespace": "ns-000",
           "resource": "v1/services",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         }
       ],
       "monitor": "ns-000/monitor-0005",
@@ -231,18 +357,35 @@
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
-        "apps/v1/deployments",
-        "monitoring.netcracker.com/v1/platformmonitorings",
-        "monitoring.coreos.com/v1/prometheuses",
-        "operator.victoriametrics.com/v1beta1/vmagents",
-        "operator.victoriametrics.com/v1beta1/vmservicescrapes"
+        "vmagentScrapeJobs"
       ],
-      "reason": "the monitor's labels do not match the backend's monitor selector",
+      "reason": "No configured job matches serviceScrape/ns-000/monitor-0005/\u003cindex\u003e",
       "status": "problem",
       "value": "monitor unselected"
     },
     {
       "evidence": [
+        {
+          "field": "metadata.name",
+          "name": "monitor-0006",
+          "namespace": "ns-002",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "monitor-0006"
+        },
+        {
+          "field": "metadata.name",
+          "name": "monitor-0006",
+          "namespace": "ns-002",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "value": "monitor-0006"
+        },
+        {
+          "field": "scrape_configs[].job_name",
+          "name": "vmagent-k8s",
+          "namespace": "ns-000",
+          "resource": "v1/secrets",
+          "value": "serviceScrape/ns-002/monitor-0006/0"
+        },
         {
           "field": "spec.endpoints[0].port",
           "name": "monitor-0006",
@@ -255,21 +398,27 @@
           "name": "service-0001",
           "namespace": "ns-001",
           "resource": "v1/services",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "ports[].name",
           "name": "service-0001-abc",
           "namespace": "ns-001",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0001-abc",
           "namespace": "ns-001",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [true]
+          "value": [
+            true
+          ]
         }
       ],
       "monitor": "ns-002/monitor-0006",
@@ -278,11 +427,7 @@
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
-        "v1/namespaces",
-        "apps/v1/deployments",
-        "monitoring.netcracker.com/v1/platformmonitorings",
-        "monitoring.coreos.com/v1/prometheuses",
-        "operator.victoriametrics.com/v1beta1/vmagents",
+        "vmagentScrapeJobs",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "discovery.k8s.io/v1/endpointslices"
       ],
@@ -291,6 +436,27 @@
     },
     {
       "evidence": [
+        {
+          "field": "metadata.name",
+          "name": "monitor-0007",
+          "namespace": "ns-002",
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "value": "monitor-0007"
+        },
+        {
+          "field": "metadata.name",
+          "name": "monitor-0007",
+          "namespace": "ns-002",
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "value": "monitor-0007"
+        },
+        {
+          "field": "scrape_configs[].job_name",
+          "name": "vmagent-k8s",
+          "namespace": "ns-000",
+          "resource": "v1/secrets",
+          "value": "serviceScrape/ns-002/monitor-0007/0"
+        },
         {
           "field": "spec.endpoints[0].port",
           "name": "monitor-0007",
@@ -303,21 +469,27 @@
           "name": "service-0001",
           "namespace": "ns-002",
           "resource": "v1/services",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "ports[].name",
           "name": "service-0001-abc",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": ["http"]
+          "value": [
+            "http"
+          ]
         },
         {
           "field": "endpoints[].conditions.ready",
           "name": "service-0001-abc",
           "namespace": "ns-002",
           "resource": "discovery.k8s.io/v1/endpointslices",
-          "value": [true]
+          "value": [
+            true
+          ]
         }
       ],
       "monitor": "ns-002/monitor-0007",
@@ -326,11 +498,7 @@
       "reads": [
         "monitoring.coreos.com/v1/servicemonitors",
         "v1/services",
-        "v1/namespaces",
-        "apps/v1/deployments",
-        "monitoring.netcracker.com/v1/platformmonitorings",
-        "monitoring.coreos.com/v1/prometheuses",
-        "operator.victoriametrics.com/v1beta1/vmagents",
+        "vmagentScrapeJobs",
         "operator.victoriametrics.com/v1beta1/vmservicescrapes",
         "discovery.k8s.io/v1/endpointslices"
       ],

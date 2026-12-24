@@ -1,0 +1,41 @@
+{
+  "status": "ok",
+  "value": "healthy",
+  "workloads": [
+    {
+      "namespace": "profiling",
+      "kind": "DaemonSet",
+      "name": "beyla",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "profiling",
+      "kind": "Deployment",
+      "name": "alloy",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "profiler",
+      "kind": "Deployment",
+      "name": "profiler-backend-query",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "profiler",
+      "kind": "Deployment",
+      "name": "profiler-backend-seaweedfs-all-in-one",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "profiler",
+      "kind": "StatefulSet",
+      "name": "profiler-backend-collector",
+      "status": "ok",
+      "value": "healthy"
+    }
+  ]
+}

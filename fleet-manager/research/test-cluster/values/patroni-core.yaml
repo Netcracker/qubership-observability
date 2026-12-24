@@ -1,0 +1,27 @@
+operatorInit:
+  image: ghcr.io/netcracker/qubership-credential-manager:v0.0.21
+operator:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 250m, memory: 384Mi }
+patroni:
+  replicas: 1
+  securityContext:
+    runAsUser: 26
+    runAsGroup: 0
+  storage:
+    type: provisioned
+    storageClass: standard
+    size: 1Gi
+pgBackRest:
+  dockerImage: ghcr.io/netcracker/pgskipper-docker-pgbackrest-sidecar:1.55.6
+  repoType: rwx
+  rwx:
+    type: pv
+    size: 1Gi
+    volumes: [fleet-manager-lab-pgbackrest]
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 256Mi }
+tests:
+  install: false

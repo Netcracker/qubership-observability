@@ -1,0 +1,5 @@
+{
+  "status": "ok",
+  "value": "routes ready",
+  "reason": "Jaeger query (jaeger/jaeger-query): jaeger-query: Service jaeger/jaeger-query has ready endpoints (port http-query)"
+}

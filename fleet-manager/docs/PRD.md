@@ -134,9 +134,12 @@ for VictoriaLogs and the other observability tools supported by an installation.
 
 ## 3. Concrete report checks
 
-The report groups checks under Monitoring, Logging, Profiling, and Tracing. Profiling has separate groups for the
-Qubership profiler and eBPF tools. Monitoring starts with the Logging Operator's own metrics, followed by the monitoring
-components, bundled exporters, and exporters supplied by infrastructure components.
+The report groups checks under the four signals, Monitoring, Logging, Profiling, and Tracing, and under Applications.
+Each signal starts with a Health group for the readiness of its workloads. Profiling has separate groups for the
+Qubership profiler and eBPF tools. Monitoring continues with the Logging Operator's own metrics, followed by the
+monitoring components and bundled exporters. Applications holds how applications and infrastructure components expose
+their telemetry: scrape wiring, the exporters of infrastructure components, and the tracing and profiling settings of
+applications.
 
 The [check catalog](../research/telemetry-checks/2026-11-13/catalog.md) contains the concrete criteria tables.
 Each criterion specifies:
@@ -150,12 +153,16 @@ Each criterion specifies:
 
 | Report section | Checks | Detailed criteria |
 | --- | --- | --- |
-| Monitoring / Operators and exporters | Logging Operator metrics; monitoring backends; scrape selection; cluster and bundled exporters; application ServiceMonitor, PodMonitor, and Probe wiring | [Monitoring core](../research/telemetry-checks/2026-11-13/monitoring-core.md#criteria-table) |
-| Monitoring / Infrastructure | PostgreSQL, Kafka, Redis, RabbitMQ, Cassandra, MongoDB, Consul, ZooKeeper, ClickHouse, and OpenSearch metrics and scrape configuration | [Infrastructure monitoring](../research/telemetry-checks/2026-11-13/infrastructure-monitoring.md) |
+| Monitoring, Logging, Profiling, Tracing / Health | Readiness of the signal's workloads | — |
+| Monitoring / Operators and exporters | Logging Operator metrics; monitoring backends; scrape selection; cluster and bundled exporters | [Monitoring core](../research/telemetry-checks/2026-11-13/monitoring-core.md#criteria-table) |
 | Logging | Collector installation; standard and custom inputs; path exclusions; system and audit sources; configured destinations; active configuration references | [Logging](../research/telemetry-checks/2026-11-13/logging.md#criteria-table) |
-| Profiling / Qubership profiler | Application instrumentation and switches; profiler agents and backends; configuration and destination mapping | [Profiling](../research/telemetry-checks/2026-11-13/profiling.md) |
+| Profiling / Qubership profiler | Profiler agents and backends; configuration and destination mapping | [Profiling](../research/telemetry-checks/2026-11-13/profiling.md) |
 | Profiling / eBPF | Separate identification and configuration checks for supported tools, including Alloy and Beyla; distinguish profiling from metrics and tracing | [eBPF coverage and gaps](../research/telemetry-checks/2026-11-13/profiling.md) |
-| Tracing | Application switches and instrumentation; destinations; sampling and propagation; OTeC and Jaeger configuration | [Tracing](../research/telemetry-checks/2026-11-13/tracing.md) |
+| Tracing | Destinations; propagation; OTeC and Jaeger configuration | [Tracing](../research/telemetry-checks/2026-11-13/tracing.md) |
+| Applications / Metrics | Application ServiceMonitor, PodMonitor, and Probe wiring | [Monitoring core](../research/telemetry-checks/2026-11-13/monitoring-core.md#criteria-table) |
+| Applications / Infrastructure components | PostgreSQL, Kafka, Redis, RabbitMQ, Cassandra, MongoDB, Consul, ZooKeeper, ClickHouse, and OpenSearch metrics and scrape configuration | [Infrastructure monitoring](../research/telemetry-checks/2026-11-13/infrastructure-monitoring.md) |
+| Applications / Tracing | Application switches and instrumentation; sampling; the trace path through the tracing proxy | [Tracing](../research/telemetry-checks/2026-11-13/tracing.md) |
+| Applications / Profiling | Application instrumentation and switches; the profiler destination | [Profiling](../research/telemetry-checks/2026-11-13/profiling.md) |
 
 Each result in the report opens verification details: what was checked, the observed value, the relevant resource and
 field, the rule used, the original source link, and a command populated with that cluster's resource context.

@@ -1,0 +1,457 @@
+change: Deny the services list when evaluating mounted configurations.
+why: Collector configuration can be readable under RBAC while a separate inventory list is denied.
+deny: [v1/services]
+edits:
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentd
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentd
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluentd/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentbit
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentbit
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluent-bit/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentd }
+      stringData:
+        input-k8s-container.conf: |-
+          <source>
+           @type tail
+           path /var/log/pods/*/*/*.log
+           exclude_path ["/var/log/pods/logging_events-reader-*_*/events-reader/*.log"]
+          </source>
+        fluent.conf: |-
+          @include /fluentd/etc/input-k8s-container.conf
+          <match **>
+           @type http
+           endpoint http://victorialogs.logging.svc:9428/write
+          </match>
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentbit }
+      stringData:
+        fluent-bit.conf: |-
+          [INPUT]
+           Name tail
+           Path /var/log/pods/*/*/*.log
+expect:
+  HLT-005:
+    status: problem
+    value: route broken
+  LOG-003:
+    status: recorded
+    value: exclusions recorded
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no exclusions
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: exclusions recorded
+  LOG-005:
+    status: recorded
+    value: sources not collected
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: sources not collected
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: sources not collected
+  LOG-006:
+    status: ok
+    value: no custom parts
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no custom parts
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: no custom parts
+  LOG-007:
+    status: problem
+    value: no destination
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: problem
+        value: no destination
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+  MON-011:
+    status: limitation
+    value: unknown
+  MON-030:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+  MON-032:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+  MON-033:
+    status: limitation
+    value: unknown
+  MON-040:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+  MON-041:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+  MON-042:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+  MON-043:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+  MON-044:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+  MON-045:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+  MON-047:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+  MON-050:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        removed: true
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        removed: true
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        removed: true
+      - namespace: postgres
+        name: backrest-exporter
+        monitor: postgres/backrest-exporter-monitor
+        removed: true
+      - namespace: postgres
+        name: monitoring-collector
+        monitor: postgres/postgres-service-monitor
+        removed: true
+      - namespace: postgres
+        name: query-exporter
+        monitor: postgres/query-exporter-service-monitor
+        removed: true
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        removed: true
+      - namespace: fm-sample
+        name: sample-diag
+        monitor: fm-sample/sample-diag
+        removed: true
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        removed: true
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        removed: true
+      - namespace: monitoring
+        name: blackbox-exporter
+        monitor: monitoring/blackbox-exporter
+        removed: true
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        removed: true
+      - namespace: monitoring
+        name: cloud-events-exporter
+        monitor: monitoring/cloud-events-exporter
+        removed: true
+      - namespace: monitoring
+        name: goldpinger-exporter
+        monitor: monitoring/goldpinger-exporter
+        removed: true
+      - namespace: monitoring
+        name: json-exporter
+        monitor: monitoring/json-exporter-self
+        removed: true
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        removed: true
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        removed: true
+      - namespace: monitoring
+        name: network-latency-exporter
+        monitor: monitoring/network-latency-exporter
+        removed: true
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        removed: true
+      - namespace: monitoring
+        name: version-exporter
+        monitor: monitoring/version-exporter
+        removed: true
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        removed: true
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        removed: true
+      - namespace: cassandra
+        name: ''
+        monitor: cassandra/cassandra-operator-exporter-service-monitor
+        removed: true
+      - namespace: cassandra
+        name: cassandra-metrics
+        monitor: cassandra/cassandra-exporter-service-monitor
+        removed: true
+      - namespace: clickhouse
+        name: ''
+        monitor: clickhouse/clickhouse-backup-daemon-service-monitor
+        removed: true
+      - namespace: clickhouse
+        name: chi-cluster-replicated-0-0
+        monitor: clickhouse/clickhouse-service-monitor
+        removed: true
+      - namespace: clickhouse
+        name: clickhouse-metrics
+        monitor: clickhouse/clickhouse-service-monitor
+        removed: true
+      - namespace: consul
+        name: consul-server
+        monitor: consul/consul-server-service-monitor
+        removed: true
+      - namespace: mongodb
+        name: mongodb-prometheus-exporter
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        removed: true
+      - namespace: opensearch
+        name: opensearch-monitoring
+        monitor: opensearch/opensearch-service-monitor
+        removed: true
+      - namespace: rabbitmq
+        name: rabbitmq
+        monitor: rabbitmq/rabbitmq-service-monitor
+        removed: true
+      - namespace: redis
+        name: redis-monitoring-agent
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        removed: true
+      - namespace: zookeeper
+        name: zookeeper-1
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        removed: true
+      - namespace: zookeeper
+        name: zookeeper-monitoring
+        monitor: zookeeper/zookeeper-service-monitor
+        removed: true
+  MON-052:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/backrest-exporter-monitor
+        status: limitation
+        value: unknown
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/query-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-053:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+  MON-054:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+  MON-055:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-056:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-057:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: limitation
+        value: unknown
+  TRC-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+  TRC-013:
+    status: limitation
+    value: unknown
+  MON-061:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-service-monitor
+        status: limitation
+        value: unknown
+  MON-062:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: limitation
+        value: unknown
+  MON-063:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: clickhouse
+        name: cluster
+        monitor: clickhouse/clickhouse-service-monitor
+        status: limitation
+        value: unknown
+  MON-064:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: opensearch
+        name: opensearch
+        monitor: opensearch/opensearch-service-monitor
+        status: limitation
+        value: unknown

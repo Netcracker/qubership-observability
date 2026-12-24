@@ -1,0 +1,27 @@
+change: Give alloy a ProgressDeadlineExceeded condition.
+why: A Deployment can exhaust its rollout deadline while replacement pods remain unready.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: profiling
+      name: alloy
+    patch:
+      - op: add
+        path: /status
+        value:
+          observedGeneration: 100
+          conditions:
+            - type: Progressing
+              status: 'False'
+              reason: ProgressDeadlineExceeded
+expect:
+  HLT-004:
+    status: problem
+    value: unhealthy
+    workloads:
+      - namespace: profiling
+        kind: Deployment
+        name: alloy
+        status: problem
+        value: unhealthy
+        reasonContains: ProgressDeadlineExceeded

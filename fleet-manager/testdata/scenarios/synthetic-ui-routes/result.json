@@ -1,0 +1,289 @@
+{
+  "schemaVersion": "0.3.0",
+  "catalog": {
+    "id": "qubership-fleet-manager",
+    "date": "2026-12-24"
+  },
+  "cluster": {
+    "name": "synthetic-ui-routes",
+    "context": "",
+    "nodeCount": 0,
+    "namespaceCount": 5
+  },
+  "services": [],
+  "tools": [],
+  "runs": [
+    {
+      "id": "synthetic-ui-routes",
+      "verificationTarget": {
+        "context": ""
+      },
+      "collectorVersion": "v0.0.0-scenario",
+      "outcome": "completed",
+      "started": "2026-12-07T00:00:00Z",
+      "observed": "2026-12-07T00:00:00Z",
+      "limitations": [
+        "clickhouse.altinity.com/v1/clickhouseinstallations (unsupported): HTTP 404: 404 page not found",
+        "gateway.networking.k8s.io/v1/httproutes (unsupported): HTTP 404: 404 page not found",
+        "integreatly.org/v1alpha1/grafanas (unsupported): HTTP 404: 404 page not found",
+        "logging.netcracker.com/v1/loggingservices (unsupported): HTTP 404: 404 page not found",
+        "monitoring.coreos.com/v1/podmonitors (unsupported): HTTP 404: 404 page not found",
+        "monitoring.coreos.com/v1/servicemonitors (unsupported): HTTP 404: 404 page not found",
+        "monitoring.netcracker.com/v1/platformmonitorings (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/dbaasredisadapters (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/opensearchservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/patronicores (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/patroniservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/zookeeperservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/cassandrasupplservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/mongodbsupplservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/zookeeperservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v2/dbaasredisadapters (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v2/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v7/kafkaservices (unsupported): HTTP 404: 404 page not found",
+        "operator.victoriametrics.com/v1beta1/vmagents (unsupported): HTTP 404: 404 page not found",
+        "operator.victoriametrics.com/v1beta1/vmalertmanagers (unsupported): HTTP 404: 404 page not found",
+        "operator.victoriametrics.com/v1beta1/vmalerts (unsupported): HTTP 404: 404 page not found",
+        "operator.victoriametrics.com/v1beta1/vmauths (unsupported): HTTP 404: 404 page not found",
+        "operator.victoriametrics.com/v1beta1/vmpodscrapes (unsupported): HTTP 404: 404 page not found",
+        "operator.victoriametrics.com/v1beta1/vmservicescrapes (unsupported): HTTP 404: 404 page not found",
+        "operator.victoriametrics.com/v1beta1/vmsingles (unsupported): HTTP 404: 404 page not found"
+      ],
+      "results": {
+        "HLT-001": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "HLT-002": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "HLT-003": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "HLT-004": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "HLT-005": {
+          "status": "ok",
+          "value": "routes ready",
+          "reason": "Jaeger query (jaeger/jaeger-query): jaeger-query: Service jaeger/jaeger-query has ready endpoints (port http-query)"
+        },
+        "LOG-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-002": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-003": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-005": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-006": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-007": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-009": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve logging.netcracker.com/v1/loggingservices"
+        },
+        "MON-001": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "no logging-operator Deployment was observed"
+        },
+        "MON-010": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve monitoring.netcracker.com/v1/platformmonitorings"
+        },
+        "MON-011": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve monitoring.netcracker.com/v1/platformmonitorings"
+        },
+        "MON-030": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-032": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-033": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve monitoring.netcracker.com/v1/platformmonitorings"
+        },
+        "MON-040": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-041": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-042": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-043": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-044": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-045": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-046": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-047": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-050": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve monitoring.coreos.com/v1/servicemonitors"
+        },
+        "MON-051": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve monitoring.coreos.com/v1/podmonitors"
+        },
+        "MON-052": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1/patroniservices"
+        },
+        "MON-053": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v7/kafkaservices"
+        },
+        "MON-054": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1/zookeeperservices"
+        },
+        "MON-055": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v2/dbaasredisadapters"
+        },
+        "MON-056": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1alpha1/mongodbsupplservices"
+        },
+        "MON-057": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1alpha1/cassandrasupplservices"
+        },
+        "MON-061": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v2/rabbitmqservices"
+        },
+        "MON-062": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve monitoring.coreos.com/v1/servicemonitors"
+        },
+        "MON-063": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve clickhouse.altinity.com/v1/clickhouseinstallations"
+        },
+        "MON-064": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1/opensearchservices"
+        },
+        "PRF-EBPF-001": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "PRF-QUB-001": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "PRF-QUB-002": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "PRF-QUB-004": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "SCR-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "The cluster does not serve monitoring.netcracker.com/v1/platformmonitorings"
+        },
+        "TRC-001": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "TRC-004": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "TRC-005": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "TRC-008": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "TRC-012": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "TRC-013": {
+          "status": "not_applicable",
+          "value": "not installed"
+        }
+      }
+    }
+  ]
+}

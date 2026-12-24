@@ -1,0 +1,28 @@
+change: Mark the CoreDNS endpoints unready.
+why: EndpointSlices reflect CoreDNS failing its readiness probe while the monitor and its jobs are still configured.
+edits:
+  - object:
+      resource: discovery.k8s.io/v1/endpointslices
+      namespace: kube-system
+      name: kube-dns-bvhr8
+    patch:
+      - op: replace
+        path: /endpoints/0/conditions/ready
+        value: false
+      - op: replace
+        path: /endpoints/1/conditions/ready
+        value: false
+expect:
+  MON-033:
+    status: problem
+    value: not wired
+    reasonContains: 'CoreDNS: not wired'
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        status: problem
+        value: no ready endpoint

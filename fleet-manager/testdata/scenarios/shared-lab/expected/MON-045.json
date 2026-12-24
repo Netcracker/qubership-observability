@@ -1,0 +1,51 @@
+{
+  "status": "ok",
+  "value": "scraped",
+  "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "goldpinger-exporter",
+      "field": "metadata.name",
+      "value": "goldpinger-exporter"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+      "namespace": "monitoring",
+      "name": "goldpinger-exporter",
+      "field": "metadata.name",
+      "value": "goldpinger-exporter"
+    },
+    {
+      "resource": "v1/services",
+      "namespace": "monitoring",
+      "name": "goldpinger-exporter",
+      "field": "spec.ports[].name",
+      "value": [
+        "http"
+      ]
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/monitoring/goldpinger-exporter/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ]
+}

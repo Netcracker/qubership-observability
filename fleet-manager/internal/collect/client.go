@@ -82,6 +82,10 @@ func newClient(config *rest.Config, credentials []string) (*client, error) {
 }
 
 func (c *client) get(ctx context.Context, segments []string, query url.Values, accept string, target any) (int, string) {
+	return c.getJSON(ctx, segments, query, accept, target, 0)
+}
+
+func (c *client) getJSON(ctx context.Context, segments []string, query url.Values, accept string, target any, privateLimit int64) (int, string) {
 	if ctx.Err() != nil {
 		return requestNotStarted, ""
 	}
@@ -119,11 +123,21 @@ func (c *client) get(ctx context.Context, segments []string, query url.Values, a
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
+		if privateLimit > 0 {
+			return resp.StatusCode, ""
+		}
 		return resp.StatusCode, c.responseMessage(resp, authorization)
 	}
-	data, err := io.ReadAll(resp.Body)
+	var body io.Reader = resp.Body
+	if privateLimit > 0 {
+		body = io.LimitReader(body, privateLimit+1)
+	}
+	data, err := io.ReadAll(body)
 	if err != nil {
 		return resp.StatusCode, "Kubernetes API response ended before the body was read"
+	}
+	if privateLimit > 0 && int64(len(data)) > privateLimit {
+		return resp.StatusCode, "Kubernetes API response exceeded the size limit"
 	}
 	if err := json.Unmarshal(data, target); err != nil {
 		return resp.StatusCode, "Kubernetes API response could not be decoded"

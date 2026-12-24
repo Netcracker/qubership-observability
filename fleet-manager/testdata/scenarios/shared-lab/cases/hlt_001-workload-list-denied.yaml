@@ -1,0 +1,221 @@
+change: Deny the StatefulSet list.
+why: A cluster credential may be allowed to read Deployments but lack the permission to read StatefulSets.
+deny:
+  - apps/v1/statefulsets
+expect:
+  HLT-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/statefulsets
+    workloads:
+      - namespace: monitoring
+        kind: StatefulSet
+        name: vmalertmanager-k8s
+        removed: true
+  HLT-002:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/statefulsets
+    workloads:
+      - namespace: logging
+        kind: StatefulSet
+        name: victorialogs
+        removed: true
+  HLT-003:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/statefulsets
+    workloads:
+      - namespace: jaeger
+        kind: StatefulSet
+        name: cassandra
+        removed: true
+  HLT-004:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/statefulsets
+    workloads:
+      - namespace: profiler
+        kind: StatefulSet
+        name: profiler-backend-collector
+        removed: true
+  MON-057:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: limitation
+        value: unknown
+  PRF-EBPF-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/statefulsets
+  PRF-QUB-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/statefulsets
+  PRF-QUB-002:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  PRF-QUB-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  TRC-001:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  TRC-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  TRC-005:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  MON-061:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-service-monitor
+        status: limitation
+        value: unknown
+  MON-062:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: limitation
+        value: unknown

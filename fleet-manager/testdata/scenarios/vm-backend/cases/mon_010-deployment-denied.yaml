@@ -7,97 +7,203 @@ expect:
     status: limitation
     value: unknown
     reasonContains: HTTP 403
-  MON-050:
+  TRC-008:
+    status: limitation
+    value: unknown
+    reasonContains: HTTP 403
+  TRC-012:
+    status: limitation
+    value: unknown
+    reasonContains: HTTP 403
+  TRC-013:
+    status: limitation
+    value: unknown
+    reasonContains: HTTP 403
+  HLT-001:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: monitoring
+        kind: Deployment
+        name: monitoring-operator
+        removed: true
+      - namespace: monitoring
+        kind: Deployment
+        name: victoriametrics-operator
+        removed: true
+      - namespace: monitoring
+        kind: Deployment
+        name: vmagent-k8s
+        removed: true
+      - namespace: monitoring
+        kind: Deployment
+        name: vmalert-k8s
+        removed: true
+      - namespace: monitoring
+        kind: Deployment
+        name: vmauth-k8s
+        removed: true
+      - namespace: monitoring
+        kind: Deployment
+        name: vmsingle-k8s
+        removed: true
+  HLT-002:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: Deployment
+        name: events-reader
+        removed: true
+      - namespace: logging
+        kind: Deployment
+        name: logging-operator
+        removed: true
+  HLT-003:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: jaeger
+        kind: Deployment
+        name: jaeger-collector
+        removed: true
+      - namespace: jaeger
+        kind: Deployment
+        name: jaeger-query
+        removed: true
+      - namespace: otel
+        kind: Deployment
+        name: qubership-open-telemetry-collector
+        removed: true
+  HLT-004:
+    status: limitation
+    value: unknown
+  MON-030:
+    status: limitation
+    value: unknown
+  MON-044:
+    status: limitation
+    value: unknown
+  MON-041:
+    status: limitation
+    value: unknown
+  MON-043:
+    status: limitation
+    value: unknown
+  MON-040:
+    status: limitation
+    value: unknown
+  MON-047:
+    status: limitation
+    value: unknown
+  PRF-EBPF-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
+  PRF-QUB-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
+  MON-001:
+    status: limitation
+    value: unknown
+  TRC-001:
+    status: limitation
+    value: unknown
+    workloads: &trc-001-rows
+      - namespace: cert-manager
+        kind: Deployment
+        name: cert-manager
+        removed: true
+      - namespace: cert-manager
+        kind: Deployment
+        name: cert-manager-cainjector
+        removed: true
+      - namespace: cert-manager
+        kind: Deployment
+        name: cert-manager-webhook
+        removed: true
+      - namespace: demo-app
+        kind: Deployment
+        name: demo
+        removed: true
+      - namespace: istio-system
+        kind: Deployment
+        name: gateway-istio
+        removed: true
+      - namespace: istio-system
+        kind: Deployment
+        name: istiod
+        removed: true
+      - namespace: jaeger
+        kind: StatefulSet
+        name: cassandra
+        status: limitation
+        value: unknown
+      - namespace: opentelemetry-operator-system
+        kind: Deployment
+        name: opentelemetry-operator
+        removed: true
+  TRC-004:
+    status: limitation
+    value: unknown
+    workloads: *trc-001-rows
+  TRC-005:
+    status: limitation
+    value: unknown
+    workloads: *trc-001-rows
+  MON-053:
     status: limitation
     value: unknown
     services:
-      - namespace: default
-        name: kubernetes
-        monitor: monitoring/monitoring-kube-apiserver-service-monitor
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: demo-app
-        name: demo
-        monitor: demo-app-other/demo-by-expression
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: demo-app
-        name: demo
-        monitor: demo-app/demo
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
       - namespace: kafka
-        name: kafka-1
-        monitor: kafka/kafka-service-monitor-jmx-exporter
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: kafka
-        name: kafka-monitoring
+        name: kafka
         monitor: kafka/kafka-service-monitor
         status: limitation
         value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: kube-system
-        name: etcd
-        monitor: monitoring/monitoring-etcd-service-monitor
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
         status: limitation
         value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: kube-system
-        name: kube-dns
-        monitor: monitoring/monitoring-core-dns-service-monitor
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: logging
-        name: victorialogs
-        monitor: logging/victorialogs
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: monitoring
-        name: cert-exporter
-        monitor: monitoring/cert-exporter
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: monitoring
-        name: kube-state-metrics
-        monitor: monitoring/monitoring-kube-state-metrics
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: monitoring
-        name: kubelet
-        monitor: monitoring/monitoring-kubelet-service-monitor
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: monitoring
-        name: node-exporter
-        monitor: monitoring/monitoring-node-exporter
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: monitoring
-        name: victoriametrics-operator
-        monitor: monitoring/monitoring-victoriametrics-operator
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: otel
-        name: qubership-open-telemetry-collector
-        monitor: otel/qubership-open-telemetry-collector-service-monitor
-        status: limitation
-        value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
-      - namespace: demo-app
+  PRF-QUB-002:
+    status: limitation
+    value: unknown
+    workloads: &profiling-workloads
+      - kind: Deployment
+        name: cert-manager
+        namespace: cert-manager
+        removed: true
+      - kind: Deployment
+        name: cert-manager-cainjector
+        namespace: cert-manager
+        removed: true
+      - kind: Deployment
+        name: cert-manager-webhook
+        namespace: cert-manager
+        removed: true
+      - kind: Deployment
         name: demo
-        monitor: demo-app/demo-missing-port
+        namespace: demo-app
+        removed: true
+      - kind: Deployment
+        name: gateway-istio
+        namespace: istio-system
+        removed: true
+      - kind: Deployment
+        name: istiod
+        namespace: istio-system
+        removed: true
+      - kind: StatefulSet
+        name: cassandra
+        namespace: jaeger
         status: limitation
         value: unknown
-        reasonContains: access denied (HTTP 403) when listing apps/v1/deployments
+      - kind: Deployment
+        name: opentelemetry-operator
+        namespace: opentelemetry-operator-system
+        removed: true
+  PRF-QUB-004:
+    status: limitation
+    value: unknown
+    workloads: *profiling-workloads

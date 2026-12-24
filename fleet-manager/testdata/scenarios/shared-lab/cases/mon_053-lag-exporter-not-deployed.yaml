@@ -1,0 +1,28 @@
+change: The monitoring agent Deployment has no lag exporter container.
+why: >-
+  After an upgrade enables monitoring.lagExporter, the Deployment keeps its old pod template until the operator
+  reconciles it.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: kafka
+      name: kafka-monitoring
+    patch:
+      - op: test
+        path: /spec/template/spec/containers/1/name
+        value: kafka-lag-exporter
+      - op: remove
+        path: /spec/template/spec/containers/1
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+expect:
+  MON-053:
+    status: problem
+    value: workload missing
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        status: problem
+        value: workload missing

@@ -72,19 +72,32 @@ export const textsOf = (locator) =>
  * Returns the section titles the card of `check` shows, in order, for its `result` as the
  * report document holds it. The Services section counts distinct Services by namespace and
  * name, so a Service that several monitors select counts once and a monitor that selects
- * none, an entry with an empty name, does not count.
+ * none, an entry with an empty name, does not count. The PodMonitor check shows monitor rows
+ * under Monitors. The Workloads section counts distinct workloads by namespace, kind, and name.
  */
 export const cardSections = (check, result) => [
   "What it checks",
   "How to check it (read-only)",
   "Result",
-  ...(check.scope === "service"
+  ...(check.id === "MON-051" ? [`Monitors (${result.services?.length ?? 0})`] : []),
+  ...(check.scope === "service" && check.id !== "MON-051"
     ? [
-        `Services (${
+        `${check.node.startsWith("applications.infrastructure.") ? "Installations" : "Services"} (${
           new Set(
             (result.services || [])
               .filter((s) => s.name)
               .map((s) => `${s.namespace}/${s.name}`),
+          ).size
+        })`,
+      ]
+    : []),
+  ...(check.scope === "workload"
+    ? [
+        `Workloads (${
+          new Set(
+            (result.workloads || []).map(
+              (w) => `${w.namespace}/${w.kind}/${w.name}`,
+            ),
           ).size
         })`,
       ]

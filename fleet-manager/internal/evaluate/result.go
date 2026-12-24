@@ -11,13 +11,15 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
 )
 
-// Result is the schema result for one check, including any service entries.
+// Result is the schema result for one check, including the service entries of a service-scoped check or the
+// workload entries of a workload-scoped one.
 type Result struct {
-	Status   string          `json:"status"`
-	Value    string          `json:"value"`
-	Reason   string          `json:"reason,omitempty"`
-	Evidence []Evidence      `json:"evidence,omitempty"`
-	Services []ServiceResult `json:"services,omitempty"`
+	Status    string           `json:"status"`
+	Value     string           `json:"value"`
+	Reason    string           `json:"reason,omitempty"`
+	Evidence  []Evidence       `json:"evidence,omitempty"`
+	Services  []ServiceResult  `json:"services,omitempty"`
+	Workloads []WorkloadResult `json:"workloads,omitempty"`
 
 	reads []string
 }
@@ -47,6 +49,27 @@ func (r ServiceResult) Reads() []string {
 	return slices.Clone(r.reads)
 }
 
+// WorkloadResult records a verdict for a workload identified by namespace, kind, and name.
+// Health checks give a Pod its own row only if no Deployment, StatefulSet, or DaemonSet in its
+// namespace selects it and its phase is not Succeeded. A result has at most one row per workload.
+type WorkloadResult struct {
+	Namespace string     `json:"namespace"`
+	Kind      string     `json:"kind"`
+	Name      string     `json:"name"`
+	Status    string     `json:"status"`
+	Value     string     `json:"value"`
+	Reason    string     `json:"reason,omitempty"`
+	Evidence  []Evidence `json:"evidence,omitempty"`
+
+	reads []string
+}
+
+// Reads returns a copy of the Kubernetes reads declared by the rule for the workload.
+// They are excluded from JSON.
+func (r WorkloadResult) Reads() []string {
+	return slices.Clone(r.reads)
+}
+
 // Evidence records the resource, object, field and value a rule observed.
 type Evidence struct {
 	Resource  string `json:"resource"`
@@ -60,6 +83,18 @@ const (
 	limitationStatus = "limitation"
 	unknownValue     = "unknown"
 )
+
+// entryFields maps a check's scope to the result field that holds its entries. A cluster-scoped check has none.
+var entryFields = map[string]string{"service": "services", "workload": "workloads"}
+
+// entryVerdict points at the verdict of one service or workload entry, so read enforcement treats both alike.
+type entryVerdict struct {
+	field                 string
+	index                 int
+	status, value, reason *string
+	evidence              *[]Evidence
+	reads                 []string
+}
 
 func limitation(reason string) (Result, string) {
 	return Result{Status: limitationStatus, Value: unknownValue, Reason: reason}, reason
@@ -77,25 +112,32 @@ func (c check) enforce(ctx context.Context, raw any, outcomes map[string]snapsho
 	if err != nil {
 		return limitation(err.Error())
 	}
-	var serviceReads [][]string
-	if services, exists := fields["services"]; exists {
-		list, ok := services.([]any)
-		if !ok {
-			return limitation("Rule result services must be an array")
+	entryReads := make(map[string][][]string, len(entryFields))
+	for _, field := range []string{"services", "workloads"} {
+		entries, exists := fields[field]
+		if !exists {
+			continue
 		}
-		serviceReads = make([][]string, len(list))
+		if entryFields[c.scope] != field {
+			return limitation(fmt.Sprintf("Rule result has %s, which a check with scope %s does not return", field, c.scope))
+		}
+		list, ok := entries.([]any)
+		if !ok {
+			return limitation(fmt.Sprintf("Rule result %s must be an array", field))
+		}
+		reads := make([][]string, len(list))
 		for index, raw := range list {
 			if err := ctx.Err(); err != nil {
 				return limitation(contextReason(err))
 			}
-			label := fmt.Sprintf("services[%d]", index)
 			entry, _ := raw.(map[string]any)
-			reads, err := c.readVerdict(label, entry, clusterReads, outcomes)
+			verdictReads, err := c.readVerdict(fmt.Sprintf("%s[%d]", field, index), entry, clusterReads, outcomes)
 			if err != nil {
 				return limitation(err.Error())
 			}
-			serviceReads[index] = reads
+			reads[index] = verdictReads
 		}
+		entryReads[field] = reads
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -125,47 +167,77 @@ func (c check) enforce(ctx context.Context, raw any, outcomes map[string]snapsho
 	if err != nil {
 		return limitation("Rule result cannot be decoded")
 	}
+	if reason := repeatedWorkload(result.Workloads); reason != "" {
+		return limitation(reason)
+	}
 	result.reads = clusterReads
 	clusterReadDefect := unavailableRead(result.Status, clusterReads, outcomes)
 	if clusterReadDefect != "" {
 		result.Status, result.Value, result.Reason = limitationStatus, unknownValue, clusterReadDefect
 		result.Evidence = nil
 	}
-	defect := clusterReadDefect
-	var worst *ServiceResult
-	serviceChanged := false
+
+	entries := make([]entryVerdict, 0, len(result.Services)+len(result.Workloads))
 	for i := range result.Services {
+		service := &result.Services[i]
+		service.reads = entryReads["services"][i]
+		entries = append(entries, entryVerdict{"services", i,
+			&service.Status, &service.Value, &service.Reason, &service.Evidence, service.reads})
+	}
+	for i := range result.Workloads {
+		workload := &result.Workloads[i]
+		workload.reads = entryReads["workloads"][i]
+		entries = append(entries, entryVerdict{"workloads", i,
+			&workload.Status, &workload.Value, &workload.Reason, &workload.Evidence, workload.reads})
+	}
+	defect := clusterReadDefect
+	var worst *entryVerdict
+	entryChanged := false
+	for i := range entries {
 		if err := ctx.Err(); err != nil {
 			return limitation(contextReason(err))
 		}
-		service := &result.Services[i]
-		service.reads = serviceReads[i]
-		if reason := unavailableRead(service.Status, serviceReads[i], outcomes); reason != "" {
-			serviceChanged = true
-			service.Status, service.Value, service.Reason = limitationStatus, unknownValue, reason
-			service.Evidence = nil
+		entry := &entries[i]
+		if reason := unavailableRead(*entry.status, entry.reads, outcomes); reason != "" {
+			entryChanged = true
+			*entry.status, *entry.value, *entry.reason = limitationStatus, unknownValue, reason
+			*entry.evidence = nil
 			if defect == "" {
-				defect = fmt.Sprintf("Rule services[%d]: %s", i, reason)
+				defect = fmt.Sprintf("Rule %s[%d]: %s", entry.field, entry.index, reason)
 			}
 		}
-		if worst == nil || serviceSeverity(service.Status) > serviceSeverity(worst.Status) {
-			worst = service
+		if worst == nil || entrySeverity(*entry.status) > entrySeverity(*worst.status) {
+			worst = entry
 		}
 	}
-	if serviceChanged && (clusterReadDefect == "" || worst.Status == "problem") {
-		value := worst.Value
-		if worst.Status == limitationStatus {
+	if entryChanged && (clusterReadDefect == "" || *worst.status == "problem") {
+		value := *worst.value
+		if *worst.status == limitationStatus {
 			value = unknownValue
 		}
-		if result.Status != worst.Status || result.Value != value {
-			result.Status, result.Value, result.Reason = worst.Status, value, worst.Reason
+		if result.Status != *worst.status || result.Value != value {
+			result.Status, result.Value, result.Reason = *worst.status, value, *worst.reason
 			result.Evidence = nil
 		}
 	}
 	return result, defect
 }
 
-func serviceSeverity(status string) int {
+// repeatedWorkload returns the reason a rule's workload entries are malformed when two of them name the same
+// workload, or an empty string when each names a different one.
+func repeatedWorkload(workloads []WorkloadResult) string {
+	seen := make(map[[3]string]int, len(workloads))
+	for i, w := range workloads {
+		key := [3]string{w.Namespace, w.Kind, w.Name}
+		if first, found := seen[key]; found {
+			return fmt.Sprintf("rule workloads[%d] repeats %s %s/%s of workloads[%d]", i, w.Kind, w.Namespace, w.Name, first)
+		}
+		seen[key] = i
+	}
+	return ""
+}
+
+func entrySeverity(status string) int {
 	switch status {
 	case "problem":
 		return 3

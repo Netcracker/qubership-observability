@@ -1,0 +1,16 @@
+change: Request the NGINX Ingress monitor before the operator reconciles it.
+why: An enabled monitor may be absent while the operator catches up or after the monitor is deleted.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/kubernetesMonitors/nginxIngressPodMonitor/install
+        value: true
+expect:
+  MON-033:
+    status: problem
+    value: missing
+    reasonContains: 'NGINX Ingress: missing'

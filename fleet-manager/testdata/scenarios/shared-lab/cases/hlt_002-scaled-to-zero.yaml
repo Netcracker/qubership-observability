@@ -1,0 +1,25 @@
+change: Scale logging-operator to zero.
+why: An operator can suspend a component during maintenance.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: logging
+      name: logging-operator
+    patch:
+      - op: add
+        path: /spec/replicas
+        value: 0
+      - op: add
+        path: /status
+        value:
+          observedGeneration: 100
+expect:
+  HLT-002:
+    status: disabled
+    value: scaled to zero
+    workloads:
+      - namespace: logging
+        kind: Deployment
+        name: logging-operator
+        status: disabled
+        value: scaled to zero

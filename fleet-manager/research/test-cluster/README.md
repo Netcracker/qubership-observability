@@ -1,5 +1,153 @@
 # Fleet Manager kind lab
 
+The shared lab is `fleet-manager-lab`, with context `kind-fleet-manager-lab` and kubeconfig
+`~/fleet-manager-lab/kubeconfig`. See the [inventory](lab-inventory.md) for availability, versions, UI routes, and
+coordination rules.
+
+## Rebuild on an empty Mac lab
+
+T012 uses a fresh, single-node kind cluster. The old T002 cluster was deleted, and the separate three-node
+`fleet-manager-e2e` cluster remains stopped. A single arm64 node reduces idle control-plane and DaemonSet overhead.
+Docker Desktop provided 10 CPUs and 19.53 GiB of RAM. The build used kind v0.31.0, Helm v4.1.4, kubectl v1.36.1,
+and Kubernetes v1.35.0. Use Docker Desktop with amd64 emulation available for the OpenTelemetry Collector image.
+
+1. From the Fleet Manager module, run `./tools/capture/lab/create.sh`. The script creates the node, fetches the
+   pinned chart sources, and installs the components and workloads. It counts kind clusters, including stopped clusters, and
+   refuses to overwrite an existing shared lab. The coordinator handles repair of a partial install in place.
+2. Select the lab and wait for the operator-owned workloads to converge. Run the following commands after Helm
+   returns. Expect all workloads outside `fm-health` to become ready.
+
+   ```bash
+   export KUBECONFIG="$HOME/fleet-manager-lab/kubeconfig"
+   kubectl get pods,ingress -A
+   kubectl -n monitoring get platformmonitoring,vmagent,vmsingle,vmalert,vmalertmanager,vmauth
+   kubectl -n fm-sample get service,servicemonitor,podmonitor
+   kubectl -n fm-health get deployment,pods
+   ```
+
+3. Open the routes through the Traefik Service as shown in the [inventory](lab-inventory.md#ui-routes).
+   Send requests to both sample Services at `/` and query `jaeger-query.jaeger.svc:16686/api/services` from the
+   cluster. At application sampling ratio 0.1, a batch of 100 requests per Service should produce traces under
+   `fm-sample-diag` and `fm-sample-otel`. The third workload sets the out-of-range value 0.
+
+The Monitoring Operator uses the small profile and retains VMSingle data for one day. The VM Operator also serves
+monitor CRDs from `monitoring.coreos.com` and converts sample ServiceMonitor and PodMonitor objects. The lab runs
+the VictoriaMetrics backend. Traefik serves the Ingress routes through a ClusterIP Service. HLT-005 can observe
+VMSingle with Ingress enabled in PlatformMonitoring and no corresponding Ingress, because VMAuth owns the entry
+point in this configuration.
+
+The lab installs the upstream charts for Alloy and Beyla. Alloy runs one replica and Beyla instruments the
+`fm-sample` namespace. The profiler backend is built from the pinned source for arm64, with one collector, one
+query replica, and chart-provided SeaweedFS. Jaeger uses its own single Cassandra replica for trace storage.
+Install the PostgreSQL and Kafka additions separately using the check 13 procedure below.
+
+The OpenTelemetry Collector chart needs the template context on its image helper. The lab disables the collector's
+tail sampling so the smoke test exercises the sample's own 10% sampling. The pinned diag-proxy chart selects Pods
+by a label its Deployment does not set. The setup changes the Service selector to `app.kubernetes.io/name`.
+The diag-proxy image is imported into kind from Docker Desktop for arm64 because the node's registry pull failed
+and kind's all-platform import required an amd64 layer. The logging chart's Ubuntu paths support containerd on
+the kind node. Fluent Bit and FluentD both send HTTP output to VictoriaLogs.
+
+### Add PostgreSQL and Kafka for check 13
+
+Run these steps on the existing single-node lab and use its dedicated kubeconfig. Download the release chart archives
+from [pgskipper-operator 1.55.6][pgskipper-release] and [qubership-kafka 2.8.8][kafka-release]. The command examples
+assume the four archives are in the current directory and `VALUES` points to this directory's `values/` subdirectory.
+
+The kind `standard` provisioner supplies the individual PostgreSQL and Kafka data volumes. pgBackRest uses a separate
+static hostPath volume for the single node because its operator requests a ReadWriteMany claim. Use it only on this lab.
+The volume is prebound to the backup claim in `postgres`. The two containers in the Patroni pod share
+UID 26 for the database files and backup volume. A numeric UID also lets Kubernetes apply `runAsNonRoot`
+to the pgBackRest sidecar image, which declares its default user by name.
+
+```bash
+export KUBECONFIG="$HOME/fleet-manager-lab/kubeconfig"
+kubectl create namespace postgres
+docker exec fleet-manager-lab-control-plane install -d -o 26 -g 0 -m 0770 \
+  /var/local-path-provisioner/fleet-manager-lab-pgbackrest
+kubectl create -f "$VALUES/pgbackrest-volume.yaml"
+```
+
+Generate each PostgreSQL password independently and stream the values through Helm's standard input. Run in Bash with
+shell tracing off. Let Patroni elect a leader before installing the services chart.
+
+```bash
+set -o pipefail
+python3 -c 'import json, secrets
+keys = ("postgresPassword", "replicatorPassword", "patroniRestApiPassword")
+print(json.dumps({key: secrets.token_hex(24) for key in keys}))' |
+  helm install patroni-core ./patroni-core-1.55.6.tgz -n postgres -f "$VALUES/patroni-core.yaml" -f -
+kubectl -n postgres wait --for=create sts/pg-patroni-node1 --timeout=300s
+kubectl -n postgres rollout status sts/pg-patroni-node1 --timeout=300s
+```
+
+Unpack the services chart and omit its two optional dashboard templates. The lab GrafanaDashboard CRD rejects their
+empty `spec.gzipJson` fields.
+
+```bash
+tar -xf patroni-services-1.55.6.tgz
+rm patroni-services/templates/query-exporter/query-exporter-grafana-dashboard.yaml \
+   patroni-services/templates/monitoring-templates/dashboards/pgbackrest-exporter-grafana-dashboard.yaml
+python3 -c 'import json, secrets
+fields = (("metricCollector", "userPassword"), ("queryExporter", "pgPassword"))
+print(json.dumps({section: {key: secrets.token_hex(24)} for section, key in fields}))' |
+  helm install patroni-services ./patroni-services -n postgres -f "$VALUES/patroni-services.yaml" -f -
+
+helm install kafka ./kafka-2.8.8.tgz -n kafka --create-namespace -f "$VALUES/kafka.yaml"
+helm install kafka-service ./kafka-service-2.8.8.tgz -n kafka -f "$VALUES/kafka-service.yaml"
+```
+
+Wait for the operator-owned workloads in both namespaces. Verify the six ServiceMonitor selectors and named
+ports against the Services in the [inventory](lab-inventory.md#postgresql-and-kafka-for-check-13). Use the
+VMAgent `/api/v1/targets` response to match each scrape pool to its target instance, then query VMSingle for
+`up{namespace=~"postgres|kafka"}` and check those instances. Run Fleet Manager against the lab and use SCR-001
+for the count of distinct jobs in the generated configuration.
+
+[pgskipper-release]: https://github.com/Netcracker/pgskipper-operator/releases/tag/1.55.6
+[kafka-release]: https://github.com/Netcracker/qubership-kafka/releases/tag/2.8.8
+
+### Capture and replay
+
+Use Bash, kubectl, cURL, jq, Python 3 with PyYAML, and GNU timeout. Capture this lab only with nonsecret application
+configuration. The capture records ConfigMaps from every listed namespace. See the [inventory](lab-inventory.md)
+for the VMAgent projection, and the [scenario recording instructions][recording] for replay and expected results.
+Run `python3 tools/capture/testdata/test_sanitize_vmagent.py` from the module to check the projection and
+its error handling.
+
+```bash
+export KUBECONFIG="$HOME/fleet-manager-lab/kubeconfig"
+export KCTX=kind-fleet-manager-lab
+export FLEET_MANAGER_CAPTURES="$HOME/fleet-manager-lab/captures"
+umask 077
+./tools/capture/capture.sh "$FLEET_MANAGER_CAPTURES/t012-rebuild"
+tar -C "$FLEET_MANAGER_CAPTURES" -czf "$FLEET_MANAGER_CAPTURES/t012-rebuild.tgz" t012-rebuild
+shasum -a 256 "$FLEET_MANAGER_CAPTURES/t012-rebuild.tgz"
+```
+
+Keep the archive and capture outside Git. Set `source.capture` and `source.archiveSHA256` in the scenario's
+`versions.yaml` before recording. Set `observedAt` to the time the capture finished. The recorder saves the objects
+and CRDs required by the current rules. The raw capture supplies data for future check tasks as they add reads.
+The T012 replay uses
+[`shared-lab`](../../testdata/scenarios/shared-lab/) because the new sample monitors change MON-050's result from
+`problem / named port missing` to `ok / selected and structurally wired`. The older fixtures preserve the original
+results and still exercise access denial and missing APIs.
+
+### T012 run on December 17, 2026
+
+| UTC | Event |
+| --- | --- |
+| 13:36:53 | Single kind node created. The control plane became Ready after 17 seconds. |
+| 13:38–13:41 | Monitoring, logging, ingress, eBPF tools, Cassandra, Jaeger, and the sample releases installed. |
+| 13:41–13:47 | Native profiler image built and loaded, routes verified, and both trace paths verified. |
+| 13:49:07 | Final capture finished with 129 files, including the CrashLoopBackOff example. |
+
+The archive is `t012-shared-lab-health.tgz` (1.7 MiB), SHA-256
+`4f637c4786bf5ad4a5264d209de480f1a6247936701bd1bc8f361e2449d5498f`. The control-plane container reported
+a 3.61 MB writable layer and a 954 MB virtual image size. Four PVCs requested 26 GiB in total. The
+[inventory](lab-inventory.md#components) records measured CPU and memory.
+
+## T002 recording history
+
 On November 30, 2026, the [T002 lab](../../docs/tasks/T002-test-cluster.md) recorded Kubernetes API responses
 from four variants of a Qubership observability installation. The [scenario fixtures](../../testdata/scenarios/)
 come from those responses. The raw archive is 27 MB and is stored outside Git. Its SHA-256 is

@@ -1,0 +1,32 @@
+change: The cluster has two PlatformMonitoring objects.
+why: Two releases managed by separate teams can apply PlatformMonitoring objects with different names in the same namespace.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+    add:
+      apiVersion: monitoring.netcracker.com/v1
+      kind: PlatformMonitoring
+      metadata:
+        name: alternate-platformmonitoring
+        namespace: monitoring
+      spec: {}
+expect:
+  MON-010:
+    status: limitation
+    value: unknown
+    reasonContains: 2 PlatformMonitoring objects
+  MON-011:
+    status: ok
+    value: present
+  MON-033:
+    status: ok
+    value: wired
+  HLT-001:
+    status: problem
+    value: unhealthy
+    workloads:
+      - namespace: monitoring
+        kind: Deployment
+        name: vmsingle-k8s
+        status: problem
+        value: unhealthy

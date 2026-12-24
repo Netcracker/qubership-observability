@@ -1,0 +1,5 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "monitoring/platformmonitoring: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)"
+}

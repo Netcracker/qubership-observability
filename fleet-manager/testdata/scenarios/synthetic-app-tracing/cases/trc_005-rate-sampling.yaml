@@ -1,0 +1,22 @@
+change: Use the Go library rate-limiting sampler.
+why: Applications can cap the number of spans per second instead of setting a probability.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: sample-diag
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "TRACING_ENABLED", "value": "true" }, { "name": "TRACING_SAMPLER_RATELIMITING", "value": "10" }]
+expect:
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: recorded
+        value: sampler recorded
+        reasonContains: "Rate-limiting"

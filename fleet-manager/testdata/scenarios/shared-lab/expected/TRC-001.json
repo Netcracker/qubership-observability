@@ -1,0 +1,46 @@
+{
+  "status": "recorded",
+  "value": "not set",
+  "workloads": [
+    {
+      "namespace": "fm-health",
+      "kind": "Deployment",
+      "name": "crashing",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "crash: not set (TRACING_ENABLED is unset)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-diag",
+      "status": "ok",
+      "value": "enabled",
+      "reason": "http: enabled (TRACING_ENABLED is true)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-invalid",
+      "status": "ok",
+      "value": "enabled",
+      "reason": "http: enabled (TRACING_ENABLED is true)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-otel",
+      "status": "ok",
+      "value": "enabled",
+      "reason": "http: enabled (TRACING_ENABLED is true)"
+    },
+    {
+      "namespace": "ingress-system",
+      "kind": "Deployment",
+      "name": "traefik",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "traefik: not set (TRACING_ENABLED is unset)"
+    }
+  ]
+}

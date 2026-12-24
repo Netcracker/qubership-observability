@@ -1,0 +1,175 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "cassandra",
+        "namespace": "jaeger",
+        "uid": "16dc8456-afe7-4f93-b167-e822b2ab1eca"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "jaeger-cassandra"
+          }
+        },
+        "serviceName": "cassandra",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "jaeger-cassandra"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "cassandra:4.1.8",
+                "name": "cassandra"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "cassandra-7f8db5bb9b",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "cassandra-7f8db5bb9b",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 2,
+        "labels": {
+          "app": "patroni",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "pg-patroni-node1",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "pg-patroni-node1",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "clone-mode-type": "data",
+          "name": "pg-patroni-node1",
+          "pgcluster": "patroni"
+        },
+        "name": "pg-patroni-node1",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PatroniCore",
+            "name": "patroni-core",
+            "uid": "0a0a8ba0-789a-45a7-9520-48c99df3a1b6"
+          }
+        ],
+        "uid": "f8122ae5-eb36-458b-acbf-92eb1f3cab39"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "patroni",
+            "pgcluster": "patroni"
+          }
+        },
+        "serviceName": "backrest-headless",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "patroni",
+              "app.kubernetes.io/name": "pg-patroni-node",
+              "pgcluster": "patroni"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/pgskipper-docker-patroni-16:1.55.6",
+                "name": "pg-patroni-node1"
+              },
+              {
+                "image": "ghcr.io/netcracker/pgskipper-docker-pgbackrest-sidecar:1.55.6",
+                "name": "pgbackrest-sidecar"
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "patroni-patroni.config.yaml"
+                },
+                "name": "patroni-config"
+              },
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "patroni-data-1"
+                }
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "postgres-patroni.properties"
+                },
+                "name": "postgresql-config"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "patroni-runtime"
+              },
+              {
+                "emptyDir": {
+                  "medium": "Memory"
+                },
+                "name": "dshm"
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "pgbackrest-conf"
+                },
+                "name": "pgbackrest-conf"
+              },
+              {
+                "name": "pgbackrest",
+                "persistentVolumeClaim": {
+                  "claimName": "pgbackrest-backups"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "pg-patroni-node1-6d9f8f5dcb",
+        "observedGeneration": 2,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "pg-patroni-node1-6d9f8f5dcb",
+        "updatedReplicas": 1
+      }
+    }
+  ],
+  "kind": "List"
+}

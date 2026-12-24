@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/scenario"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 )
 
@@ -25,7 +26,7 @@ func run(capture string, all bool, name string) error {
 	if capture == "" || all == (name != "") || flag.NArg() != 0 {
 		return errors.New("usage: go run ./tools/scenario -capture <dir> (-all | -scenario <name>)")
 	}
-	needs, err := scenario.RuleNeeds(rules.Embedded())
+	needs, err := snapshot.RuleNeeds(rules.Embedded())
 	if err != nil {
 		return err
 	}

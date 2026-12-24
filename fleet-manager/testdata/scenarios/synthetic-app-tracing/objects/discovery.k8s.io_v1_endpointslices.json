@@ -1,0 +1,1444 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.54"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "nc-diagnostic-agent-596554fb6-zcvb2",
+            "namespace": "fm-sample",
+            "uid": "2c885f80-20a5-4f8b-b6f9-125a2c26f8d9"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:44:44Z"
+        },
+        "generateName": "nc-diagnostic-agent-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "nc-diagnostic-agent",
+          "app.kubernetes.io/part-of": "esc",
+          "app.kubernetes.io/version": "",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "nc-diagnostic-agent"
+        },
+        "name": "nc-diagnostic-agent-8c9nv",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "nc-diagnostic-agent",
+            "uid": "9b2b0116-cf6b-47a2-9bc2-85a6410a696c"
+          }
+        ],
+        "uid": "c36e0a93-9fee-44d4-bb24-712a49579b54"
+      },
+      "ports": [
+        {
+          "name": "agent-probes",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "cdt-tcp",
+          "port": 1715,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zipkin",
+          "port": 9411,
+          "protocol": "TCP"
+        },
+        {
+          "name": "jaeger-grpc",
+          "port": 14250,
+          "protocol": "TCP"
+        },
+        {
+          "name": "cdt-http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otel-grpc",
+          "port": 4317,
+          "protocol": "TCP"
+        },
+        {
+          "name": "jaeger-thrift",
+          "port": 14268,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otel-http",
+          "port": 4318,
+          "protocol": "TCP"
+        },
+        {
+          "name": "jgrtrftagent",
+          "port": 14267,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.37"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "sample-diag-845b456c7d-bsjps",
+            "namespace": "fm-sample",
+            "uid": "d60deab0-4889-4246-bb3e-19503b24b142"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:57Z"
+        },
+        "generateName": "sample-diag-",
+        "labels": {
+          "app": "sample-diag",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "sample-diag"
+        },
+        "name": "sample-diag-6q5lt",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "sample-diag",
+            "uid": "1d0a20a5-1f74-44c9-9746-c67cad6bd216"
+          }
+        ],
+        "uid": "391b19a5-c317-449f-ae6b-1c8aae5637b8"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.38"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "sample-otel-fb9f4449f-c4s6c",
+            "namespace": "fm-sample",
+            "uid": "fb339fa2-cdee-4556-a465-125b8135261d"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:58Z"
+        },
+        "generateName": "sample-otel-",
+        "labels": {
+          "app": "sample-otel",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "sample-otel"
+        },
+        "name": "sample-otel-l85v7",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "sample-otel",
+            "uid": "9f3380e6-1332-47e3-b7ef-28e2e6fa3e81"
+          }
+        ],
+        "uid": "37b7519a-4443-43d4-b246-73f582a61488"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.30"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "cassandra-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cassandra-0",
+            "namespace": "jaeger",
+            "uid": "b91f8dc8-6f5c-4930-9b12-bb0304d169f4"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:25Z"
+        },
+        "generateName": "cassandra-",
+        "labels": {
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "cassandra",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "cassandra-fpxnn",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "cassandra",
+            "uid": "7da34c28-d7d2-4b53-9032-a832bb176cc3"
+          }
+        ],
+        "uid": "434435ba-2a9f-4694-a25f-e1842535d968"
+      },
+      "ports": [
+        {
+          "name": "cql",
+          "port": 9042,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.46"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "jaeger-collector-6c8d55d669-f6fcr",
+            "namespace": "jaeger",
+            "uid": "eb82b7a5-0d6b-4cb5-bd8a-7789590e9b46"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:42:28Z"
+        },
+        "generateName": "jaeger-collector-",
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector",
+          "app.kubernetes.io/part-of": "jaeger",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "jaeger-collector",
+          "name": "jaeger-collector"
+        },
+        "name": "jaeger-collector-8x8sn",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "jaeger-collector",
+            "uid": "8b4924bc-15d3-482e-b5b2-85479a398a3a"
+          }
+        ],
+        "uid": "ae07bf65-e294-4dc5-8762-b0df51ba1232"
+      },
+      "ports": [
+        {
+          "name": "thrift-grpc",
+          "port": 14250,
+          "protocol": "TCP"
+        },
+        {
+          "name": "thrift-http",
+          "port": 14268,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp-http",
+          "port": 4318,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "appProtocol": "grpc",
+          "name": "otlp-grpc",
+          "port": 4317,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zipkin",
+          "port": 9411,
+          "protocol": "TCP"
+        },
+        {
+          "name": "sampling-http",
+          "port": 5778,
+          "protocol": "TCP"
+        },
+        {
+          "name": "healthcheck",
+          "port": 13133,
+          "protocol": "TCP"
+        },
+        {
+          "name": "sampling-grpc",
+          "port": 5779,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.46"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "jaeger-collector-6c8d55d669-f6fcr",
+            "namespace": "jaeger",
+            "uid": "eb82b7a5-0d6b-4cb5-bd8a-7789590e9b46"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:42:28Z"
+        },
+        "generateName": "jaeger-collector-headless-",
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector-headless",
+          "app.kubernetes.io/part-of": "jaeger",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "jaeger-collector-headless",
+          "name": "jaeger-collector-headless",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "jaeger-collector-headless-2b82n",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "jaeger-collector-headless",
+            "uid": "d27b23b5-af9d-4196-9dd3-4dc36dafd484"
+          }
+        ],
+        "uid": "8a9a20ec-43c0-466d-b118-920eb8922d9d"
+      },
+      "ports": [
+        {
+          "name": "thrift-grpc",
+          "port": 14250,
+          "protocol": "TCP"
+        },
+        {
+          "name": "thrift-http",
+          "port": 14268,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp-http",
+          "port": 4318,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zipkin",
+          "port": 9411,
+          "protocol": "TCP"
+        },
+        {
+          "name": "sampling-http",
+          "port": 5778,
+          "protocol": "TCP"
+        },
+        {
+          "name": "healthcheck",
+          "port": 13133,
+          "protocol": "TCP"
+        },
+        {
+          "name": "sampling-grpc",
+          "port": 5779,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp-grpc",
+          "port": 4317,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.45"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "jaeger-query-6cfc84748c-ns74c",
+            "namespace": "jaeger",
+            "uid": "4c0da8cd-0504-45ce-a939-74fcfd9d4335"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:42:29Z"
+        },
+        "generateName": "jaeger-query-",
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-query",
+          "app.kubernetes.io/part-of": "jaeger",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "jaeger-query",
+          "name": "jaeger-query"
+        },
+        "name": "jaeger-query-78q7h",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "jaeger-query",
+            "uid": "1b85d6c0-0c58-407e-b9eb-c7612256ec02"
+          }
+        ],
+        "uid": "14c83415-f968-4cae-aae7-a97f8fc61eaf"
+      },
+      "ports": [
+        {
+          "name": "metrics",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "healthcheck",
+          "port": 13133,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http-query",
+          "port": 16686,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.66"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "kafka-1-564d69576c-wth9j",
+            "namespace": "kafka",
+            "uid": "cd17fa24-af8a-4192-b235-a58f09c63dc7"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:38:39Z"
+        },
+        "generateName": "kafka-1-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "kafka-1",
+          "name": "kafka-1"
+        },
+        "name": "kafka-1-qwcgx",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kafka-1",
+            "uid": "bc5f10b9-f5dd-4049-b4ff-c52129cadd55"
+          }
+        ],
+        "uid": "f0a46e8b-461a-46b6-a59a-e60979cec379"
+      },
+      "ports": [
+        {
+          "name": "jolokia-http",
+          "port": 9087,
+          "protocol": "TCP"
+        },
+        {
+          "name": "prometheus-http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "external-kafka-client",
+          "port": 9094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-client",
+          "port": 9092,
+          "protocol": "TCP"
+        },
+        {
+          "name": "nonencrypted-kafka-client",
+          "port": 9095,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.66"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "kafka-1",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "kafka-1-564d69576c-wth9j",
+            "namespace": "kafka",
+            "uid": "cd17fa24-af8a-4192-b235-a58f09c63dc7"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:38:39Z"
+        },
+        "generateName": "kafka-broker-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "kafka-broker",
+          "name": "kafka",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "kafka-broker-tmlww",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kafka-broker",
+            "uid": "a985b1ce-ae66-4d8a-a2b7-cf3896859b14"
+          }
+        ],
+        "uid": "b5cebf94-ef9c-45d8-8316-52fc1ebcb446"
+      },
+      "ports": [
+        {
+          "name": "jolokia-http",
+          "port": 9087,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-controller",
+          "port": 9096,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-inter-broker",
+          "port": 9093,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.72"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "kafka-monitoring-6c8b65c4bd-4bd28",
+            "namespace": "kafka",
+            "uid": "b5f718bb-0ace-48b0-90fa-2ffdfc98c998"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:40:23Z"
+        },
+        "generateName": "kafka-monitoring-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-service-operator",
+          "app.kubernetes.io/name": "kafka-monitoring",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": "",
+          "component": "kafka-monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "kafka-monitoring",
+          "name": "kafka-monitoring"
+        },
+        "name": "kafka-monitoring-6ffrs",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kafka-monitoring",
+            "uid": "fc72e4d8-fb04-441c-91c5-c72bc318070f"
+          }
+        ],
+        "uid": "32d51a5e-c1a5-4295-8bc7-010c8e66ae90"
+      },
+      "ports": [
+        {
+          "name": "kafka-monitoring-statsd",
+          "port": 8125,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-monitoring-udp",
+          "port": 8092,
+          "protocol": "UDP"
+        },
+        {
+          "name": "http",
+          "port": 8000,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-monitoring-tcp",
+          "port": 8094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "prometheus-cli",
+          "port": 8096,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.66"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "kafka-1-564d69576c-wth9j",
+            "namespace": "kafka",
+            "uid": "cd17fa24-af8a-4192-b235-a58f09c63dc7"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:38:39Z"
+        },
+        "generateName": "kafka-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "kafka",
+          "name": "kafka"
+        },
+        "name": "kafka-mxkwm",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kafka",
+            "uid": "b8dd79c4-7e73-4b39-8400-220d4213362d"
+          }
+        ],
+        "uid": "be8e9113-8388-47dd-8234-13c58a60a1b5"
+      },
+      "ports": [
+        {
+          "name": "jolokia-http",
+          "port": 9087,
+          "protocol": "TCP"
+        },
+        {
+          "name": "external-kafka-client",
+          "port": 9094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-client",
+          "port": 9092,
+          "protocol": "TCP"
+        },
+        {
+          "name": "nonencrypted-kafka-client",
+          "port": 9095,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.57"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "qubership-open-telemetry-collector-85dfddbc4c-ncj5n",
+            "namespace": "otel",
+            "uid": "028f7b54-aa1f-46c3-ad8b-ea6098a1eacf"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:47:12Z"
+        },
+        "generateName": "qubership-open-telemetry-collector-",
+        "labels": {
+          "app": "open-telemetry-collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-open-telemetry-collector",
+          "app.kubernetes.io/part-of": "open-telemetry-collector",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "qubership-open-telemetry-collector",
+          "name": "qubership-open-telemetry-collector"
+        },
+        "name": "qubership-open-telemetry-collector-5jgs8",
+        "namespace": "otel",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "qubership-open-telemetry-collector",
+            "uid": "d3d9ed22-ecd0-4b5a-a63b-cd517bef3cc0"
+          }
+        ],
+        "uid": "f9bb7e54-7a8b-459c-928b-ae37aeb29c7a"
+      },
+      "ports": [
+        {
+          "name": "exporter-prom",
+          "port": 8889,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp-http",
+          "port": 4318,
+          "protocol": "TCP"
+        },
+        {
+          "name": "grpc",
+          "port": 14250,
+          "protocol": "TCP"
+        },
+        {
+          "name": "c-tchan-trft",
+          "port": 14267,
+          "protocol": "TCP"
+        },
+        {
+          "name": "jaeger-compact",
+          "port": 6831,
+          "protocol": "UDP"
+        },
+        {
+          "name": "sentry-receiver",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "pprof",
+          "port": 1777,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http-zipkin",
+          "port": 9411,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http-c-binary-trft",
+          "port": 14268,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp",
+          "port": 4317,
+          "protocol": "TCP"
+        },
+        {
+          "name": "self-telemetry",
+          "port": 8888,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.78"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pgbackrest-exporter-6bf4f7b846-czk62",
+            "namespace": "postgres",
+            "uid": "89ef2958-af87-4ad9-87e1-438c2c469da6"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:43:13Z"
+        },
+        "generateName": "backrest-exporter-",
+        "labels": {
+          "app": "pgbackrest-exporter",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "backrest-exporter",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "postgres-operator",
+          "app.kubernetes.io/name": "backrest-exporter",
+          "app.kubernetes.io/part-of": "postgres-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "backrest-exporter",
+          "name": "backrest-exporter"
+        },
+        "name": "backrest-exporter-8w8fw",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "backrest-exporter",
+            "uid": "dd1ac55c-8458-4d10-a399-880c9b1aa5e0"
+          }
+        ],
+        "uid": "683f3989-191d-42ea-acd8-5442870cff7f"
+      },
+      "ports": [
+        {
+          "name": "brexporter",
+          "port": 9854,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.76"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "pg-patroni-node1-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pg-patroni-node1-0",
+            "namespace": "postgres",
+            "uid": "ff67cccd-c573-4824-9065-30fbafe7b9be"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:34Z"
+        },
+        "generateName": "backrest-headless-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "backrest-headless",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "backrest-headless",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "backrest-headless",
+          "name": "backrest-headless",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "backrest-headless-5t2nf",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "backrest-headless",
+            "uid": "e3985c37-ea67-4fda-951f-21e5b1034212"
+          }
+        ],
+        "uid": "42baa9ea-6cbd-48e2-8562-5bf195423a48"
+      },
+      "ports": [
+        {
+          "name": "backrest",
+          "port": 3000,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.76"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pg-patroni-node1-0",
+            "namespace": "postgres",
+            "uid": "ff67cccd-c573-4824-9065-30fbafe7b9be"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:34Z"
+        },
+        "generateName": "backrest-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "backrest",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "backrest",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "backrest",
+          "name": "backrest"
+        },
+        "name": "backrest-rlvfj",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "backrest",
+            "uid": "7837ef86-838d-4cbc-9a26-e74c9a628680"
+          }
+        ],
+        "uid": "aef756d2-5936-4de1-98b2-cca31389bd37"
+      },
+      "ports": [
+        {
+          "name": "backrest",
+          "port": 3000,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.71"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "monitoring-collector-8cdfdcf6b-2b5mc",
+            "namespace": "postgres",
+            "uid": "99b4449c-dab3-4222-b5cb-0378f7882777"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:39:46Z"
+        },
+        "generateName": "monitoring-collector-",
+        "labels": {
+          "app": "monitoring-collector",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "monitoring-collector",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "postgres-operator",
+          "app.kubernetes.io/name": "monitoring-collector",
+          "app.kubernetes.io/part-of": "postgres-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "monitoring-collector",
+          "name": "monitoring-collector"
+        },
+        "name": "monitoring-collector-nlm9p",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "monitoring-collector",
+            "uid": "377efe4e-4695-4d0f-8b43-b9200569ad3c"
+          }
+        ],
+        "uid": "26027621-ae73-4daa-aadd-2831a502a856"
+      },
+      "ports": [
+        {
+          "name": "port",
+          "port": 8000,
+          "protocol": "TCP"
+        },
+        {
+          "name": "prometheus-port",
+          "port": 9273,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.76"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pg-patroni-node1-0",
+            "namespace": "postgres",
+            "uid": "ff67cccd-c573-4824-9065-30fbafe7b9be"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:34Z"
+        },
+        "generateName": "pg-patroni-api-",
+        "labels": {
+          "app": "patroni",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "pg-patroni-api",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "pg-patroni-api",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "pg-patroni-api",
+          "name": "pg-patroni-api",
+          "pgcluster": "patroni"
+        },
+        "name": "pg-patroni-api-f8xcp",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "pg-patroni-api",
+            "uid": "ef871ee0-34fe-4953-aade-05808b560c1f"
+          }
+        ],
+        "uid": "c441ef14-4e0f-4656-b396-c0a5143ccac7"
+      },
+      "ports": [
+        {
+          "name": "patroni-ssh",
+          "port": 3022,
+          "protocol": "TCP"
+        },
+        {
+          "name": "patroni-api",
+          "port": 8008,
+          "protocol": "TCP"
+        },
+        {
+          "name": "pg-patroni",
+          "port": 5432,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": null,
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:25Z"
+        },
+        "generateName": "pg-patroni-ro-",
+        "labels": {
+          "app": "patroni",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "pg-patroni-ro",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "pg-patroni-ro",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "pg-patroni-ro",
+          "name": "pg-patroni-ro",
+          "pgcluster": "patroni"
+        },
+        "name": "pg-patroni-ro-p62zx",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "pg-patroni-ro",
+            "uid": "f27b65ac-b3a5-4099-9ef4-ea85d74c6cc6"
+          }
+        ],
+        "uid": "dbfd4466-8957-49ce-8bb0-dd86f1c93e0c"
+      },
+      "ports": null
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.76"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pg-patroni-node1-0",
+            "namespace": "postgres",
+            "uid": "ff67cccd-c573-4824-9065-30fbafe7b9be"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:34Z"
+        },
+        "generateName": "pg-patroni-",
+        "labels": {
+          "app": "patroni",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "pg-patroni",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "pg-patroni",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "pg-patroni",
+          "name": "pg-patroni",
+          "pgcluster": "patroni"
+        },
+        "name": "pg-patroni-zxdr7",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "pg-patroni",
+            "uid": "2487c2d9-6dc3-4522-aa8e-428b4db6c48d"
+          }
+        ],
+        "uid": "79b1b87b-fc40-4d47-b013-2c6d2043d2d4"
+      },
+      "ports": [
+        {
+          "name": "patroni-ssh",
+          "port": 3022,
+          "protocol": "TCP"
+        },
+        {
+          "name": "patroni-api",
+          "port": 8008,
+          "protocol": "TCP"
+        },
+        {
+          "name": "pg-patroni",
+          "port": 5432,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.77"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "query-exporter-8f74c6855-zdvs7",
+            "namespace": "postgres",
+            "uid": "e1182c1d-73b3-443f-afa7-8280c3e257aa"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:43:48Z"
+        },
+        "generateName": "query-exporter-",
+        "labels": {
+          "app": "query-exporter",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "query-exporter",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "postgres-operator",
+          "app.kubernetes.io/name": "query-exporter",
+          "app.kubernetes.io/part-of": "postgres-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "query-exporter",
+          "name": "query-exporter"
+        },
+        "name": "query-exporter-xvsgx",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "query-exporter",
+            "uid": "d7c2ac17-3e3b-4304-8a3c-f4e81a3c0ecc"
+          }
+        ],
+        "uid": "133b4625-5287-4887-ac75-b37ea2a8178f"
+      },
+      "ports": [
+        {
+          "name": "web",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    }
+  ],
+  "kind": "List"
+}

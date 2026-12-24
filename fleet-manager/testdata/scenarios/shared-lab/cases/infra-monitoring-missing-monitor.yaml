@@ -1,0 +1,80 @@
+change: The ServiceMonitors for the configured exporters are missing.
+why: A chart can install an exporter while the separate ServiceMonitor template is disabled or has been removed.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: zookeeper
+      name: zookeeper-service-monitor
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: redis
+      name: redis-prometheus-exporter-service-monitor
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: mongodb
+      name: mongodb-prometheus-exporter-service-monitor
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: cassandra
+      name: cassandra-exporter-service-monitor
+    delete: true
+expect:
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: cassandra
+        name: cassandra-metrics
+        monitor: cassandra/cassandra-exporter-service-monitor
+        removed: true
+      - namespace: mongodb
+        name: mongodb-prometheus-exporter
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        removed: true
+      - namespace: redis
+        name: redis-monitoring-agent
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        removed: true
+      - namespace: zookeeper
+        name: zookeeper-monitoring
+        monitor: zookeeper/zookeeper-service-monitor
+        removed: true
+  MON-054:
+    status: problem
+    value: monitor missing
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        status: problem
+        value: monitor missing
+  MON-055:
+    status: problem
+    value: monitor missing
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: problem
+        value: monitor missing
+  MON-056:
+    status: problem
+    value: monitor missing
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: problem
+        value: monitor missing
+  MON-057:
+    status: problem
+    value: monitor missing
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: problem
+        value: monitor missing

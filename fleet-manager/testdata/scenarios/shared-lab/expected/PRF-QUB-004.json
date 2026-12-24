@@ -1,0 +1,41 @@
+{
+  "status": "not_applicable",
+  "value": "not applicable",
+  "workloads": [
+    {
+      "namespace": "fm-health",
+      "kind": "Deployment",
+      "name": "crashing",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-diag",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-invalid",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-otel",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "ingress-system",
+      "kind": "Deployment",
+      "name": "traefik",
+      "status": "not_applicable",
+      "value": "not applicable"
+    }
+  ]
+}

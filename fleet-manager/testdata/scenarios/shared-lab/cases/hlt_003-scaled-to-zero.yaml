@@ -1,0 +1,25 @@
+change: Scale jaeger-query to zero.
+why: An operator can suspend a component during maintenance.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: jaeger
+      name: jaeger-query
+    patch:
+      - op: add
+        path: /spec/replicas
+        value: 0
+      - op: add
+        path: /status
+        value:
+          observedGeneration: 100
+expect:
+  HLT-003:
+    status: disabled
+    value: scaled to zero
+    workloads:
+      - namespace: jaeger
+        kind: Deployment
+        name: jaeger-query
+        status: disabled
+        value: scaled to zero

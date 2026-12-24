@@ -68,7 +68,7 @@ flowchart LR
 | Orchestrator | Runs Fleet Manager for many clusters and builds the fleet report. Not needed in the MVP |
 | Kubernetes API | The only data source in the MVP. Fleet Manager reads the objects that configure and run the observability components; it never talks to the components themselves |
 | Application endpoints | A later data source: what an application exposes, such as its metrics or health endpoints |
-| Observability tool APIs | A later data source (PRD Phase 2): Prometheus, VictoriaLogs, Jaeger, and similar, to show data presence and counts |
+| Observability tool APIs | A later data source (PRD Phase 2): VictoriaMetrics, VictoriaLogs, Jaeger, and similar, to show data presence and counts |
 | Report reader | Opens the HTML file locally, with no backend; follows links to observability tools |
 
 ## 4. Key principles
@@ -113,7 +113,7 @@ data that is already collected changes no Go code.
 
 Today Fleet Manager reads one source: the Kubernetes API of the checked cluster. Later checks will need data that only
 an application or an observability tool has. For example, an application's `/metrics` endpoint shows that the
-application really exposes metrics, and Prometheus shows that a target is really scraped (PRD Phase 2).
+application really exposes metrics, and VictoriaMetrics shows that a target is really scraped (PRD Phase 2).
 
 So that such a source can be added without rewriting existing checks, `collect` keeps reading and checking apart:
 
@@ -130,13 +130,13 @@ flowchart LR
 
 1. An adapter is the code that reads one source. The MVP has one adapter, for the Kubernetes API.
 2. Everything an adapter reads goes into the snapshot, and each entry is labeled with its source, such as `kubernetes`
-   or `prometheus`.
+   or `victoriametrics`.
 3. Rules read only the snapshot. A rule never calls a cluster, an application, or a tool itself.
 
 Adding a source is then a new adapter plus the rules that use its data. The Kubernetes adapter and the Kubernetes rules
 stay as they are.
 
-A new source also brings its own access. Kubernetes credentials do not open Prometheus, and an application inside a
+A new source also brings its own access. Kubernetes credentials do not open VictoriaMetrics, and an application inside a
 cluster may be unreachable from a laptop. Each source designs its credentials and its network path, such as the API
 server proxy or running `collect` inside the cluster (section 7.3), when it is added. The MVP needs none of this.
 
@@ -150,19 +150,22 @@ one rule cannot turn missing access into a false state. How it is enforced and t
 
 ### 4.6 Security and credentials
 
-- Fleet Manager reads through `get` and `list` only and never writes to a cluster. The required `ClusterRole` is
-  generated from the rules' declared reads, so permissions follow the rules.
+- Fleet Manager reads through `get` and `list` only and never writes to a cluster. The rules declare the permissions
+  their reads require, including named configuration Secret GETs.
 - Connection input is whatever `kubectl` accepts: a kubeconfig, a context, a token, a client certificate, an exec
   plugin, or the Pod's service account. The [low-level design](Design.md#2-cluster-access) lists them and the
   recommended input per environment.
 - Connection credentials stay in the Target block. Snapshots, results, reports, and logs contain cluster and context
   names and the API server address, never tokens, certificates, keys, or kubeconfig contents.
-- Secret contents are never read: Secrets are read as metadata only. A rule that depends on a Secret reports its
-  reference and a limitation.
-- ConfigMaps and custom resources can hold credentials of their own. Evidence carries field paths and derived values,
-  never the raw text of a configuration. The snapshot keeps objects as the API returned them, so a dumped snapshot is
-  handled as sensitive, and a test fixture made from one is trimmed first
-  ([low-level design, section 3](Design.md#3-collector)).
+- Secret lists retain metadata only. A declared extractor can read a named configuration Secret and keep the
+  derived facts its checks require. Raw values stay in the extractor's memory and are excluded from diagnostics,
+  snapshots, dumps, and reports. See [ADR-0010](adr/0010-extract-facts-from-named-secrets.md).
+- Workloads, ConfigMaps, and custom resources can hold credentials. Rules can declare a projection so the collector
+  and scenario recorder retain only the requested fields, environment variable names, and ConfigMap data keys.
+  Environment references can identify a Secret or ConfigMap without resolving its values. A resource needed in full
+  by any rule is retained in full, and selected fields can themselves be sensitive. Handle snapshot dumps as
+  sensitive. Evidence carries field paths and derived values instead of raw configuration text.
+  See [collector design](Design.md#3-collector).
 - Collected text reaches the HTML only as JSON data, never as markup. The report opens with no network access.
 
 ## 5. Building blocks
@@ -229,7 +232,7 @@ flowchart LR
   collect -->|"get, list"| api
   subgraph cluster["Kubernetes cluster"]
     api["Kubernetes API"]
-    mon["Monitoring<br/>checks MON-020, MON-010"]
+    mon["Monitoring<br/>checks MON-010, MON-050, SCR-001"]
     log["Logging<br/>checks LOG-001, LOG-002"]
     api --- mon
     api --- log

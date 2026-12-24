@@ -1,0 +1,27 @@
+change: Delete the ConfigMap referenced by the collector.
+why: Deleting a ConfigMap during a manual Helm recovery can leave its Deployment behind.
+edits:
+  - object:
+      resource: v1/configmaps
+      namespace: otel
+      name: opentelemetry-collector-config
+    delete: true
+expect:
+  TRC-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+  TRC-012:
+    status: limitation
+    value: unknown
+    reasonContains: cannot read sampling configuration from otel.yaml

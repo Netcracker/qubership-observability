@@ -65,7 +65,7 @@
         },
         "conditions": [
           {
-            "lastHeartbeatTime": "2026-11-30T13:07:26Z",
+            "lastHeartbeatTime": "2026-11-30T13:02:21Z",
             "lastTransitionTime": "2026-11-30T12:40:02Z",
             "message": "kubelet has sufficient memory available",
             "reason": "KubeletHasSufficientMemory",
@@ -73,7 +73,7 @@
             "type": "MemoryPressure"
           },
           {
-            "lastHeartbeatTime": "2026-11-30T13:07:26Z",
+            "lastHeartbeatTime": "2026-11-30T13:02:21Z",
             "lastTransitionTime": "2026-11-30T12:40:02Z",
             "message": "kubelet has no disk pressure",
             "reason": "KubeletHasNoDiskPressure",
@@ -81,7 +81,7 @@
             "type": "DiskPressure"
           },
           {
-            "lastHeartbeatTime": "2026-11-30T13:07:26Z",
+            "lastHeartbeatTime": "2026-11-30T13:02:21Z",
             "lastTransitionTime": "2026-11-30T12:40:02Z",
             "message": "kubelet has sufficient PID available",
             "reason": "KubeletHasSufficientPID",
@@ -89,7 +89,7 @@
             "type": "PIDPressure"
           },
           {
-            "lastHeartbeatTime": "2026-11-30T13:07:26Z",
+            "lastHeartbeatTime": "2026-11-30T13:02:21Z",
             "lastTransitionTime": "2026-11-30T12:40:23Z",
             "message": "kubelet is posting ready status",
             "reason": "KubeletReady",
@@ -302,7 +302,7 @@
         },
         "conditions": [
           {
-            "lastHeartbeatTime": "2026-11-30T13:08:51Z",
+            "lastHeartbeatTime": "2026-11-30T13:03:25Z",
             "lastTransitionTime": "2026-11-30T12:40:17Z",
             "message": "kubelet has sufficient memory available",
             "reason": "KubeletHasSufficientMemory",
@@ -310,7 +310,7 @@
             "type": "MemoryPressure"
           },
           {
-            "lastHeartbeatTime": "2026-11-30T13:08:51Z",
+            "lastHeartbeatTime": "2026-11-30T13:03:25Z",
             "lastTransitionTime": "2026-11-30T12:40:17Z",
             "message": "kubelet has no disk pressure",
             "reason": "KubeletHasNoDiskPressure",
@@ -318,7 +318,7 @@
             "type": "DiskPressure"
           },
           {
-            "lastHeartbeatTime": "2026-11-30T13:08:51Z",
+            "lastHeartbeatTime": "2026-11-30T13:03:25Z",
             "lastTransitionTime": "2026-11-30T12:40:17Z",
             "message": "kubelet has sufficient PID available",
             "reason": "KubeletHasSufficientPID",
@@ -326,7 +326,7 @@
             "type": "PIDPressure"
           },
           {
-            "lastHeartbeatTime": "2026-11-30T13:08:51Z",
+            "lastHeartbeatTime": "2026-11-30T13:03:25Z",
             "lastTransitionTime": "2026-11-30T12:40:30Z",
             "message": "kubelet is posting ready status",
             "reason": "KubeletReady",
@@ -370,13 +370,6 @@
               "ghcr.io/netcracker/qubership-fluentd:1.19.3-2"
             ],
             "sizeBytes": 146663831
-          },
-          {
-            "names": [
-              "docker.io/prom/prometheus@sha256:5550dc63da361dc30f6fe02ac0e4dfc736ededfef3c8d12a634db04a67824d78",
-              "docker.io/prom/prometheus:v3.11.2"
-            ],
-            "sizeBytes": 141385987
           },
           {
             "names": [
@@ -537,13 +530,6 @@
           },
           {
             "names": [
-              "quay.io/prometheus-operator/prometheus-operator@sha256:52a6a92d915ea2fa94314748d99db7a94922e3fe63274f6182fc033b9126b573",
-              "quay.io/prometheus-operator/prometheus-operator:v0.90.1"
-            ],
-            "sizeBytes": 17322964
-          },
-          {
-            "names": [
               "docker.io/victoriametrics/vmalert@sha256:b8b8f4004d27dbe98f6021ff27cec2f56bda3fa521b8196d2daae4f9ac6b239a",
               "docker.io/victoriametrics/vmalert:v1.140.0"
             ],
@@ -562,13 +548,6 @@
               "quay.io/jetstack/cert-manager-startupapicheck:v1.16.2"
             ],
             "sizeBytes": 12830672
-          },
-          {
-            "names": [
-              "quay.io/prometheus-operator/prometheus-config-reloader@sha256:693faa0b87243cddca2cffb13586e4e2778b0cdf319cb2e601ba7af3fd19ef7d",
-              "quay.io/prometheus-operator/prometheus-config-reloader:v0.90.1"
-            ],
-            "sizeBytes": 12751502
           },
           {
             "names": [
@@ -693,7 +672,7 @@
         },
         "conditions": [
           {
-            "lastHeartbeatTime": "2026-11-30T13:08:52Z",
+            "lastHeartbeatTime": "2026-11-30T13:01:22Z",
             "lastTransitionTime": "2026-11-30T12:40:17Z",
             "message": "kubelet has sufficient memory available",
             "reason": "KubeletHasSufficientMemory",
@@ -701,7 +680,7 @@
             "type": "MemoryPressure"
           },
           {
-            "lastHeartbeatTime": "2026-11-30T13:08:52Z",
+            "lastHeartbeatTime": "2026-11-30T13:01:22Z",
             "lastTransitionTime": "2026-11-30T12:40:17Z",
             "message": "kubelet has no disk pressure",
             "reason": "KubeletHasNoDiskPressure",
@@ -709,7 +688,7 @@
             "type": "DiskPressure"
           },
           {
-            "lastHeartbeatTime": "2026-11-30T13:08:52Z",
+            "lastHeartbeatTime": "2026-11-30T13:01:22Z",
             "lastTransitionTime": "2026-11-30T12:40:17Z",
             "message": "kubelet has sufficient PID available",
             "reason": "KubeletHasSufficientPID",
@@ -717,7 +696,7 @@
             "type": "PIDPressure"
           },
           {
-            "lastHeartbeatTime": "2026-11-30T13:08:52Z",
+            "lastHeartbeatTime": "2026-11-30T13:01:22Z",
             "lastTransitionTime": "2026-11-30T12:40:30Z",
             "message": "kubelet is posting ready status",
             "reason": "KubeletReady",

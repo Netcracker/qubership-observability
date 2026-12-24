@@ -1,0 +1,96 @@
+change: The rendered monitoring wiring diverges from the requested setup.
+why: Mode changes, stale chart selectors, and rotated authentication keys can leave ServiceMonitors installed without
+  usable targets.
+edits:
+  - object:
+      resource: netcracker.com/v1/zookeeperservices
+      namespace: zookeeper
+      name: zookeeper
+    patch:
+      - op: replace
+        path: /spec/monitoring/monitoringType
+        value: influxdb
+  - object:
+      resource: v1/services
+      namespace: zookeeper
+      name: zookeeper-monitoring
+    patch:
+      - op: remove
+        path: /spec/ports/3
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: redis
+      name: redis-prometheus-exporter-service-monitor
+    patch:
+      - op: replace
+        path: /spec/selector/matchLabels/app
+        value: redis
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: mongodb
+      name: mongodb-prometheus-exporter-service-monitor
+    patch:
+      - op: replace
+        path: /spec/endpoints/0/basicAuth/password/key
+        value: rotated-password
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: cassandra
+      name: cassandra-exporter-service-monitor
+    patch:
+      - op: replace
+        path: /spec/selector/matchLabels/microservice
+        value: cassandra-services
+expect:
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: zookeeper
+        name: zookeeper-monitoring
+        monitor: zookeeper/zookeeper-service-monitor
+        status: problem
+        value: named port missing
+  MON-054:
+    status: problem
+    value: monitor not wired
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        status: problem
+        value: monitor not wired
+        reasonContains: mode influxdb
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        status: ok
+        value: scraped
+  MON-055:
+    status: problem
+    value: monitor not wired
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: problem
+        value: monitor not wired
+  MON-056:
+    status: problem
+    value: monitor not wired
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: problem
+        value: monitor not wired
+        reasonContains: basicAuth Secret references are missing
+  MON-057:
+    status: problem
+    value: monitor not wired
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: problem
+        value: monitor not wired

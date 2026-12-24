@@ -1,0 +1,196 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "services": [
+    {
+      "namespace": "jaeger",
+      "name": "",
+      "monitor": "jaeger/jaeger-collector",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "jaeger",
+          "name": "jaeger-collector",
+          "field": "metadata.name",
+          "value": "jaeger-collector"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "forbidden"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/fluentbit-all-pods",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "fluentbit-all-pods",
+          "field": "metadata.name",
+          "value": "fluentbit-all-pods"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "forbidden"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/fluentd-pod-monitor",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "fluentd-pod-monitor",
+          "field": "metadata.name",
+          "value": "fluentd-pod-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "forbidden"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/logging-operator-metrics",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "logging-operator-metrics",
+          "field": "metadata.name",
+          "value": "logging-operator-metrics"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "forbidden"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "",
+      "monitor": "monitoring/monitoring-operator",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-operator",
+          "field": "metadata.name",
+          "value": "monitoring-operator"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "forbidden"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    }
+  ]
+}

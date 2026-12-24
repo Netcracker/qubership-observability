@@ -1,0 +1,16 @@
+change: The operator starts with self-monitor creation disabled.
+why: The Logging Operator chart sets SKIP_METRICS_SERVICE when skipMetricsService is true.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: logging
+      name: logging-operator
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ name: SKIP_METRICS_SERVICE, value: "true" }]
+      - { op: replace, path: /status/observedGeneration, value: 2 }
+expect:
+  MON-001:
+    status: disabled
+    value: skipped

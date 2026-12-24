@@ -1,0 +1,22 @@
+change: The monitor names a different port.
+why: A chart customization can rename the metrics port without updating the ServiceMonitor.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: consul
+      name: consul-server-service-monitor
+    patch:
+      - op: replace
+        path: /spec/endpoints/0/port
+        value: renamed-metrics
+expect:
+  MON-062:
+    status: problem
+    value: monitor not wired
+    reasonContains: does not pair HTTP or HTTPS
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: problem
+        value: monitor not wired

@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
@@ -9,6 +10,8 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v4"
+
+	"github.com/Netcracker/qubership-observability/fleet-manager/schema"
 )
 
 type location struct {
@@ -65,8 +68,8 @@ func readFrontMatter(loc location, data []byte) (Check, error) {
 	}); err != nil {
 		return Check{}, err
 	}
-	if raw.Scope != "cluster" && raw.Scope != "service" {
-		return Check{}, yamlLocation(loc, fields["scope"]).errorf("scope must be cluster or service, got %q", raw.Scope)
+	if raw.Scope != "cluster" && raw.Scope != "service" && raw.Scope != "workload" {
+		return Check{}, yamlLocation(loc, fields["scope"]).errorf("scope must be cluster, service, or workload, got %q", raw.Scope)
 	}
 
 	lines := strings.Split(string(data), "\n")
@@ -192,6 +195,14 @@ func readNodes(files fs.FS) ([]Node, error) {
 			"id": "!!str", "parent": "!!str !!null", "name": "!!str", "component": "!!bool", "draft": "!!bool",
 		}); err != nil {
 			return nil, err
+		}
+		// The catalog leaves out a node no check names, so the catalog's validation never sees it.
+		data, err := json.Marshal(node)
+		if err != nil {
+			return nil, fmt.Errorf("encode node %q: %w", node.ID, err)
+		}
+		if err := schema.ValidateNode(data); err != nil {
+			return nil, yamlLocation(loc, item).errorf("node %q: %v", node.ID, err)
 		}
 		nodes = append(nodes, node)
 	}

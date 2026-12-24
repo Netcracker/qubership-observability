@@ -1,0 +1,19 @@
+change: Set the desired pod count of json-exporter to zero.
+why: Maintenance scaling or DaemonSet scheduling constraints can leave the controller with zero desired pods.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: json-exporter
+    patch:
+      - op: add
+        path: /spec/replicas
+        value: 0
+      - op: add
+        path: /status
+        value:
+          observedGeneration: 100
+expect:
+  MON-041:
+    status: disabled
+    value: workload scaled to zero

@@ -1,0 +1,1067 @@
+{
+  "schemaVersion": "0.3.0",
+  "catalog": {
+    "id": "qubership-fleet-manager",
+    "date": "2026-12-24"
+  },
+  "cluster": {
+    "name": "synthetic-app-tracing",
+    "context": "",
+    "nodeCount": 0,
+    "namespaceCount": 9
+  },
+  "services": [
+    {
+      "namespace": "fm-sample",
+      "name": "sample-diag"
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka"
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka-1"
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka-monitoring"
+    },
+    {
+      "namespace": "otel",
+      "name": "qubership-open-telemetry-collector"
+    },
+    {
+      "namespace": "postgres",
+      "name": "backrest-exporter"
+    },
+    {
+      "namespace": "postgres",
+      "name": "clickhouseinstallation"
+    },
+    {
+      "namespace": "postgres",
+      "name": "mongodbsupplservice"
+    },
+    {
+      "namespace": "postgres",
+      "name": "monitoring-collector"
+    },
+    {
+      "namespace": "postgres",
+      "name": "opensearchservice"
+    },
+    {
+      "namespace": "postgres",
+      "name": "patroni-services"
+    },
+    {
+      "namespace": "postgres",
+      "name": "query-exporter"
+    }
+  ],
+  "tools": [],
+  "runs": [
+    {
+      "id": "synthetic-app-tracing",
+      "verificationTarget": {
+        "context": ""
+      },
+      "collectorVersion": "v0.0.0-scenario",
+      "outcome": "completed",
+      "started": "2026-12-07T00:00:00Z",
+      "observed": "2026-12-07T00:00:00Z",
+      "limitations": [
+        "gateway.networking.k8s.io/v1/httproutes (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/cassandrasupplservices (unsupported)",
+        "route.openshift.io/v1/routes (unsupported): HTTP 404: 404 page not found"
+      ],
+      "results": {
+        "HLT-001": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "HLT-002": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "HLT-003": {
+          "status": "ok",
+          "value": "healthy",
+          "workloads": [
+            {
+              "namespace": "jaeger",
+              "kind": "Deployment",
+              "name": "jaeger-collector",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "jaeger",
+              "kind": "Deployment",
+              "name": "jaeger-query",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "otel",
+              "kind": "Deployment",
+              "name": "qubership-open-telemetry-collector",
+              "status": "ok",
+              "value": "healthy"
+            },
+            {
+              "namespace": "jaeger",
+              "kind": "StatefulSet",
+              "name": "cassandra",
+              "status": "ok",
+              "value": "healthy"
+            }
+          ]
+        },
+        "HLT-004": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "HLT-005": {
+          "status": "ok",
+          "value": "routes ready",
+          "reason": "Jaeger query (jaeger/jaeger-query): jaeger-query: Service jaeger/jaeger-query has ready endpoints (port http-query)"
+        },
+        "LOG-001": {
+          "status": "problem",
+          "value": "none",
+          "reason": "no LoggingService object in the cluster"
+        },
+        "LOG-002": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "no LoggingService object in the cluster"
+        },
+        "LOG-003": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "LOG-005": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "LOG-006": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "LOG-007": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "LOG-009": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "no logging installation was observed"
+        },
+        "MON-001": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "no logging-operator Deployment was observed"
+        },
+        "MON-010": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "no PlatformMonitoring object in the cluster"
+        },
+        "MON-011": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "no PlatformMonitoring installation was observed"
+        },
+        "MON-030": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-032": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-033": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "no PlatformMonitoring installation was observed"
+        },
+        "MON-040": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-041": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-042": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-043": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-044": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-045": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-046": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-047": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "reason": "No PlatformMonitoring installation or exporter workload was observed"
+        },
+        "MON-050": {
+          "status": "limitation",
+          "value": "unknown",
+          "services": [
+            {
+              "namespace": "fm-sample",
+              "name": "sample-diag",
+              "monitor": "fm-sample/sample-diag",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "fm-sample",
+                  "name": "sample-diag",
+                  "field": "metadata.name",
+                  "value": "sample-diag"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "fm-sample",
+                  "name": "sample-diag",
+                  "field": "metadata.name",
+                  "value": "sample-diag"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "fm-sample",
+                  "name": "sample-diag",
+                  "field": "spec.endpoints[0].port",
+                  "value": "http"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "fm-sample",
+                  "name": "sample-diag",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "http"
+                  ]
+                }
+              ]
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka-monitoring",
+              "monitor": "kafka/kafka-lag-exporter-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "kafka",
+                  "name": "kafka-lag-exporter-service-monitor",
+                  "field": "metadata.name",
+                  "value": "kafka-lag-exporter-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "kafka",
+                  "name": "kafka-lag-exporter-service-monitor",
+                  "field": "metadata.name",
+                  "value": "kafka-lag-exporter-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "kafka",
+                  "name": "kafka-lag-exporter-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "http"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "kafka",
+                  "name": "kafka-monitoring",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "kafka-monitoring-statsd",
+                    "kafka-monitoring-tcp",
+                    "kafka-monitoring-udp",
+                    "prometheus-cli",
+                    "http"
+                  ]
+                }
+              ]
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka-monitoring",
+              "monitor": "kafka/kafka-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor",
+                  "field": "metadata.name",
+                  "value": "kafka-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor",
+                  "field": "metadata.name",
+                  "value": "kafka-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "prometheus-cli"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "kafka",
+                  "name": "kafka-monitoring",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "kafka-monitoring-statsd",
+                    "kafka-monitoring-tcp",
+                    "kafka-monitoring-udp",
+                    "prometheus-cli",
+                    "http"
+                  ]
+                }
+              ]
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka-1",
+              "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor-jmx-exporter",
+                  "field": "metadata.name",
+                  "value": "kafka-service-monitor-jmx-exporter"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor-jmx-exporter",
+                  "field": "metadata.name",
+                  "value": "kafka-service-monitor-jmx-exporter"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "kafka",
+                  "name": "kafka-service-monitor-jmx-exporter",
+                  "field": "spec.endpoints[0].port",
+                  "value": "prometheus-http"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "kafka",
+                  "name": "kafka-1",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "kafka-client",
+                    "external-kafka-client",
+                    "nonencrypted-kafka-client",
+                    "jolokia-http",
+                    "prometheus-http"
+                  ]
+                }
+              ]
+            },
+            {
+              "namespace": "otel",
+              "name": "qubership-open-telemetry-collector",
+              "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector-service-monitor",
+                  "field": "metadata.name",
+                  "value": "qubership-open-telemetry-collector-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector-service-monitor",
+                  "field": "metadata.name",
+                  "value": "qubership-open-telemetry-collector-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "exporter-prom"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector-service-monitor",
+                  "field": "spec.endpoints[1].port",
+                  "value": "self-telemetry"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "otel",
+                  "name": "qubership-open-telemetry-collector",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "jaeger-compact",
+                    "http-zipkin",
+                    "grpc",
+                    "c-tchan-trft",
+                    "http-c-binary-trft",
+                    "otlp",
+                    "otlp-http",
+                    "exporter-prom",
+                    "sentry-receiver",
+                    "pprof",
+                    "self-telemetry"
+                  ]
+                }
+              ]
+            },
+            {
+              "namespace": "postgres",
+              "name": "backrest-exporter",
+              "monitor": "postgres/backrest-exporter-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "postgres",
+                  "name": "backrest-exporter-monitor",
+                  "field": "metadata.name",
+                  "value": "backrest-exporter-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "postgres",
+                  "name": "backrest-exporter-monitor",
+                  "field": "metadata.name",
+                  "value": "backrest-exporter-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "postgres",
+                  "name": "backrest-exporter-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "brexporter"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "postgres",
+                  "name": "backrest-exporter",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "brexporter"
+                  ]
+                }
+              ]
+            },
+            {
+              "namespace": "postgres",
+              "name": "monitoring-collector",
+              "monitor": "postgres/postgres-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "postgres",
+                  "name": "postgres-service-monitor",
+                  "field": "metadata.name",
+                  "value": "postgres-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "postgres",
+                  "name": "postgres-service-monitor",
+                  "field": "metadata.name",
+                  "value": "postgres-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "postgres",
+                  "name": "postgres-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "prometheus-port"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "postgres",
+                  "name": "monitoring-collector",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "port",
+                    "prometheus-port"
+                  ]
+                }
+              ]
+            },
+            {
+              "namespace": "postgres",
+              "name": "query-exporter",
+              "monitor": "postgres/query-exporter-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/servicemonitors",
+                  "namespace": "postgres",
+                  "name": "query-exporter-service-monitor",
+                  "field": "metadata.name",
+                  "value": "query-exporter-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "postgres",
+                  "name": "query-exporter-service-monitor",
+                  "field": "metadata.name",
+                  "value": "query-exporter-service-monitor"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+                  "namespace": "postgres",
+                  "name": "query-exporter-service-monitor",
+                  "field": "spec.endpoints[0].port",
+                  "value": "web"
+                },
+                {
+                  "resource": "v1/services",
+                  "namespace": "postgres",
+                  "name": "query-exporter",
+                  "field": "spec.ports[].name",
+                  "value": [
+                    "web"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "MON-051": {
+          "status": "limitation",
+          "value": "unknown",
+          "services": [
+            {
+              "namespace": "fm-sample",
+              "name": "",
+              "monitor": "fm-sample/sample-otel",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "fm-sample",
+                  "name": "sample-otel",
+                  "field": "metadata.name",
+                  "value": "sample-otel"
+                }
+              ]
+            },
+            {
+              "namespace": "jaeger",
+              "name": "",
+              "monitor": "jaeger/jaeger-collector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "no VMAgent owned by PlatformMonitoring",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "jaeger",
+                  "name": "jaeger-collector",
+                  "field": "metadata.name",
+                  "value": "jaeger-collector"
+                }
+              ]
+            }
+          ]
+        },
+        "MON-052": {
+          "status": "recorded",
+          "value": "monitoring not enabled",
+          "reason": "Metric collector: the custom resource does not request this metrics endpoint",
+          "evidence": [
+            {
+              "resource": "netcracker.com/v1/patroniservices",
+              "namespace": "postgres",
+              "name": "patroni-services",
+              "field": "spec.metricCollector.image",
+              "value": "not set"
+            }
+          ],
+          "services": [
+            {
+              "namespace": "postgres",
+              "name": "patroni-services",
+              "monitor": "postgres/postgres-service-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Metric collector: the custom resource does not request this metrics endpoint",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v1/patroniservices",
+                  "namespace": "postgres",
+                  "name": "patroni-services",
+                  "field": "spec.metricCollector.image",
+                  "value": "not set"
+                }
+              ]
+            },
+            {
+              "namespace": "postgres",
+              "name": "patroni-services",
+              "monitor": "postgres/query-exporter-service-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Query exporter: the custom resource does not request this metrics endpoint",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v1/patroniservices",
+                  "namespace": "postgres",
+                  "name": "patroni-services",
+                  "field": "spec.queryExporter.install",
+                  "value": "not set"
+                }
+              ]
+            },
+            {
+              "namespace": "postgres",
+              "name": "patroni-services",
+              "monitor": "postgres/backrest-exporter-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "pgBackRest exporter: the custom resource does not request this metrics endpoint",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v1/patroniservices",
+                  "namespace": "postgres",
+                  "name": "patroni-services",
+                  "field": "spec.pgBackRestExporter.install",
+                  "value": "not set"
+                }
+              ]
+            }
+          ]
+        },
+        "MON-053": {
+          "status": "recorded",
+          "value": "monitoring not enabled",
+          "reason": "Monitoring agent: the custom resource does not request this metrics endpoint",
+          "evidence": [
+            {
+              "resource": "netcracker.com/v7/kafkaservices",
+              "namespace": "kafka",
+              "name": "kafka",
+              "field": "spec.monitoring.dockerImage",
+              "value": "not set"
+            }
+          ],
+          "services": [
+            {
+              "namespace": "kafka",
+              "name": "kafka",
+              "monitor": "kafka/kafka-service-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Monitoring agent: the custom resource does not request this metrics endpoint",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v7/kafkaservices",
+                  "namespace": "kafka",
+                  "name": "kafka",
+                  "field": "spec.monitoring.dockerImage",
+                  "value": "not set"
+                }
+              ]
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka",
+              "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Broker JMX metrics: the custom resource does not request this metrics endpoint",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v7/kafkaservices",
+                  "namespace": "kafka",
+                  "name": "kafka",
+                  "field": "spec.monitoring.dockerImage",
+                  "value": "not set"
+                }
+              ]
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka",
+              "monitor": "kafka/kafka-lag-exporter-service-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Consumer lag exporter: the custom resource does not request this metrics endpoint",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v7/kafkaservices",
+                  "namespace": "kafka",
+                  "name": "kafka",
+                  "field": "spec.monitoring.lagExporter.dockerImage",
+                  "value": "not set"
+                }
+              ]
+            }
+          ]
+        },
+        "MON-054": {
+          "status": "not_applicable",
+          "value": "not installed",
+          "reason": "no installation custom resource was found"
+        },
+        "MON-055": {
+          "status": "not_applicable",
+          "value": "not installed",
+          "reason": "no installation custom resource was found"
+        },
+        "MON-056": {
+          "status": "recorded",
+          "value": "monitoring not enabled",
+          "reason": "Prometheus exporter: the custom resource does not request this metrics endpoint",
+          "evidence": [
+            {
+              "resource": "netcracker.com/v1alpha1/mongodbsupplservices",
+              "namespace": "postgres",
+              "name": "mongodbsupplservice",
+              "field": "spec.prometheusExporter.install",
+              "value": "not set"
+            }
+          ],
+          "services": [
+            {
+              "namespace": "postgres",
+              "name": "mongodbsupplservice",
+              "monitor": "postgres/mongodb-prometheus-exporter-service-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Prometheus exporter: the custom resource does not request this metrics endpoint",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v1alpha1/mongodbsupplservices",
+                  "namespace": "postgres",
+                  "name": "mongodbsupplservice",
+                  "field": "spec.prometheusExporter.install",
+                  "value": "not set"
+                }
+              ]
+            }
+          ]
+        },
+        "MON-057": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1alpha1/cassandrasupplservices"
+        },
+        "MON-061": {
+          "status": "not_applicable",
+          "value": "not installed",
+          "reason": "no local installation was found"
+        },
+        "MON-062": {
+          "status": "not_applicable",
+          "value": "not installed",
+          "reason": "no local installation was found"
+        },
+        "MON-063": {
+          "status": "recorded",
+          "value": "monitoring not enabled",
+          "reason": "Operator metrics exporter: the expected ServiceMonitor was not found",
+          "services": [
+            {
+              "namespace": "postgres",
+              "name": "clickhouseinstallation",
+              "monitor": "postgres/clickhouse-service-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Operator metrics exporter: the expected ServiceMonitor was not found"
+            }
+          ]
+        },
+        "MON-064": {
+          "status": "recorded",
+          "value": "monitoring not enabled",
+          "reason": "Monitoring agent: the expected ServiceMonitor was not found",
+          "services": [
+            {
+              "namespace": "postgres",
+              "name": "opensearchservice",
+              "monitor": "postgres/opensearchservice-service-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Monitoring agent: the expected ServiceMonitor was not found"
+            }
+          ]
+        },
+        "PRF-EBPF-001": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "PRF-QUB-001": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "PRF-QUB-002": {
+          "status": "recorded",
+          "value": "not set",
+          "workloads": [
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-diag",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "http: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-invalid",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "http: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-otel",
+              "status": "recorded",
+              "value": "not set",
+              "reason": "http: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+            }
+          ]
+        },
+        "PRF-QUB-004": {
+          "status": "not_applicable",
+          "value": "not applicable",
+          "workloads": [
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-diag",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-invalid",
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-otel",
+              "status": "not_applicable",
+              "value": "not applicable"
+            }
+          ]
+        },
+        "SCR-001": {
+          "status": "not_applicable",
+          "value": "not applicable"
+        },
+        "TRC-001": {
+          "status": "ok",
+          "value": "enabled",
+          "workloads": [
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-diag",
+              "status": "ok",
+              "value": "enabled",
+              "reason": "http: enabled (TRACING_ENABLED is true)"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-invalid",
+              "status": "ok",
+              "value": "enabled",
+              "reason": "http: enabled (TRACING_ENABLED is true)"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-otel",
+              "status": "ok",
+              "value": "enabled",
+              "reason": "http: enabled (TRACING_ENABLED is true)"
+            }
+          ]
+        },
+        "TRC-004": {
+          "status": "ok",
+          "value": "diag proxy to Jaeger",
+          "workloads": [
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-diag",
+              "status": "ok",
+              "value": "diag proxy to Jaeger",
+              "reason": "http: diag proxy to Jaeger (Default nc-diagnostic-agent; fm-sample/nc-diagnostic-agent → jaeger/jaeger-collector)"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-invalid",
+              "status": "ok",
+              "value": "OpenTelemetry Collector to Jaeger",
+              "reason": "http: OpenTelemetry Collector to Jaeger (otel/qubership-open-telemetry-collector → jaeger/jaeger-collector)"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-otel",
+              "status": "ok",
+              "value": "OpenTelemetry Collector to Jaeger",
+              "reason": "http: OpenTelemetry Collector to Jaeger (otel/qubership-open-telemetry-collector → jaeger/jaeger-collector)"
+            }
+          ]
+        },
+        "TRC-005": {
+          "status": "problem",
+          "value": "invalid fraction",
+          "workloads": [
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-diag",
+              "status": "recorded",
+              "value": "fraction recorded",
+              "reason": "http: fraction recorded (Sampling fraction: 0.1)"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-invalid",
+              "status": "problem",
+              "value": "invalid fraction",
+              "reason": "http: invalid fraction (Sampling fraction must be a number from 0.01 to 1)"
+            },
+            {
+              "namespace": "fm-sample",
+              "kind": "Deployment",
+              "name": "sample-otel",
+              "status": "recorded",
+              "value": "fraction recorded",
+              "reason": "http: fraction recorded (Sampling fraction: 0.1)"
+            }
+          ]
+        },
+        "TRC-008": {
+          "status": "ok",
+          "value": "installed",
+          "evidence": [
+            {
+              "resource": "apps/v1/deployments",
+              "namespace": "otel",
+              "name": "qubership-open-telemetry-collector",
+              "field": "spec.template.spec.containers[].image",
+              "value": {
+                "image": "ghcr.io/netcracker/qubership-open-telemetry-collector:v1.4.0",
+                "version": "v1.4.0"
+              }
+            }
+          ]
+        },
+        "TRC-012": {
+          "status": "recorded",
+          "value": "none",
+          "evidence": [
+            {
+              "resource": "v1/configmaps",
+              "namespace": "otel",
+              "name": "opentelemetry-collector-config",
+              "field": "data.otel.yaml",
+              "value": {}
+            }
+          ]
+        },
+        "TRC-013": {
+          "status": "ok",
+          "value": "installed",
+          "evidence": [
+            {
+              "resource": "apps/v1/deployments",
+              "namespace": "jaeger",
+              "name": "jaeger-collector",
+              "field": "spec.template.spec.containers[].image",
+              "value": {
+                "image": "jaegertracing/jaeger:2.13.0",
+                "version": "2.13.0"
+              }
+            },
+            {
+              "resource": "v1/services",
+              "namespace": "jaeger",
+              "name": "jaeger-collector",
+              "field": "spec.selector",
+              "value": {
+                "app.kubernetes.io/component": "collector",
+                "app.kubernetes.io/name": "jaeger-collector"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
