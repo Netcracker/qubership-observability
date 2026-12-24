@@ -7,51 +7,58 @@ credentials did not allow.
 
 Fleet Manager reads the cluster through the Kubernetes API, with `get` and `list` only, and changes nothing in it.
 
-## Status
-
-The MVP covers Monitoring and Logging. The Go CLI's `collect` command uses read-only Kubernetes API access to run
-[three Monitoring checks and two Logging checks](docs/Design.md#7-first-checks) on one cluster and write a JSON result
-in schema `0.3.0`. The `render` command combines one or more result files into a self-contained HTML report.
-
-Tracing and Profiling checks, fleet-wide collection, and resuming interrupted runs belong to the Fleet milestone of the
-[product requirements](docs/PRD.md). The [command-line design](docs/Design.md#1-command-line) describes the commands
-planned for them.
-
 ## Build and run
 
-Use Go 1.27 or later. To collect from a cluster, use a kubeconfig context with read access to the resources the checks
-need. Run the commands from `fleet-manager/`.
+Use Go 1.27 or later. From the repository root, build the CLI and check the current kubeconfig context.
+The `kubectl` command lets you confirm the target before collecting.
 
-1. Build the CLI.
+```bash
+cd fleet-manager
+go build -o fleet-manager ./cmd/fleet-manager
+kubectl config current-context
+```
 
-   ```bash
-   go build -o fleet-manager ./cmd/fleet-manager
-   ```
+If the context is correct, collect and render the result. To select another context, add `--context NAME` to `collect`.
+Use new filenames to keep earlier runs. Both commands replace existing output files.
 
-   `./fleet-manager version` prints the build's version, commit, and schema. Every result and report records the
-   version of the build that made it. `make build VERSION=v0.1.0` builds `bin/fleet-manager` with a release version.
+```bash
+./fleet-manager collect -o cluster.json && ./fleet-manager render cluster.json
+```
 
-   Print the ClusterRole an administrator can use to grant the collector access.
+Open `report.html` in your browser (on macOS, run `open report.html`). The report works offline.
+To try it without a cluster, run this after building the CLI and open `sample.html`.
 
-   ```bash
-   ./fleet-manager rbac > fleet-manager-reader.yaml
-   ```
+```bash
+./fleet-manager render testdata/scenarios/vm-backend/result.json -o sample.html
+```
 
-   To generate a service account, binding, and token Secret as well, see the [RBAC flags](docs/Design.md#rbac).
+Without `-o`, `collect` writes `<cluster-name>.json` in the current directory. The cluster name defaults to the
+context name. The [command reference](docs/Design.md#collect) covers filename escaping and connection options.
+Check stderr for progress and the saved path. If collection fails, an older file may still exist at that path.
 
-2. Collect from a cluster. Replace `demo-context` with your kubeconfig context name.
+The [49 embedded checks](rules/checks/) cover workload health, monitoring operators and exporters,
+application and infrastructure scraping, logging, tracing, and profiling.
+Each `collect` run checks one cluster and writes schema `0.3.0` JSON. Pass multiple files to `render` to compare runs
+or clusters. Run `./fleet-manager version` to see the build, schema, and catalog versions.
 
-   ```bash
-   ./fleet-manager collect --context demo-context -o cluster.json
-   ```
+To install the CLI, run `go install ./cmd/fleet-manager` from this directory. Add the directory shown by
+`go env GOBIN` to your `PATH`. If the command prints nothing, use `$(go env GOPATH)/bin`.
+Run the installed CLI as `fleet-manager` instead of `./fleet-manager`.
 
-3. Render the result and open `report.html` in your browser.
+## Resolve access problems
 
-   ```bash
-   ./fleet-manager render cluster.json -o report.html
-   ```
+If `collect` exits with code 2, check API connectivity, TLS settings, and credentials. If Kubernetes denies reads
+(HTTP 403), `collect` can still exit with code 0. Open the report to see which checks lack data.
 
-To try the report without cluster access, render the saved result at `testdata/scenarios/vm-backend/result.json`.
+```bash
+./fleet-manager rbac > fleet-manager-reader.yaml
+```
+
+Ask an administrator to review and apply the ClusterRole and bind it to the identity used by your kubeconfig.
+The role alone grants no access. Rerun `collect` and `render` after the binding takes effect.
+[MongoDB monitoring](rules/checks/mon_056/check.md), custom Consul references, and nonstandard VMAgent configuration
+names need separate grants for named Secrets. See [RBAC](docs/Design.md#rbac) for the grants, default Consul access,
+and dedicated service account options.
 
 ## Run the tests
 

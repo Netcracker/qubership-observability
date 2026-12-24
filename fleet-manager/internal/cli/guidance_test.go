@@ -40,7 +40,7 @@ func TestCommandRecoveryHints(t *testing.T) {
 	}{
 		{"unknown command", []string{"unknown"}, "fleet-manager --help"},
 		{"unknown flag", []string{"rbac", "--unknown"}, "fleet-manager rbac --help"},
-		{"missing context", []string{"collect", "--kubeconfig", config, "--context", "absent"}, "kubectl config get-contexts"},
+		{"missing context", []string{"collect", "--kubeconfig", config, "--context", "absent"}, "kubectl config get-contexts with the same --kubeconfig"},
 		{"no inputs", []string{"render"}, "fleet-manager render cluster.json"},
 		{"missing file", []string{"render", "absent.json"}, "check the path"},
 		{"malformed file", []string{"render", malformed}, "fleet-manager collect"},
@@ -74,4 +74,13 @@ func TestRenderEmptyDirectoryWarns(t *testing.T) {
 		t.Errorf("empty directory stderr = %s, want a warning about missing results", stderr)
 	}
 	readFile(t, "report.html")
+}
+
+func TestRBACHelpExplainsSeparateGrants(t *testing.T) {
+	stdout, _ := runCLI(t, 0, "rbac", "--help")
+	for _, want := range []string{"Bind the ClusterRole", "long-lived token Secret", "MongoDB monitoring needs a separate grant"} {
+		if !bytes.Contains(stdout, []byte(want)) {
+			t.Errorf("rbac --help = %s, want %q", stdout, want)
+		}
+	}
 }

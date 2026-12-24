@@ -11,15 +11,15 @@ number. Everything else here is design and can change without a record.
 
 ### Command tree
 
-The binary is called `fleet-manager`. The tree below is the full planned layout. The Phase column says when a command
-or flag arrives; everything marked MVP is built first, and nothing later changes what an MVP command or flag means.
+Run `fleet-manager --help` for the installed commands or `fleet-manager help collect` for a command's flags.
+The commands and flags marked MVP are available. Other phases describe planned work.
 
 | Command | Purpose | Phase |
 | --- | --- | --- |
 | `collect` | Check one cluster and write its result JSON | MVP |
 | `render` | Build one HTML report from result files | MVP |
 | `rbac` | Print the Kubernetes objects that grant the read access the built-in rules need | MVP |
-| `checks list` | List the embedded checks: ID, report row, resources read | MVP |
+| `checks list` | List the embedded checks: ID, report row, resources read | Planned |
 | `version` | Print the binary, schema, and catalog versions | MVP |
 | `fleet run` | Run `collect` for every target in a targets file, as child processes, N at a time | Fleet |
 | `fleet status` | Summarize a run directory: done, failed, interrupted, not started | Fleet |
@@ -55,8 +55,10 @@ go build -ldflags '-X github.com/Netcracker/qubership-observability/fleet-manage
 
 ### `collect`
 
-Checks one cluster and writes one result. A run that reaches the cluster writes a result even when every check ends
-in a limitation.
+Checks one cluster. By default, stderr shows when Kubernetes reads and evaluation start. After a successful file
+write, it shows the path, outcome, elapsed time, and how to render the result. Use `--log-level warn` to suppress
+progress and success messages. HTTP 403 produces a warning pointing to `fleet-manager rbac`. A run can finish with
+limitations even when the outcome is `completed`.
 
 ```bash
 fleet-manager collect                                   # current kubeconfig context
@@ -97,6 +99,7 @@ and records the replay time. Replay ignores connection flags. Use `--dump-snapsh
 `--timeout`, `--qps`, and `--burst` take positive values. The timeout starts after the rules are prepared, just before
 discovery. After a discovery response other than HTTP 401, a read stopped by the deadline produces a `partial` result.
 This includes a rate-limited read whose next request would start after the deadline.
+Both `collect` and `render` replace existing output files. Choose a new path for each run you want to keep.
 The default result filename encodes `%`, `/`, and `\` in the cluster name as `%25`, `%2F`, and `%5C`.
 
 Exit codes:
@@ -109,11 +112,14 @@ Exit codes:
 
 ### `render`
 
-Builds one self-contained HTML file from result files and directories.
+Builds one self-contained HTML file from one or more result files or directories. A directory contributes only
+regular `.json` files directly inside it. Keep snapshots and unrelated JSON elsewhere. If no files match, `render`
+warns and writes an empty report. Unlike `collect`, `render -o -` writes a file named `-`.
+Open the path printed on stderr directly in a browser. No web server is required.
 
 ```bash
 fleet-manager render prod-eu-west-01.json -o report.html
-fleet-manager render runs/2026-12-01/ --targets fleet.yaml -o fleet.html
+fleet-manager render results/ -o fleet.html
 ```
 
 | Flag | Default | Meaning | Phase |
@@ -143,10 +149,20 @@ a token `Secret` for central collection.
 | `--service-account` | off | Also print a `ServiceAccount` with this name, its binding, and a token `Secret` | MVP |
 | `--namespace` | `fleet-manager` | Existing namespace for the account and token Secret. Requires `--service-account` | MVP |
 
+Without `--service-account`, an administrator must bind the role to the collector's existing identity separately.
+For a dedicated account, review the following bundle before applying it. The namespace must already exist.
+The bundle requests a long-lived token Secret. Applying it does not switch the identity in your kubeconfig.
+
+```bash
+fleet-manager rbac --service-account reader --namespace observability > reader.yaml
+```
+
 The binding takes the role name. The token Secret takes the service account name in the same namespace. The
-command prints manifests to standard output without connecting to a cluster. Grant named Secret access separately
-for [MongoDB authentication](../rules/checks/mon_056/check.md),
-[custom Consul references](../rules/checks/mon_062/check.md),
+command prints manifests to standard output without connecting to a cluster.
+
+The generated role omits installation-specific Secret names for [MongoDB monitoring](../rules/checks/mon_056/check.md).
+In the installation namespace, grant the collector `get` only on the Secrets referenced by the ServiceMonitor's
+`basicAuth` fields. Grant named Secret access separately for [custom Consul references](../rules/checks/mon_062/check.md)
 and [nonstandard VMAgent configuration names](#named-secret-extractors).
 
 The generated ClusterRoleBinding lets the service account read the contents of Secrets named
@@ -157,7 +173,7 @@ A report verification command that names an object may require additional `get` 
 
 ### `fleet run` and `fleet status`
 
-`fleet run` is the local orchestrator of
+The planned `fleet run` command is the local orchestrator of
 [architecture section 7.2](Architecture.md#72-an-external-orchestrator-checks-many-clusters). It starts
 `fleet-manager collect` as a child process per target, so a crash or a memory spike stays inside one cluster.
 
@@ -178,7 +194,7 @@ fleet-manager render runs/2026-12-01 --targets fleet.yaml -o fleet.html
 | `--retry` | off | With `--resume`, also rerun targets whose result has outcome `failed` or `partial` |
 | `--cluster-timeout` | `10m` | Passed to each `collect` as `--timeout`. A child still running 60 s after that timeout is killed and marked `interrupted` |
 
-A targets filenames each cluster and how to reach it. The connection fields are the same as the `collect` flags:
+A targets file names each cluster and how to reach it. The connection fields are the same as the `collect` flags:
 
 ```yaml
 targets:
@@ -199,7 +215,7 @@ One `collect` process checks one cluster (ADR-0003). An orchestrator, `fleet run
 properties, and none of them changes when the orchestrator does:
 
 - **Atomic output.** `collect` writes to a temporary file and renames it, so a killed process leaves no half-written
-  result, and "the file exists" means "the cluster is done".
+  result. Use a fresh path or check the exit code to distinguish a new result from an earlier one.
 - **No interaction.** It never prompts. Diagnostics go to stderr, the result only to the output.
 - **Collection deadline.** `--timeout` limits discovery and reads. If discovery receives no response, `collect` treats
   the cluster as unreachable and exits with code 2 without a result. Discovery with only HTTP 401 responses also
@@ -209,7 +225,7 @@ properties, and none of them changes when the orchestrator does:
 - **After collection.** The evaluator gives the checks a shared deadline of 25 s. Result validation, the snapshot
   dump, and the final write have no shared deadline. The orchestrator allows at least 30 s after the collection
   deadline before killing the process.
-- **Run identity.** `--run-id` ties a result to its run, so `render` can group a run and its resume.
+- **Run identity (planned).** `--run-id` ties a result to its run, so `render` can group a run and its resume.
 
 ### Interrupted runs
 
@@ -1073,15 +1089,17 @@ checks of the four signals, the fleet table shows their results in four Health c
 
 When the URL has no `cols` parameter, the fleet table shows every check that shares its area with another check as a
 column if the catalog has at most 10 checks, drafts included, and none if it has more; the reader then picks columns
-in the check navigator. The bound lets the MVP's 5 checks double before the default changes, and keeps a first open of
-a large catalog from laying out a column per check. A `cols` in the URL wins, an empty one included, which shows only
-the area columns. The sole check of an area is left out of `cols` too, and the check navigator and the check's fleet
+in the check navigator. With the current 49 checks, the table opens with area columns only.
+An explicit `cols` parameter takes precedence. An empty value shows only the area columns.
+The sole check of an area is left out of `cols` too, and the check navigator and the check's fleet
 summary offer no column for it. The URL carries `cols` only while the columns differ from the default, so a saved URL
 opens a report rendered again with a changed catalog with that catalog's default columns.
 
 ## 7. First checks
 
-The checks cover monitoring operator self-monitoring, scrape wiring, and log collector configuration.
+The [catalog](../rules/checks/) contains 49 checks. Four check workload health across the four signals.
+The other 45 cover monitoring operators, exporters and UI routes (16), applications and infrastructure (17),
+logging (7), tracing (3), and profiling (2). The table shows selected examples.
 
 | Check | Report row | Reads | Values (status) |
 | --- | --- | --- | --- |

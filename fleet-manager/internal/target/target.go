@@ -121,7 +121,7 @@ func (o *Options) Resolve() (Target, error) {
 	kubeconfigContext := contextName
 	selected := raw.Contexts[contextName]
 	if contextName != "" && selected == nil {
-		return Target{}, invalid("kubeconfig context does not exist (run kubectl config get-contexts and select --context)")
+		return Target{}, invalid("kubeconfig context does not exist (run kubectl config get-contexts with the same --kubeconfig if supplied, then select --context)")
 	}
 
 	config, err := loader.ClientConfig()
