@@ -36,16 +36,28 @@ func newRenderCommand(logs *logOptions, version string) *cobra.Command {
 			if len(inputs) == 0 {
 				logs.active.WarnContext(cmd.Context(), "No results found. Specify a result file or a directory containing .json files")
 			}
-			sources := make([]string, 0, len(inputs))
-			for _, input := range inputs {
-				sources = append(sources, input.Path())
-			}
-			if err := fileoutput.CheckPaths(sources, output); err != nil {
-				return err
+			if output != "-" {
+				sources := make([]string, 0, len(inputs))
+				for _, input := range inputs {
+					sources = append(sources, input.Path())
+				}
+				if err := fileoutput.CheckPaths(sources, output); err != nil {
+					return err
+				}
 			}
 			report, err := render.Assemble(inputs, time.Now, version)
 			if err != nil {
 				return err
+			}
+			if output == "-" {
+				html, err := render.HTML(web.Template(), report)
+				if err != nil {
+					return err
+				}
+				if _, err := cmd.OutOrStdout().Write(html); err != nil {
+					return fmt.Errorf("write report to stdout: %w (use -o with a writable file)", err)
+				}
+				return nil
 			}
 			if err := render.Write(output, web.Template(), report); err != nil {
 				return fmt.Errorf("%w (use -o with a file in a writable directory)", err)
@@ -54,6 +66,6 @@ func newRenderCommand(logs *logOptions, version string) *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVarP(&output, "output", "o", "report.html", "HTML file to replace (- is a literal filename)")
+	cmd.Flags().StringVarP(&output, "output", "o", "report.html", "HTML file to replace (- for stdout)")
 	return cmd
 }

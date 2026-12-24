@@ -36,6 +36,9 @@ Without `-o`, `collect` writes `<cluster-name>.json` in the current directory. T
 context name. The [command reference](docs/Design.md#collect) covers filename escaping and connection options.
 Check stderr for progress and the saved path. If collection fails, an older file may still exist at that path.
 
+Use `./fleet-manager render cluster.json -o -` to send only the HTML report to stdout. Warnings stay on stderr.
+Run `./fleet-manager --help` to list commands. An unknown topic such as `./fleet-manager help xyz` exits with code 1.
+
 The [49 embedded checks](rules/checks/) cover workload health, monitoring operators and exporters,
 application and infrastructure scraping, logging, tracing, and profiling.
 Each `collect` run checks one cluster and writes schema `0.3.0` JSON. Pass multiple files to `render` to compare runs

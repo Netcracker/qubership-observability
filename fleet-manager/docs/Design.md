@@ -18,6 +18,7 @@ The commands and flags marked MVP are available. Other phases describe planned w
 | --- | --- | --- |
 | `collect` | Check one cluster and write its result JSON | MVP |
 | `render` | Build one HTML report from result files | MVP |
+| `help [command]` | Show help. An unknown topic prints an error with `fleet-manager --help` on stderr and exits 1 | MVP |
 | `rbac` | Print the Kubernetes objects that grant the read access the built-in rules need | MVP |
 | `checks list` | List the embedded checks: ID, report row, resources read | Planned |
 | `version` | Print the binary, schema, and catalog versions | MVP |
@@ -114,8 +115,8 @@ Exit codes:
 
 Builds one self-contained HTML file from one or more result files or directories. A directory contributes only
 regular `.json` files directly inside it. Keep snapshots and unrelated JSON elsewhere. If no files match, `render`
-warns and writes an empty report. Unlike `collect`, `render -o -` writes a file named `-`.
-Open the path printed on stderr directly in a browser. No web server is required.
+warns and writes an empty report. With `-o -`, stdout contains only the HTML report. Warnings stay on stderr.
+When saving to a file, `render` prints the path on stderr. Open it directly in a browser. No web server is required.
 
 ```bash
 fleet-manager render prod-eu-west-01.json -o report.html
@@ -125,7 +126,7 @@ fleet-manager render results/ -o fleet.html
 | Flag | Default | Meaning | Phase |
 | --- | --- | --- | --- |
 | positional | required | Result files or directories that contain them | MVP |
-| `-o`, `--output` | `report.html` | HTML file | MVP |
+| `-o`, `--output` | `report.html` | HTML file; `-` writes to stdout | MVP |
 | `--targets` | off | Targets file; a target that started and has no result is shown as `interrupted`, a target that never started as `not_started` (US-1 interim report) | Fleet |
 | `--json` | off | Also write the combined report document, for other tools | When needed |
 
@@ -957,10 +958,10 @@ changed. Expanded fleet rows compare with the counted run.
 
 The renderer takes HTML template bytes with exactly one
 `<script id="report-data" type="application/json">null</script>` marker. It substitutes the report JSON produced by
-`json.Marshal` and rejects any literal `<`, `>`, `&`, U+2028, or U+2029 in that JSON before substitution. It writes the
-HTML to a temporary file in the destination directory and renames it over the destination. The rename is atomic on
-Unix only. `FromDocument` takes a complete report document instead of results, such as a test fixture with its own
-catalog. It validates the document against the report schema and encodes it again, so the same escaping applies.
+`json.Marshal` and rejects any literal `<`, `>`, `&`, U+2028, or U+2029 in that JSON before substitution. For file output,
+it writes HTML to a temporary file in the destination directory and renames it over the destination. The rename is
+atomic on Unix only. `FromDocument` takes a complete report document instead of results, such as a test fixture
+with its own catalog. It validates the document against the report schema and encodes it again, so the same escaping applies.
 
 The production template is `web/report.html`, and package `web` embeds it in the binary. The report opens from disk
 without network access: the template loads no script, style sheet, font, or image, and requests nothing. Its script

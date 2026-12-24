@@ -84,3 +84,27 @@ func TestRBACHelpExplainsSeparateGrants(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderOutputHelp(t *testing.T) {
+	for _, args := range [][]string{{"help", "render"}, {"render", "--help"}} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			stdout, _ := runCLI(t, 0, args...)
+			const want = "- for stdout"
+			if !bytes.Contains(stdout, []byte(want)) || bytes.Contains(stdout, []byte("literal filename")) {
+				t.Errorf("want help containing %q without %q, got:\n%s", want, "literal filename", stdout)
+			}
+		})
+	}
+}
+
+func TestUnknownHelpTopic(t *testing.T) {
+	for _, topic := range []string{"xyz", "render xyz"} {
+		t.Run(topic, func(t *testing.T) {
+			stdout, stderr := runCLI(t, 1, append([]string{"help"}, strings.Fields(topic)...)...)
+			if len(stdout) != 0 || !bytes.Contains(stderr, []byte("unknown help topic")) ||
+				!bytes.Contains(stderr, []byte(topic)) || !bytes.Contains(stderr, []byte("fleet-manager --help")) {
+				t.Errorf("help %s wrote %d bytes to stdout and %s to stderr, want only a topic error with root help on stderr", topic, len(stdout), stderr)
+			}
+		})
+	}
+}
