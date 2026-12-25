@@ -75,13 +75,29 @@ converted_scrapes := {[cr.metadata.namespace, cr.metadata.name]: cr |
 monitor_entries(sm, target) := [monitor_entry(sm, mismatch)] if {
 	target.selection.state == "selected"
 	target.resource == vmservicescrapes
-	mismatch := conversion_owner_problem(target.object, sm, servicemonitors, vmservicescrapes)
+	owner := conversion_owner_problem(target.object, sm, servicemonitors, vmservicescrapes)
+	selected := selected_services(target)
+	evidence := [k8s.evidence(services, svc, "metadata.name", svc.metadata.name) | some svc in selected]
+	reason := sprintf("%s; %s", [owner.reason, selection_summary(target, selected)])
+	mismatch := object.union(owner, {"reason": reason, "evidence": evidence})
 } else := [monitor_entry(sm, k8s.limitation_for(services))] if {
 	not k8s.readable(services)
 } else := service_entries(sm, target, selected) if {
 	selected := selected_services(target)
 	count(selected) > 0
 } else := [monitor_entry(sm, no_service_verdict(target))]
+
+# The ownership verdict belongs to the monitor even when a denied list hides its Services.
+selection_summary(target, selected) := sprintf("selector matches %s", [concat(", ", names)]) if {
+	count(selected) > 0
+	names := sort([monitor_id(svc) | some svc in selected])
+} else := selection_gap(target)
+
+selection_gap(target) := k8s.reason(services) if not k8s.readable(services)
+
+else := "the monitor's selector is invalid" if not selectors.valid(target.selector)
+
+else := "the monitor's namespaceSelector and selector match no Service"
 
 monitor_entry(sm, verdict) := object.union(
 	{"namespace": sm.metadata.namespace, "name": "", "monitor": monitor_id(sm)},
@@ -134,11 +150,11 @@ target_verdict(target) := {"status": "limitation", "value": "unknown", "reason":
 
 no_service_verdict(target) := v if {
 	v := target_verdict(target)
-} else := {"status": "limitation", "value": "unknown", "reason": "the monitor's selector is invalid"} if {
+} else := {"status": "limitation", "value": "unknown", "reason": selection_gap(target)} if {
 	not selectors.valid(target.selector)
 } else := {
 	"status": "problem", "value": "no selected service",
-	"reason": "the monitor's namespaceSelector and selector match no Service",
+	"reason": selection_gap(target),
 	"reads": target_reads,
 }
 

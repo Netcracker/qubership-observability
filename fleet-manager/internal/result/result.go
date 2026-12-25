@@ -136,7 +136,8 @@ func reportedServices(checks []catalog.Check, results map[string]evaluate.Result
 	seen := make(map[Service]struct{})
 	services := []Service{}
 	for _, check := range checks {
-		if check.Scope != "service" {
+		// Infrastructure rows identify installations even when the check has service scope.
+		if check.Scope != "service" || strings.HasPrefix(check.Node, "applications.infrastructure.") {
 			continue
 		}
 		for _, entry := range results[check.ID].Services {
@@ -161,13 +162,11 @@ var lineBreaks = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ")
 func readLimitations(snap snapshot.Snapshot) []string {
 	lines := make(map[string]struct{})
 	for resource, entry := range snap.Kubernetes {
-		switch entry.Scope {
-		case snapshot.Cluster:
+		if entry.Scope == snapshot.Cluster {
 			addLimitation(lines, resource, entry.Cluster)
-		case snapshot.Namespaces:
-			for namespace, read := range entry.Namespaces {
-				addLimitation(lines, fmt.Sprintf("%s in namespace %q", resource, namespace), read)
-			}
+		}
+		for namespace, read := range entry.Namespaces {
+			addLimitation(lines, fmt.Sprintf("%s in namespace %q", resource, namespace), read)
 		}
 	}
 	limitations := make([]string, 0, len(lines))

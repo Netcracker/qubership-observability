@@ -21,10 +21,6 @@
     },
     {
       "namespace": "kafka",
-      "name": "kafka"
-    },
-    {
-      "namespace": "kafka",
       "name": "kafka-1"
     },
     {

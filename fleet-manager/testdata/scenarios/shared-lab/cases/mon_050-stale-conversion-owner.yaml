@@ -21,4 +21,4 @@ expect:
         monitor: fm-sample/sample-diag
         status: problem
         value: conversion owner mismatch
-        reasonContains: controller reference
+        reasonContains: selector matches fm-sample/sample-diag

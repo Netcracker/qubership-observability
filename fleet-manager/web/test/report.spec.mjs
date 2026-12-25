@@ -11,7 +11,7 @@ import {
   textsOf,
 } from "./page.mjs";
 import { fixtures, reportDir, templatePath } from "./paths.mjs";
-import { largeWorkloadFixture } from "./workloads.mjs";
+import { largeWorkloadFixture, workloadReport } from "./workloads.mjs";
 
 offline();
 
@@ -2056,4 +2056,42 @@ test("the template as committed says it holds no report data", async ({
   await expect(page.locator("#about-btn")).toBeHidden();
   expect(problems).toEqual([]);
   expect(requests).toEqual([url]);
+});
+
+test("an unavailable Service list does not imply a monitor selected no Service", async ({ page }, testInfo) => {
+  const doc = readFixture("single-cluster.json");
+  const result = doc.clusters[0].runs[0].results["MON-050"];
+  result.status = "problem";
+  result.value = "conversion owner mismatch";
+  result.services = [
+    { ...result.services[0], name: "", status: result.status, value: result.value, reason: "access denied" },
+  ];
+  const file = writeReportFixture(testInfo, "unknown-service.html", doc);
+  const { problems } = await open(page, file);
+  await expandEveryCheck(page);
+  const row = page.locator("#chk-MON-050 .detail tbody tr").filter({ hasText: "access denied" });
+  await expect(row).toBeVisible();
+  await expect(row).not.toContainText(/no Service|without a Service/);
+  await expect(page.locator("#chk-MON-050 .detail")).toContainText("Services and monitors");
+  expect(problems).toEqual([]);
+});
+
+test("a cluster limitation is selectable even when every visible workload is healthy", async ({ page }, testInfo) => {
+  const doc = workloadReport([
+    { name: "partial", enabled: 1, disabled: 0, unknown: 0 },
+    { name: "complete", enabled: 1, disabled: 0, unknown: 0 },
+  ]);
+  const result = doc.clusters[0].runs[0].results["APT-001"];
+  result.status = "limitation";
+  result.value = "unknown";
+  const file = writeReportFixture(testInfo, "partial-workloads.html", doc);
+  const { problems } = await open(page, file, "check=APT-001");
+  const rows = page.locator(".fs table.dist tr");
+  await expect(rows.filter({ hasText: "enabled" }).locator("td").nth(2)).toHaveText("2 clusters");
+  const unknown = rows.filter({ hasText: "unknown" });
+  await expect(unknown.locator("td").nth(3)).toHaveText("0 workloads");
+  await unknown.click();
+  await expect(page.locator('.cname[data-open="partial"]')).toBeVisible();
+  await expect(page.locator('.cname[data-open="complete"]')).toHaveCount(0);
+  expect(problems).toEqual([]);
 });

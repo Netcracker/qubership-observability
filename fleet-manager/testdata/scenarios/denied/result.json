@@ -10,12 +10,7 @@
     "nodeCount": 3,
     "namespaceCount": 15
   },
-  "services": [
-    {
-      "namespace": "kafka",
-      "name": "kafka"
-    }
-  ],
+  "services": [],
   "tools": [],
   "runs": [
     {
@@ -32,6 +27,7 @@
         "integreatly.org/v1alpha1/grafanas (unsupported): HTTP 404: 404 page not found",
         "logging.netcracker.com/v1/loggingservices (forbidden): HTTP 403: loggingservices.logging.netcracker.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"loggingservices\" in API group \"logging.netcracker.com\" at the cluster scope",
         "monitoring.coreos.com/v1/servicemonitors (forbidden): HTTP 403: servicemonitors.monitoring.coreos.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"servicemonitors\" in API group \"monitoring.coreos.com\" at the cluster scope",
+        "monitoring.coreos.com/v1/servicemonitors in namespace \"monitoring\" (forbidden): HTTP 403: servicemonitors.monitoring.coreos.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"servicemonitors\" in API group \"monitoring.coreos.com\" in the namespace \"monitoring\"",
         "netcracker.com/v1/dbaasredisadapters (unsupported): HTTP 404: 404 page not found",
         "netcracker.com/v1/opensearchservices (unsupported): HTTP 404: 404 page not found",
         "netcracker.com/v1/patronicores (unsupported): HTTP 404: 404 page not found",
@@ -45,7 +41,8 @@
         "netcracker.com/v2/dbaasredisadapters (unsupported): HTTP 404: 404 page not found",
         "netcracker.com/v2/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
         "route.openshift.io/v1/routes (unsupported): HTTP 404: 404 page not found",
-        "v1/pods (forbidden): HTTP 403: pods is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"pods\" in API group \"\" at the cluster scope"
+        "v1/pods (forbidden): HTTP 403: pods is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"pods\" in API group \"\" at the cluster scope",
+        "v1/pods in namespace \"monitoring\" (forbidden): HTTP 403: pods is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"pods\" in API group \"\" in the namespace \"monitoring\""
       ],
       "results": {
         "HLT-001": {

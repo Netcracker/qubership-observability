@@ -868,8 +868,9 @@ lists of those resources. A successful empty list gives a count of zero.
 Use `recorded` for a finding that reports an observed value, such as a configuration parameter or backend identity,
 without grading it. This is a regular check outcome.
 
-The top-level `services` array lists distinct namespace and name pairs from service-scoped checks, sorted by
-namespace and name. Each entry requires a non-empty Service name. The `tools` array is empty in the MVP.
+The top-level `services` array lists distinct Kubernetes Services from service-scoped checks, sorted by namespace
+and name. It excludes empty names and infrastructure rows that identify installations. Those rows remain in the
+individual check results. The `tools` array is empty in the MVP.
 
 The caller supplies the run ID, outcome, start time, and observation time. Both times are written in UTC as RFC 3339.
 The run's `collectorVersion` records the [program version](#version) of the `collect` executable. With
@@ -917,8 +918,9 @@ An evidence entry is what the rule read, in the form the rules' library writes i
 - An entry with a `name` and an empty `field` records that the object exists.
 
 The second addition is for a service-scoped check such as MON-050. Each service entry also has `monitor`, the
-`<namespace>/<name>` of the monitor the entry comes from. An entry with an empty `name` stands for a monitor that
-selects no Service.
+`<namespace>/<name>` of the monitor the entry comes from. An empty `name` identifies a monitor-only entry. Only the
+value `no selected service` confirms that a valid selector matched no Service; other verdicts of a monitor-only entry
+describe the monitor, its conversion, or an unavailable read.
 
 A workload-scoped check, such as the health check of a signal or a check of how application workloads export
 their telemetry, returns one entry per workload under `workloads`. An entry names its workload by `namespace`,
@@ -1020,6 +1022,8 @@ focused entry, and is labelled by the status of the result, which the focused en
 
 The cluster card and its verification commands use the selected run's context and connection prerequisites.
 A redirected collection retains the context that supplies its credentials when the name can be saved safely.
+Verification commands for `fleet-manager collect` pass the recorded cluster name with `--cluster-name` so they
+also work when no context points to the selected endpoint.
 Replace `<context>` when the name is unavailable or redacted. For in-cluster collections, supply a verification
 kubeconfig and context with equivalent cluster access and identity. If collection used no context, the command
 omits the context flag. Restore the original
@@ -1062,19 +1066,22 @@ later."; it calls the run earlier or later only when both start times are known 
 time, by "not started" when its outcome says it never started, and by "start unknown" when it has no start time
 otherwise. A sort computes each cluster's key once and breaks ties by cluster name.
 
-A check's fleet summary has one row for each status and value as the result writes them. For a service-scoped check, a
-row counts distinct Services, each identified by its cluster, namespace, and name, so a Service that two monitors select
-counts once. An entry with an empty name is a monitor that selects no Service; the row counts it apart, as in "0
-services · 1 monitor without a Service". "Affected services" counts the distinct Services with a problem. A result
+A check's fleet summary and value filter include both the cluster verdict and the entry verdicts. Each cluster counts
+once per status and value. A cluster verdict alone adds no workload or Service. For a service-scoped check, a row
+counts distinct Services, each identified by its cluster, namespace, and name, so a Service that two monitors select
+counts once. A row counts monitor-only entries separately. Only the `no selected service` verdict describes them
+as monitors without a Service. "Affected services" counts the distinct Services with a problem. A result
 whose `services` array is empty counts as one without the field: its row shows "0 services", and selecting the row
 keeps its cluster. The summary says "1 affected cluster" and "1 affected service" in the singular. For a
 workload-scoped check, a row counts distinct workloads, each identified by its cluster, namespace, kind, and name,
 as "70 workloads", and "Affected workloads" counts the distinct workloads with a problem.
 
 The cluster card counts Services the same way. The row of a service-scoped problem says how many distinct Services have
-the problem out of all the result's Services and names up to four, as "1 of 13 services: demo-app/demo", and counts a
-monitor with the problem that selects no Service apart, as "1 monitor without a Service". The Services section of a
-check card counts distinct Services in its heading and lists one row for each monitor and Service it selects. The card
+the problem out of all the result's Services and names up to four, as "1 of 13 services: demo-app/demo", and counts
+monitor-only entries with the problem apart: "1 monitor without a Service" when a valid selector matched no Service,
+"1 monitor" otherwise. The Services section of a check card counts distinct Services in its heading, or reads "Services
+and monitors" without a count when monitor-only entries other than `no selected service` are present, and lists one
+row for each monitor and Service it selects. The card
 counts workloads the same way: the row of a workload-scoped problem reads as "3 of 12 workloads: fm-health/crashing,
 fm-health/never-ready, fm-health/unschedulable", names the first of them by kind, namespace, and name in its Where column, and the
 Workloads section counts distinct workloads in its heading.
@@ -1152,9 +1159,9 @@ ports of pods selected by the Deployment and each monitor. It uses the generated
 
 MON-050 looks up `serviceScrape/<namespace>/<name>/<index>` in the generated VMAgent job list. A matching job
 establishes selection. The converted `VMServiceScrape` must reference the current ServiceMonitor by kind, name,
-and UID. With a matching controller reference, the rule checks its Service selectors and ports against Services and
-EndpointSlices. If every configuration is readable and the job is absent, the monitor
-is unselected. If no job matches and any configuration is unavailable, the selection is unknown.
+and UID. The rule reports matching Services even when ownership is stale. With a matching controller reference,
+it also checks ports against Services and EndpointSlices. If every configuration is readable and the job is absent,
+the monitor is unselected. If no job matches and any configuration is unavailable, the selection is unknown.
 
 MON-050 declares the Namespace list for the cluster's namespace count in results. It does not use Namespace
 labels in scrape selection.
@@ -1433,8 +1440,10 @@ to pass API validation under the recorded CRDs.
   `extension-apiserver-authentication` and `kube-apiserver-legacy-service-account-token-tracking`.
   The server can recreate the tracking ConfigMap while reset waits for the list to empty. Fidelity checks
   each recorded server ConfigMap by name and ignores its contents.
-- **Secrets.** The loader creates Secrets with the recorded metadata and empty data. A focused test loads a
-  `PartialObjectMetadata` recording and reads back the Secret. The current checks read no Secrets.
+- **Secrets.** For metadata-only recordings, the loader creates Secrets with empty data. A focused test loads a
+  `PartialObjectMetadata` recording and reads back the Secret. For named Secret reads, the loader submits the
+  VMAgent fixture as supplied and creates MongoDB Secrets with empty values for the recorded keys. Keep only
+  scrape job names in the configuration stored in `scrape-secret.json`.
 - **Fidelity.** The harness matches objects by resource, namespace, and name. It excludes server metadata,
   stripped finalizers, the contents of the API server's Service and EndpointSlice, and Secret `type`. It keeps
   recorded Node taints and ignores an appended `node.kubernetes.io/not-ready:NoSchedule` taint if admission
@@ -1505,8 +1514,10 @@ body stays in the capture pipeline and is never written to a file.
 
 The capture redactor runs before each response is saved. It retains Secret keys and substitutes
 `__REDACTED__` for their values, removes Secret annotations that contain a previous Secret configuration, and redacts
-credential fields in ConfigMaps and embedded configuration. The validated VMAgent projection, Secret references, service
-and port settings, and pipeline configuration remain available to the recorder. Never archive the capture working files.
+credential fields in ConfigMaps and embedded configuration. It discards settings containing Redis or Sentinel
+authentication directives, Redis ACL user rules, or kubeconfig user lists. The validated VMAgent projection, Secret
+references, service and port settings, and pipeline configuration remain available to the recorder. Never archive the
+capture working files.
 
 Run `python3 tools/capture/redact-recording.py check <capture-directory-or-archive>` before distributing a capture.
 For old archives, `redact-recording.py unpack <archive> <new-capture-directory>` rewrites the response files with the

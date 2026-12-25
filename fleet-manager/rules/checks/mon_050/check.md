@@ -165,8 +165,10 @@ A stale conversion owner remains a problem even when the Service list is unavail
 ## Limits
 
 The cluster result takes the worst entry, with problems ahead of limitations and limitations ahead of healthy
-entries. Read the reason on the corresponding service entry. The Service name is empty when the monitor selects no
-Service. An unavailable monitor or Service list has its reason on the cluster result.
+entries. A conversion owner mismatch lists the Services selected by the converted scrape. An empty Service name
+identifies a monitor-only entry. Only `no selected service` confirms that a valid selector matched no Service; other
+values describe the monitor, its conversion, or an unavailable read. An unavailable monitor or Service list normally
+has its reason on the cluster result.
 
 The check covers ServiceMonitors and named endpoint ports. It does not evaluate endpoints configured by
 `targetPort` alone, query the backend's target list, or show that a scrape succeeds or metrics arrive.

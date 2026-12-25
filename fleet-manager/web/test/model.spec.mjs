@@ -1867,3 +1867,29 @@ test.describe("verification commands in a multi-command step", () => {
     });
   }
 });
+
+test("collect keeps the quoted cluster name when the context may point elsewhere", () => {
+  const { fromDoc, fillCommand } = loadModel("fromDoc", "fillCommand");
+  for (const connection of [
+    { noContext: true, flags: ["server"] },
+    { flags: ["server"] },
+    { flags: ["cluster"] },
+    { inCluster: true },
+  ]) {
+    const doc = readFixture("single-cluster.json").clusters[0];
+    doc.cluster.name = "east's <context>";
+    doc.runs[0].verificationTarget = {
+      context: connection.noContext || connection.inCluster ? "" : "source",
+      connection,
+    };
+    const target = fromDoc(doc).runs[0].verificationTarget;
+    const [collect, kubectl] = fillCommand(
+      "fleet-manager collect --context <context> --output <result>\nkubectl --context <context> get pods",
+      target,
+      null,
+      [],
+    ).split("\n");
+    expect(collect).toContain("--cluster-name 'east'\\''s <context>'");
+    expect(kubectl).not.toContain("--cluster-name");
+  }
+});

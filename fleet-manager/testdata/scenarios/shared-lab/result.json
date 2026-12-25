@@ -16,24 +16,12 @@
       "name": "cassandra-metrics"
     },
     {
-      "namespace": "cassandra",
-      "name": "cassandra-services"
-    },
-    {
       "namespace": "clickhouse",
       "name": "chi-cluster-replicated-0-0"
     },
     {
       "namespace": "clickhouse",
       "name": "clickhouse-metrics"
-    },
-    {
-      "namespace": "clickhouse",
-      "name": "cluster"
-    },
-    {
-      "namespace": "consul",
-      "name": "consul"
     },
     {
       "namespace": "consul",
@@ -46,10 +34,6 @@
     {
       "namespace": "fm-sample",
       "name": "sample-diag"
-    },
-    {
-      "namespace": "kafka",
-      "name": "kafka"
     },
     {
       "namespace": "kafka",
@@ -70,10 +54,6 @@
     {
       "namespace": "mongodb",
       "name": "mongodb-prometheus-exporter"
-    },
-    {
-      "namespace": "mongodb",
-      "name": "mongodb-services-operator"
     },
     {
       "namespace": "monitoring",
@@ -121,10 +101,6 @@
     },
     {
       "namespace": "opensearch",
-      "name": "opensearch"
-    },
-    {
-      "namespace": "opensearch",
       "name": "opensearch-monitoring"
     },
     {
@@ -141,10 +117,6 @@
     },
     {
       "namespace": "postgres",
-      "name": "patroni-services"
-    },
-    {
-      "namespace": "postgres",
       "name": "query-exporter"
     },
     {
@@ -152,20 +124,8 @@
       "name": "rabbitmq"
     },
     {
-      "namespace": "rabbitmq",
-      "name": "rabbitmq-service"
-    },
-    {
-      "namespace": "redis",
-      "name": "dbaas-redis-service"
-    },
-    {
       "namespace": "redis",
       "name": "redis-monitoring-agent"
-    },
-    {
-      "namespace": "zookeeper",
-      "name": "zookeeper"
     },
     {
       "namespace": "zookeeper",

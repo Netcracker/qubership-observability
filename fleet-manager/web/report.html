@@ -1781,13 +1781,13 @@
           name: agreed("name"),
         };
         command = command.replace(
-          /^(kubectl|fleet-manager collect)(?=\s)/,
-          (program) => verificationSettings(target, program).invocation,
-        );
-        return command.replace(
           /<(context|namespace|name)>/g,
           (placeholder, key) =>
             values[key] ? shellQuote(values[key]) : placeholder,
+        );
+        return command.replace(
+          /^(kubectl|fleet-manager collect)(?=\s)/,
+          (program) => verificationSettings(target, program).invocation,
         );
       }
 
@@ -1799,6 +1799,8 @@
 
       function verificationSettings(target, program = "kubectl") {
         let invocation = program;
+        if (program === "fleet-manager collect" && target.clusterName)
+          invocation += " --cluster-name " + shellQuote(target.clusterName);
         const instructions = [];
         if (target.connection?.inCluster) {
           invocation += " --kubeconfig '<verification kubeconfig>'";
@@ -2003,8 +2005,10 @@
         cl.counted = counted;
         // A legacy report only retained the shared context of the counted run.
         for (const run of cl.runs)
-          run.verificationTarget ??= {
+          run.verificationTarget = {
             context: run === counted ? d.cluster.context : "",
+            ...run.verificationTarget,
+            clusterName: cl.name,
           };
         cl.note = attemptNote(cl);
         cl.noteBrief = attemptBrief(cl);
@@ -2182,11 +2186,14 @@
         checks.forEach((c) => o[run.results[c.id].s]++);
         return o;
       }
+      // A denied read can limit the cluster even when every visible entry is healthy.
+      const resultVerdicts = (r) => [r, ...(r.svc ?? r.wl ?? [])];
+
       /**
        * Returns the fleet rows of check `c` over the counted runs of `fleet`, one row per
        * status and value as the results write them, with the clusters that got each. For a
        * service-scoped check a row also counts its distinct Services, by cluster, namespace,
-       * and name, and apart from them its monitors that select no Service: entries with an
+       * and name, and apart from them its monitor-only entries, which have an
        * empty name. `affectedSvc` counts the distinct Services with a problem. For a
        * workload-scoped check a row counts its distinct workloads, by cluster, namespace, kind,
        * and name, and `affectedWl` counts the distinct workloads with a problem.
@@ -2213,10 +2220,11 @@
         fleet.forEach((cl) => {
           const r = cl.counted.results[c.id];
           byStatus[r.s]++;
+          for (const verdict of resultVerdicts(r))
+            row(verdict.s, verdict.v).clusters.add(cl.name);
           if (c.scope === "service" && r.svc) {
             r.svc.forEach((x) => {
               const e = row(x.s, x.v);
-              e.clusters.add(cl.name);
               if (x.svc) {
                 const id = [cl.name, x.ns, x.svc].join("\u0000");
                 e.services.add(id);
@@ -2226,12 +2234,11 @@
           } else if (c.scope === "workload" && r.wl) {
             r.wl.forEach((x) => {
               const e = row(x.s, x.v);
-              e.clusters.add(cl.name);
               const id = [cl.name, x.ns, x.kind, x.name].join("\u0000");
               e.workloads.add(id);
               if (x.s === "prob") affectedWl.add(id);
             });
-          } else row(r.s, r.v).clusters.add(cl.name);
+          }
         });
         const rows = [...byVal.values()]
           .map((e) => ({
@@ -2789,10 +2796,8 @@
         } else if (state.check && state.value) {
           const r = run.results[state.check];
           const [s, v] = splitVal(state.value);
-          const entries = r.svc || r.wl;
-          if (entries) {
-            if (!entries.some((x) => x.s === s && x.v === v)) return false;
-          } else if (!(r.s === s && r.v === v)) return false;
+          if (!resultVerdicts(r).some((x) => x.s === s && x.v === v))
+            return false;
         }
         return true;
       }
@@ -3018,11 +3023,18 @@
       .join("")}</tbody></table></div>`;
       }
       const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-      const serviceCounts = (r, label) =>
-        plural(r.svcs, label, label + "s") +
-        (r.monitors
-          ? ` · ${plural(r.monitors, "monitor", "monitors")} without a Service`
-          : "");
+      const noService = (entry) => entry.v === "no selected service";
+      const monitorCount = (count, unmatched) =>
+        plural(count, "monitor", "monitors") +
+        (unmatched ? " without a Service" : "");
+      const serviceCounts = (r, label) => {
+        if (r.monitors && !r.svcs && !noService(r))
+          return monitorCount(r.monitors, false);
+        return (
+          plural(r.svcs, label, label + "s") +
+          (r.monitors ? ` · ${monitorCount(r.monitors, noService(r))}` : "")
+        );
+      };
       function sortVal(cl, key) {
         // outcomes come from the latest attempt, everything else from the counted run
         const run = cl.counted;
@@ -3483,7 +3495,7 @@
                 ? [entry.ns, entry.svc].filter(Boolean).join("/")
                 : monitorsOnly
                   ? entry.monitor
-                  : "No Service";
+                  : svcName(entry);
             const monitor =
               !monitorsOnly && entry.monitor ? ` · ${esc(entry.monitor)}` : "";
             return `<li><b>${esc(service)}</b>${monitor}<br />${verdicts(before)} → ${verdicts(after)}</li>`;
@@ -3679,7 +3691,7 @@
       }
       /**
        * Counts the problem monitors for MON-051. For ServiceMonitor checks, names up to
-       * four distinct Services with a problem and counts monitors that select no Service.
+       * four distinct Services with a problem and counts monitor-only entries separately.
        */
       function serviceProblems(entries, bad, check) {
         const label = serviceLabel(check);
@@ -3697,7 +3709,10 @@
           parts.push(
             isMonitorCheck(check)
               ? `${monitors} of ${plural(entries.length, "monitor", "monitors")}`
-              : `${plural(monitors, "monitor", "monitors")} without a Service`,
+              : monitorCount(
+                  monitors,
+                  bad.every((x) => x.svc || noService(x)),
+                ),
           );
         return parts.join(" · ");
       }
@@ -3757,7 +3772,12 @@
               ...children,
             )
           : el("span", {}, ...children);
-      const svcName = (x) => (x.svc ? x.ns + "/" + x.svc : "no Service");
+      const svcName = (x) =>
+        x.svc
+          ? x.ns + "/" + x.svc
+          : noService(x)
+            ? "no Service"
+            : "monitor only";
       // a workload entry by its kind, namespace, and name; a service entry by its Service
       const entryName = (x) =>
         x.kind ? `${x.kind} ${x.ns}/${x.name}` : svcName(x);
@@ -3948,7 +3968,9 @@
             section(
               monitorsOnly
                 ? `Monitors (${entries.length})`
-                : `${entryLabel}s (${serviceTally(entries).services.length})`,
+                : entries.some((x) => !x.svc && !noService(x))
+                  ? "Services and monitors"
+                  : `${entryLabel}s (${serviceTally(entries).services.length})`,
               entries.length === 0
                 ? el(
                     "div",

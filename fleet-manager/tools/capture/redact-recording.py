@@ -22,6 +22,17 @@ SAFE_SETTINGS = {"token_bucket_size", "token_bucket_rate", "scrapesecret"}
 REFERENCE_SUFFIXES = {"file", "name", "namespace", "ref", "selector"}
 SETTING_SUFFIXES = {"enabled", "encryption", "samesite", "secure", "validity", "interval", "update"}
 CREDENTIAL = re.compile(r"password|passwd|secret|token|cookie|credential|privatekey|apikey", re.I)
+# Replay does not use Redis or Sentinel authentication, Redis ACL passwords, or kubeconfig user records. Discard the
+# whole setting that holds one. A Redis ACL `user` line holds a credential when one of its rules, quoted or not, sets
+# a password (`>`), removes one (`<`), or names a password hash (`#` and 64 hexadecimal digits); a `user` directive
+# of nginx or Fluentd has no such rule. A kubeconfig user list is a key named exactly `users` whose value is a list.
+ACL_CREDENTIAL = r"""["']?(?:[><]|#[0-9A-Fa-f]{64}(?![0-9A-Fa-f]))"""
+YAML_LIST_START = r"""(?:\[|(?:#[^\r\n]*)?\r?\n(?:[ \t]*(?:#[^\r\n]*)?\r?\n)*[ \t]*-[ \t\r\n])"""
+ACCESS_CONFIG = re.compile(
+    r"""(?im)^[ \t]*(?:requirepass|masterauth|sentinel[ \t]+(?:auth-pass|sentinel-pass))[ \t]+"""
+    r"""|^[ \t]*user[ \t]+\S+(?:[ \t]+\S+)*?[ \t]+""" + ACL_CREDENTIAL
+    + r"""|(?:^[ \t]*|[{,][ \t]*)["']?users["']?[ \t]*:[ \t]*""" + YAML_LIST_START
+)
 REFERENCE_PATTERN = r"\$\{[A-Za-z_][\w.]*\}|\$\([A-Za-z_][\w.]*\)|\{\{[ \t]*[.A-Za-z_][\w.]*[ \t]*\}\}"
 REFERENCE_VALUE = re.compile(REFERENCE_PATTERN)
 FIELDS = re.compile(
@@ -55,7 +66,7 @@ def sensitive(key):
         return False
     words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", key).lower()
     parts = re.findall(r"[a-z0-9]+", words)
-    if parts in (["authorization"], ["proxy", "authorization"]):
+    if "".join(parts) in {"requirepass", "masterauth", "clientkeydata", "authorization", "proxyauthorization"}:
         return True
     return bool(parts and CREDENTIAL.search("".join(parts))
                 and parts[-1] not in REFERENCE_SUFFIXES | SETTING_SUFFIXES)
@@ -175,6 +186,8 @@ def redact_text(text, allowed, directives=False, description=False):
         return match["left"] + REDACTED + match["right"]
 
     if directives:
+        if ACCESS_CONFIG.search(text):
+            return REDACTED
         if text.lstrip().startswith("<"):
             text = redact_xml(text, allowed)
         elif ":" in text:
