@@ -53,7 +53,9 @@ rbac grants only the default Secret names. For separate grants, see docs/Design.
 				return json.NewEncoder(cmd.OutOrStdout()).Encode(rows)
 			}
 			w := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 2, ' ', 0)
-			fmt.Fprintln(w, "ID\tREPORT ROW\tREADS")
+			if _, err := fmt.Fprintln(w, "ID\tREPORT ROW\tREADS"); err != nil {
+				return err
+			}
 			for _, row := range rows {
 				reads := slices.Clone(row.Reads)
 				for i, read := range reads {
@@ -61,7 +63,9 @@ rbac grants only the default Secret names. For separate grants, see docs/Design.
 						reads[i] += " (installation-specific names)"
 					}
 				}
-				fmt.Fprintf(w, "%s\t%s\t%s\n", row.ID, row.Row, strings.Join(reads, ", "))
+				if _, err := fmt.Fprintf(w, "%s\t%s\t%s\n", row.ID, row.Row, strings.Join(reads, ", ")); err != nil {
+					return err
+				}
 			}
 			return w.Flush()
 		},

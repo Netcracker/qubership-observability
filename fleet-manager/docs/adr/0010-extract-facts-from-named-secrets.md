@@ -4,19 +4,19 @@
 
 Accepted
 
-#### Date
+### Date
 
 2026-12-15
 
-#### Owner
+### Owner
 
 Fleet Manager project owner
 
-#### Participants and approvers
+### Participants and approvers
 
 Fleet Manager project owner
 
-#### Related ADRs
+### Related ADRs
 
 - [ADR-0004: Test Fleet Manager with unit tests and envtest scenarios only](0004-envtest-and-unit-tests.md)
 

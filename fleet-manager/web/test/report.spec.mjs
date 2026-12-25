@@ -1664,8 +1664,8 @@ test.describe("the tree of health areas and Applications", () => {
     // tree.json lists the four Health areas before the other areas, as rules/nodes.yaml does
     const headers = await page
       .locator('thead th[data-sort^="area:"]')
-      .evaluateAll((ths) =>
-        ths.map((th) => th.dataset.sort.slice("area:".length)),
+      .evaluateAll((cells) =>
+        cells.map((th) => th.dataset.sort.slice("area:".length)),
       );
     for (const name of ["east-01", "west-02"]) {
       const cells = await row(page, name)

@@ -28,8 +28,8 @@ class Recording(unittest.TestCase):
             "headers": {"kind": "ConfigMap", "data": {"app.yaml": f"headers:\n  Authorization: Bearer {MARKER}"}},
             "embedded": {"kind": "ConfigMap", "data": {"app.yaml": f"cache: rediss://:{MARKER}@cache"}},
             "free-header": {"args": ["-H", "Authorization: Bearer " + MARKER]},
-            "named-header": {"kind": "ConfigMap", "data": {"app.yaml":
-                f"headers: [{{name: Authorization, value: Basic {MARKER}}}]"}},
+            "named-header": {"kind": "ConfigMap", "data": {
+                "app.yaml": f"headers: [{{name: Authorization, value: Basic {MARKER}}}]"}},
             "nested-args": {"tokens": {"args": [MARKER]}},
             "secret-map": {"secrets": {"alice": MARKER}},
             "basic": {"headers": {"Authorization": "Basic " + MARKER}},

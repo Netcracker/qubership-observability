@@ -16,13 +16,13 @@ revisions, images, or values run in production clusters.
 
 | Repository | Inspected commit | What was read |
 | --- | --- | --- |
-| [Netcracker/qubership-diag-proxy][dp-tree] | `7662e0d8f07c1300094b9948eca76e19c0e2bdc9`, `main`, 2026-12-15 | README, `docs/examples.md`, the chart (`values.yaml`, Deployment, Service, helpers), the nginx render script, and the history of `values.yaml`. |
+| [Netcracker/qubership-diag-proxy][dp-tree] | `7662e0d8f07c1300094b9948eca76e19c0e2bdc9`, `main`, 2026-12-15 | `README`, `docs/examples.md`, the chart (`values.yaml`, Deployment, Service, helpers), the nginx render script, and the history of `values.yaml`. |
 | [Netcracker/qubership-profiler-agent][pa-tree] | `eb0ab728fad8769f8a258a82be4a4bafb0f33921`, `main`, 2026-12-15; release `v4.0.11` at `8b6b0de2f2e19658efccf9c86b27fcb921af4399` | `diag-bootstrap.sh` and `diag-lib.sh` on `main` and at `v4.0.11`, the fix commit `679a9c68b981efd22b549d511cf2bd264e7bbd2e`, diagtools constants, `docs/add-cdt-agent.md`, `docs/installation_collector.md`, the `gateway` chart values, and the plan `docs/plans/2026-11-30-otel-gateway.md`. |
-| [Netcracker/qubership-core-base-images][bi-tree] | `fe311f4c6a3c9975faffe7308f2ca91ee61ec002`, `main`, 2026-12-09; tags `v2.2.2` (`c42a6208ce2a746b027f715425f3c538e601834d`) and `v2.2.3` (`cd57c0919d13f8a05b27a088478b9ee27d88632b`) | Every image Dockerfile, `images/entrypoint.sh`, README, and the history of the Java profiler Dockerfiles. |
+| [Netcracker/qubership-core-base-images][bi-tree] | `fe311f4c6a3c9975faffe7308f2ca91ee61ec002`, `main`, 2026-12-09; tags `v2.2.2` (`c42a6208ce2a746b027f715425f3c538e601834d`) and `v2.2.3` (`cd57c0919d13f8a05b27a088478b9ee27d88632b`) | Every image Dockerfile, `images/entrypoint.sh`, `README`, and the history of the Java profiler Dockerfiles. |
 | [Netcracker/qubership-jaeger][j-tree] | `6527760b69739db8722e19b45bb51fadb88e6b64`, `main`, 2026-12-15 | `docs/installation.md`; the platform tracing contract and the Java migration recipe under `agent-packages/otel_sdk_migration`. |
 | [Netcracker/qubership-open-telemetry-collector][o-tree] | `a5ec6f9515a2c02b003285c9d750588ff71ae568`, `main`, 2026-12-15 | Chart `values.yaml` and the generated collector configuration. |
 | Qubership core services: [config-server][cs-tree], [control-plane][cp-tree], [core-operator][co-tree], [dbaas-agent][da-tree], [maas-agent][ma-tree], [paas-mediation][pm-tree], [site-management][sm-tree], [facade-operator][fo-tree], [ingress-gateway][ig-tree] | `3d9ebfa0…`, `0a1cf11c…`, `f8b8dd43…`, `a54f913b…`, `bd555df9…`, `fe603c7e…`, `1efa70f1…`, `1ab7eb1c…`, `3f1e5172…` (full SHAs in the links) | Chart values and Deployment templates; config-server `application.yml`; control-plane tracing properties and listener builder; ingress-gateway `deployments/run.sh`. |
-| Go libraries: [qubership-core-lib-go-actuator-common][ac-tree], [qubership-core-lib-go-fiber-server-utils][fs-tree] | `7d17c1a5ae390c972745b31018f4db85229b272a`, `71be529aba3e6d253bf4975b1cc547e3dc28464c` | The Zipkin tracer setup and the tracing parameter tables in the READMEs. |
+| Go libraries: [qubership-core-lib-go-actuator-common][ac-tree], [qubership-core-lib-go-fiber-server-utils][fs-tree] | `7d17c1a5ae390c972745b31018f4db85229b272a`, `71be529aba3e6d253bf4975b1cc547e3dc28464c` | The Zipkin tracer setup and the tracing parameter tables in the `README` files. |
 | Other Qubership sources: [qubership-integration-platform][ip-tree], [qubership-core-test-apps][ta-tree], [qubership-envgene][eg-tree], [qubership-zookeeper][zk-tree], [qubership-monitoring-operator][mo-tree], [qubership-mini-core][mc-tree], [qubership-istio][is-tree], [qubership-trino][tr-tree] | `513bca01…`, `24056a92…`, `4fd6d5a4…`, `758ab974…`, `693fa284…`, `4152b457…`, `e53605a6…`, `f7c643cf…` (full SHAs in the links) | Tracing settings in application configuration; an EnvGene cloud passport sample; the ZooKeeper diagnostics wiring; label helpers and documents that name the technology label. |
 | Upstream: [open-telemetry/opentelemetry-specification][os-tree], [open-telemetry/opentelemetry-java][oj-tree], [spring-projects/spring-boot][sb-tree], [envoyproxy/envoy][en-tree] | `e06d0d093240f12822c7fe8b54eabc515c206809`, `707d6177b9f09d434e23d580bee000974dec2980`, `1f2816dd439d58c2ddaf6ee3e8d9cbfc8b75af23`, `1821ac4ef36c0c009eebb7e10901c7e99dd21a52` | SDK environment variables and samplers; the Java ratio sampler; Spring Boot sampling properties; the Envoy `overall_sampling` field. Upstream `main` can be newer than the versions applications use. |
 
@@ -61,13 +61,13 @@ control-plane, core-operator, dbaas-agent, maas-agent, paas-mediation, site-mana
 [control-plane values.yaml:14-17][cp-values], [core-operator values.yaml:11-16][co-values],
 [dbaas-agent values.yaml:11-13][da-values]). For these services the variable is present in the Pod spec, and the
 unset case does not arise. The EnvGene cloud passport sample sets `TRACING_HOST: tracing-agent` for the whole cloud
-([passport.yml:63-66][eg-passport]), so an installation can use a different host name everywhere.
+([passport.yml:63-66][eg-passport]), so an installation can use a different hostname everywhere.
 
 ### What creates the Service, and where it runs
 
 - The profiler installation guide recommends the proxy, says the default of `NC_DIAGNOSTIC_AGENT_SERVICE` points at it,
   and says it is deployed in each namespace with applications, not in the profiler namespace
-  ([installation_collector.md:41-57,861-888][pa-install]). The diag-proxy README says the same for its chart
+  ([installation_collector.md:41-57,861-888][pa-install]). The diag-proxy `README` says the same for its chart
   ([README.md:13-27,48-58][dp-readme]).
 - The Service is created by the `diag-proxy` chart of `qubership-diag-proxy`. Its name is `.Values.SERVICE_NAME`, whose
   default is `diag-proxy`, and has been since the first chart commit ([values.yaml:1-2][dp-values],
@@ -75,7 +75,7 @@ unset case does not arise. The EnvGene cloud passport sample sets `TRACING_HOST:
   `nc-diagnostic-agent`; that value has to come from installation values. The Jaeger installation guide looks for the
   proxy by the label `app.kubernetes.io/name=qubership-diag-proxy` ([installation.md:2028-2056][j-install]), and the
   profiler guide by `app.kubernetes.io/name=nc-diagnostic-agent`. The proxy's name differs between documents.
-- A short host name resolves through the Pod's DNS search path, so `nc-diagnostic-agent` names a Service in the Pod's
+- A short hostname resolves through the Pod's DNS search path, so `nc-diagnostic-agent` names a Service in the Pod's
   own namespace. The bootstrap also accepts a qualified name such as `nc-diagnostic-agent.<namespace>`
   ([diag-bootstrap.sh:126-144][pa-bootstrap-host]).
 - The chart's default image is `ghcr.io/netcracker/diag-proxy:main`, and its workload labels include
@@ -138,7 +138,7 @@ image that has no default.
 
 - `images/java-21-alpine-prof`, `java-21-ubi-prof`, `java-25-alpine-prof`, and `java-25-ubi-prof` set
   `NC_DIAGNOSTIC_MODE=off` ([java-21-alpine-prof Dockerfile:23-31][bi-21], [java-25-alpine-prof Dockerfile:15][bi-25]).
-  The README says these images have the profiler off by default ([README.md:560-573][bi-readme]).
+  The `README` says these images have the profiler off by default ([README.md:560-573][bi-readme]).
 - The default was added by commit `cd57c09`, titled "bugfix: restore BWC, set NC_DIAGNOSTIC_MODE=off as default
   value", which is tag `v2.2.3`. Tag `v2.2.2` ships the `java-21-prof` image with `/app/diag` and
   without this `ENV` ([v2.2.3 commit][bi-fix]). An application built on such an older image gets `prod` when its Pod
@@ -211,7 +211,7 @@ chart document says deployment validators require it. The values found are `go`,
   `Technology` field ([labels.go:88-128][mo-labels]).
 - The Istio chart documents the label on istiod "for deployment validators that require them"
   ([installation.md:304][is-doc]). The mini-core migration guide lists it among labels that change
-  ([06-replacing-config-server.md:45][mc-doc]). The Trino README shows `java-others` ([README.md:295-298][tr-readme]).
+  ([06-replacing-config-server.md:45][mc-doc]). The Trino `README` shows `java-others` ([README.md:295-298][tr-readme]).
 - The observability charts read for this report do not set it on the proxy or the collector: the `diag-proxy` chart
   has no such label ([deployment.yaml:1-27][dp-deploy]).
 - Fleet Manager's own test fixtures carry the label on eight objects: Kafka Services and EndpointSlices with

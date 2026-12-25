@@ -13,6 +13,7 @@ import (
 )
 
 func TestTraceProcessorEvidenceOmitsComparisonLiterals(t *testing.T) {
+	// editorconfig-checker-disable
 	const config = `processors:
   filter/test:
     traces:
@@ -39,6 +40,7 @@ service:
     traces:
       processors: [filter/test, tail_sampling]
 `
+	// editorconfig-checker-enable
 	result := traceSamplingResult(t, config)
 	body, err := json.Marshal(result)
 	if err != nil {
@@ -103,9 +105,9 @@ func TestTraceSamplingPolicyEvidence(t *testing.T) {
 		{
 			"latency thresholds alongside numeric bounds",
 			`[{"name":"slow","type":"latency","latency":{"threshold_ms":100,"upper_threshold_ms":500}},
-			  {"name":"size","type":"numeric_attribute","numeric_attribute":{"key":"size","min_value":17,"max_value":23}}]`,
+			{"name":"size","type":"numeric_attribute","numeric_attribute":{"key":"size","min_value":17,"max_value":23}}]`,
 			`[{"name":"slow","type":"latency","latency":{"threshold_ms":100,"upper_threshold_ms":500}},
-			  {"name":"size","type":"numeric_attribute","numeric_attribute":{"key":"size"}}]`,
+			{"name":"size","type":"numeric_attribute","numeric_attribute":{"key":"size"}}]`,
 		},
 		{
 			"slash in attribute key",

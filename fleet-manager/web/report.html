@@ -1713,11 +1713,14 @@
         });
         const namesObject =
           words[at + 1] === "<name>" ||
-          words.slice(at + 1).some(
-            (word, i) =>
-              word === "--field-selector=metadata.name=<name>" ||
-              (word === "metadata.name=<name>" && words[at + i] === "--field-selector"),
-          );
+          words
+            .slice(at + 1)
+            .some(
+              (word, i) =>
+                word === "--field-selector=metadata.name=<name>" ||
+                (word === "metadata.name=<name>" &&
+                  words[at + i] === "--field-selector"),
+            );
         return { resources, namesObject };
       }
 
@@ -2977,7 +2980,9 @@
         const per = {
           service: isInstallationMonitorCheck(c)
             ? " · per monitoring part"
-            : monitorsOnly ? " · per monitor" : " · per service",
+            : monitorsOnly
+              ? " · per monitor"
+              : " · per service",
           workload: " · per workload",
         };
         const affected = {
@@ -3715,7 +3720,9 @@
         const per = {
           service: isInstallationMonitorCheck(c)
             ? "per monitoring part"
-            : isMonitorCheck(c) ? "per monitor" : "per service",
+            : isMonitorCheck(c)
+              ? "per monitor"
+              : "per service",
           workload: "per workload",
         };
         return `<div class="chrow ${open ? "open" : ""}" id="chk-${c.id}"><button type="button" class="sum" data-toggle="${c.id}" aria-expanded="${open}"><span class="caret">▸</span><span class="mono small muted">${c.id}</span>
@@ -3840,9 +3847,7 @@
             el("div", { class: "box" }, text(c.summary)),
           ),
         );
-        const { instructions } = verificationSettings(
-          run.verificationTarget,
-        );
+        const { instructions } = verificationSettings(run.verificationTarget);
         card.append(
           section(
             "How to check it (read-only)",
@@ -3948,7 +3953,9 @@
                 ? el(
                     "div",
                     { class: "box muted small" },
-                    monitorsOnly ? "No monitor entries." : `No ${entryLabel} entries.`,
+                    monitorsOnly
+                      ? "No monitor entries."
+                      : `No ${entryLabel} entries.`,
                   )
                 : el(
                     "div",
@@ -3967,7 +3974,11 @@
                           {},
                           monitorsOnly
                             ? null
-                            : el("th", { style: "padding-left:10px" }, entryLabel),
+                            : el(
+                                "th",
+                                { style: "padding-left:10px" },
+                                entryLabel,
+                              ),
                           el(
                             "th",
                             monitorsOnly ? { style: "padding-left:10px" } : {},
@@ -3993,14 +4004,19 @@
                                 ? null
                                 : el(
                                     "td",
-                                    { style: "padding-left:10px", class: "mono" },
+                                    {
+                                      style: "padding-left:10px",
+                                      class: "mono",
+                                    },
                                     svcName(x),
                                   ),
                               el(
                                 "td",
                                 {
                                   class: "mono small",
-                                  style: monitorsOnly ? "padding-left:10px" : null,
+                                  style: monitorsOnly
+                                    ? "padding-left:10px"
+                                    : null,
                                 },
                                 x.monitor,
                               ),
@@ -4017,7 +4033,10 @@
                               serviceLogs
                                 ? el(
                                     "td",
-                                    { class: "small", style: "white-space:nowrap" },
+                                    {
+                                      class: "small",
+                                      style: "white-space:nowrap",
+                                    },
                                     x.svc ? logsLink(cl, x) : null,
                                   )
                                 : null,

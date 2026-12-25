@@ -16,7 +16,7 @@ func TestHLT005VMSingleRouteRequests(t *testing.T) {
 		route    = `{
 			"metadata": {"name":"monitoring-vmsingle-k8s-http-route","namespace":"monitoring","ownerReferences":[
 				{"apiVersion":"monitoring.netcracker.com/v1","kind":"PlatformMonitoring",
-				 "name":"platform","uid":"platform-uid","controller":true}
+				"name":"platform","uid":"platform-uid","controller":true}
 			]},
 			"spec":{"rules":[{"backendRefs":[{"name":"vmsingle-k8s","namespace":"metrics","port":8429}]}]}
 		}`

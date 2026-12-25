@@ -123,6 +123,6 @@ Each monitor endpoint must have its indexed job.
 
 ## Limits
 
-Job names establish whether the indexes appear in the generated configuration. An edit that reuses an existing
+Job names establish whether the indices appear in the generated configuration. An edit that reuses an existing
 index can leave the same job name while reconciliation is pending. Verifying metric delivery requires a query to
 the VictoriaMetrics API.

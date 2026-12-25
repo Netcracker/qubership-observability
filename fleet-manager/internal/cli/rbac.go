@@ -20,11 +20,13 @@ func newRBACCommand(pack fs.FS) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "rbac",
 		Short: "Print Kubernetes manifests for the built-in checks' read access",
+		// editorconfig-checker-disable
 		Long: `Print YAML for an administrator to review. Bind the ClusterRole to the collector's identity.
 With --service-account, the YAML includes the account and binding without a token Secret.
 After applying the manifests, request a short-lived token with:
   kubectl create token <name> --namespace <namespace> --duration <d>
 MongoDB monitoring needs a separate grant for the Secrets named by its ServiceMonitor.`,
+		// editorconfig-checker-enable
 		Example: "  fleet-manager rbac > reader.yaml\n  fleet-manager rbac --service-account reader --namespace default > account.yaml",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {

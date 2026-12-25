@@ -244,7 +244,7 @@ done
 
 jq -r '.items[] | .metadata.name
     | if type == "string" and test("^[a-z0-9]([-a-z0-9]*[a-z0-9])?$") then .
-      else error("invalid namespace name") end' "$OUT/api__v1__namespaces.json" >"$work/namespaces" ||
+        else error("invalid namespace name") end' "$OUT/api__v1__namespaces.json" >"$work/namespaces" ||
     fail "Could not enumerate namespaces on context '$KCTX'."
 while read -r ns; do
     fetch "/api/v1/namespaces/${ns}/configmaps?limit=500"

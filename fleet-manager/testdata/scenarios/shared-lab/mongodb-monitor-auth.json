@@ -2,9 +2,6 @@
   {
     "namespace": "mongodb",
     "name": "mongodb-prom-exporter-credentials.v1",
-    "keys": [
-      "password",
-      "username"
-    ]
+    "keys": ["password", "username"]
   }
 ]

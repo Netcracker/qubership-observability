@@ -15,7 +15,7 @@ SANITIZER = Path(__file__).resolve().parents[1] / "sanitize-vmagent.py"
 
 
 sys.path.insert(0, str(SANITIZER.parent))
-from vmagent import encode_jobs, scrape_job_projection
+from vmagent import encode_jobs, scrape_job_projection  # noqa: E402
 
 
 class VMAgentProjection(unittest.TestCase):
@@ -58,7 +58,7 @@ scrape_configs:
             for name in ("vmagent", "vmagent-k8s"):
                 with self.subTest(count=count, name=name), tempfile.TemporaryDirectory() as tmp:
                     manifest = {"kind": "Secret", "metadata": {"name": name},
-                              "data": {"vmagent.yaml.gz": result.stdout.strip()}}
+                                "data": {"vmagent.yaml.gz": result.stdout.strip()}}
                     path = Path(tmp) / "secret.json"
                     path.write_text(json.dumps(manifest))
                     guard = SANITIZER.with_name("redact-recording.py")

@@ -117,6 +117,7 @@ func TestRBACTokenSecretAppendsAccountSecret(t *testing.T) {
 	args := []string{"rbac", "--service-account", "collector", "--namespace", "observability"}
 	bundle, _ := runCLI(t, 0, args...)
 	got, _ := runCLI(t, 0, append(args, "--token-secret")...)
+	// editorconfig-checker-disable
 	const secret = `---
 apiVersion: v1
 kind: Secret
@@ -127,6 +128,7 @@ metadata:
   namespace: observability
 type: kubernetes.io/service-account-token
 `
+	// editorconfig-checker-enable
 	want := append(bundle, secret...)
 	if !bytes.Equal(got, want) {
 		t.Errorf("rbac --token-secret should append the account Secret, got:\n%s\nwant:\n%s", got, want)

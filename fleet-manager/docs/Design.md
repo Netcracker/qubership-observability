@@ -224,7 +224,8 @@ fleet-manager render runs/2026-12-01 --targets fleet.yaml -o fleet.html
 | `--retry` | off | With `--resume`, also rerun targets whose result has outcome `failed` or `partial` |
 | `--cluster-timeout` | `10m` | Passed to each `collect` as `--timeout`. A child still running 60 s after that timeout is killed and marked `interrupted` |
 
-A targets file names each cluster and how to reach it. The connection fields are the same as the `collect` flags:
+A targets file lists each cluster by name and says how to reach it. The connection fields are the same as the
+`collect` flags:
 
 ```yaml
 targets:
@@ -1007,9 +1008,9 @@ their parsed trees with `createElement` and text nodes ([ADR-0007](adr/0007-own-
 makes a link only for an `http` or `https` URL, opened with `rel="noopener noreferrer"`. A service-scoped check always
 has its Services section; a result with no Service entries, whose `services` field is then absent, says so there.
 A workload-scoped check always has its Workloads section, a table of Workload, Result, and Details, and a result
-with no workload entries says so there too. The table lists every entry that is not ok, worst first. The entries
-that are ok are counted in one row, as "212 workloads ok", so an application check that returns hundreds of entries
-on a large cluster lists only those that need attention. That row's Show button lists the ok entries below it, and
+with no workload entries says so there too. The table lists every entry that is not `ok`, worst first. The entries
+that are `ok` are counted in one row, as `212 workloads ok`, so an application check that returns hundreds of entries
+on a large cluster lists only those that need attention. That row's Show button lists the `ok` entries below it, and
 the cards of the check on other runs and clusters list theirs too, until Hide counts them again.
 
 The card shows a result with entries by its focused entry, the first service or workload entry with the result's
@@ -1079,8 +1080,8 @@ fm-health/never-ready, fm-health/unschedulable", names the first of them by kind
 Workloads section counts distinct workloads in its heading.
 
 The fleet table's cell of a workload-scoped check, and its row in the card's All checks, show the worst workload:
-the first entry with the result's status. When that status is not ok, the cell names the workload and counts the
-distinct workloads that share the status, as "3 of 12 workloads: crashing unhealthy"; when it is ok, the cell
+the first entry with the result's status. When that status is not `ok`, the cell names the workload and counts the
+distinct workloads that share the status, as "3 of 12 workloads: crashing unhealthy"; when it is `ok`, the cell
 shows the entry's value. A result with no entry of its status, such as a limitation from a denied read, shows its own
 value.
 
@@ -1354,14 +1355,14 @@ console errors and makes no request except for its own file. They cover these in
 - In `tree.json`, east-01's problems table labels MON-001 "Monitoring / Health / Workloads" and counts its two
   workloads with a problem among 14; in `fleet.json`, dev-03's labels LOG-001 "Logging / Collectors", by the name of
   the area's column. MON-001's All checks row shows the worst workload. Its card lists the two problems with their
-  details and counts the 12 workloads that are ok in one row, whose Show button lists them and keeps the focus, and
-  whose Hide button counts them again. After Show, west-02's MON-001 card, whose five workloads are all ok, lists
+  details and counts the 12 workloads that are `ok` in one row, whose Show button lists them and keeps the focus, and
+  whose Hide button counts them again. After Show, west-02's MON-001 card, whose five workloads are all `ok`, lists
   them too. A card whose entries all have a problem has no count row. TRC-001's card says it has no workload entries.
   MON-001's fleet summary counts distinct workloads over both clusters. The cluster card ends with All checks.
 - In the generated `workloads-large.json`, big-01's APT-001 cell shows "70 of 300 workloads" and the worst workload,
   with the whole value in its tooltip. Its problems table names the first four of the 70 workloads and an ellipsis.
-  The card lists its 70 problems, then its 18 limitations, then "212 workloads ok", and lists all 300 after Show. The
-  fleet summary counts each cluster's workloads apart, 462 that are ok in two clusters.
+  The card lists its 70 problems, then its 18 limitations, then `212 workloads ok`, and lists all 300 after Show. The
+  fleet summary counts each cluster's workloads apart, 462 that are `ok` in two clusters.
 - In `fleet.json`, the one-check Applications / Metrics cell of dev-03's interrupted run says "not evaluated". The card
   of the resumed run marks MON-050 as kept from the interrupted run, and LOG-001 not.
 - A document with no clusters and the bare template show their respective empty states. The bare template has no

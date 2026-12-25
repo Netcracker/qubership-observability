@@ -190,7 +190,7 @@ chart releases and local adjustments for the resumed installation are listed sep
 | `consul` | consul | `4f32fae8fed51ecc3b5949454ccf7d702891fbaf` | INF-MON-CON-001 |
 | `rabbitmq` | rabbitmq-chart | `6d8875ac324aa67ece44744fbc038ef94d0f25e2` | INF-MON-RAB-001 |
 | `mongodb` | mongodb-operator, mongodb-services | `e9a29a1e429721fe612aea35df070ee38698b387` | INF-MON-MGO-001 |
-| `clickhouse` | clickhouse | `50152579cb5081dd9b0848efff3f709ebe2d587a` | INF-MON-CH-001 |
+| `clickhouse` | `clickhouse` | `50152579cb5081dd9b0848efff3f709ebe2d587a` | INF-MON-CH-001 |
 | `opensearch` | opensearch | `7c171d8eafb4a5981339d4e8db8b4d99523fe7da` | INF-MON-OS-001 |
 | `cassandra` | cassandra-operator, cassandra-services | `0a36d27283d93c4737262c0cd5bc768a984fda3a` | INF-MON-CAS-001 |
 

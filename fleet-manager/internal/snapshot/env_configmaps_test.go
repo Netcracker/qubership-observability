@@ -13,8 +13,8 @@ func TestEnvironmentConfigMapProjectionKeepsOnlyReferencedKeys(t *testing.T) {
 	})
 	workload := projectionObject(t, `{"metadata":{"namespace":"apps","name":"example"},"spec":{"template":{"spec":{"containers":[
 		{"name":"app","envFrom":[{"prefix":"TRACING_","configMapRef":{"name":"settings"}}],
-		 "env":[{"name":"TRACING_HOST","valueFrom":{"configMapKeyRef":{"name":"settings","key":"endpoint"}}},
-		       {"name":"UNRELATED","valueFrom":{"configMapKeyRef":{"name":"settings","key":"other"}}}]}
+		"env":[{"name":"TRACING_HOST","valueFrom":{"configMapKeyRef":{"name":"settings","key":"endpoint"}}},
+			{"name":"UNRELATED","valueFrom":{"configMapKeyRef":{"name":"settings","key":"other"}}}]}
 	]}}}}`)
 	snap := Snapshot{Kubernetes: map[string]Entry{
 		"apps/v1/deployments": {Scope: Cluster, Cluster: Read{Outcome: OK, Items: []any{workload}}},
@@ -52,8 +52,8 @@ func projectionObject(t *testing.T, body string) map[string]any {
 
 func TestWholeWorkloadPreservesEnvironmentReferences(t *testing.T) {
 	workload := projectionObject(t, `{"metadata":{"namespace":"apps"},"spec":{"template":{"spec":{"containers":[
- {"env":[{"name":"TRACING_ENABLED","valueFrom":{"configMapKeyRef":{"name":"settings","key":"ENABLED"}}}]}
- ]}}}}`)
+		{"env":[{"name":"TRACING_ENABLED","valueFrom":{"configMapKeyRef":{"name":"settings","key":"ENABLED"}}}]}
+	]}}}}`)
 	cm := projectionObject(t, `{"metadata":{"namespace":"apps","name":"settings"},"data":{"ENABLED":"true","TRACING_ENABLED":"false"}}`)
 	for _, resource := range []string{"apps/v1/deployments", "apps/v1/statefulsets"} {
 		whole := []Need{{Resource: resource}}

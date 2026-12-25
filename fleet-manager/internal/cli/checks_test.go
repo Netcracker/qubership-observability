@@ -34,8 +34,8 @@ func TestChecksHelp(t *testing.T) {
 		}
 	})
 	t.Run("unknown subcommand", func(t *testing.T) {
-		out, stderr := runCLI(t, 1, "checks", "lsit")
-		if len(out) != 0 || !bytes.Contains(stderr, []byte("lsit")) || !bytes.Contains(stderr, []byte("fleet-manager checks --help")) {
+		out, stderr := runCLI(t, 1, "checks", "lisst")
+		if len(out) != 0 || !bytes.Contains(stderr, []byte("lisst")) || !bytes.Contains(stderr, []byte("fleet-manager checks --help")) {
 			t.Errorf("want only a typo error with checks help on stderr, got stdout %q, stderr %q", out, stderr)
 		}
 	})

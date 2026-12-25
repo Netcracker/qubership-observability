@@ -227,7 +227,7 @@ func checkWorkloadDenial(t *testing.T, id, key string, before, after evaluate.Re
 		t.Errorf("%s summary after denying %s with no workload left = %q/%q, want a limitation",
 			id, key, after.Status, after.Value)
 	case len(after.Workloads) > 0 && (after.Status != worst.Status || after.Value != worst.Value) &&
-		!(after.Status == "limitation" && rank[worst.Status] < rank[after.Status]):
+		(after.Status != "limitation" || rank[worst.Status] >= rank[after.Status]):
 		t.Errorf("%s summary after denying %s = %q/%q, want worst workload %q/%q",
 			id, key, after.Status, after.Value, worst.Status, worst.Value)
 	}

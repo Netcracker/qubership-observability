@@ -427,8 +427,8 @@ The fleet table gets four health columns, one per signal.
 - **Problem it helps with:** the agreed path is application, then the tracing proxy (now the OpenTelemetry Collector),
   then Jaeger. An application that sends straight to Jaeger or elsewhere breaks that path.
 - **Logic:** for applications with tracing on, read `TRACING_HOST`, or the OTLP endpoint variables. An unset
-  `TRACING_HOST` means the default `nc-diagnostic-agent`. Find the Service that the host names, and check that it is
-  the tracing proxy and has ready endpoints.
+  `TRACING_HOST` means the default `nc-diagnostic-agent`. Find the Service that this host resolves to, and check that
+  it is the tracing proxy and has ready endpoints.
 - **Outcomes:** through the proxy (`ok`), with a mark when the default is used; bypasses the proxy (`problem`);
   destination not found (`problem`); unknown (`limitation`); not applicable (`not_applicable`).
 
@@ -1386,7 +1386,7 @@ otherwise.
 3. **Edge values.** A missing Jaeger route is `recorded` when the query Service exists and the Helm setting cannot be
    read; a requested route kind that cannot be listed gives `limitation`; the suppressed VMSingle Ingress is a
    `problem` that points to the VMAuth route. To confirm.
-4. **Shared library.** A Rego resolver from a host name (with an optional port) to a Service and its ready
+4. **Shared library.** A Rego resolver from a hostname (with an optional port) to a Service and its ready
    EndpointSlices, for the trace path (22) and log destination (18) checks.
 
 #### T013: scrape job list, monitor chain, MON-050, ADR-0010

@@ -989,12 +989,14 @@ otelcol.receiver.otlp "network" { output {} }
 		{
 			name: "beyla OTLP traces and metrics",
 			tool: "beyla",
+			// editorconfig-checker-disable
 			config: `
 otel_traces_export:
   endpoint: http://otel-collector:4318
 otel_metrics_export:
   endpoint: http://otel-collector:4318
 `,
+			// editorconfig-checker-enable
 			want: []any{"metrics", "traces"}, valid: true,
 		},
 		{
@@ -1043,19 +1045,19 @@ func TestRunReadsOnlyMountedProfilingConfigMap(t *testing.T) {
 		case "/apis/apps/v1/deployments":
 			return reply(200, `{"items":[
 				{"metadata":{"namespace":"profiling","name":"mounted"},
-				 "spec":{"template":{"spec":{
+				"spec":{"template":{"spec":{
 					"containers":[{"name":"alloy","image":"mirror.example.org:5000/grafana/alloy:v1",
 					"args":["run","/etc/alloy/custom.alloy","--credential=synthetic-argument-marker"],
 					"volumeMounts":[{"name":"config","mountPath":"/etc/alloy/custom.alloy","subPath":"custom.alloy"}]}],
 					"volumes":[{"name":"config","configMap":{"name":"mounted-alloy"}}]
-				 }}}},
+				}}}},
 				{"metadata":{"namespace":"profiling","name":"private"},
-				 "spec":{"template":{"spec":{
+				"spec":{"template":{"spec":{
 					"containers":[{"name":"alloy","image":"grafana/alloy:v1",
 					"args":["run","/etc/alloy/config.alloy"],
 					"volumeMounts":[{"name":"config","mountPath":"/etc/alloy"}]}],
 					"volumes":[{"name":"config","secret":{"secretName":"private-alloy"}}]
-				 }}}}
+				}}}}
 			]}`), nil
 		case "/api/v1/namespaces/profiling/configmaps/mounted-alloy":
 			gets++

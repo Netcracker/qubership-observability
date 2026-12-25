@@ -28,4 +28,5 @@ if __name__ == "__main__":
             sys.stdout.write(sanitize(json.load(sys.stdin, object_pairs_hook=unique_object)))
     except Exception:
         # Parser diagnostics can include the original configuration.
-        sys.exit("Could not extract VMAgent job names. Check the Secret key, configuration size, and PyYAML installation.")
+        sys.exit("Could not extract VMAgent job names. "
+                 "Check the Secret key, configuration size, and PyYAML installation.")

@@ -45,7 +45,8 @@ BLOCK_LIST = re.compile(
 XML = re.compile(r'''(?is)(?P<left><(?P<key>[\w.-]+)(?:\s+[^<>]*?)?>)(?P<value>[^<]+)(?P<right></(?P=key)\s*>)''')
 PRIVATE_KEY = re.compile(r"-----BEGIN [^-\n]*PRIVATE KEY-----.*?-----END [^-\n]*PRIVATE KEY-----", re.S)
 AUTH_URI = re.compile(r"(?P<start>://)[^/@\s:]*:[^/@\s]+@")
-SECRET_FIELD = re.compile(r'''(?i)\b(?:data|stringData|password|passwd|cookie|token|credential|private.?key)["']?\s*[:=]''')
+SECRET_FIELD = re.compile(
+    r'''(?i)\b(?:data|stringData|password|passwd|cookie|token|credential|private.?key)["']?\s*[:=]''')
 
 
 def sensitive(key):
@@ -97,7 +98,9 @@ def redact_yaml(text, allowed):
             named = any(k.value == "name" and isinstance(v, yaml.ScalarNode) and sensitive(v.value)
                         for k, v in node.value)
             for key, value in node.value:
-                if inherited or isinstance(key, yaml.ScalarNode) and (sensitive(key.value) or named and key.value == "value"):
+                if inherited or isinstance(key, yaml.ScalarNode) and (
+                    sensitive(key.value) or named and key.value == "value"
+                ):
                     if isinstance(value, yaml.ScalarNode) and (
                         value.tag == "tag:yaml.org,2002:null" or value.value in allowed
                         or REFERENCE_VALUE.fullmatch(value.value)
@@ -189,9 +192,11 @@ def literal(value, allowed):
     return value if isinstance(value, str) and (value in allowed or REFERENCE_VALUE.fullmatch(value)) else REDACTED
 
 
-def redact(value, allowed, *, in_config=False, authored=False, kind=None, inherited=False, secret_metadata=False, schema=False):
+def redact(value, allowed, *, in_config=False, authored=False, kind=None, inherited=False, secret_metadata=False,
+           schema=False):
     if isinstance(value, list):
-        return [redact(item, allowed, in_config=in_config, authored=authored, kind=kind, inherited=inherited, schema=schema)
+        return [redact(item, allowed, in_config=in_config, authored=authored, kind=kind, inherited=inherited,
+                       schema=schema)
                 for item in value]
     if not isinstance(value, dict):
         if inherited and value is not None and not isinstance(value, bool):
@@ -248,7 +253,9 @@ def redact(value, allowed, *, in_config=False, authored=False, kind=None, inheri
 
 def redact_response(obj, allowed, filename="", authored=False):
     resource = Path(filename).stem.split("__")[-1] if filename else ""
-    kind = {"secrets": "SecretList", "configmaps": "ConfigMapList"}.get(resource) if isinstance(obj, dict) and "items" in obj else None
+    kind = None
+    if isinstance(obj, dict) and "items" in obj:
+        kind = {"secrets": "SecretList", "configmaps": "ConfigMapList"}.get(resource)
     return redact(obj, allowed, kind=kind, authored=authored)
 
 

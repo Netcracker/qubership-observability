@@ -74,18 +74,18 @@ cluster result alone, such as `not_applicable`, as a service-scoped check does.
 
 ```rego
 result := {"status": worst.status, "value": worst.value, "workloads": entries} if {
-	count(entries) > 0
-	worst := worst_entry(entries)
+    count(entries) > 0
+    worst := worst_entry(entries)
 }
 
 entries := [{
-	"namespace": d.metadata.namespace,
-	"kind": "Deployment",
-	"name": d.metadata.name,
-	"status": "ok",
-	"value": "ready",
-	"evidence": [k8s.evidence("apps/v1/deployments", d, "status.readyReplicas", d.status.readyReplicas)],
-	"reads": ["apps/v1/deployments"],
+    "namespace": d.metadata.namespace,
+    "kind": "Deployment",
+    "name": d.metadata.name,
+    "status": "ok",
+    "value": "ready",
+    "evidence": [k8s.evidence("apps/v1/deployments", d, "status.readyReplicas", d.status.readyReplicas)],
+    "reads": ["apps/v1/deployments"],
 } | some d in ready_deployments]
 ```
 
