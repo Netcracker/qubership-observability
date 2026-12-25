@@ -10,12 +10,12 @@ MAX_ENCODED = 1 << 20
 MAX_CONFIG = 16 << 20
 
 
-def secret_name(agent):
+def config_object_name(agent):
     return agent if agent == "vmagent" else "vmagent-" + agent
 
 
 def projection_secret(name):
-    return name == secret_name("vmagent") or name.startswith("vmagent-")
+    return name == config_object_name("vmagent") or name.startswith("vmagent-")
 
 
 def unique_object(pairs):

@@ -177,7 +177,7 @@ func (c check) enforce(ctx context.Context, raw any, outcomes map[string]snapsho
 		result.Evidence = nil
 	}
 
-	entries := make([]entryVerdict, 0, len(result.Services)+len(result.Workloads))
+	var entries []entryVerdict
 	for i := range result.Services {
 		service := &result.Services[i]
 		service.reads = entryReads["services"][i]

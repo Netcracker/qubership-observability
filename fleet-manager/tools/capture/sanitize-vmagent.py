@@ -6,7 +6,7 @@ import io
 import json
 import sys
 
-from vmagent import KEY, MAX_CONFIG, encode_jobs, secret_name, unique_object
+from vmagent import KEY, MAX_CONFIG, encode_jobs, config_object_name, unique_object
 
 
 def sanitize(secret):
@@ -23,7 +23,7 @@ def sanitize(secret):
 if __name__ == "__main__":
     try:
         if sys.argv[1:2] == ["--secret-name"]:
-            print(secret_name(sys.argv[2]))
+            print(config_object_name(sys.argv[2]))
         else:
             sys.stdout.write(sanitize(json.load(sys.stdin, object_pairs_hook=unique_object)))
     except Exception:

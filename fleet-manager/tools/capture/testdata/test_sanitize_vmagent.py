@@ -57,10 +57,10 @@ scrape_configs:
             self.assertEqual(result.returncode, 0)
             for name in ("vmagent", "vmagent-k8s"):
                 with self.subTest(count=count, name=name), tempfile.TemporaryDirectory() as tmp:
-                    secret = {"kind": "Secret", "metadata": {"name": name},
+                    manifest = {"kind": "Secret", "metadata": {"name": name},
                               "data": {"vmagent.yaml.gz": result.stdout.strip()}}
                     path = Path(tmp) / "secret.json"
-                    path.write_text(json.dumps(secret))
+                    path.write_text(json.dumps(manifest))
                     guard = SANITIZER.with_name("redact-recording.py")
                     archive = Path(tmp) / "capture.tar"
                     with tarfile.open(archive, "w") as tar:
