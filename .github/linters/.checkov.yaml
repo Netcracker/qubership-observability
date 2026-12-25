@@ -8,4 +8,9 @@ skip-path:
 - fleet-manager/internal/scenario/testdata/capture/
 - fleet-manager/testdata/scenarios/denied/objects/
 - fleet-manager/testdata/scenarios/no-crd/objects/
+- fleet-manager/testdata/scenarios/shared-lab/objects/
+- fleet-manager/testdata/scenarios/synthetic-app-tracing/objects/
+- fleet-manager/testdata/scenarios/synthetic-ui-routes/objects/
 - fleet-manager/testdata/scenarios/vm-backend/objects/
+# The capture lab deploys sample and deliberately failing workloads into a disposable kind cluster.
+- fleet-manager/tools/capture/lab/
