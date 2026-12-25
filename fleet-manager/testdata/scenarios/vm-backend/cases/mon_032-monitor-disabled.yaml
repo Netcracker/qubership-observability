@@ -1,0 +1,15 @@
+change: Turn off the node-exporter ServiceMonitor.
+why: PlatformMonitoring can set nodeExporter.serviceMonitor.install to false.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/nodeExporter/serviceMonitor/install
+        value: false
+expect:
+  MON-032:
+    status: disabled
+    value: monitor disabled

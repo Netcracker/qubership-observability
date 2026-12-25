@@ -1,0 +1,103 @@
+change: Fall back from an empty preferred host to a legacy static URL.
+why: Older charts can retain the legacy static Service URL while defining the new setting as empty.
+edits:
+- object:
+    resource: v1/namespaces
+  add:
+    apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: central-profiling
+- object:
+    resource: apps/v1/statefulsets
+  add:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    status:
+      observedGeneration: 1
+    metadata:
+      name: custom-profiler-collector
+      namespace: central-profiling
+    spec:
+      serviceName: esc-collector-service
+      replicas: 0
+      selector:
+        matchLabels: &id001
+          app: custom-profiler-collector
+      template:
+        metadata:
+          labels: *id001
+        spec:
+          containers:
+          - name: profiler-backend
+            image: ghcr.io/netcracker/profiler-backend:1.0.0
+            args:
+            - collect
+            ports:
+            - name: agent
+              containerPort: 1715
+- object:
+    resource: v1/services
+  add:
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: esc-collector-service
+      namespace: central-profiling
+    spec:
+      selector: *id001
+      ports:
+      - port: 1715
+        targetPort: agent
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: prod
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_AGENT_SERVICE
+      value: ''
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: REMOTE_DUMP_HOST
+      value: http://esc-static-service.central-profiling.svc:8080
+expect:
+  PRF-QUB-001:
+    status: ok
+    value: present
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+  PRF-QUB-004:
+    status: ok
+    value: reaches profiler
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: reaches profiler
+      reasonContains: central-profiling/esc-collector-service
+  HLT-004:
+    status: disabled
+    value: scaled to zero
+    workloads:
+    - kind: StatefulSet
+      name: custom-profiler-collector
+      namespace: central-profiling
+      status: disabled
+      value: scaled to zero

@@ -1,0 +1,601 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "name": "cassandra-audit",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cassandra-configuration",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cassandra-env",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cassandra-jvm",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cassandra-last-applied-configuration-info",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cassandra-logback",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cassandra-major-version",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cassandra-services-last-applied-configuration-info",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cassandra-tests-config",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "supplementary-tests-config",
+        "namespace": "cassandra"
+      }
+    },
+    {
+      "metadata": {
+        "name": "chi-cluster-common-configd",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "chi-cluster-common-usersd",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "chi-cluster-deploy-confd-replicated-0-0",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "chi-storage-cluster",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "etc-clickhouse-operator-confd-files",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "etc-clickhouse-operator-configd-files",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "etc-clickhouse-operator-files",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "etc-clickhouse-operator-templatesd-files",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "etc-clickhouse-operator-usersd-files",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "clickhouse"
+      }
+    },
+    {
+      "metadata": {
+        "name": "consul-server-config",
+        "namespace": "consul"
+      }
+    },
+    {
+      "metadata": {
+        "name": "consul-server-tmp-extra-config",
+        "namespace": "consul"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "consul"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "default"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "fm-health"
+      }
+    },
+    {
+      "data": {
+        "TRACING_ENABLED": "true",
+        "TRACING_HOST": "qubership-open-telemetry-collector.otel.svc",
+        "TRACING_SAMPLER_PROBABILISTIC": "0"
+      },
+      "metadata": {
+        "name": "invalid-sampling-env",
+        "namespace": "fm-sample"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "fm-sample"
+      }
+    },
+    {
+      "data": {
+        "TRACING_ENABLED": "true",
+        "TRACING_HOST": "qubership-open-telemetry-collector.otel.svc",
+        "TRACING_SAMPLER_PROBABILISTIC": "0.1"
+      },
+      "metadata": {
+        "name": "otel-env",
+        "namespace": "fm-sample"
+      }
+    },
+    {
+      "metadata": {
+        "name": "sample-server",
+        "namespace": "fm-sample"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "ingress-system"
+      }
+    },
+    {
+      "metadata": {
+        "name": "jaeger-sampling-configuration",
+        "namespace": "jaeger"
+      }
+    },
+    {
+      "metadata": {
+        "name": "jaeger-ui-configuration",
+        "namespace": "jaeger"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "jaeger"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kafka-lag-exporter-configmap",
+        "namespace": "kafka"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kafka-monitoring-configuration",
+        "namespace": "kafka"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "kafka"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "kube-node-lease"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cluster-info",
+        "namespace": "kube-public"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "kube-public"
+      }
+    },
+    {
+      "metadata": {
+        "name": "coredns",
+        "namespace": "kube-system"
+      }
+    },
+    {
+      "metadata": {
+        "name": "extension-apiserver-authentication",
+        "namespace": "kube-system"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-apiserver-legacy-service-account-token-tracking",
+        "namespace": "kube-system"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-proxy",
+        "namespace": "kube-system"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "kube-system"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kubeadm-config",
+        "namespace": "kube-system"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kubelet-config",
+        "namespace": "kube-system"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "local-path-storage"
+      }
+    },
+    {
+      "metadata": {
+        "name": "local-path-config",
+        "namespace": "local-path-storage"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "logging"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "mongodb"
+      }
+    },
+    {
+      "metadata": {
+        "name": "mongodb-last-applied-configuration-info",
+        "namespace": "mongodb"
+      }
+    },
+    {
+      "metadata": {
+        "name": "mongodb-services-last-applied-configuration-info",
+        "namespace": "mongodb"
+      }
+    },
+    {
+      "metadata": {
+        "name": "mongodb-tests-config",
+        "namespace": "mongodb"
+      }
+    },
+    {
+      "metadata": {
+        "name": "blackbox-exporter",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cloud-events-exporter",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "goldpinger-exporter",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "grafana-config",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "grafana-datasources",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "grafana-extra-vars",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "grafana-home-dashboard",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "grafana-operator-lock",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "json-exporter",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "version-exporter",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "vm-k8s-rulefiles-0",
+        "namespace": "monitoring"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "opensearch"
+      }
+    },
+    {
+      "metadata": {
+        "name": "opensearch-monitoring-configuration",
+        "namespace": "opensearch"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "otel"
+      }
+    },
+    {
+      "data": {
+        "otel.yaml": "receivers:\n  jaeger:\n    protocols:\n      thrift_http:\n        endpoint: \":14268\"\n      grpc:\n        endpoint: \":14250\"\n  otlp:\n    protocols:\n      grpc:\n        endpoint: \":4317\"\n      http:\n        endpoint: \":4318\"\n  zipkin:\n    endpoint: \":9411\"\nexporters:\n  prometheus:\n    endpoint: \":8889\"\n  otlp:\n    endpoint: \"jaeger-collector.jaeger.svc:4317\"\n    tls:\n      insecure: true\n  graylogexporter:\n    endpoint: :12201\n    connection_pool_size: 1\n    max_message_send_retry_count: 1\n    max_successive_send_error_count: 5\n    queue_size: 1000\n    successive_send_error_freeze_time: 1m\n    field_mapping:\n      full-message: log\n      host: hostname\n      level: level\n      short-message: log\n      version: \"1.1\"\n  debug:\n    verbosity: detailed\n    sampling_initial: 10\n    sampling_thereafter: 200\nprocessors:\n  logdedup:\n    exclude_fields:\n    - attributes.time\n    - attributes.timestamp\n    - attributes.fluent\\.tag\n    - attributes.full_message\n    - attributes.first_observed_timestamp\n    - attributes.last_observed_timestamp\n    interval: 10s\n    log_count_attribute: logdup_count\n  batch:\n    send_batch_max_size: 10000\n    timeout: 0s\nconnectors:\n  spanmetrics:\n    histogram:\n      explicit:\n        buckets:\n          - 2ms\n          - 4ms\n          - 6ms\n          - 8ms\n          - 10ms\n          - 50ms\n          - 100ms\n          - 200ms\n          - 400ms\n          - 800ms\n          - 1s\n          - 1400ms\n          - 2s\n          - 5s\n          - 10s\n          - 15s\n    dimensions:\n      - name: destinationPageUrl\n        default: UNKNOWN\n      - name: error\n        default: UNKNOWN\n      - name: spanStatus\n        default: UNKNOWN\n    aggregation_cardinality_limit: 5000\n    aggregation_temporality: \"AGGREGATION_TEMPORALITY_CUMULATIVE\"\n    metrics_flush_interval: 15s\nextensions:\n  health_check:\n    endpoint: \"0.0.0.0:13133\"\n  pprof:\n    endpoint: \":1777\"\nservice:\n  extensions: [health_check, pprof]\n  pipelines:\n    traces:\n      receivers: [jaeger, otlp, zipkin]\n      processors: [batch]\n      exporters: [otlp, spanmetrics]\n    metrics:\n      receivers: [spanmetrics]\n      exporters: [prometheus]\n    logs:\n      receivers: [otlp]\n      processors: [logdedup, batch]\n      exporters: [graylogexporter]\n  telemetry:\n    logs:\n      level: \"debug\"\n    metrics:\n      readers:\n      - pull:\n          exporter:\n             prometheus:\n               host: '0.0.0.0'\n               port: 8888\n"
+      },
+      "metadata": {
+        "name": "opentelemetry-collector-config",
+        "namespace": "otel"
+      }
+    },
+    {
+      "metadata": {
+        "name": "deployment-info",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "patroni-config",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "patroni-core-operator-lock",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "patroni-leader",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "patroni-patroni.config.yaml",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "pgbackrest-conf",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "postgres-operator-lock",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "postgres-patroni.properties",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "query-exporter-config",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "telegraf-configmap",
+        "namespace": "postgres"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "profiler"
+      }
+    },
+    {
+      "metadata": {
+        "name": "profiler-backend-config",
+        "namespace": "profiler"
+      }
+    },
+    {
+      "metadata": {
+        "name": "profiler-backend-seaweedfs-master-config",
+        "namespace": "profiler"
+      }
+    },
+    {
+      "metadata": {
+        "name": "alloy",
+        "namespace": "profiling"
+      }
+    },
+    {
+      "metadata": {
+        "name": "beyla",
+        "namespace": "profiling"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "profiling"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "rabbitmq"
+      }
+    },
+    {
+      "metadata": {
+        "name": "rabbitmq-config",
+        "namespace": "rabbitmq"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "redis"
+      }
+    },
+    {
+      "metadata": {
+        "name": "last-applied-configuration-info",
+        "namespace": "redis"
+      }
+    },
+    {
+      "metadata": {
+        "name": "redis",
+        "namespace": "redis"
+      }
+    },
+    {
+      "metadata": {
+        "name": "redis-default-conf",
+        "namespace": "redis"
+      }
+    },
+    {
+      "metadata": {
+        "name": "redis-monitoring-agent-config",
+        "namespace": "redis"
+      }
+    },
+    {
+      "metadata": {
+        "name": "tests-config",
+        "namespace": "redis"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "namespace": "zookeeper"
+      }
+    },
+    {
+      "metadata": {
+        "name": "zookeeper-monitoring-configuration",
+        "namespace": "zookeeper"
+      }
+    }
+  ],
+  "kind": "List"
+}

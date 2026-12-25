@@ -1,0 +1,77 @@
+{
+  "status": "problem",
+  "value": "port mismatch",
+  "reason": "logging/logging-operator: port mismatch (PodMonitor logging/logging-operator-metrics: no selected Pod declares the named container ports {\"http-metrics\"})",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "logging",
+      "name": "logging-operator-metrics",
+      "field": "metadata.name",
+      "value": "logging-operator-metrics"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "podScrape/logging/logging-operator-metrics/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+      "namespace": "logging",
+      "name": "logging-operator-metrics",
+      "field": "metadata.name",
+      "value": "logging-operator-metrics"
+    },
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "logging",
+      "name": "logging-operator-metrics",
+      "field": "spec.podMetricsEndpoints",
+      "value": [
+        {
+          "mode": "named",
+          "port": "http-metrics"
+        }
+      ]
+    },
+    {
+      "resource": "v1/pods",
+      "namespace": "logging",
+      "name": "logging-operator-8f4c99447-pxfl9",
+      "field": "spec containers and init containers: ports",
+      "value": [
+        {
+          "containerPort": 8080,
+          "name": "metrics",
+          "protocol": "TCP"
+        },
+        {
+          "containerPort": 8081,
+          "name": "http",
+          "protocol": "TCP"
+        },
+        {
+          "containerPort": 9180,
+          "name": "pprof",
+          "protocol": "TCP"
+        }
+      ]
+    }
+  ]
+}

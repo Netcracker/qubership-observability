@@ -1,0 +1,24 @@
+change: Kubernetes reports that the metrics workload exceeded its rollout deadline.
+why: A Deployment can exceed its progress deadline when the replacement container cannot start.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: kafka
+      name: kafka-1
+    patch:
+      - op: replace
+        path: /status/conditions/1/reason
+        value: ProgressDeadlineExceeded
+      - op: replace
+        path: /status/conditions/1/status
+        value: 'False'
+expect:
+  MON-053:
+    status: problem
+    value: workload not ready
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: problem
+        value: workload not ready

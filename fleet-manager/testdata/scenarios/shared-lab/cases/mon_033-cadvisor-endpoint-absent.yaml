@@ -1,0 +1,16 @@
+change: Replace the cAdvisor scrape path with a duplicate kubelet metrics path.
+why: A modified scrape manifest can keep a job and port but lose container metrics.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: monitoring
+      name: monitoring-kubelet-service-monitor
+    patch:
+      - op: replace
+        path: /spec/endpoints/1/path
+        value: /metrics
+expect:
+  MON-033:
+    status: problem
+    value: not wired
+    reasonContains: 'required scrape endpoints are missing'

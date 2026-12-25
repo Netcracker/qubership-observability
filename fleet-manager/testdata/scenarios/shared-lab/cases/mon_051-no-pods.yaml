@@ -1,0 +1,19 @@
+change: The converted scrape selects a label left over from an earlier deployment.
+why: A rollout can rename a pod label before its scrape is updated.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmpodscrapes
+      namespace: fm-sample
+      name: sample-otel
+    patch:
+      - { "op": "replace", "path": "/spec/selector/matchLabels/app", "value": "old-sample-otel" }
+expect:
+  MON-051:
+    status: problem
+    value: no selected pod
+    services:
+      - namespace: fm-sample
+        name: ""
+        monitor: fm-sample/sample-otel
+        status: problem
+        value: no selected pod

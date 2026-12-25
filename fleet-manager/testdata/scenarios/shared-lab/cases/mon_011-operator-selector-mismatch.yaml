@@ -1,0 +1,16 @@
+change: Point the VictoriaMetrics operator Service at the wrong pod label.
+why: A selector change on the operator Service leaves the scrape job configured without operator pods behind it.
+edits:
+  - object:
+      resource: v1/services
+      namespace: monitoring
+      name: victoriametrics-operator
+    patch:
+      - op: replace
+        path: /spec/selector/app.kubernetes.io~1name
+        value: different
+expect:
+  MON-011:
+    status: problem
+    value: missing
+    reasonContains: 'selects no eligible targets'

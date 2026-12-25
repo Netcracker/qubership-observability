@@ -6,6 +6,11 @@ edits:
       namespace: demo-app
       name: demo
     delete: true
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: monitoring
+      name: monitoring-node-exporter
+    delete: true
 expect:
   MON-050:
     status: problem
@@ -16,4 +21,14 @@ expect:
         monitor: demo-app/demo
         status: limitation
         value: unknown
-        reasonContains: no VMServiceScrape demo-app/demo converted from the ServiceMonitor
+        reasonContains: no VMServiceScrape demo-app/demo
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        status: limitation
+        value: unknown
+        reasonContains: no VMServiceScrape monitoring/monitoring-node-exporter
+  MON-032:
+    status: limitation
+    value: unknown
+    reasonContains: No VMServiceScrape is linked

@@ -1,0 +1,15 @@
+change: A node-exporter container repeatedly crashes.
+why: Kubernetes reports CrashLoopBackOff after repeated exporter process exits.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: node-exporter-2hcg9
+    patch:
+      - op: add
+        path: /status/containerStatuses
+        value: [{ "name": "node-exporter", "image": "docker.io/prom/node-exporter:v1.11.1", "imageID": "", "ready": false, "restartCount": 5, "state": { "waiting": { "reason": "CrashLoopBackOff" } } }]
+expect:
+  MON-032:
+    status: problem
+    value: pods not ready

@@ -1,0 +1,22 @@
+change: Point the application directly at Jaeger.
+why: An application can use the collector URL in place of its local proxy.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: sample-diag
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "TRACING_ENABLED", "value": "true" }, { "name": "TRACING_SAMPLER_PROBABILISTIC", "value": "0.1" }, { "name": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "value": "http://jaeger-collector.jaeger.svc:4317" }]
+expect:
+  TRC-004:
+    status: problem
+    value: bypasses the proxy
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: problem
+        value: bypasses the proxy
+        reasonContains: "jaeger-collector.jaeger.svc:4317"

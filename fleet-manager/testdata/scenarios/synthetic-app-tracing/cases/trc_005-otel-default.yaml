@@ -1,0 +1,22 @@
+change: Select the OpenTelemetry ratio sampler without an argument.
+why: An application can leave the ratio argument at the SDK default.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: sample-diag
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "TRACING_ENABLED", "value": "true" }, { "name": "OTEL_TRACES_SAMPLER", "value": "parentbased_traceidratio" }]
+expect:
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: recorded
+        value: default fraction
+        reasonContains: "default: 1"

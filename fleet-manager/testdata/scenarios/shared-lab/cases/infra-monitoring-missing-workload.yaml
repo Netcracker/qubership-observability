@@ -1,0 +1,62 @@
+change: The expected monitoring workloads are absent.
+why: >-
+  The operators can create monitoring Services before workloads. Removing the labeled Cassandra StatefulSet also
+  removes the evidence profiling uses to exclude the Cassandra namespace, so the two deployments appear in PRF rows.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: zookeeper
+      name: zookeeper-monitoring
+    delete: true
+  - object:
+      resource: apps/v1/deployments
+      namespace: redis
+      name: redis-monitoring-agent
+    delete: true
+  - object:
+      resource: apps/v1/deployments
+      namespace: mongodb
+      name: mongodb-prometheus-exporter
+    delete: true
+  - object:
+      resource: apps/v1/statefulsets
+      namespace: cassandra
+      name: cassandra0
+    delete: true
+expect:
+  MON-054:
+    status: problem
+    value: workload missing
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        status: problem
+        value: workload missing
+  MON-055:
+    status: problem
+    value: workload missing
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: problem
+        value: workload missing
+  MON-056:
+    status: problem
+    value: workload missing
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: problem
+        value: workload missing
+  MON-057:
+    status: problem
+    value: workload missing
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: problem
+        value: workload missing

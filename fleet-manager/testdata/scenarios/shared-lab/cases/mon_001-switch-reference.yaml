@@ -1,0 +1,19 @@
+change: The startup switch comes from a ConfigMap.
+why: A Deployment override can inject the switch through a ConfigMap reference.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: logging
+      name: logging-operator
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - name: SKIP_METRICS_SERVICE
+            valueFrom:
+              configMapKeyRef: { name: operator-settings, key: skip-metrics }
+      - { op: replace, path: /status/observedGeneration, value: 2 }
+expect:
+  MON-001:
+    status: limitation
+    value: unknown

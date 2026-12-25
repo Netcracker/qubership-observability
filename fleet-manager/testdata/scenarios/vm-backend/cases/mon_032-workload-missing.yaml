@@ -1,0 +1,12 @@
+change: Remove the requested node-exporter workload.
+why: The exporter workload can be absent while the operator retries a rejected creation.
+edits:
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: monitoring
+      name: node-exporter
+    delete: true
+expect:
+  MON-032:
+    status: problem
+    value: workload missing

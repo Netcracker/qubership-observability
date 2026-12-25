@@ -13,3 +13,54 @@ expect:
   LOG-002:
     status: not_applicable
     value: not applicable
+  LOG-009:
+    status: not_applicable
+    value: not applicable
+  LOG-003:
+    status: not_applicable
+    value: not applicable
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        removed: true
+  LOG-005:
+    status: not_applicable
+    value: not applicable
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        removed: true
+  LOG-007:
+    status: not_applicable
+    value: not applicable
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        removed: true
+  LOG-006:
+    status: not_applicable
+    value: not applicable
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        removed: true

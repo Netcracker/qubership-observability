@@ -1,0 +1,14 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "netcracker.com/v1",
+      "kind": "OpenSearchService",
+      "metadata": {
+        "name": "opensearchservice",
+        "namespace": "postgres"
+      }
+    }
+  ],
+  "kind": "List"
+}

@@ -1774,12 +1774,24 @@
       "endpoints": [
         {
           "addresses": [
+            "172.18.0.5"
+          ],
+          "conditions": {
+            "ready": true
+          },
+          "targetRef": {
+            "kind": "Node",
+            "name": "fleet-manager-control-plane",
+            "uid": "5145e631-a902-48b3-96f8-f40296e84b49"
+          }
+        },
+        {
+          "addresses": [
             "172.18.0.3"
           ],
           "conditions": {
             "ready": true
           },
-          "nodeName": "fleet-manager-worker",
           "targetRef": {
             "kind": "Node",
             "name": "fleet-manager-worker",
@@ -1793,33 +1805,19 @@
           "conditions": {
             "ready": true
           },
-          "nodeName": "fleet-manager-worker2",
           "targetRef": {
             "kind": "Node",
             "name": "fleet-manager-worker2",
             "uid": "34ffde76-6485-4760-8c1b-be8c68dec28a"
           }
-        },
-        {
-          "addresses": [
-            "172.18.0.5"
-          ],
-          "conditions": {
-            "ready": true
-          },
-          "nodeName": "fleet-manager-control-plane",
-          "targetRef": {
-            "kind": "Node",
-            "name": "fleet-manager-control-plane",
-            "uid": "5145e631-a902-48b3-96f8-f40296e84b49"
-          }
         }
       ],
       "metadata": {
+        "generateName": "kubelet-",
         "labels": {
           "app.kubernetes.io/component": "victoriametrics",
           "app.kubernetes.io/instance": "kubelet-monitoring",
-          "app.kubernetes.io/managed-by": "prometheus-operator",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
           "app.kubernetes.io/name": "kubelet",
           "app.kubernetes.io/part-of": "monitoring",
           "app.kubernetes.io/version": "v0.68.4",
@@ -1957,124 +1955,6 @@
     },
     {
       "addressType": "IPv4",
-      "endpoints": [
-        {
-          "addresses": [
-            "10.244.2.25"
-          ],
-          "conditions": {
-            "ready": true,
-            "serving": true,
-            "terminating": false
-          },
-          "hostname": "prometheus-k8s-0",
-          "nodeName": "fleet-manager-worker",
-          "targetRef": {
-            "kind": "Pod",
-            "name": "prometheus-k8s-0",
-            "namespace": "monitoring",
-            "uid": "c2e355bc-6a8a-47ba-b22b-a56b00e5a668"
-          }
-        }
-      ],
-      "metadata": {
-        "annotations": {
-          "endpoints.kubernetes.io/last-change-trigger-time": "2026-11-30T13:08:31Z"
-        },
-        "generateName": "prometheus-operated-",
-        "labels": {
-          "app.kubernetes.io/managed-by": "prometheus-operator",
-          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
-          "kubernetes.io/service-name": "prometheus-operated",
-          "managed-by": "prometheus-operator",
-          "operated-prometheus": "true",
-          "service.kubernetes.io/headless": ""
-        },
-        "name": "prometheus-operated-gjztg",
-        "namespace": "monitoring",
-        "ownerReferences": [
-          {
-            "apiVersion": "v1",
-            "blockOwnerDeletion": true,
-            "controller": true,
-            "kind": "Service",
-            "name": "prometheus-operated",
-            "uid": "8ae58ffe-ffd7-4f4c-a650-6c84bf308129"
-          }
-        ],
-        "uid": "0d983f60-0c10-46cb-b75d-422f35cbce7d"
-      },
-      "ports": [
-        {
-          "name": "web",
-          "port": 9090,
-          "protocol": "TCP"
-        }
-      ]
-    },
-    {
-      "addressType": "IPv4",
-      "endpoints": [
-        {
-          "addresses": [
-            "10.244.2.24"
-          ],
-          "conditions": {
-            "ready": true,
-            "serving": true,
-            "terminating": false
-          },
-          "nodeName": "fleet-manager-worker",
-          "targetRef": {
-            "kind": "Pod",
-            "name": "prometheus-operator-8496989cf8-469wx",
-            "namespace": "monitoring",
-            "uid": "15cacd12-c531-4e37-ba53-ec7fe3c4b7c6"
-          }
-        }
-      ],
-      "metadata": {
-        "annotations": {
-          "endpoints.kubernetes.io/last-change-trigger-time": "2026-11-30T13:07:30Z"
-        },
-        "generateName": "prometheus-operator-",
-        "labels": {
-          "app.kubernetes.io/component": "prometheus",
-          "app.kubernetes.io/instance": "prometheus-operator-monitoring",
-          "app.kubernetes.io/managed-by": "monitoring-operator",
-          "app.kubernetes.io/name": "prometheus-operator",
-          "app.kubernetes.io/part-of": "monitoring",
-          "app.kubernetes.io/version": "v0.90.1",
-          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
-          "kubernetes.io/service-name": "prometheus-operator",
-          "name": "prometheus-operator",
-          "platform.monitoring.app": "prometheus-operator",
-          "service.kubernetes.io/headless": ""
-        },
-        "name": "prometheus-operator-2gg8l",
-        "namespace": "monitoring",
-        "ownerReferences": [
-          {
-            "apiVersion": "v1",
-            "blockOwnerDeletion": true,
-            "controller": true,
-            "kind": "Service",
-            "name": "prometheus-operator",
-            "uid": "8d6daa5d-2936-4f00-adaa-9558e97c2eef"
-          }
-        ],
-        "uid": "56dca7df-b2bb-4ab0-aa1a-32f97429cdf8"
-      },
-      "ports": [
-        {
-          "name": "http",
-          "port": 8080,
-          "protocol": "TCP"
-        }
-      ]
-    },
-    {
-      "addressType": "IPv4",
       "endpoints": null,
       "metadata": {
         "annotations": {
@@ -2105,6 +1985,71 @@
         "uid": "d3763e55-22dd-47f7-9124-ff325e2d141b"
       },
       "ports": null
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.1.10"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-worker2",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "victoriametrics-operator-f579b5fbd-p494s",
+            "namespace": "monitoring",
+            "uid": "36d98bf4-b8c8-4ab2-b3cc-c2fb3d7d5b7d"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-11-30T12:50:49Z"
+        },
+        "generateName": "victoriametrics-operator-",
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics-operator",
+          "app.kubernetes.io/instance": "victoriametrics-operator-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "victoriametrics-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.68.4",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "victoriametrics-operator",
+          "name": "victoriametrics-operator",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "victoriametrics-operator-kjqct",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "victoriametrics-operator",
+            "uid": "e603c776-086a-4fb6-8aed-ba4fb676105e"
+          }
+        ],
+        "uid": "f59701fe-e12d-4fac-abb4-a03d9788d868"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "webhook",
+          "port": 9443,
+          "protocol": "TCP"
+        }
+      ]
     },
     {
       "addressType": "IPv4",

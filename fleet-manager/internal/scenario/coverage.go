@@ -27,13 +27,17 @@ func CoverageErrors(root string, rules map[string][]snapshot.Need) []error {
 	resourceChecks := make(map[string][]string)
 	for _, check := range checks {
 		for _, need := range rules[check] {
+			if need.Derived != nil {
+				continue
+			}
 			if ids := resourceChecks[need.Resource]; len(ids) == 0 || ids[len(ids)-1] != check {
 				resourceChecks[need.Resource] = append(ids, check)
 			}
 		}
 	}
-	covered := make(map[snapshot.Need]bool)
-	absences := make(map[snapshot.Need]map[string]string)
+	type checkResource struct{ check, resource string }
+	covered := make(map[checkResource]bool)
+	absences := make(map[checkResource]map[string]string)
 	var failures []error
 	for _, name := range names {
 		dir := filepath.Join(root, name)
@@ -69,28 +73,36 @@ func CoverageErrors(root string, rules map[string][]snapshot.Need) []error {
 		}
 		for _, check := range checks {
 			for _, need := range rules[check] {
+				if need.Derived != nil {
+					continue
+				}
+				key := checkResource{check, need.Resource}
 				absence, err := coverage(root, dir, index, need, versions)
 				switch {
 				case err != nil:
 					failures = append(failures, fmt.Errorf("scenario %s: check %s lacks coverage for %s (%s): %w. Run %s",
 						name, check, need.Resource, scopeName(need.Scope), err, recordCommand))
 				case absence == "":
-					covered[need] = true
+					covered[key] = true
 				default:
-					if absences[need] == nil {
-						absences[need] = make(map[string]string)
+					if absences[key] == nil {
+						absences[key] = make(map[string]string)
 					}
-					absences[need][name] = absence
+					absences[key][name] = absence
 				}
 			}
 		}
 	}
 	for _, check := range checks {
 		for _, need := range rules[check] {
-			if !covered[need] {
+			if need.Derived != nil {
+				continue
+			}
+			key := checkResource{check, need.Resource}
+			if !covered[key] {
 				missing := make([]string, 0, len(names))
 				for _, name := range names {
-					reason := absences[need][name]
+					reason := absences[key][name]
 					if reason == "" {
 						reason = "missing or invalid"
 					}
@@ -131,6 +143,9 @@ func coverage(root, dir string, index Needs, need snapshot.Need, versions Versio
 			return "", verifyScope(root, dir, need, entry)
 		}
 		return "", fmt.Errorf("needs.json records an unaccounted absence %q", entry.Absent)
+	}
+	if waives(versions.Uncovered, need.Resource) {
+		return AbsentUncovered, nil
 	}
 	return "", fmt.Errorf("needs.json has no entry for the declared scope")
 }

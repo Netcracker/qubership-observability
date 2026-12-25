@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-invalid
+  namespace: fm-sample
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-invalid
+  template:
+    metadata:
+      labels:
+        app: sample-invalid
+        app.kubernetes.io/technology: python
+    spec:
+      containers:
+      - name: http
+        image: python:3.13.5-alpine
+        command:
+        - python
+        - /app/server.py
+        ports:
+        - name: http
+          containerPort: 8080
+        volumeMounts:
+        - name: server
+          mountPath: /app
+          readOnly: true
+        env:
+        - name: TRACING_ENABLED
+          valueFrom:
+            configMapKeyRef:
+              name: invalid-sampling-env
+              key: TRACING_ENABLED
+        - name: TRACING_SAMPLER_PROBABILISTIC
+          valueFrom:
+            configMapKeyRef:
+              name: invalid-sampling-env
+              key: TRACING_SAMPLER_PROBABILISTIC
+        - name: NC_DIAGNOSTIC_MODE
+          valueFrom:
+            configMapKeyRef:
+              name: invalid-sampling-env
+              key: NC_DIAGNOSTIC_MODE
+        - name: NC_DIAGNOSTIC_ESC_ENABLED
+          valueFrom:
+            configMapKeyRef:
+              name: invalid-sampling-env
+              key: NC_DIAGNOSTIC_ESC_ENABLED
+        - name: NC_DIAGNOSTIC_AGENT_SERVICE
+          valueFrom:
+            configMapKeyRef:
+              name: invalid-sampling-env
+              key: NC_DIAGNOSTIC_AGENT_SERVICE
+        - name: TRACING_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: invalid-sampling-env
+              key: TRACING_HOST
+      volumes:
+      - name: server
+        configMap:
+          name: sample-server

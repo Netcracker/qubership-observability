@@ -8,25 +8,43 @@ SETUP_ENVTEST := $(LOCALBIN)/setup-envtest-$(SETUP_ENVTEST_VERSION)
 ENVTEST_K8S_VERSION := 1.35.0
 VERSION ?=
 VERSION_SYMBOL := github.com/Netcracker/qubership-observability/fleet-manager/internal/buildversion.release
+RACE_PACKAGES := ./internal/cli ./internal/collect ./internal/evaluate ./schema ./tools/capture
+RACE_CONTROLS := ^(TestCaseCoverageMatchesOPA|TestReplayDiscoveryWaitsForRecordedCRD)$$
+RACE_CASE_TESTS := ^(TestRuleCases|TestRulePackUnavailableReads|TestRulePackOneDeniedRead)$$
+RACE_CASES := ^(recording|hlt_001-rolling-out\.yaml|prf_ebpf_001-mounted-configs\.yaml)$$
+RACE_SCENARIOS := $(RACE_CONTROLS)|$(RACE_CASE_TESTS)/^shared-lab$$/$(RACE_CASES)
+ENVTEST_CASE_ADMISSION := TestCaseAdmission(ChecksKubernetesOperationsInOrder|UsesKubernetesDefaultingAndStatus)
+ENVTEST_REPLAY_CONTROLS := TestReplay(ResetPreservesTrackingConfigMap|ResetRemovesExtraNamespace|LoadsSecretMetadata|FidelityProjectsDeniedPodFromAdminList)
+ENVTEST_TESTS := ^(TestScenarios|$(ENVTEST_CASE_ADMISSION)|$(ENVTEST_REPLAY_CONTROLS))$$
 
-.PHONY: build unit-test rego-test setup-envtest envtest report report-test web-test web-browser
+.PHONY: build unit-test rego-test setup-envtest envtest denial-matrix-full scenario-race-full report report-test web-test web-browser
 
 unit-test:
-	go test -short -race -count=1 ./...
+	go test -short -timeout 6m -count=1 ./...
+	go test -short -race -timeout 3m -count=1 $(RACE_PACKAGES)
+	go test -short -race -timeout 3m -count=1 ./internal/scenario -run '$(RACE_SCENARIOS)'
 
 rego-test: $(OPA)
-	"./$(OPA)" test rules/lib/
+	"./$(OPA)" test rules/lib/ internal/scenario/denials_test.rego rules/checks/hlt_005/rule.rego \
+		rules/checks/log_007/rule.rego rules/checks/mon_050/rule.rego
 
 setup-envtest: $(SETUP_ENVTEST)
 
-envtest: setup-envtest
+envtest: SCENARIO_TEST := -timeout 16m -count=1 ./internal/scenario -run '$(ENVTEST_TESTS)'
+scenario-race-full: SCENARIO_TEST := -race -count=1 -timeout 120m ./internal/scenario/...
+
+envtest scenario-race-full: setup-envtest
 	@set -e; \
 	kubebuilder_assets="$$( \
 		XDG_CACHE_HOME="$(CURDIR)/$(LOCALBIN)/.cache" \
 		"./$(SETUP_ENVTEST)" use --bin-dir "$(CURDIR)/$(LOCALBIN)/.data/kubebuilder-envtest" -p path \
 			"$(ENVTEST_K8S_VERSION)" \
 	)"; \
-	KUBEBUILDER_ASSETS="$$kubebuilder_assets" go test -count=1 ./internal/scenario
+	KUBEBUILDER_ASSETS="$$kubebuilder_assets" go test $(SCENARIO_TEST)
+
+denial-matrix-full:
+	FLEET_FULL_DENIAL_MATRIX=1 go test -short -timeout 16m -count=1 -v \
+		./internal/scenario -run '^TestRulePackOneDeniedRead$$'
 
 build:
 	mkdir -p "$(LOCALBIN)"

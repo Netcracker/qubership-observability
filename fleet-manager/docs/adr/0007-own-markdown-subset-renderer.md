@@ -38,7 +38,7 @@ Facts that bear on the choice:
   repository ([Design, section 4](../Design.md#4-rules)).
 - The four descriptions written for the study use paragraphs and inline code in their prose fields
   ([LOG-001](../../rules/checks/log_001/check.md), [LOG-002](../../rules/checks/log_002/check.md),
-  [MON-010](../../rules/checks/mon_010/check.md), [MON-020](../../rules/checks/mon_020/check.md)).
+  [MON-010](../../rules/checks/mon_010/check.md), [MON-020](https://github.com/Netcracker/qubership-observability/blob/f327465c72f09d391b22d1ea4248b6590e5d63ae/fleet-manager/rules/checks/mon_020/check.md)).
 - The research mockup loaded [marked 12.0.2 from a CDN](https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js).
   It assigned the output of `marked.parse` to `innerHTML` without sanitizing it. The CDN required a network
   connection, and both links and HTML tags in descriptions reached the page.

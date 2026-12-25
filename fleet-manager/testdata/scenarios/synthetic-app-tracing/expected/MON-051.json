@@ -1,0 +1,40 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "services": [
+    {
+      "namespace": "fm-sample",
+      "name": "",
+      "monitor": "fm-sample/sample-otel",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "fm-sample",
+          "name": "sample-otel",
+          "field": "metadata.name",
+          "value": "sample-otel"
+        }
+      ]
+    },
+    {
+      "namespace": "jaeger",
+      "name": "",
+      "monitor": "jaeger/jaeger-collector",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "jaeger",
+          "name": "jaeger-collector",
+          "field": "metadata.name",
+          "value": "jaeger-collector"
+        }
+      ]
+    }
+  ]
+}

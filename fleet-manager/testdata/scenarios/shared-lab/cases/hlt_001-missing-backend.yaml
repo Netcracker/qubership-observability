@@ -1,0 +1,25 @@
+change: Remove the requested VMSingle Deployment.
+why: After a failed operator reconciliation the PlatformMonitoring can still request VMSingle while its workload
+  is absent.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: vmsingle-k8s
+    delete: true
+expect:
+  HLT-001:
+    status: problem
+    value: unhealthy
+    workloads:
+      - namespace: monitoring
+        kind: Deployment
+        name: vmsingle-k8s
+        status: problem
+        value: unhealthy
+        reasonContains: expected workload missing
+      - namespace: monitoring
+        kind: Pod
+        name: vmsingle-k8s-5df486f44d-ndscn
+        status: ok
+        value: healthy

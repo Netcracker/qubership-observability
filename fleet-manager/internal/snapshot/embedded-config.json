@@ -1,0 +1,110 @@
+{
+  "clickhouse.altinity.com/v1/clickhouseinstallations": {
+    "kind": "ClickHouseInstallation",
+    "paths": [
+      "configuration.clusters.files",
+      "configuration.clusters.layout.replicas.files",
+      "configuration.clusters.layout.replicas.shards.files",
+      "configuration.clusters.layout.shards.files",
+      "configuration.clusters.layout.shards.replicas.files",
+      "configuration.files",
+      "templates.hostTemplates.spec.files"
+    ]
+  },
+  "logging.netcracker.com/v1/loggingservices": {
+    "kind": "LoggingService",
+    "paths": ["fluentd.output.http.headers"]
+  },
+  "monitoring.coreos.com/v1/prometheuses": {
+    "kind": "Prometheus",
+    "paths": [
+      "remoteRead.headers",
+      "remoteWrite.headers",
+      "tracingConfig.headers"
+    ]
+  },
+  "monitoring.netcracker.com/v1/platformmonitorings": {
+    "kind": "PlatformMonitoring",
+    "paths": [
+      "prometheus.remoteRead.headers",
+      "prometheus.remoteWrite.headers",
+      "victoriametrics.vmAgent.remoteWrite.headers",
+      "victoriametrics.vmAlert.datasource.headers",
+      "victoriametrics.vmAlert.notifier.headers",
+      "victoriametrics.vmAlert.notifiers.headers",
+      "victoriametrics.vmAlert.remoteRead.headers",
+      "victoriametrics.vmAlert.remoteWrite.headers",
+      "victoriametrics.vmAlertManager.configRawYaml",
+      "victoriametrics.vmAlertManager.webConfig.basic_auth_users",
+      "victoriametrics.vmAlertManager.webConfig.http_server_config.headers",
+      "victoriametrics.vmUser.targetRefs.headers",
+      "victoriametrics.vmUser.targetRefs.response_headers",
+      "victoriametrics.vmUser.targetRefs.src_headers"
+    ]
+  },
+  "netcracker.com/v1/opensearchservices": {
+    "kind": "OpenSearchService",
+    "paths": ["externalOpenSearch.config", "opensearch.indexSettings.settings"]
+  },
+  "netcracker.com/v1/patronicores": {
+    "kind": "PatroniCore",
+    "paths": [
+      "patroni.patroniParams",
+      "patroni.postgreSQLParams",
+      "pgBackRest.configParams"
+    ]
+  },
+  "netcracker.com/v7/kafkaservices": {
+    "kind": "KafkaService",
+    "paths": [
+      "mirrorMaker.config",
+      "mirrorMaker.transformation.predicates.params",
+      "mirrorMaker.transformation.transforms.params"
+    ]
+  },
+  "operator.victoriametrics.com/v1beta1/vmagents": {
+    "kind": "VMAgent",
+    "paths": ["inlineScrapeConfig", "remoteWrite.headers"]
+  },
+  "operator.victoriametrics.com/v1beta1/vmalertmanagers": {
+    "kind": "VMAlertmanager",
+    "paths": [
+      "configRawYaml",
+      "tracingConfig.http_headers",
+      "webConfig.basic_auth_users",
+      "webConfig.http_server_config.headers"
+    ]
+  },
+  "operator.victoriametrics.com/v1beta1/vmalerts": {
+    "kind": "VMAlert",
+    "paths": [
+      "datasource.headers",
+      "notifier.headers",
+      "notifiers.headers",
+      "remoteRead.headers",
+      "remoteWrite.headers"
+    ]
+  },
+  "operator.victoriametrics.com/v1beta1/vmauths": {
+    "kind": "VMAuth",
+    "paths": [
+      "unauthorizedAccessConfig",
+      "unauthorizedUserAccessSpec.headers",
+      "unauthorizedUserAccessSpec.response_headers",
+      "unauthorizedUserAccessSpec.targetRefs.headers",
+      "unauthorizedUserAccessSpec.targetRefs.response_headers",
+      "unauthorizedUserAccessSpec.targetRefs.src_headers",
+      "unauthorizedUserAccessSpec.url_map.headers",
+      "unauthorizedUserAccessSpec.url_map.response_headers",
+      "unauthorizedUserAccessSpec.url_map.src_headers"
+    ]
+  },
+  "operator.victoriametrics.com/v1beta1/vmpodscrapes": {
+    "kind": "VMPodScrape",
+    "paths": ["podMetricsEndpoints.vm_scrape_params.headers"]
+  },
+  "operator.victoriametrics.com/v1beta1/vmservicescrapes": {
+    "kind": "VMServiceScrape",
+    "paths": ["endpoints.vm_scrape_params.headers"]
+  }
+}

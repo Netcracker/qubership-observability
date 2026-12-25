@@ -1,13 +1,18 @@
-# The tree of report sections: signals, their areas, groups, and components. A check
-# description, rules/checks/<check_id>/check.md, names the leaf it belongs to in its
-# `node` field, and the catalog's `nodes` come from this file. A node has the fields of
-# the `node` definition in schema/fleet-report.schema.json.
+# The tree of report sections: the roots, their areas, groups, and components. The roots
+# are the four signals and Applications, which holds the checks of how applications and
+# infrastructure components expose their telemetry. The schema fixes the roots and the
+# areas. A check description, rules/checks/<check_id>/check.md, names the leaf it belongs
+# to in its `node` field, and the catalog's `nodes` come from this file: the nodes a check
+# names and their ancestors. A node has the fields of the `node` definition in
+# schema/fleet-report.schema.json.
 #
-# The ID of a node other than the four signals is its parent's ID, a dot, and one more
-# segment. The list keeps a parent before its children, and the report's section tree
-# shows siblings in this order. `component: true` marks something a cluster has
-# installed or not, such as an exporter; its cell shows presence. `draft: true` marks a
-# node that is not in the reviewed catalog.
+# The ID of a node other than a root is its parent's ID, a dot, and one more segment.
+# The list keeps a parent before its children, and the report's section tree shows
+# siblings in this order; each signal lists its Health area first. `component: true`
+# marks something a cluster has installed or not, such as an exporter; its cell shows
+# presence. `draft: true` marks a node that is not in the reviewed catalog, such as one
+# that waits for its first check. Remove it from the node and its ancestors when a
+# reviewed check sits on it.
 #
 # The initial list came from the report prototype, which used schema 0.2.0.
 nodes:
@@ -23,12 +28,36 @@ nodes:
   - id: tracing
     parent: null
     name: Tracing
+  - id: applications
+    parent: null
+    name: Applications
+  - id: monitoring.health
+    parent: monitoring
+    name: Health
+  - id: logging.health
+    parent: logging
+    name: Health
+  - id: profiling.health
+    parent: profiling
+    name: Health
+  - id: tracing.health
+    parent: tracing
+    name: Health
+  - id: monitoring.health.workloads
+    parent: monitoring.health
+    name: Workloads
+  - id: logging.health.workloads
+    parent: logging.health
+    name: Workloads
+  - id: profiling.health.workloads
+    parent: profiling.health
+    name: Workloads
+  - id: tracing.health.workloads
+    parent: tracing.health
+    name: Workloads
   - id: monitoring.operators
     parent: monitoring
     name: Operators and exporters
-  - id: monitoring.infrastructure
-    parent: monitoring
-    name: Infrastructure
   - id: logging.logging
     parent: logging
     name: Logging
@@ -41,6 +70,9 @@ nodes:
   - id: tracing.tracing
     parent: tracing
     name: Tracing
+  - id: monitoring.operators.ui-routes
+    parent: monitoring.operators
+    name: UI routes
   - id: monitoring.operators.logging-operator
     parent: monitoring.operators
     name: Logging Operator
@@ -56,6 +88,14 @@ nodes:
   - id: monitoring.operators.exporters
     parent: monitoring.operators
     name: Exporters
+  - id: monitoring.operators.exporters.kube-state-metrics
+    parent: monitoring.operators.exporters
+    name: Kube-state-metrics
+    component: true
+  - id: monitoring.operators.exporters.node-exporter
+    parent: monitoring.operators.exporters
+    name: Node exporter
+    component: true
   - id: monitoring.operators.exporters.blackbox
     parent: monitoring.operators.exporters
     name: Blackbox exporter
@@ -113,64 +153,27 @@ nodes:
     name: Stackdriver exporter
     component: true
     draft: true
-  - id: monitoring.operators.application-scrape
-    parent: monitoring.operators
-    name: Application scrape wiring
-  - id: monitoring.infrastructure.postgresql
-    parent: monitoring.infrastructure
-    name: PostgreSQL
-    component: true
-  - id: monitoring.infrastructure.kafka
-    parent: monitoring.infrastructure
-    name: Kafka
-    component: true
-  - id: monitoring.infrastructure.redis
-    parent: monitoring.infrastructure
-    name: Redis
-    component: true
-  - id: monitoring.infrastructure.rabbitmq
-    parent: monitoring.infrastructure
-    name: RabbitMQ
-    component: true
-  - id: monitoring.infrastructure.cassandra
-    parent: monitoring.infrastructure
-    name: Cassandra
-    component: true
-  - id: monitoring.infrastructure.mongodb
-    parent: monitoring.infrastructure
-    name: MongoDB
-    component: true
-  - id: monitoring.infrastructure.consul
-    parent: monitoring.infrastructure
-    name: Consul
-    component: true
-  - id: monitoring.infrastructure.zookeeper
-    parent: monitoring.infrastructure
-    name: ZooKeeper
-    component: true
-  - id: monitoring.infrastructure.clickhouse
-    parent: monitoring.infrastructure
-    name: ClickHouse
-    component: true
-  - id: monitoring.infrastructure.opensearch
-    parent: monitoring.infrastructure
-    name: OpenSearch
-    component: true
   - id: logging.logging.collectors
     parent: logging.logging
     name: Collectors
+  - id: logging.logging.self-monitor
+    parent: logging.logging
+    name: Collector self-monitor
+  - id: logging.logging.exclusions
+    parent: logging.logging
+    name: Excluded log paths
   - id: logging.logging.inputs
     parent: logging.logging
     name: Inputs
+  - id: logging.logging.custom-pipeline
+    parent: logging.logging
+    name: Custom pipeline rules
   - id: logging.logging.destinations
     parent: logging.logging
     name: Destinations
   - id: profiling.qubership.backend
     parent: profiling.qubership
     name: Backend
-  - id: profiling.qubership.application-agent
-    parent: profiling.qubership
-    name: Application agent
   - id: profiling.qubership.capture
     parent: profiling.qubership
     name: Capture settings
@@ -185,12 +188,81 @@ nodes:
     parent: profiling.ebpf
     name: Beyla
     component: true
-  - id: tracing.tracing.application
-    parent: tracing.tracing
-    name: Application instrumentation
   - id: tracing.tracing.otec
     parent: tracing.tracing
-    name: OTeC collector
+    name: OpenTelemetry Collector
+    component: true
+  - id: tracing.tracing.sampling
+    parent: tracing.tracing
+    name: Sampling and filters
   - id: tracing.tracing.jaeger
     parent: tracing.tracing
     name: Jaeger
+    component: true
+  - id: applications.metrics
+    parent: applications
+    name: Metrics
+  - id: applications.infrastructure
+    parent: applications
+    name: Infrastructure components
+  - id: applications.tracing
+    parent: applications
+    name: Tracing
+  - id: applications.profiling
+    parent: applications
+    name: Profiling
+  - id: applications.metrics.scrape-wiring
+    parent: applications.metrics
+    name: Scrape wiring
+  - id: applications.infrastructure.postgresql
+    parent: applications.infrastructure
+    name: PostgreSQL
+    component: true
+  - id: applications.infrastructure.kafka
+    parent: applications.infrastructure
+    name: Kafka
+    component: true
+  - id: applications.infrastructure.redis
+    parent: applications.infrastructure
+    name: Redis
+    component: true
+  - id: applications.infrastructure.rabbitmq
+    parent: applications.infrastructure
+    name: RabbitMQ
+    component: true
+  - id: applications.infrastructure.cassandra
+    parent: applications.infrastructure
+    name: Cassandra
+    component: true
+  - id: applications.infrastructure.mongodb
+    parent: applications.infrastructure
+    name: MongoDB
+    component: true
+  - id: applications.infrastructure.consul
+    parent: applications.infrastructure
+    name: Consul
+    component: true
+  - id: applications.infrastructure.zookeeper
+    parent: applications.infrastructure
+    name: ZooKeeper
+    component: true
+  - id: applications.infrastructure.clickhouse
+    parent: applications.infrastructure
+    name: ClickHouse
+    component: true
+  - id: applications.infrastructure.opensearch
+    parent: applications.infrastructure
+    name: OpenSearch
+    component: true
+  - id: applications.tracing.instrumentation
+    parent: applications.tracing
+    name: Instrumentation
+  - id: applications.tracing.trace-path
+    parent: applications.tracing
+    name: Trace path
+  - id: applications.profiling.agent
+    parent: applications.profiling
+    name: Profiler agent
+  - id: applications.profiling.destination
+    parent: applications.profiling
+    name: Profiler destination

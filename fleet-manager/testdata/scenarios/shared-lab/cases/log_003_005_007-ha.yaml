@@ -1,0 +1,298 @@
+change: Mount the HA forwarder ConfigMap and aggregator Secret.
+why: In HA mode the forwarder uses an internal Service that can be absent while the aggregator configuration still exists.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: replace
+        path: /spec/fluentbit/aggregator/install
+        value: true
+      - op: add
+        path: /spec/fluentbit/customOutputConf
+        value: "# standalone output"
+      - op: add
+        path: /spec/fluentbit/customInputConf
+        value: "# forwarder input"
+      - op: add
+        path: /spec/fluentbit/customFilterConf
+        value: "# forwarder filter"
+      - op: add
+        path: /spec/fluentbit/customLuaScriptConf
+        value: { forwarder.lua: "-- forwarder script" }
+      - op: add
+        path: /spec/fluentbit/aggregator/customFilterConf
+        value: "# aggregator filter"
+      - op: add
+        path: /spec/fluentbit/aggregator/customOutputConf
+        value: "# aggregator output"
+      - op: add
+        path: /spec/fluentbit/aggregator/customLuaScriptConf
+        value: { filter-custom.conf: "-- colliding Lua key" }
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentd
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentd
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluentd/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentd }
+      stringData:
+        input-k8s-container.conf: |-
+          <source>
+           @type tail
+           path /var/log/pods/*/*/*.log
+           exclude_path []
+          </source>
+        fluent.conf: |-
+          @include /fluentd/etc/input-k8s-container.conf
+          <match **>
+           @type http
+           endpoint https://logs.example.org/write
+          </match>
+  - object:
+      resource: apps/v1/daemonsets
+    add:
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: logging-fluentbit-forwarder
+        namespace: logging
+        uid: t017-ha-forwarder
+        generation: 1
+        ownerReferences:
+          - apiVersion: logging.netcracker.com/v1
+            kind: LoggingService
+            name: logging
+            uid: 74f3fc00-f2b2-4b0b-af9b-7a7a694c3cd7
+            controller: true
+      spec:
+        selector: { matchLabels: { app: logging-fluentbit-forwarder } }
+        template:
+          metadata: { labels: { app: logging-fluentbit-forwarder } }
+          spec:
+            containers:
+              - name: logging-fluentbit-forwarder
+                image: docker.io/fluent/fluent-bit:5.1.5
+                volumeMounts: [{ name: config, mountPath: /fluent-bit/etc }]
+            volumes:
+              - name: config
+                configMap: { name: logging-fluentbit-forwarder }
+  - object:
+      resource: v1/configmaps
+    add:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: { namespace: logging, name: logging-fluentbit-forwarder }
+      data:
+        fluent-bit.conf: |-
+          @INCLUDE /fluent-bit/etc/input-containerd.conf
+          @INCLUDE /fluent-bit/etc/output-forward.conf
+        input-custom.conf: "# forwarder input"
+        filter-custom.conf: "# forwarder filter"
+        forwarder.lua: "-- forwarder script"
+        output-custom.conf: "# retained forwarder file"
+        input-containerd.conf: |-
+          [INPUT]
+              Name tail
+              Path /var/log/pods/*/*/*.log
+              Exclude_Path /var/log/pods/logging_logging-fluentbit-forwarder-*_*/logging-fluentbit-forwarder/*.log
+        output-forward.conf: |-
+          [OUTPUT]
+              Name forward
+              Host fluent-bit-aggregator
+              Port 24224
+  - object:
+      resource: apps/v1/statefulsets
+    add:
+      apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: logging-fluentbit-aggregator
+        namespace: logging
+        uid: t017-ha-aggregator
+        generation: 1
+        ownerReferences:
+          - apiVersion: logging.netcracker.com/v1
+            kind: LoggingService
+            name: logging
+            uid: 74f3fc00-f2b2-4b0b-af9b-7a7a694c3cd7
+            controller: true
+      spec:
+        selector: { matchLabels: { app: logging-fluentbit-aggregator } }
+        serviceName: logging-fluentbit-aggregator
+        template:
+          metadata: { labels: { app: logging-fluentbit-aggregator } }
+          spec:
+            containers:
+              - name: logging-fluentbit-aggregator
+                image: docker.io/fluent/fluent-bit:5.1.5
+                volumeMounts: [{ name: config, mountPath: /fluent-bit/etc }]
+            volumes:
+              - name: config
+                secret: { secretName: logging-fluentbit-aggregator }
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentbit-aggregator }
+      stringData:
+        filter-custom.conf: "-- colliding Lua key"
+        output-custom.conf: "# retained aggregator output"
+        fluent-bit.conf: |-
+          [OUTPUT]
+           Name loki
+           Host loki.example.org
+           Port 3100
+          [OUTPUT]
+           Name opentelemetry
+           Host logs.example.org
+           Port 4318
+          [OUTPUT]
+           Name gelf
+           Host graylog.example
+           Port 12201
+expect:
+  LOG-003:
+    status: recorded
+    value: exclusions recorded
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit-forwarder
+        status: recorded
+        value: exclusions recorded
+        reasonContains: logging-fluentbit-forwarder-
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: no exclusions
+  LOG-005:
+    status: recorded
+    value: sources not collected
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit-forwarder
+        status: recorded
+        value: sources not collected
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: sources not collected
+  LOG-007:
+    status: problem
+    value: destination Service missing
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit-forwarder
+        status: problem
+        value: destination Service missing
+        reasonContains: "forward fluent-bit-aggregator:24224"
+      - namespace: logging
+        kind: StatefulSet
+        name: logging-fluentbit-aggregator
+        status: recorded
+        value: destinations recorded
+        reasonContains: |-
+          graylog graylog.example:12201
+          loki loki.example.org:3100
+          opentelemetry logs.example.org:4318
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: destinations recorded
+        reasonContains: "http logs.example.org:443"
+  LOG-001:
+    status: ok
+    value: "FluentD; FluentBit HA"
+  LOG-009:
+    status: problem
+    value: partly wired
+  HLT-002:
+    status: recorded
+    value: starting or rolling out
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit-forwarder
+        status: recorded
+        value: starting or rolling out
+        reasonContains: controller has not seen the change yet
+      - namespace: logging
+        kind: StatefulSet
+        name: logging-fluentbit-aggregator
+        status: recorded
+        value: starting or rolling out
+        reasonContains: controller has not seen the change yet
+  LOG-006:
+    status: recorded
+    value: custom parts recorded
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit-forwarder
+        status: recorded
+        value: custom parts recorded
+        reasonContains: |-
+          customFilterConf filter-custom.conf: mounted, non-empty (set in LoggingService)
+          customInputConf input-custom.conf: mounted, non-empty (set in LoggingService)
+          customLuaScriptConf forwarder.lua: mounted, non-empty (set in LoggingService)
+          customOutputConf set in LoggingService, not applied in HA forwarder mode
+          output-custom.conf: mounted, non-empty (outside this layout's generated custom slots)
+      - namespace: logging
+        kind: StatefulSet
+        name: logging-fluentbit-aggregator
+        status: recorded
+        value: custom parts recorded
+        reasonContains: |-
+          customFilterConf filter-custom.conf: mounted, non-empty (set in LoggingService)
+          customLuaScriptConf filter-custom.conf: mounted, non-empty (set in LoggingService); Lua key overrides a generated configuration key when applied
+          customOutputConf output-custom.conf: mounted, non-empty (set in LoggingService)
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: no custom parts

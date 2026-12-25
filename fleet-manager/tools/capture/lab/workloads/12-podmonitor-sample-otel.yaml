@@ -1,0 +1,12 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: sample-otel
+  namespace: fm-sample
+spec:
+  selector:
+    matchLabels:
+      app: sample-otel
+  podMetricsEndpoints:
+  - port: http
+    path: /metrics

@@ -1,0 +1,23 @@
+change: The ClickHouse metrics Service targets a different port.
+why: A chart override can change the Service port while the operator exporter still listens on 8888.
+edits:
+  - object:
+      resource: v1/services
+      namespace: clickhouse
+      name: clickhouse-metrics
+    patch:
+      - op: replace
+        path: /spec/ports/0/port
+        value: 8889
+      - op: remove
+        path: /spec/ports/0/targetPort
+expect:
+  MON-063:
+    status: problem
+    value: monitor not wired
+    services:
+      - namespace: clickhouse
+        name: cluster
+        monitor: clickhouse/clickhouse-service-monitor
+        status: problem
+        value: monitor not wired

@@ -30,10 +30,10 @@ func TestAssembleFillsMissingChecksAndReportsUnknownChecks(t *testing.T) {
 	run := onlyRun(t, doc)
 	want := map[string]any{
 		"status": "not_evaluated", "value": "not evaluated",
-		"reason": `No result for check MON-020 in the run from catalog "previous-pack" (2026-11-13)`,
+		"reason": `No result for check MON-050 in the run from catalog "previous-pack" (2026-11-13)`,
 	}
-	if got := run.Results["MON-020"]; !reflect.DeepEqual(got, want) {
-		t.Errorf("Assemble() result for missing check MON-020 = %v, want %v", got, want)
+	if got := run.Results["MON-050"]; !reflect.DeepEqual(got, want) {
+		t.Errorf("Assemble() result for missing check MON-050 = %v, want %v", got, want)
 	}
 	want = map[string]any{"status": "ok", "value": "installed"}
 	if got := run.Results["MON-010"]; !reflect.DeepEqual(got, want) {
@@ -64,7 +64,7 @@ func TestAssembleMergesRunsAndUsesCollectionExtrema(t *testing.T) {
 		"schemaVersion":"0.3.0","catalog":{"id":"other-pack","date":"2026-10-13"},
 		"cluster":{"name":"prod","context":"resumed-context"},"services":[],"tools":[],
 		"runs":[{"id":"resume","outcome":"partial","started":"2026-12-07T11:00:00+02:00","observed":null,
-			"resumedFrom":"collect","limitations":[],"results":{},"workloads":[]}]
+			"resumedFrom":"collect","limitations":[],"results":{}}]
 	}`)
 	other := seed(t, dir, "other.json", `{
 		"schemaVersion":"0.3.0","catalog":{"id":"previous-pack","date":"2026-11-13"},
@@ -88,15 +88,15 @@ func TestAssembleMergesRunsAndUsesCollectionExtrema(t *testing.T) {
 		for _, run := range cluster.Runs {
 			runsByCluster[identity.Name] = append(runsByCluster[identity.Name], run.ID)
 			if run.ID == "resume" {
-				check, _ := run.Results["MON-020"].(map[string]any)
+				check, _ := run.Results["MON-050"].(map[string]any)
 				resume := map[string]any{
-					"resumedFrom": run.ResumedFrom, "observed": run.Observed, "workloads": string(run.Workloads),
+					"resumedFrom": run.ResumedFrom, "observed": run.Observed,
 					"context": identity.Context, "reason": check["reason"],
 				}
 				source := "collect"
 				want := map[string]any{
-					"resumedFrom": &source, "observed": (*string)(nil), "workloads": "[]", "context": "prod-context",
-					"reason": `No result for check MON-020 in the run from catalog "other-pack" (2026-10-13)`,
+					"resumedFrom": &source, "observed": (*string)(nil), "context": "prod-context",
+					"reason": `No result for check MON-050 in the run from catalog "other-pack" (2026-10-13)`,
 				}
 				if !reflect.DeepEqual(resume, want) {
 					t.Errorf("Assemble() resumed run metadata = %v, want %v", resume, want)

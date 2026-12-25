@@ -35,8 +35,23 @@ cases written on them, not files in its folder.
    (see [New scenarios](references/cases.md#new-scenarios)).
 6. Regenerate the report fixture with `go test ./web -run TestSingleClusterFixtureMatchesTheVMBackendScenario -update`.
    Review the fixture diff after changing a rule or its description.
-7. Run `make unit-test` until the case test, the described values, and the rule coverage pass. Run `make envtest` so
-   the API server validates the ordered edits and the admitted objects produce the offline verdicts.
+7. Run `make unit-test` until the case tests and the rule coverage pass. The coverage run also checks the described
+   status/value pairs. Run `make envtest` so the API server validates the ordered edits and the admitted objects
+   produce the offline verdicts. The first edited case can use the recording's seeded baseline. Subsequent edited
+   cases restore it before admission.
+   The offline denials run in `make unit-test`. They cover every readable resource on the recordings. In a case
+   they cover readable resources declared by checks in `expect` and by checks whose results differ from the
+   recording. They also cover reads that are readable for a check only in the case, and the legacy
+   `mongodbMonitorAuth` fact wherever readable. The test lists additional case denials where the full matrix
+   found a difference from the recording.
+8. Run `make denial-matrix-full` before every pull request and after changing the collector, shared Rego libraries,
+   or denial selection. It runs every offline single-read denial and checks that omitted case denials give the same
+   results as the corresponding recording denials.
+
+Use `make scenario-race-full` to check the whole scenario package for races. It runs the offline tests,
+including the reduced denial matrix, alongside envtest replay, case admission, and API server controls.
+The owner has yet to choose between running it before every integration merge and running it nightly and
+before pull requests.
 
 ## What needs the project owner's approval
 
@@ -52,7 +67,9 @@ Stop and ask the project owner before each of these, and wait for the answer:
 
 | Command | What it runs |
 | --- | --- |
-| `make unit-test` | All Go tests without envtest: the rule pack test, the case test, rule coverage, scenario coverage |
-| `make rego-test` | The Rego tests of `rules/lib/` |
-| `make envtest` | Scenario replay and ordered case admission on envtest |
+| `make unit-test` | All short Go tests (6m), plus race checks and a fixed scenario sample (3m) |
+| `make rego-test` | Runs OPA tests in `rules/lib/` and `internal/scenario/denials_test.rego` with the HLT-005, LOG-007, and MON-050 rule modules. |
+| `make envtest` | Scenario replay, case admission, and API server controls, with a 16-minute timeout |
+| `make denial-matrix-full` | All offline denials and a comparison of omitted case denials with the recordings |
+| `make scenario-race-full` | All scenario tests under the race detector, including envtest (120m) |
 | `go test -short ./tools/scenario ./internal/scenario` | Scenario coverage, the capture and recorder tests, and the case tests |

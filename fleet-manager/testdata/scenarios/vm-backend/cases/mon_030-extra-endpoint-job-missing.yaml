@@ -1,0 +1,18 @@
+change: Add an endpoint to kube-state-metrics before VMAgent reconciles it.
+why: ServiceMonitor changes appear in the API before the generated VMAgent scrape configuration is updated.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-kube-state-metrics
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          port: telemetry
+          path: /new-metrics
+expect:
+  MON-030:
+    status: problem
+    value: monitor not wired
+    reasonContains: monitoring-kube-state-metrics/3

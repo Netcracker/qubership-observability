@@ -11,13 +11,14 @@ number. Everything else here is design and can change without a record.
 
 ### Command tree
 
-The binary is called `fleet-manager`. The tree below is the full planned layout. The Phase column says when a command
-or flag arrives; everything marked MVP is built first, and nothing later changes what an MVP command or flag means.
+Run `fleet-manager --help` for the installed commands or `fleet-manager help collect` for a command's flags.
+The commands and flags marked MVP are available. Other phases describe planned work.
 
 | Command | Purpose | Phase |
 | --- | --- | --- |
 | `collect` | Check one cluster and write its result JSON | MVP |
 | `render` | Build one HTML report from result files | MVP |
+| `help [command]` | Show help. An unknown topic prints an error with `fleet-manager --help` on stderr and exits 1 | MVP |
 | `rbac` | Print the Kubernetes objects that grant the read access the built-in rules need | MVP |
 | `checks list` | List the embedded checks: ID, report row, resources read | MVP |
 | `version` | Print the binary, schema, and catalog versions | MVP |
@@ -55,8 +56,10 @@ go build -ldflags '-X github.com/Netcracker/qubership-observability/fleet-manage
 
 ### `collect`
 
-Checks one cluster and writes one result. A run that reaches the cluster writes a result even when every check ends
-in a limitation.
+Checks one cluster. By default, stderr shows when Kubernetes reads and evaluation start. After a successful file
+write, it shows the path, outcome, elapsed time, and how to render the result. Use `--log-level warn` to suppress
+progress and success messages. HTTP 403 produces a warning pointing to `fleet-manager rbac`. A run can finish with
+limitations even when the outcome is `completed`.
 
 ```bash
 fleet-manager collect                                   # current kubeconfig context
@@ -78,7 +81,7 @@ fleet-manager collect --server https://api.prod:6443 --token-file ./token \
 | `--run-id` | generated | Identifier of the run this result belongs to; set by `fleet run` | Fleet |
 | `--tools` | off | YAML file with tool endpoints for this cluster, used where they cannot be discovered (US-4) | Fleet |
 | `--rules-dir` | off | Directory with rules and catalog entries layered over the embedded ones | Rule overrides |
-| `--source-credentials` | off | File with credentials for tool data APIs such as Prometheus or VictoriaLogs | Phase 2 |
+| `--source-credentials` | off | File with credentials for tool data APIs such as VictoriaMetrics | Phase 2 |
 
 `--from-snapshot` makes rule work independent of a cluster: an agent writing a rule, a test, and
 [T001](tasks/T001-rego-feasibility.md) all run the real evaluator over a file.
@@ -97,6 +100,7 @@ and records the replay time. Replay ignores connection flags. Use `--dump-snapsh
 `--timeout`, `--qps`, and `--burst` take positive values. The timeout starts after the rules are prepared, just before
 discovery. After a discovery response other than HTTP 401, a read stopped by the deadline produces a `partial` result.
 This includes a rate-limited read whose next request would start after the deadline.
+Both `collect` and `render` replace existing output files. Choose a new path for each run you want to keep.
 The default result filename encodes `%`, `/`, and `\` in the cluster name as `%25`, `%2F`, and `%5C`.
 
 Exit codes:
@@ -109,17 +113,20 @@ Exit codes:
 
 ### `render`
 
-Builds one self-contained HTML file from result files and directories.
+Builds one self-contained HTML file from one or more result files or directories. A directory contributes only
+regular `.json` files directly inside it. Keep snapshots and unrelated JSON elsewhere. If no files match, `render`
+warns and writes an empty report. With `-o -`, stdout contains only the HTML report. Warnings stay on stderr.
+When saving to a file, `render` prints the path on stderr. Open it directly in a browser. No web server is required.
 
 ```bash
 fleet-manager render prod-eu-west-01.json -o report.html
-fleet-manager render runs/2026-12-01/ --targets fleet.yaml -o fleet.html
+fleet-manager render results/ -o fleet.html
 ```
 
 | Flag | Default | Meaning | Phase |
 | --- | --- | --- | --- |
 | positional | required | Result files or directories that contain them | MVP |
-| `-o`, `--output` | `report.html` | HTML file | MVP |
+| `-o`, `--output` | `report.html` | HTML file; `-` writes to stdout | MVP |
 | `--targets` | off | Targets file; a target that started and has no result is shown as `interrupted`, a target that never started as `not_started` (US-1 interim report) | Fleet |
 | `--json` | off | Also write the combined report document, for other tools | When needed |
 
@@ -131,21 +138,72 @@ collected results is the current one, and the older runs stay available for comp
 When a run qualifies as current, its source file supplies the cluster metadata. See [Renderer](#6-renderer) for the
 fallback.
 
+### `checks list`
+
+`fleet-manager checks list` reads the embedded catalog without loading a kubeconfig or contacting Kubernetes.
+It writes one row per check to stdout, sorted by ID. Run `fleet-manager checks` for help.
+
+| Flag | Default | Meaning | Phase |
+| --- | --- | --- | --- |
+| `-o`, `--output` | `table` | Print a plain table or a JSON array (`-o json`) | MVP |
+
+| Column | JSON field | Meaning |
+| --- | --- | --- |
+| ID | `id` | Check ID, for example `MON-050` |
+| REPORT ROW | `row` | Root, area, and check title, for example `Applications / Metrics / ServiceMonitor wiring` |
+| READS | `reads` | Array of `group/resource` strings, comma-separated in the table. The core API group appears as `core`. |
+| (installation-specific names) | `installationDependentReads` | Subset of `reads` whose object names depend on the installation. |
+
+Reads come from the same rule declarations as `rbac`. Brackets list the names granted by default.
+For example, `MON-050` shows `core/secrets[vmagent,vmagent-k8s] (installation-specific names)` because the
+collector also reads `vmagent-<name>` for managed VMAgents. For `MON-062`, Consul ServiceMonitors can name
+other Secrets in `bearerTokenSecret` and `tlsConfig.ca.secret`. Applications can also reference profiling ConfigMaps by name.
+The table leaves logging configuration reads unmarked because only the namespace varies.
+JSON uses the same strings in both arrays without the table suffix and returns an empty array when none apply.
+
+`rbac` grants only the default Secret names. For MongoDB credentials (`MON-056`), there are no default names,
+so the read appears as `core/secrets (installation-specific names)`. See [RBAC](#rbac) for separate grants.
+
 ### `rbac`
 
 Prints the objects a cluster administrator applies so that `collect` can read what the rules need: a `ClusterRole`
-built from the rules' declared resources, and, with `--service-account`, a `ServiceAccount`, a `ClusterRoleBinding`, and
-a token `Secret` for central collection.
+built from the rules' declared resources and, with `--service-account`, a `ServiceAccount` and a `ClusterRoleBinding`.
 
 | Flag | Default | Meaning | Phase |
 | --- | --- | --- | --- |
 | `--name` | `fleet-manager-reader` | Name of the `ClusterRole` | MVP |
-| `--service-account` | off | Also print a `ServiceAccount` with this name, its binding, and a token `Secret` | MVP |
-| `--namespace` | `fleet-manager` | Namespace of the `ServiceAccount` | MVP |
+| `--service-account` | off | Also print a `ServiceAccount` with this name and its binding | MVP |
+| `--namespace` | `fleet-manager` | Existing namespace for the account. Requires `--service-account` | MVP |
+| `--token-secret` | off | Print a `Secret` for a token that does not expire. Requires `--service-account` | MVP |
+
+Without `--service-account`, an administrator must bind the role to the collector's existing identity separately.
+For a dedicated account, review the following bundle before applying it. The namespace must already exist.
+Applying the bundle does not switch the identity in your kubeconfig.
+
+```bash
+fleet-manager rbac --service-account reader --namespace observability > reader.yaml
+```
+
+The binding takes the role name. The command prints manifests to standard output without connecting to a cluster.
+After applying the bundle, request a short-lived token with
+`kubectl create token <name> --namespace <namespace> --duration <d>`, for example
+`kubectl create token reader --namespace observability --duration 1h`.
+Only `--token-secret` adds a token `Secret`. It uses the account's name and namespace.
+
+The generated role omits installation-specific Secret names for [MongoDB monitoring](../rules/checks/mon_056/check.md).
+In the installation namespace, grant the collector `get` only on the Secrets referenced by the ServiceMonitor's
+`basicAuth` fields. Grant named Secret access separately for [custom Consul references](../rules/checks/mon_062/check.md)
+and [nonstandard VMAgent configuration names](#named-secret-extractors).
+
+The generated ClusterRoleBinding lets the service account read the contents of Secrets named
+`consul-bootstrap-acl-token`, `consul-ca-cert`, and `consul-outer-ca-cert` in any namespace.
+The Consul check requests only their metadata.
+
+A report verification command that names an object may require additional `get` access for the identity running it.
 
 ### `fleet run` and `fleet status`
 
-`fleet run` is the local orchestrator of
+The planned `fleet run` command is the local orchestrator of
 [architecture section 7.2](Architecture.md#72-an-external-orchestrator-checks-many-clusters). It starts
 `fleet-manager collect` as a child process per target, so a crash or a memory spike stays inside one cluster.
 
@@ -166,7 +224,8 @@ fleet-manager render runs/2026-12-01 --targets fleet.yaml -o fleet.html
 | `--retry` | off | With `--resume`, also rerun targets whose result has outcome `failed` or `partial` |
 | `--cluster-timeout` | `10m` | Passed to each `collect` as `--timeout`. A child still running 60 s after that timeout is killed and marked `interrupted` |
 
-A targets filenames each cluster and how to reach it. The connection fields are the same as the `collect` flags:
+A targets file lists each cluster by name and says how to reach it. The connection fields are the same as the
+`collect` flags:
 
 ```yaml
 targets:
@@ -187,7 +246,7 @@ One `collect` process checks one cluster (ADR-0003). An orchestrator, `fleet run
 properties, and none of them changes when the orchestrator does:
 
 - **Atomic output.** `collect` writes to a temporary file and renames it, so a killed process leaves no half-written
-  result, and "the file exists" means "the cluster is done".
+  result. Use a fresh path or check the exit code to distinguish a new result from an earlier one.
 - **No interaction.** It never prompts. Diagnostics go to stderr, the result only to the output.
 - **Collection deadline.** `--timeout` limits discovery and reads. If discovery receives no response, `collect` treats
   the cluster as unreachable and exits with code 2 without a result. Discovery with only HTTP 401 responses also
@@ -197,7 +256,7 @@ properties, and none of them changes when the orchestrator does:
 - **After collection.** The evaluator gives the checks a shared deadline of 25 s. Result validation, the snapshot
   dump, and the final write have no shared deadline. The orchestrator allows at least 30 s after the collection
   deadline before killing the process.
-- **Run identity.** `--run-id` ties a result to its run, so `render` can group a run and its resume.
+- **Run identity (planned).** `--run-id` ties a result to its run, so `render` can group a run and its resume.
 
 ### Interrupted runs
 
@@ -275,10 +334,11 @@ result. If a refresh prevents a read after discovery has received a response oth
 | Kubernetes Job checking its own cluster | The Pod's service account, bound to the `ClusterRole` from `fleet-manager rbac` |
 | Kubernetes Job checking another cluster (central run) | A kubeconfig per target, mounted from a `Secret`, with a token of the target cluster's Fleet Manager service account |
 
-The service account in a target cluster is created once from `fleet-manager rbac --service-account fleet-manager`. The
-token comes either from the token `Secret` it prints, which does not expire, or from
-`kubectl create token --duration`, which does. Token lifetime and rotation for central runs are part of the PRD's open
-question on credential storage.
+Create the account once in each target cluster by applying the output of
+`fleet-manager rbac --service-account fleet-manager`. To request a short-lived token for the target's kubeconfig,
+run `kubectl create token <name> --namespace <namespace> --duration <d>` in that cluster's context.
+Adding `--token-secret` to `rbac` requests a token that does not expire. Token lifetime and rotation for central
+runs are part of the PRD's open question on credential storage.
 
 ### What `collect` does with credentials
 
@@ -338,12 +398,17 @@ events. Fleet Manager leaves klog at its default verbosity, which keeps client-g
 
 The snapshot has one entry per resource key, such as `v1/services` or `apps/v1/deployments`. A cluster-wide list has
 scope `cluster` and stores its read directly on the entry. Lists by namespace have scope `namespaces` and store
-each namespace's read under its name. For example, a snapshot can hold these entries.
+each namespace's read under its name. A forbidden or failed cluster-wide list can also include namespace reads
+under `namespaces`. For example, a snapshot can hold these entries.
 
 ```json
 {
   "snapshotVersion": 1,
   "cluster": "example",
+  "observedAt": "2026-12-07T08:30:04.25Z",
+  "derived": {
+    "exampleFact": {"outcome": "ok", "items": []}
+  },
   "kubernetes": {
     "v1/services": {"scope": "cluster", "outcome": "ok", "items": []},
     "apps/v1/deployments": {
@@ -358,6 +423,11 @@ each namespace's read under its name. For example, a snapshot can hold these ent
 ```
 
 Snapshot JSON requires `"snapshotVersion": 1`. The decoder checks the version before decoding resource entries.
+The optional RFC 3339 timestamps `startedAt` and `observedAt` mark the start and end of collection.
+Replay uses the observation for both bounds if the start is missing or later than the observation.
+Without an observation, replay uses its own start and end times. The optional `derived` map
+stores named collector-computed facts with the same `outcome`, `items`, and optional `error` fields as a read.
+These fields are compatible with existing version 1 dumps, which can still be replayed, so the version stays at 1.
 A successful list always has an `items` array, including when it finds no objects. The snapshot decoder rejects a
 successful read with missing or null `items`. A read may carry an `error` string with request details. The outcome
 determines what the rule may conclude.
@@ -370,7 +440,7 @@ determines what the rule may conclude.
 | `failed` | Request timeout, 5xx, interrupted pagination, or failed discovery | Limitation due to a failed request |
 | `not_collected` | The read could not start before the collection deadline or its anchor could not be read | Limitation due to unavailable data |
 
-A rule declares a cluster-wide need by giving only the resource key. A namespaced need adds
+A rule declares a cluster-wide need by omitting `namespaces`. A namespaced need adds
 `namespaces: anchor:<resource>` with an optional `?labelSelector=<selector>` suffix. The selector uses Kubernetes
 label selector syntax. The same rule must declare the anchor as a cluster-wide need, and each resource may appear
 only once in a rule's needs. Only namespaced resources can have anchored needs. The collector validates each rule's
@@ -380,10 +450,46 @@ A cluster-wide need for the same resource takes precedence when merging, so the 
 declarations.
 
 The collector merges needs by resource and lists them in two passes. The first pass lists each resource that any
-rule needs cluster-wide, including the anchors. The second pass lists the remaining resources once per namespace
-in the union of their anchors' namespaces, applying each anchor's label selector. An unreadable anchor contributes
-no namespaces to the union, and reads for the other anchors continue. Requests list whole collections. Selectors
-on anchors filter the objects in the shared cluster-wide list.
+rule needs cluster-wide, including the anchors. The second pass lists each resource with only anchored needs
+once per namespace in the union of their anchors' namespaces, applying each anchor's label selector. When a
+cluster-wide list is forbidden or fails, the second pass also attempts the namespace lists that anchored rules need.
+An unreadable anchor contributes no namespaces to the union, and reads for the other anchors continue.
+Requests list whole collections. Selectors on anchors filter the objects in the shared cluster-wide list.
+
+Add a `projection` to a need to limit what the collector keeps from each object. Omit it to keep the whole object,
+subject to metadata cleanup, metadata-only Secret reads and the configuration filters below. A projection accepts these
+nonempty lists.
+
+- `fields` keeps dotted object paths, including the subtree at the last segment. A path through an array applies to
+  each element. For example, `spec.containers.ports` keeps the ports of each container.
+- `env` keeps exact environment variable names from regular, init, and ephemeral containers in pods and built-in
+  workloads. It also keeps the associated container names and `envFrom` references. A kept `valueFrom` or `envFrom`
+  retains the reference without resolving it. The collector strips user information from URL literals in kept
+  `env[].value` fields. A parent path such as `spec` still subjects `env` entries to the allowlist.
+- `keys` keeps ConfigMap `data` entries. A key that also appears in a workload `env` allowlist selects an
+  effective environment name. For Deployment, StatefulSet, and DaemonSet templates, the collector retains
+  only the ConfigMap keys that can supply that name, including keys renamed by a reference or prefix.
+  Other entries select exact keys. The allowlist also applies when `fields` includes `data`.
+- `args` keeps supported container subcommands. `collect` keeps the exact one-argument command.
+  `run` keeps the subcommand and an absolute configuration path. The collector discards subsequent arguments.
+
+Projection preserves `apiVersion`, `kind`, `metadata.name`, and `metadata.namespace` when present. It also preserves
+`metadata.labels` on resources used as anchors with a label selector. The collector takes the union of projections for
+all needs of a resource. Any need without a projection takes precedence and selects the whole object.
+Even for whole objects, the collector and capture redactor replace nonempty strings at the spec paths in
+[`embedded-config.json`](../internal/snapshot/embedded-config.json) with `present`. These include Alertmanager YAML,
+inline VMAgent scrape configuration and ClickHouse configuration files. Empty strings stay empty.
+Each rule sees this shared representation. The recorder applies the same projection after recording edits and
+namespace selection.
+When recording a scenario for envtest, include fields that its API server requires to admit the object, such as a
+container's image on a pod.
+
+The evaluator exposes a recorded `observedAt` as `input.observedAt` and a nonempty derived map as `input.derived`.
+`--from-snapshot` uses the recorded observation time for evaluation and the result. For old dumps,
+`input.observedAt` is undefined and the result uses replay time as before. Rules use the observation time with
+recorded state timestamps for age comparisons. They must avoid `metadata.creationTimestamp`, which envtest assigns
+when it creates the object. Test branches that depend on a recorded deletion timestamp with inline Rego inputs
+because envtest cannot reproduce that timestamp.
 
 The evaluator builds `input.kubernetes` from each rule's declared needs. Each entry has `outcome` and `items`.
 
@@ -391,6 +497,7 @@ The evaluator builds `input.kubernetes` from each rule's declared needs. Each en
 | --- | --- |
 | Cluster-wide list and cluster-wide need | The list's outcome and items |
 | Cluster-wide list and anchored need | The list's outcome and items in namespaces selected by the anchor |
+| Forbidden or failed cluster-wide list with namespace reads and anchored need | The outcome and items from the selected namespace reads |
 | Lists by namespace and anchored need | Items from the selected namespaces if every selected read is `ok`. Otherwise the worst selected outcome and an empty array |
 | Readable anchor that selects no namespaces | `ok` with an empty array |
 | Missing or unreadable anchor | `not_collected` with an empty array |
@@ -409,17 +516,36 @@ The collector also:
   returns `failed` with an empty items array if either condition fails or pagination is interrupted;
 - drops `metadata.managedFields` and annotations whose keys contain `last-applied`, then removes an empty annotations
   map;
-- reads Secrets as metadata only (`PartialObjectMetadataList`). A rule can see that a Secret exists. A check that
-  needs its keys or data reports a limitation, as the catalog prescribes for LOG-008 and MON-060;
-- accepts non-JSON error bodies, including the plain text `404 page not found`. For bodies over 8,192 bytes it
-  keeps a bounded, redacted prefix of the first line and marks the message as truncated.
+- lists Secrets as metadata only (`PartialObjectMetadataList`). A check can use a registered extractor when it
+  needs defined facts from a named Secret;
+- accepts non-JSON list error bodies, including the plain text `404 page not found`. For bodies over 8,192 bytes it
+  keeps a redacted prefix of the first line and marks the message as truncated.
 
 Collected objects can hold credentials in fields such as a Deployment's environment variables, a ConfigMap's exporter
 headers, or a custom log output's password. Rule evidence carries field paths and derived values such as pipeline
-names or whether a field is set. `--dump-snapshot` writes the objects as kept in the snapshot, including metadata only
-for Secrets. Treat the dump as sensitive. The collector keeps connection credentials out of the dump. A test fixture
-made from a dump keeps only the reads the rules declare and drops annotations whose keys contain `last-applied`,
-which copy a whole earlier version of an object.
+names or whether a field is set. `--dump-snapshot` writes the objects and derived facts kept in the snapshot,
+including only metadata for listed Secrets. Treat the dump as sensitive. The collector keeps connection credentials out of the dump. The scenario
+recorder limits fixtures to the declared reads and projections. It drops annotations whose keys contain
+`last-applied`, which copy a whole earlier version of an object.
+
+### Named Secret extractors
+
+A rule declares `- derived: vmagentScrapeJobs` alongside its PlatformMonitoring and VMAgent list needs.
+The registered need describes a `get` on `v1/secrets`. The namespace comes from each VMAgent controlled by a
+PlatformMonitoring in the same namespace. The name is `vmagent-<VMAgent name>`, with `vmagent` for the legacy
+VMAgent named `vmagent`. The registration supplies `vmagent-k8s` and `vmagent` to `fleet-manager rbac` as
+the standard Secret names. Add a named grant for any other configuration Secret your installation uses.
+A ClusterRole limits the names, and a Role can also limit the namespace. There is no Secret list dependency.
+
+The collector reads each distinct Secret once after anchored lists. It decodes the `vmagent.yaml.gz` key, limits
+the HTTP response to 2 MiB and the decompressed configuration to 16 MiB, and keeps only distinct job names.
+Other fields and response or parser diagnostics are discarded. The snapshot stores the result in
+`derived.vmagentScrapeJobs`. Its outer read describes whether ownership could be resolved, and its items describe
+each agent and Secret by identity with their own `outcome`, `items`, and optional safe `error`.
+If only some anchored agent lists succeed, the collector retains their results and records each unreadable
+namespace as a limitation. A named GET returning 404 gives the agent record an `absent` outcome. Declared derived reads are available to
+Rego through the same needs-scoped read view and evaluator enforcement as lists.
+
 
 ## 4. Rules
 
@@ -438,8 +564,9 @@ The Rego package of a rule or library file is its path under `rules/`, as the Re
 `package lib.<name>_test`: `rules/lib/kubernetes.rego` is `package lib.kubernetes`. The rule pack test checks both
 conventions.
 
-The rule's `# METADATA` block declares the resources the rule needs; the collector and the `rbac` command read these
-declarations.
+The rule's `# METADATA` block declares its list reads and derived facts. Each list uses a `resource` entry, and
+each registered extractor uses a `derived` entry such as `derived: vmagentScrapeJobs`. The collector uses those
+declarations to plan its reads.
 
 ```rego
 # METADATA
@@ -460,20 +587,39 @@ result := k8s.limitation_for("logging.netcracker.com/v1/loggingservices") if {
 # ... findings for the readable case
 ```
 
-Each rule returns a cluster result with `status`, `value`, optional `reason` and `evidence`, and, for a
-service-scoped check, a list of service entries. The cluster result and each service entry can declare a `reads`
-array containing the resource keys from the rule's `needs` that its conclusion depends on. Omitted cluster
-`reads` means all declared needs. A service entry that omits `reads` inherits the cluster result's reads.
+Use `derived: vmagentScrapeJobs` for the VMAgent configuration read. The extractor registration supplies
+the backing resource and standard object names. The rule only declares the derived fact and its list dependencies.
+Use `derived: profilingConfigs` with a `projection.keys` allowlist for Alloy and Beyla. The declared workload lists
+provide namespaces and mounted ConfigMap names. Alloy may use the exact custom key selected by its command and mount.
+The extractor reads each named ConfigMap and retains only parsed signal names and read outcomes.
+
+For a direct named need, set `names` to a non-empty list of distinct DNS subdomain object names and set
+`namespaces` to an anchor. A `resource` entry without `names` declares a list. The generated ClusterRole grants
+`get` with `resourceNames` for direct named needs and registered extractors with fixed names. An extractor that
+discovers names at runtime gets a resource-level `get` grant. An independent list need for the same resource gets
+its own `list` rule. Kubernetes RBAC applies that union across API versions and does not
+encode the anchor's namespace filter in a ClusterRole. The collector rejects direct named needs because it
+implements named reads through registered extractors.
+
+Each rule returns a cluster result with `status`, `value`, optional `reason` and `evidence`, and a list of
+entries for a check whose scope is not `cluster`: `services` for a service-scoped check, `workloads` for a
+workload-scoped one (section 5). The cluster result and each entry can declare a `reads` array containing the
+resource keys from the rule's `needs` that its conclusion depends on. Omitted cluster `reads` means all declared
+needs. An entry that omits `reads` inherits the cluster result's reads.
 
 - An undefined result, an evaluation error, a timeout, or a malformed result gives `limitation` / `unknown`
-  with a reason. The evaluator gives the same outcome if the cluster result or any service entry returns a
-  value absent from the catalog, a status that conflicts with that value, or a read key outside the rule's needs.
+  with a reason. The evaluator gives the same outcome if the cluster result or any entry returns a value absent
+  from the catalog, a status that conflicts with that value, or a read key outside the rule's needs. A result is
+  also malformed when it has a `services` or `workloads` field that its check's scope does not return, even an
+  empty one, such as `workloads` from a service-scoped check or `services` from a cluster-scoped one, or when two
+  workload entries name the same workload. Service entries are not checked for repeats: a Service that several
+  monitors select has an entry for each.
 - The evaluator checks each key in the verdict's `reads` against the rule's view of the snapshot. If the read is
   `forbidden`, `unsupported`, `failed`, or `not_collected`, the evaluator replaces a definite verdict with
-  `limitation` / `unknown` and the read's reason. A service entry keeps its identity. When enforcement changes a
-  service entry, the cluster summary uses the worst remaining status in the order `problem`, `limitation`, `ok`.
+  `limitation` / `unknown` and the read's reason. An entry keeps its identity. When enforcement changes an entry,
+  the cluster summary uses the worst remaining status in the order `problem`, `limitation`, `ok`.
   A summary that changes to `limitation` uses `unknown` and the reason from the first entry with that status.
-  A limitation from the cluster's own reads keeps its reason unless a service still reports a problem.
+  A limitation from the cluster's own reads keeps its reason unless an entry still reports a problem.
   The evaluator records one rule defect per affected check and strips `reads` from the report.
 - The shared library `data.lib.kubernetes` gives rules each read outcome and a `limitation_for` helper for rules
   to return their own limitation.
@@ -493,11 +639,14 @@ defect. The test also denies each initially readable need individually in every 
 independently of the denied read. For a service-scoped check, the test applies that rule to each service verdict
 and verifies the summary against the worst remaining entry. When a service entry depended on the denied read,
 another entry for the same monitor can carry the limitation. A denied list that prevents service enumeration can
-give a cluster limitation with no entries.
+give a cluster limitation with no entries. A workload-scoped check gets the same test for each workload verdict.
+A workload entry that depended on the denied read can disappear while the result reports a limitation, in the
+cluster result or another entry, and a result with no workload entry left must be a limitation.
 
 The binary builds the check catalog each time it loads the rules. The builder reads the section tree, the check
 descriptions, and their rule sources from a single `fs.FS` rooted at `rules/`. It validates the catalog against schema
-`0.3.0` before returning it. The caller supplies the rule pack's ID and date (`YYYY-MM-DD`), so loading the same pack
+`0.3.0` before returning it, and validates every node of the section tree against the schema's node definition, a
+node no check names included. The caller supplies the rule pack's ID and date (`YYYY-MM-DD`), so loading the same pack
 with the same identity produces the same catalog.
 
 The `rules` package exposes the shipped rule pack as an `fs.FS`. Rego test modules and scenario data stay outside
@@ -513,7 +662,7 @@ without it.
 How to write a rule is in the check authoring skill,
 [Writing a rule](../../.apm/skills/fleet-manager-add-check/references/rules.md). A rule reads what an operator did,
 not how it decides: what the installation's object explicitly sets, and which objects the operator created for it
-([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1). See MON-020 and MON-050 in section 7.
+([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1). See MON-050 in section 7.
 
 ### API versions
 
@@ -596,14 +745,44 @@ Every check has a description for people, `check.md` in the check's folder. A ne
 catalog entry, and the report shows it as the check card.
 
 The front matter rejects missing required fields, unknown fields, and duplicate fields or result values. The body
-uses the three template headings in order. Each step has a consecutively numbered heading, one fenced Bash command,
+uses the three template headings in order. Each step has a consecutively numbered heading, one fenced Bash block,
 and prose about its output. The catalog stores the step title without the heading's ordinal.
 
-The `node` of a description names a leaf of the report's section tree, `rules/nodes.yaml`: signals, their areas,
-groups, and components. The ID of a node other than the four signals is its parent's ID, a dot, and one more segment.
-The file lists a parent before its children, and the report's section tree shows siblings in the file's order. The
+The `node` of a description names a leaf of the report's section tree, `rules/nodes.yaml`: roots, their areas,
+groups, and components. The ID of a node other than a root is its parent's ID, a dot, and one more segment. The file
+lists a parent before its children, and the report's section tree shows siblings in the file's order. The
 catalog's `nodes` come from this file: the nodes that a check of the catalog names, and their ancestors, in the file's
 order. A section with no implemented check is left out, so the report shows no empty sections.
+
+The schema fixes the first two levels. The roots are the four signals, Monitoring, Logging, Profiling, and Tracing,
+and Applications, which holds the checks of how applications and infrastructure components expose their telemetry
+rather than of the monitoring stack. The areas are:
+
+| Root | Areas, in report order |
+| --- | --- |
+| Monitoring | Health, Operators and exporters |
+| Logging | Health, Logging |
+| Profiling | Health, Qubership profiler, eBPF |
+| Tracing | Health, Tracing |
+| Applications | Metrics, Infrastructure components, Tracing, Profiling |
+
+A check never sits on a root or an area. The health check of a signal sits on the one leaf of its Health area, such as
+`monitoring.health.workloads`. Component checks usually leave workload readiness to the health check for their signal.
+Dedicated exporter checks such as [MON-040](../rules/checks/mon_040/check.md) and
+[MON-047](../rules/checks/mon_047/check.md) assess their own workloads. HLT-001 excludes these exporters.
+
+Health checks attribute controllers to installations through controller references and component labels on controllers
+or their pod templates. They use the controller's selector to inspect pods in its namespace. A pod that has no
+selected controller can identify its own installation through labels or a controller reference. Completed standalone
+pods are excluded from the health table.
+
+Applications holds ServiceMonitor and PodMonitor wiring under Metrics, one component node per infrastructure
+component, such as PostgreSQL, the application's tracing instrumentation and trace path under Tracing, and its profiler
+agent and destination under Profiling.
+
+`draft: true` marks a node that is not in the reviewed catalog, such as one prepared for a check that does not exist
+yet. Like any other node, a draft node enters the catalog only when a check names it or a node below it. When a
+reviewed check sits on a draft node, the check's change removes `draft` from the node and its ancestors.
 
 The card answers three questions in order, and says each thing once:
 
@@ -617,15 +796,15 @@ The card answers three questions in order, and says each thing once:
 
 Rules for the text:
 
-- **One command per step, and the step says only what its output shows.** Which output gives which value is said once,
+- **Explain what the output shows.** Describe which output gives each value once,
   in that value's `when`, which refers to the steps ("Step 2, line 1"). The rule's logic is not described a second
   time.
 - **Every value the rule returns has a `when` and a `meaning`**, `unknown` included. The `when` of `unknown` names the
   general causes once for the whole check: a denied step, a resource type the cluster does not have, several
   installations.
-- **A value is the conclusion only**, as short as possible: `Prometheus`, `VMAgent missing`. A value that glues facts
-  together, such as `Prometheus requested; Prometheus CR materialized`, repeats its evidence.
-- **Commands are read-only `kubectl`** with fully qualified resource names (`loggingservices.logging.netcracker.com`).
+- **A value is the conclusion only**, as short as possible: `monitor unselected`. Put supporting facts in the evidence.
+- **Use read-only commands.** Run `fleet-manager collect` to repeat collection. Start each command on a new line.
+  For `kubectl`, use fully qualified resource names (`loggingservices.logging.netcracker.com`).
   `-o jsonpath` prints only the fields the step needs. For repeated objects, print delimited records when fields can
   be absent. The report fills `<context>` from the selected run and `<namespace>` and `<name>` from the result's
   evidence. Other placeholders stay for the reader. Each filled value is
@@ -656,7 +835,7 @@ A check's catalog entry in schema `0.3.0` has these fields. The schema `0.2.0` f
 | `id` | `LOG-001` | the folder's name |
 | `node` | node ID | front matter `node` |
 | `title` | string | front matter `title` |
-| `scope` | `cluster` or `service` | front matter `scope` |
+| `scope` | `cluster`, `service`, or `workload` | front matter `scope` |
 | `presence`, `draft` | boolean, optional | front matter, as in schema `0.2.0` |
 | `summary` | text | `## What it checks` |
 | `steps[]` | `title` string, `command` string, `shows` text | `## How to check it`, one `###` per step |
@@ -695,8 +874,9 @@ lists of those resources. A successful empty list gives a count of zero.
 Use `recorded` for a finding that reports an observed value, such as a configuration parameter or backend identity,
 without grading it. This is a regular check outcome.
 
-The top-level `services` array lists distinct namespace and name pairs from service-scoped checks, sorted by
-namespace and name. Each entry requires a non-empty Service name. The `tools` array is empty in the MVP.
+The top-level `services` array lists distinct Kubernetes Services from service-scoped checks, sorted by namespace
+and name. It excludes empty names and infrastructure rows that identify installations. Those rows remain in the
+individual check results. The `tools` array is empty in the MVP.
 
 The caller supplies the run ID, outcome, start time, and observation time. Both times are written in UTC as RFC 3339.
 The run's `collectorVersion` records the [program version](#version) of the `collect` executable. With
@@ -711,15 +891,16 @@ whose context name could not be saved. An empty `connection` object records defa
 can omit `connection`. For an older saved result with a single run,
 the renderer uses the context from that result's cluster metadata. In a file with several runs, a run without its
 own verification target keeps the context placeholder. The run carries the evaluator's results keyed by check ID.
-The run's `limitations` array contains a sorted, distinct line for each unavailable snapshot read. Each line names
-the resource, the namespace for a namespace-scoped read, the outcome, and any diagnostic retained by the collector.
+The run's `limitations` array contains sorted, distinct descriptions of unavailable reads. A failed list includes
+the resource, its namespace where applicable, the outcome and any retained diagnostic. A failed named read includes
+the object or its consuming workload and the extractor's outcome. Confirmed absence does not add a named-read limitation.
 Rule defects stay in the check result's `reason` and the evaluator log. Services and limitations use empty arrays
 when there are no entries. The builder returns the JSON Pointer for a schema violation. Writing validates the
 document, writes a temporary file in the destination directory, and renames it over the destination. On Linux and macOS
 a reader sees either the previous result or the complete new one; on Windows the rename is not guaranteed to be atomic.
 
-For PRD US-2, a check result and each of its service entries can carry an `evidence` list with the Kubernetes
-resource and field behind the finding.
+For PRD US-2, a check result and each of its service and workload entries can carry an `evidence` list with the
+Kubernetes resource and field behind the finding.
 
 ```json
 {
@@ -741,15 +922,42 @@ An evidence entry is what the rule read, in the form the rules' library writes i
   other value as compact JSON.
 - An entry with an empty `name` and `field` and the value `none` records that a complete read found no object of
   that resource in the namespace. An entry with an empty `name` takes no other form.
-- An entry with a `name` and an empty `field` records that the object exists; MON-020 gives it the value `exists`.
+- An entry with a `name` and an empty `field` records that the object exists.
 
 The second addition is for a service-scoped check such as MON-050. Each service entry also has `monitor`, the
-`<namespace>/<name>` of the monitor the entry comes from. An entry with an empty `name` stands for a monitor that
-selects no Service.
+`<namespace>/<name>` of the monitor the entry comes from. An empty `name` identifies a monitor-only entry. Only the
+value `no selected service` confirms that a valid selector matched no Service; other verdicts of a monitor-only entry
+describe the monitor, its conversion, or an unavailable read.
 
-The renderer carries every result's `evidence`, and the `monitor` of a service entry, into the report document. It
-fills a step's command placeholders from the evidence entry of the object that step reads and shows the list in the
-check details. A placeholder with no evidence entry remains visible in the report.
+A workload-scoped check, such as the health check of a signal or a check of how application workloads export
+their telemetry, returns one entry per workload under `workloads`. An entry names its workload by `namespace`,
+`kind`, and `name`, all three required and non-empty, and carries `status`, `value`, and optional `reason` and
+`evidence`, as a service entry does. The kind is `Deployment`, `StatefulSet`, or `DaemonSet`, or `Pod` for a pod
+that none of them owns: a pod with no controller, or one whose controller is of another kind, such as a Job. A result
+holds at most one entry per workload, and has service entries or workload entries, never both. The rule returns the worst entry's status and value as the cluster result, as MON-050 does; the report
+builds the count of affected workloads from the entries.
+
+In the `shared-lab` case `hlt_001-attribute-health-fixtures.yaml`, HLT-001 reports three unhealthy workloads.
+This excerpt shows the first one. The reason names the container failure.
+
+```json
+{
+  "status": "problem",
+  "value": "unhealthy",
+  "workloads": [
+    {"namespace": "fm-health", "kind": "Deployment", "name": "crashing", "status": "problem",
+     "value": "unhealthy",
+     "reason": "0 of 1 desired pods are ready; pod crashing-6b9448c9cf-m74sl container crash: CrashLoopBackOff (233 restarts, last termination: Error); pod crashing-6b9448c9cf-m74sl is not ready (Running)"}
+  ]
+}
+```
+
+A run has no workload list of its own: the readiness of workloads is the result of a workload-scoped check.
+
+The renderer carries every result's `evidence`, the `monitor` of a service entry, and the identity of a workload
+entry into the report document. It fills a step's command placeholders from the evidence entry of the object that
+step reads and shows the list in the check details. A placeholder with no evidence entry remains visible in the
+report.
 
 ## 6. Renderer
 
@@ -783,16 +991,17 @@ as “—”.
 Run comparisons use each evaluated check's status. For results with Service entries they match entries by monitor,
 Service namespace, and Service name, then compare their status and value. Added or removed entries count as
 differences. Entry order and the aggregate value chosen from tied Service entries have no effect. If neither result
-has Service entries, the comparison uses the check's value. The cluster card compares successive evaluated results
-in observation order and shows the before and after verdicts of each changed Service in the run where it changed.
-Expanded fleet rows compare with the counted run.
+has Service entries, the comparison uses the check's value. Results with workload entries are compared the same way,
+with entries matched by namespace, kind, and name. The cluster card compares successive evaluated results in
+observation order and shows the before and after verdicts of each changed Service or workload in the run where it
+changed. Expanded fleet rows compare with the counted run.
 
 The renderer takes HTML template bytes with exactly one
 `<script id="report-data" type="application/json">null</script>` marker. It substitutes the report JSON produced by
-`json.Marshal` and rejects any literal `<`, `>`, `&`, U+2028, or U+2029 in that JSON before substitution. It writes the
-HTML to a temporary file in the destination directory and renames it over the destination. The rename is atomic on
-Unix only. `FromDocument` takes a complete report document instead of results, such as a test fixture with its own
-catalog. It validates the document against the report schema and encodes it again, so the same escaping applies.
+`json.Marshal` and rejects any literal `<`, `>`, `&`, U+2028, or U+2029 in that JSON before substitution. For file output,
+it writes HTML to a temporary file in the destination directory and renames it over the destination. The rename is
+atomic on Unix only. `FromDocument` takes a complete report document instead of results, such as a test fixture
+with its own catalog. It validates the document against the report schema and encodes it again, so the same escaping applies.
 
 The production template is `web/report.html`, and package `web` embeds it in the binary. The report opens from disk
 without network access: the template loads no script, style sheet, font, or image, and requests nothing. Its script
@@ -807,26 +1016,34 @@ The check card shows the parts of section 4 in its order, after what the cluster
 their parsed trees with `createElement` and text nodes ([ADR-0007](adr/0007-own-markdown-subset-renderer.md)), and
 makes a link only for an `http` or `https` URL, opened with `rel="noopener noreferrer"`. A service-scoped check always
 has its Services section; a result with no Service entries, whose `services` field is then absent, says so there.
+A workload-scoped check always has its Workloads section, a table of Workload, Result, and Details, and a result
+with no workload entries says so there too. The table lists every entry that is not `ok`, worst first. The entries
+that are `ok` are counted in one row, as `212 workloads ok`, so an application check that returns hundreds of entries
+on a large cluster lists only those that need attention. That row's Show button lists the `ok` entries below it, and
+the cards of the check on other runs and clusters list theirs too, until Hide counts them again.
 
-The card shows a service-scoped result by its focused service entry, the first entry with the result's status, and by
-no entry when none has that status. The banner carries the reason of the result, or else of the focused entry, and is
-labelled by the status of the result, which the focused entry shares, such as "Problem." or "Limitation.".
+The card shows a result with entries by its focused entry, the first service or workload entry with the result's
+status, and by no entry when none has that status. The banner carries the reason of the result, or else of the
+focused entry, and is labelled by the status of the result, which the focused entry shares, such as "Problem." or
+"Limitation.".
 
 The cluster card and its verification commands use the selected run's context and connection prerequisites.
 A redirected collection retains the context that supplies its credentials when the name can be saved safely.
+Verification commands for `fleet-manager collect` pass the recorded cluster name with `--cluster-name` so they
+also work when no context points to the selected endpoint.
 Replace `<context>` when the name is unavailable or redacted. For in-cluster collections, supply a verification
 kubeconfig and context with equivalent cluster access and identity. If collection used no context, the command
 omits the context flag. Restore the original
 connection settings or prepare a verification kubeconfig with equivalent access. Restore the proxy environment values
 when those placeholders appear. Supply the original file for `--kubeconfig` or the original ordered file
 list for `KUBECONFIG` when the command includes those placeholders. Restore the named connection overrides, including
-impersonation, in the kubeconfig or by replacing `'<connection-flags>'` with the matching kubectl flags. If the run's
-connection settings are unavailable, confirm that your configuration uses the original cluster and identity and add
-any required flags before running the command. Set `tokenFile` on the kubeconfig user for `--token-file` and
-`proxy-url` on the cluster for `--proxy-url`.
+impersonation, in the kubeconfig or by replacing `'<connection-flags>'` with the flags each command supports.
+If the run's connection settings are unavailable, confirm that your configuration uses the original cluster and
+identity and add any required flags before running the command. For `kubectl`, set `tokenFile` on the kubeconfig user
+for `--token-file` and `proxy-url` on the cluster for `--proxy-url`.
 
-Where `<name>` names the object the command reads
-(`get <resource> <name>`), or does not occur, `<namespace>` and `<name>` come from the evidence entries with a name
+Where `<name>` names the object the command reads, as a positional argument or in a `metadata.name` field
+selector, or does not occur, `<namespace>` and `<name>` come from the evidence entries with a name
 whose resource the command reads, the resources being the first argument after `get`: the focused entry's evidence
 if it has such entries, else the result's. A placeholder is filled only when all those entries agree on its value, so
 a step that reads several objects keeps it for the reader. Where `<name>` stands elsewhere, as in the label selector
@@ -856,21 +1073,37 @@ later."; it calls the run earlier or later only when both start times are known 
 time, by "not started" when its outcome says it never started, and by "start unknown" when it has no start time
 otherwise. A sort computes each cluster's key once and breaks ties by cluster name.
 
-A check's fleet summary has one row for each status and value as the result writes them. For a service-scoped check, a
-row counts distinct Services, each identified by its cluster, namespace, and name, so a Service that two monitors select
-counts once. An entry with an empty name is a monitor that selects no Service; the row counts it apart, as in "0
-services · 1 monitor without a Service". "Affected services" counts the distinct Services with a problem. A result
+A check's fleet summary and value filter include both the cluster verdict and the entry verdicts. Each cluster counts
+once per status and value. A cluster verdict alone adds no workload or Service. For a service-scoped check, a row
+counts distinct Services, each identified by its cluster, namespace, and name, so a Service that two monitors select
+counts once. A row counts monitor-only entries separately. Only the `no selected service` verdict describes them
+as monitors without a Service. "Affected services" counts the distinct Services with a problem. A result
 whose `services` array is empty counts as one without the field: its row shows "0 services", and selecting the row
-keeps its cluster. The summary says "1 affected cluster" and "1 affected service" in the singular.
+keeps its cluster. The summary says "1 affected cluster" and "1 affected service" in the singular. For a
+workload-scoped check, a row counts distinct workloads, each identified by its cluster, namespace, kind, and name,
+as "70 workloads", and "Affected workloads" counts the distinct workloads with a problem.
 
 The cluster card counts Services the same way. The row of a service-scoped problem says how many distinct Services have
-the problem out of all the result's Services and names up to four, as "1 of 13 services: demo-app/demo", and counts a
-monitor with the problem that selects no Service apart, as "1 monitor without a Service". The Services section of a
-check card counts distinct Services in its heading and lists one row for each monitor and Service it selects.
+the problem out of all the result's Services and names up to four, as "1 of 13 services: demo-app/demo", and counts
+monitor-only entries with the problem apart: "1 monitor without a Service" when a valid selector matched no Service,
+"1 monitor" otherwise. The Services section of a check card counts distinct Services in its heading, or reads "Services
+and monitors" without a count when monitor-only entries other than `no selected service` are present, and lists one
+row for each monitor and Service it selects. The card
+counts workloads the same way: the row of a workload-scoped problem reads as "3 of 12 workloads: fm-health/crashing,
+fm-health/never-ready, fm-health/unschedulable", names the first of them by kind, namespace, and name in its Where column, and the
+Workloads section counts distinct workloads in its heading.
 
-A component is present on a cluster when one of its presence checks, or of its checks if it has none, is As expected, a
-Problem, or Recorded. It is absent when every one of them is Disabled or Not applicable, and its installation is unknown
-otherwise, as when a check is a Limitation or was not evaluated. "Present on" and a family's present count take only
+The fleet table's cell of a workload-scoped check, and its row in the card's All checks, show the worst workload:
+the first entry with the result's status. When that status is not `ok`, the cell names the workload and counts the
+distinct workloads that share the status, as "3 of 12 workloads: crashing unhealthy"; when it is `ok`, the cell
+shows the entry's value. A result with no entry of its status, such as a limitation from a denied read, shows its own
+value.
+
+A component uses its presence checks, or all its checks if it has none. An exporter result sets `installed` to true
+when it finds a matching workload and false when all relevant workload lists are readable and none matches.
+A result without this field infers presence from As expected, Problem or Recorded, and absence from Disabled or
+Not applicable. One positive result establishes presence. All results must indicate absence to establish absence.
+Otherwise installation is unknown. "Present on" and a family's present count take only
 present components; a family shows unknown installations apart, as "? 1 unknown", and its other limitations, such as
 one on a secondary check of a present component, as a limitation count. With no present component, its cell's present
 count says "No confirmed installations". A component's group cell and summary agree
@@ -892,44 +1125,63 @@ reload keeps it, and Back and Forward move between it and the card. A document w
 table with no cluster selected. A document with no clusters shows "No results.", and the template itself, with `null`
 in the JSON block, shows "No report data."
 
-When the URL has no `cols` parameter, the fleet table shows every check as a column if the catalog has at most 10
-checks, drafts included, and none if it has more; the reader then picks columns in the check navigator. The bound lets
-the MVP's 5 checks double before the default changes, and keeps a first open of a large catalog from laying out a column
-per check. A `cols` in the URL wins, an empty one included, which shows only the area columns. The URL carries `cols`
-only while the columns differ from the default, so a saved URL opens a report rendered again with a changed catalog with
-that catalog's default columns.
+The fleet table's first header row names the roots in the section tree's order, each over the columns of its areas,
+and each area has a column in every row. An area named like its root, such as Logging under Logging, is headed "All
+checks" while it is the root's only area in the catalog, and by its name otherwise. The check navigator groups the
+areas under the same roots. An area that holds more than one check shows the counts of its problems, limitations, and
+unevaluated checks. An area that holds exactly one check shows that check's status and value instead, such as
+"3 of 12 workloads: crashing unhealthy", or "not evaluated" when the run did not reach the check. The area's
+column is that check's column: the header's tooltip names the check, the column sorts as the check does, a click on
+the cell opens the check on the cluster card, and the check gets no column of its own. When the catalog has the health
+checks of the four signals, the fleet table shows their results in four Health columns.
+
+When the URL has no `cols` parameter, the fleet table shows every check that shares its area with another check as a
+column if the catalog has at most 10 checks, drafts included, and none if it has more; the reader then picks columns
+in the check navigator. With the current 49 checks, the table opens with area columns only.
+An explicit `cols` parameter takes precedence. An empty value shows only the area columns.
+The sole check of an area is left out of `cols` too, and the check navigator and the check's fleet
+summary offer no column for it. The URL carries `cols` only while the columns differ from the default, so a saved URL
+opens a report rendered again with a changed catalog with that catalog's default columns.
 
 ## 7. First checks
 
-The first five checks cover the metrics backend, scrape wiring, and log collector configuration.
+The [catalog](../rules/checks/) contains 49 checks. Four check workload health across the four signals.
+The other 45 cover monitoring operators, exporters and UI routes (16), applications and infrastructure (17),
+logging (7), tracing (3), and profiling (2). The table shows selected examples.
 
 | Check | Report row | Reads | Values (status) |
 | --- | --- | --- | --- |
-| MON-020 | Monitoring / Operators and exporters / Metrics backend: Requested and materialized backend | `PlatformMonitoring` spec; its `Prometheus`, `VMAgent`, `VMSingle` | VictoriaMetrics, Prometheus (`ok`); a requested object missing (`problem`); the observed backends, or both requested (`recorded`); unknown (`limitation`); not applicable (`not_applicable`) |
-| MON-010 | Monitoring / Operators and exporters / Monitoring operator: Self-monitor | The operator `Deployment` and the `monitoring-operator` `PodMonitor` in the `PlatformMonitoring` namespace | present (`ok`); missing, selector mismatch (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
-| MON-050 | Monitoring / Operators and exporters / Application scrape wiring: ServiceMonitor wiring | See reads below | selected and structurally wired (`ok`); monitor unselected, no selected service, named port missing, no ready endpoint (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
-| LOG-001 | Logging / Collectors: Installed collectors | `LoggingService` spec install flags | FluentD, FluentBit, FluentBit HA, FluentD; FluentBit, FluentD; FluentBit HA (`ok`); none (`problem`); unknown (`limitation`) |
-| LOG-002 | Logging / Inputs: Standard container log input | `LoggingService` `containerLogging` flags of the installed collectors; container runtime from `Node.status.nodeInfo` | Configured (`ok`); Not configured (`disabled`); Partly configured (`recorded`); unknown (`limitation`); not applicable (`not_applicable`) |
+| MON-001 | Monitoring / Operators and exporters / Logging Operator self-monitor | See below | See [card][mon-001] |
+| MON-010 | Monitoring / Operators and exporters / Monitoring operator self-monitor | The operator `Deployment` and the `monitoring-operator` `PodMonitor` in the `PlatformMonitoring` namespace | present (`ok`); missing, selector mismatch (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
+| MON-050 | Applications / Metrics / ServiceMonitor wiring | See below | See [card][mon-050] |
+| MON-051 | Applications / Metrics / PodMonitor wiring | See below | See [card][mon-051] |
+| SCR-001 | Monitoring / Operators and exporters / Generated scrape configuration | Generated VMAgent job list | configuration readable (`ok`); configuration missing (`problem`); unknown (`limitation`); not applicable (`not_applicable`) |
+| LOG-001 | Logging / Logging / Installed collectors | `LoggingService` spec install flags | FluentD, FluentBit, FluentBit HA, FluentD; FluentBit, FluentD; FluentBit HA (`ok`); none (`problem`); unknown (`limitation`) |
+| LOG-002 | Logging / Logging / Standard container log input | `LoggingService` `containerLogging` flags of the installed collectors; container runtime from `Node.status.nodeInfo` | Configured (`ok`); Not configured (`disabled`); Partly configured (`recorded`); unknown (`limitation`); not applicable (`not_applicable`) |
 
-MON-050 reads `PlatformMonitoring`, the active `Prometheus` or `VMAgent` and its converted `VMServiceScrape` objects,
-`ServiceMonitor`, `Service`, `EndpointSlice`, and `Namespace`.
+[mon-001]: ../rules/checks/mon_001/check.md
+[mon-050]: ../rules/checks/mon_050/check.md
+[mon-051]: ../rules/checks/mon_051/check.md
 
-MON-020 and MON-050 use the installation's explicit settings and owned objects
-([ADR-0005](adr/0005-rule-variants-by-component-version.md), R1).
+MON-001 checks the Logging Operator Deployment's startup switch, its PodMonitor, the converted VMPodScrape, and the
+ports of pods selected by the Deployment and each monitor. It uses the generated VMAgent job list to verify selection.
 
-- MON-020 reads `spec.prometheus.install`, `spec.victoriametrics.vmAgent.install`, and
-  `spec.victoriametrics.vmSingle.install`. A flag set to `true` requests its component.
-- With one backend requested, MON-020 checks each requested object for a controller reference to the
-  `PlatformMonitoring`. A successful list with a required object missing gives `VMAgent missing`,
-  `VMSingle missing`, or `Prometheus missing`. An unavailable required read gives a limitation.
-- With neither backend requested explicitly, MON-020 reports which backend objects the installation owns. It reports
-  `VictoriaMetrics observed` for an owned VMAgent or VMSingle, `Prometheus observed` for an owned Prometheus, or
-  `both backends observed` when it finds both kinds of backend. All three are `recorded`.
-- `no backend observed` reports an installation with neither an explicit request nor any owned backend object.
-  `both backends requested` reports two explicit requests without assigning precedence. Both values are `recorded`.
-- MON-050 uses the one Prometheus or VMAgent whose controller is the `PlatformMonitoring`. It reports a limitation
-  when there is no unique scrape backend or an unavailable read prevents that determination. The
-  `prometheus-backend` recording has both backend objects after a switch, and a case covers removing the old agent.
+MON-050 looks up `serviceScrape/<namespace>/<name>/<index>` in the generated VMAgent job list. A matching job
+establishes selection. The converted `VMServiceScrape` must reference the current ServiceMonitor by kind, name,
+and UID. The rule reports matching Services even when ownership is stale. With a matching controller reference,
+it also checks ports against Services and EndpointSlices. If every configuration is readable and the job is absent,
+the monitor is unselected. If no job matches and any configuration is unavailable, the selection is unknown.
+
+MON-050 declares the Namespace list for the cluster's namespace count in results. It does not use Namespace
+labels in scrape selection.
+
+MON-051 looks up `podScrape/<namespace>/<name>/<index>` in the same list. It verifies the converted `VMPodScrape`
+controller reference against the current PodMonitor, then uses that scrape to find Pods and compare its endpoint
+ports with their container ports. The service-scoped result uses one monitor-keyed entry per PodMonitor with an empty
+Service name. The report displays these MON-051 entries under Monitors. Pod readiness is evaluated by health checks.
+
+SCR-001 appears under Monitoring / Operators and exporters / Metrics backend. It reports the distinct job count
+for each VMAgent configuration, a finding for a missing Secret, or a limitation for other unavailable reads.
 
 MON-010 compares only `matchLabels` of the PodMonitor selector with the Deployment's Pod template labels, checks that
 the PodMonitor's `namespaceSelector` selects the operator's namespace, and finds each endpoint's port by name, number,
@@ -938,12 +1190,8 @@ or `targetPort` among the container ports. A selector that uses `matchExpression
 LOG-002 in the MVP reads the `LoggingService` flag and the node container runtime. The catalog also asks to confirm the
 input in the mounted collector configuration; that needs LOG-008 and is recorded as a limit of the MVP rule.
 
-The MVP `ClusterRole` grants `get` and `list` on the union of the five checks' declared needs. That union contains
-`deployments.apps`, `endpointslices.discovery.k8s.io`, `loggingservices.logging.netcracker.com`, `namespaces`,
-`nodes`, `platformmonitorings.monitoring.netcracker.com`, `podmonitors.monitoring.coreos.com`,
-`prometheuses.monitoring.coreos.com`, `servicemonitors.monitoring.coreos.com`, `services`,
-`vmagents.operator.victoriametrics.com`, `vmservicescrapes.operator.victoriametrics.com`, and
-`vmsingles.operator.victoriametrics.com`.
+Run [`fleet-manager rbac`](#rbac) to print the ClusterRole for the rules built into your CLI.
+See [the rule format](#4-rules) for the list and named Secret reads the rules declare.
 
 ## 8. Repository layout
 
@@ -953,6 +1201,7 @@ internal/cli/             commands: flags only, then calls the packages below
 internal/buildversion/    executable version from the release tag or Go build metadata
 internal/target/          connection flags, kubeconfig, token, in-cluster → rest.Config and cluster name
 internal/collect/         API group version discovery, need scope validation, paginated reads, and snapshot assembly
+internal/rbac/            Kubernetes access manifests from rule needs
 internal/snapshot/        snapshot JSON, rule needs, merged read plan, and per-rule input
 internal/scenario/        capture reader, scenario recorder, coverage checks, and case tests
 internal/catalog/         builds and validates the catalog from the rule pack filesystem
@@ -993,19 +1242,22 @@ Run these targets from `fleet-manager/`. Make installs the test tools and Kubern
 
 | Target | Tests |
 | --- | --- |
-| `make unit-test` | Runs all Go packages in short mode with the race detector. |
-| `make rego-test` | Installs OPA v1.23.0 and runs `opa test rules/lib/`. |
+| `make unit-test` | Runs short tests (6m per package), plus race checks and a fixed scenario sample (3m per package). |
+| `make rego-test` | Installs OPA v1.23.0. Runs OPA tests in `rules/lib/` and `internal/scenario/denials_test.rego` with the HLT-005, LOG-007, and MON-050 rule modules. |
 | `make setup-envtest` | Installs the pinned tool that downloads Kubernetes binaries for envtest. |
-| `make envtest` | Runs the scenario package with `KUBEBUILDER_ASSETS` set to the Kubernetes 1.35.0 binaries. |
+| `make envtest` | Runs API server tests with Kubernetes 1.35.0 and a 16-minute timeout. |
+| `make denial-matrix-full` | Runs all offline denials and checks omitted case denials against the recordings. |
+| `make scenario-race-full` | Runs the entire scenario package under the race detector, including envtest (120m). |
 | `make report` | Builds `bin/fleet-manager` and renders the saved `vm-backend` result to `bin/vm-backend.html`. |
 | `make web-test` | Installs the pinned Playwright with `npm ci` in `web/` and runs the report template tests. Needs Node 22 or newer. |
 | `make report-test` | Runs `make report`, then opens `bin/vm-backend.html` in a browser with the CLI report test. |
 | `make web-browser` | Downloads the Chromium build of the pinned Playwright, which a local `web-test` run uses. |
 
 The [Fleet Manager test workflow](../../.github/workflows/fleet-manager-tests.yaml) runs `unit-test`, `rego-test`,
-`envtest`, and `web-test` in separate jobs. The Report tests job also runs `make report`, uploads `bin/vm-backend.html`
-as the `vm-backend-report` artifact for five days, and then runs `make report-test`, so a report that fails in the
-browser can still be downloaded. The workflow tests pull requests and pushes
+`envtest`, and `web-test` in separate jobs. The unit and envtest jobs have overall limits of 15 and 20 minutes
+respectively, including setup. The Report tests job runs `make report`, uploads `bin/vm-backend.html` as the
+`vm-backend-report` artifact for five days, and then runs `make report-test`, so a report that fails in the browser can
+still be downloaded. The workflow tests pull requests and pushes
 to `main` that change the module or the workflow file. It also tests every push to `feat/fleet-manager-**`, so
 stacked branches get checks before a pull request is opened. The Fleet Manager CI Gate reports the results and
 passes when a successful change check skips the test jobs.
@@ -1016,9 +1268,9 @@ passes when a successful change check skips the test jobs.
 | --- | --- | --- |
 | Rego helpers | `make rego-test` | Selectors, read outcomes, and preferred API versions with inline inputs |
 | All reads unavailable | Go test over the rule pack | Every rule returns `limitation` without a rule defect for denied, unsupported, failed, or `not_collected` reads and for `ok` without `items`. The test uses each rule's declared needs. |
-| Single denied read | Go test over the rule pack | Denying each initially readable need preserves independent verdicts or yields limitations in the recordings and cases. |
-| Evaluator enforcement | Go test with synthetic rule packs | Compilation rejects each built-in OPA marks nondeterministic. The evaluator limits undefined, malformed, failing, and timed-out results and checks the declared reads of the cluster result and service entries. |
-| Rule pack | Go test with the embedded rules | All five checks are in the catalog. The binary embeds every rule, description, and node tree and leaves out test files. Rego packages follow their paths. Scenario and case outputs cover all described values. Check folders contain only rule modules and descriptions. |
+| Single denied read | Go test over the rule pack | Selected denials preserve independent verdicts or yield limitations. |
+| Evaluator enforcement | Go test with synthetic rule packs | Compilation rejects each built-in OPA marks nondeterministic. The evaluator limits undefined, malformed, failing, and timed-out results, entries the check's scope does not return, and repeated workloads, and checks the declared reads of the cluster result and of service and workload entries. |
+| Rule pack | Go test with the embedded rules | All shipped checks are in the catalog. The binary embeds every rule, description, and node tree and leaves out test files. Rego packages follow their paths. Scenario and case outputs cover all described values. Check folders contain only rule modules and descriptions. |
 | Collector failures | Go test with a substituted HTTP transport | A 5xx, a timeout, a dropped connection, and a list cut off in the middle of its pages become the right read outcomes, and the reads that succeeded are kept |
 | Empty lists | Go test with a substituted HTTP transport | A list with no items is written to the snapshot as `items: []`, not `null` or a missing field (section 3) |
 | Renderer | Go test | A result renders; an incompatible `schemaVersion` fails with a clear error; collected text with `<script>` stays text, in a run ID too; a result without some catalog checks renders them as `not_evaluated` |
@@ -1031,7 +1283,8 @@ here, by substituting the transport. A denied read is simpler to test in a scena
 ### Report template tests
 
 `make web-test` runs two kinds of Playwright test from `web/test/`. Before them, it renders every document in
-`web/testdata` with `go run ./tools/report-fixture` into `bin/web/reports/`. `make report-test` runs one more browser
+`web/testdata` with `go run ./tools/report-fixture` into `bin/web/reports/`, together with `workloads-large.json`,
+which `web/test/workloads.mjs` generates into `bin/web/generated/`. `make report-test` runs one more browser
 test, `cli-report.spec.mjs`, on the report the program renders; it reads the file from `FLEET_REPORT`, which the target
 sets. Without `FLEET_REPORT`, as in `make web-test`, that test is skipped and says why. A `FLEET_REPORT` that names a
 missing file skips it locally and fails the run when `CI` is set.
@@ -1049,10 +1302,17 @@ The model tests load the `report-model` block from `web/report.html` in a Node `
 - Fleet summaries by status and value count distinct Services by namespace and cluster. They count monitors without
   a Service separately and treat an empty `services` array like an omitted one. The entries of one result also count
   distinct Services and count monitors without a Service separately.
+- Fleet summaries of a workload-scoped check count distinct workloads by namespace, kind, name, and cluster, over the
+  generated fixture's 300 and 250 entries, and the workloads with a problem. The entries of one result count a
+  workload listed twice once, and a name in two namespaces or of two kinds twice. An empty `workloads` array is read
+  as none. The value of a workload result names its first entry with the result's status and counts the workloads
+  that share it, and run comparisons match workload entries by namespace, kind, and name.
 - Platform text with a platform, a Kubernetes version, both, or neither. When comparing collectors, a missing
   version counts as a distinct value.
 - Cluster sorting computes each key once and preserves the order of ties. Default columns cover catalogs with 10 and
-  11 checks.
+  11 checks, and leave out the sole check of each area.
+- Each area and check names its root, Applications included. An area that holds one check returns that check for its
+  cell, and an area that holds two returns none.
 - Rendering each type of text node with a fake document, filling placeholders, quoting shell arguments, showing the
   focused service entry, producing banner labels and evidence text, formatting ages, and escaping text. Evidence
   integers above 2^53 keep their digits through display.
@@ -1060,12 +1320,13 @@ The model tests load the `report-model` block from `web/report.html` in a Node `
 The browser tests open fixture reports in Chromium from `file://`. They check that each report opens without page or
 console errors and makes no request except for its own file. They cover these interactions:
 
-- The fleet table shows every node and check, including in the one-row table. The cluster card can select each run
-  and open each of its checks. For a run that evaluated nothing, the card shows the reason.
+- The fleet table shows every node and every check that shares its area as a column, including in the one-row table.
+  The cluster card can select each run and open each of its checks. For a run that evaluated nothing, the card shows
+  the reason.
 - In `single-cluster.json`, each check card shows its sections in order. It displays the summary, step titles and
   output, values, limits, rule source, and source links from the catalog, marks the cluster's value, and lists its
-  evidence. LOG-001 shows its evidence lines and MON-050 shows its service row. MON-020's commands use namespace
-  `'monitoring'`, and MON-050's banner reads "Problem.". A service-scoped card with no Service entries says so.
+  evidence. LOG-001 shows its evidence lines and MON-050 shows its service row and "Problem." banner. A service-scoped
+  card with no Service entries says so. MON-010's PodMonitor command uses the recorded namespace and name.
   Copy writes every line of the displayed command and reports clipboard refusal.
 - In `fleet.json`, stage-01 shows its failed latest attempt, its counted run's age, its place in the incomplete
   filter and total, and its ordering in the outcome sort and default worst-state sort. Its short note uses the
@@ -1083,9 +1344,13 @@ console errors and makes no request except for its own file. They cover these in
   affected by a problem. A run ID with markup remains an attribute value in every cell and button that carries it.
 - `single-cluster.json` opens at its card. The "← All clusters" link opens a one-row table whose state survives
   reload and is restored by Back and Forward. `fleet.json` opens at the fleet table with no selection. When the URL
-  omits `cols`, both tables show five check columns, including after reload of the one-row table. A default URL
-  saved from `fleet.json` shows all four checks in `components.json`, including the draft. An empty `cols` hides all
-  check columns, and `cols=MON-050` shows only MON-050.
+  omits `cols`, the one-row table shows no check columns, including after reload, because its catalog exceeds
+  the 10-check limit. Explicitly selected check columns follow catalog order, including both MON-050 and MON-051
+  in Applications / Metrics. The fleet table shows four check columns by default. A default URL saved from
+  `fleet.json` shows all four
+  checks in `components.json`, including the draft. An empty `cols` hides all check columns, and `cols=MON-020` shows
+  only MON-020. In `tree.json`, `cols` that names MON-001 shows no column for it, the navigator offers it no checkbox,
+  and its fleet summary no column button.
 - The About panel of `single-cluster.json` shows the renderer version, generation time, catalog, schema, and card's
   run and collector. The renderer version appears only there. The fleet and empty reports list only the report's
   rows in About, with "—" for the renderer version missing from `empty.json`. Escape closes About and returns focus
@@ -1097,6 +1362,25 @@ console errors and makes no request except for its own file. They cover these in
   version. The cluster name's title in the fleet table includes this information. A completed run's card header shows
   only the cluster name. A partial or failed run adds its outcome. The vm-backend card states its problem count once
   in a heading. In All checks, problems and limitations show an icon with an accessible status name and the value.
+- In `tree.json`, the fleet table names the four signals and then Applications over their area columns, each signal
+  with Health first, and every row's area cells stand under the headers of their areas. Logging's second area is
+  headed by its name. The check navigator lists the same roots. The cell of an area that holds one check shows that
+  check's status and value, with the whole value in its tooltip, while an area with two checks shows its counts. The
+  header of a one-check area names the check, its sort orders the clusters as the check's column does, and a click on
+  its cell opens that check on the card.
+- In `tree.json`, east-01's problems table labels MON-001 "Monitoring / Health / Workloads" and counts its two
+  workloads with a problem among 14; in `fleet.json`, dev-03's labels LOG-001 "Logging / Collectors", by the name of
+  the area's column. MON-001's All checks row shows the worst workload. Its card lists the two problems with their
+  details and counts the 12 workloads that are `ok` in one row, whose Show button lists them and keeps the focus, and
+  whose Hide button counts them again. After Show, west-02's MON-001 card, whose five workloads are all `ok`, lists
+  them too. A card whose entries all have a problem has no count row. TRC-001's card says it has no workload entries.
+  MON-001's fleet summary counts distinct workloads over both clusters. The cluster card ends with All checks.
+- In the generated `workloads-large.json`, big-01's APT-001 cell shows "70 of 300 workloads" and the worst workload,
+  with the whole value in its tooltip. Its problems table names the first four of the 70 workloads and an ellipsis.
+  The card lists its 70 problems, then its 18 limitations, then `212 workloads ok`, and lists all 300 after Show. The
+  fleet summary counts each cluster's workloads apart, 462 that are `ok` in two clusters.
+- In `fleet.json`, the one-check Applications / Metrics cell of dev-03's interrupted run says "not evaluated". The card
+  of the resumed run marks MON-050 as kept from the interrupted run, and LOG-001 not.
 - A document with no clusters and the bare template show their respective empty states. The bare template has no
   About button. The report still renders and switches themes when storage access throws.
 
@@ -1106,9 +1390,13 @@ About shows the renderer version from the document and the collector of each run
 
 The fixtures are `single-cluster.json`, generated from the `vm-backend` scenario; `fleet.json`, four clusters whose
 runs are completed, partial, failed, interrupted, and not started, listed out of time order; `components.json`, a
-catalog with component nodes, presence checks, and a secondary check of a component; and `empty.json`, with no
-clusters. The generated fixture uses `v0.0.0-report-fixture` as its renderer version. After a rule or scenario change,
-regenerate `single-cluster.json`.
+catalog with component nodes, presence checks, and a secondary check of a component; `tree.json`, two clusters on a
+catalog with the Health area of each signal and the Applications root, with areas that hold one check and an area that
+holds two, whose four health checks are workload-scoped, with MON-001 on east-01 returning entries of all four kinds;
+and `empty.json`, with no clusters. `workloads-large.json` is not committed: `web/test/workloads.mjs` builds it on
+each run, with a workload-scoped application check that returns 300 entries on one cluster and 250 on another. The
+fixtures generated from code use `v0.0.0-report-fixture` as their renderer version. After a rule or scenario change, regenerate
+`single-cluster.json`.
 
 ```bash
 go test ./web -run TestSingleClusterFixtureMatchesTheVMBackendScenario -update
@@ -1124,7 +1412,7 @@ Each scenario in `testdata/scenarios/<name>/` records the inputs and results of 
 
 | File | Contents |
 | --- | --- |
-| `versions.yaml` | Hand-written Kubernetes and component versions, capture directories and archive SHA-256 under `source`, shared CRD set under `crds`, and any omissions, denials, patches, or coverage waivers |
+| `versions.yaml` | Hand-written `observedAt` and Kubernetes and component versions, capture directories and archive SHA-256 under `source`, shared CRD set under `crds`, and any omissions, denials, patches, or coverage waivers |
 | `needs.json` | Generated index of present and absent scopes by resource key |
 | `objects/<group>_<version>_<resource>.json` | Generated Kubernetes Lists with their objects and status. The group is empty for core resources, as in `_v1_namespaces.json`. |
 | `expected/<CHECK-ID>.json` | Generated result of each check |
@@ -1138,7 +1426,7 @@ and may include `crd` if discovery resolved the resource before scope selection 
 CRD definitions are shared under `testdata/scenarios/crds/<set>/`, one file per `<plural>.<group>`. The
 `internal/scenario` test package starts one envtest in `TestMain` and reads the running API server version once.
 Each replay checks that version against its `versions.yaml`. Scenarios run serially against the local
-`kube-apiserver` and `etcd`, with no Kubernetes controllers.
+`kube-apiserver` and `etcd`, without a separate controller manager.
 
 Before each replay, the harness reconciles the CRDs referenced by present reads, honours `omitCRDs`, and waits for
 removed CRDs to disappear and installed CRDs to become `Established`. Discovery must serve every resource marked
@@ -1157,15 +1445,21 @@ to pass API validation under the recorded CRDs.
   checks both IP fields of recorded headless Services, including their `None` values.
 - **API server target.** The replay keeps envtest's `default/kubernetes` Service and its EndpointSlice. MON-050
   can evaluate that target with envtest's address and port.
-- **Secrets.** The loader creates Secrets with the recorded metadata and empty data. A focused test loads a
-  `PartialObjectMetadata` recording and reads back the Secret. The current checks read no Secrets.
+- **API server ConfigMaps.** Reset and load leave two ConfigMaps in `kube-system` to the API server,
+  `extension-apiserver-authentication` and `kube-apiserver-legacy-service-account-token-tracking`.
+  The server can recreate the tracking ConfigMap while reset waits for the list to empty. Fidelity checks
+  each recorded server ConfigMap by name and ignores its contents.
+- **Secrets.** For metadata-only recordings, the loader creates Secrets with empty data. A focused test loads a
+  `PartialObjectMetadata` recording and reads back the Secret. For named Secret reads, the loader submits the
+  VMAgent fixture as supplied and creates MongoDB Secrets with empty values for the recorded keys. Keep only
+  scrape job names in the configuration stored in `scrape-secret.json`.
 - **Fidelity.** The harness matches objects by resource, namespace, and name. It excludes server metadata,
   stripped finalizers, the contents of the API server's Service and EndpointSlice, and Secret `type`. It keeps
   recorded Node taints and ignores an appended `node.kubernetes.io/not-ready:NoSchedule` taint if admission
   added it. The recorder already removes empty annotation maps. The harness compares JSON with a comparator that
   preserves number precision (`internal/jsondiff`). Fidelity errors show the path and both values, with
   `<absent>` for a missing key and `null` for JSON null. Scoped lists cover deployments, podmonitors, and
-  vmsingles. No current check reads ConfigMaps.
+  vmsingles. The harness projects ConfigMaps before comparison.
 - **Access and pagination.** `collect.Run` uses pages of ten and the harness checks continuation requests for
   the large Service and EndpointSlice lists. A restricted scenario grants its impersonated user `get` and
   `list` on current needs except those listed in `identity.deny`. The username is derived from the scenario
@@ -1181,8 +1475,8 @@ to pass API validation under the recorded CRDs.
 The harness evaluates the embedded rules and validates each result before comparing it with `expected/`. It sends each
 case operation to the API server in order (see "Case tests"). It builds, validates,
 and compares `result.json` with the scenario name as both the cluster name and run
-ID, an empty context, `v0.0.0-scenario` as the collector version, and `2026-12-07T00:00:00Z` as both the start and
-observation time.
+ID, an empty context, `v0.0.0-scenario` as the collector version, and `2026-12-07T00:00:00Z` as both synthetic
+run timestamps for report fixtures. Rule evaluation uses `observedAt` from `versions.yaml` for scenarios and cases.
 Run this command to regenerate the files after a rule or recording change.
 
 ```bash
@@ -1194,7 +1488,10 @@ valid results. Review the diff before committing. The coverage test checks that 
 `expected/`, every file there matches a catalog check and is a valid result, and the results in `result.json` agree
 with `expected/`.
 
-`go test ./...` runs the scenarios. Envtest uses binaries in `KUBEBUILDER_ASSETS` when set. The default directory
+`make envtest` runs the recording replays, case admission controls, and replay controls that use the API server.
+Add new server-backed top-level tests to the selection in the Makefile and skip them in Go short mode.
+`go test ./...` runs the server-backed and offline tests together. Envtest uses binaries in
+`KUBEBUILDER_ASSETS` when set. The default directory
 is `~/.local/share/kubebuilder-envtest/k8s/1.35.0-<os>-<arch>`. If the binaries are missing, the test fails with
 the installation command, `setup-envtest use 1.35.0`. Set `KUBEBUILDER_ASSETS` to the installed path for a custom
 location. A version mismatch reports the version in `versions.yaml` and the running server version.
@@ -1210,7 +1507,7 @@ Run [`capture.sh`](../tools/capture/capture.sh) from the module root with a new 
 the kind cluster in the [T002 lab report](../research/test-cluster/README.md). Use a new directory for retries too.
 A failed run exits nonzero and can leave a partial capture. Set `KCTX` to select the Kubernetes context. The default
 is `kind-fleet-manager`. The script requires Bash, kubectl, cURL, jq, Python 3, and GNU timeout
-(`timeout` or `gtimeout`).
+(`timeout` or `gtimeout`). Install PyYAML for capture and the recording guard.
 
 | Variable | Default | Scope |
 | --- | --- | --- |
@@ -1219,11 +1516,29 @@ is `kind-fleet-manager`. The script requires Bash, kubectl, cURL, jq, Python 3, 
 
 Both deadlines accept fractional seconds. A timed-out kubectl process has up to 1 second to exit before termination.
 
+The capture reads ConfigMaps in every listed namespace. Secret lists contain metadata. For an administrator capture of
+the lab, the capture reads each VMAgent's corresponding configuration Secret and retains only scrape job names in
+`data["vmagent.yaml.gz"]`. The gzip payload contains `scrape_configs` entries with only `job_name`. The raw Secret
+body stays in the capture pipeline and is never written to a file.
+
+The capture redactor runs before each response is saved. It retains Secret keys and substitutes
+`__REDACTED__` for their values, removes Secret annotations that contain a previous Secret configuration, and redacts
+credential fields in ConfigMaps and embedded configuration. It discards settings containing Redis or Sentinel
+authentication directives, Redis ACL user rules, or kubeconfig user lists. The validated VMAgent projection, Secret
+references, service and port settings, and pipeline configuration remain available to the recorder. Never archive the
+capture working files.
+
+Run `python3 tools/capture/redact-recording.py check <capture-directory-or-archive>` before distributing a capture.
+For old archives, `redact-recording.py unpack <archive> <new-capture-directory>` rewrites the response files with the
+same redactor. Create a new archive from that directory and run the guard on it before replacing its SHA-256 pin.
+The guard accepts Kubernetes JSON and the fixed `404 page not found` response emitted for an unavailable API.
+It rejects unexpected archive members. The Go unit suite checks JSON, YAML, and capture archives under `testdata/`.
+
 Keep the raw captures outside Git and archive them together. In `versions.yaml`, set `source.capture` to the input
-capture directory within the archive and `source.archiveSHA256` to the archive's SHA-256. If the scenario uses a
+capture directory within the archive and `source.archiveSHA256` to the archive's SHA-256. Set `observedAt` to the
+recorded observation time in RFC 3339 format. Replay and case tests require this field. If the scenario uses a
 separate source for CRDs and discovery, set `source.crds` to that directory. The T002 scenarios share `crds`.
-The `denied` scenario replays `prometheus-backend` with `identity.deny`, and `no-crd` replays `vm-backend` with
-`omitCRDs`.
+Both `denied` and `no-crd` replay `vm-backend`. The first applies `identity.deny`, and the second applies `omitCRDs`.
 `FLEET_MANAGER_CAPTURES` points to the parent directory of the extracted capture variants.
 
 ```bash
@@ -1238,10 +1553,19 @@ lists by namespace only within each declared scope. It retains the CRDs for the 
 their schema descriptions.
 Generated JSON has sorted keys. Lists sort objects by namespace and name.
 
-The recorder drops `resourceVersion`, `generation`, `creationTimestamp`, `selfLink`, and `managedFields` from
+A capture that lists several served versions of a CRD records each version's list. Envtest seeds the
+object through the recorded storage version when available, then lists it through each declared version.
+When a project's recorded projection omits required CRD fields, `projectCRDSchema: true` in
+`versions.yaml` drops those requirements from the replay CRD. The schema still validates the
+retained fields. The recorder also keeps the StatefulSet claim template fields needed to admit its
+projected volume mounts. These replay fields are outside the collector's projection.
+
+The recorder drops `resourceVersion`, `creationTimestamp`, `selfLink`, and `managedFields` from
 the metadata of objects and CRDs. It removes annotation keys containing `last-applied` and drops an empty
 annotation map.
-It keeps `uid` for owner reference remapping at load time.
+It keeps `uid` for owner reference remapping at load time and preserves projected controller `generation`
+for workload health. If the recorded controller had yet to observe a change, replay leaves its observed
+generation unset to retain that state after the API server assigns a new generation.
 
 Discovery distinguishes a resource the cluster did not serve from a served resource with a missing list.
 An unknown capture filename stops regeneration. A response body that is not JSON marks that read as failed,
@@ -1276,7 +1600,7 @@ expect:
     value: missing
 ```
 
-A case has these fields, and at least one of `edits`, `deny`, and `omitCRDs`:
+A case has these fields, with at least one of `edits`, `deny`, `omitCRDs`, `scrapeSecret`, and `addScrapeJobs`:
 
 - `change`, required: the change to the scenario, in one sentence.
 - `why`, required: where the situation happens in real life, such as a chart value, a line of operator code, an
@@ -1285,6 +1609,10 @@ A case has these fields, and at least one of `edits`, `deny`, and `omitCRDs`:
 - `deny`: resource keys whose reads become `forbidden`, as `identity.deny` makes them in `versions.yaml`.
 - `omitCRDs`: CRD names, `<plural>.<group>`, whose resources become `unsupported` with no objects, as `omitCRDs` makes
   them in `versions.yaml`.
+- `scrapeSecret`: simulated read outcome for the named VMAgent scrape configuration. Use `absent`, `forbidden`,
+  `malformed`, or `empty` to replace the scenario's recorded outcome.
+- `addScrapeJobs`: map a VMAgent's `namespace/name` to synthetic job names, such as `serviceScrape/monitoring/ssl-exporter/0`.
+  The case harness appends these names to an existing readable VMAgent fact after extraction. Use distinct job names.
 - `expect`, required: the result of every check the case changes (see "Comparing results" below).
 
 Each item of `edits` changes one object:
@@ -1317,7 +1645,12 @@ Built with no case, every scenario must give its own `expected/`. For `denied` t
 the 403 on `loggingservices`. The in-memory test keeps the recorded `default/kubernetes` Service and EndpointSlice,
 and envtest uses its own. Both give the same check results, so the comparison uses every Service entry.
 
-For each case with edits, envtest restores the recorded baseline and applies the operations to the API server in order.
+For cases with edits, envtest applies the operations to the API server in order. The first case uses the
+baseline loaded for the replay unless collection added RBAC objects among the resources replay manages.
+Envtest restores the baseline before each subsequent case. It reuses the recording's API discovery unless
+the preceding edits or the reset can affect CRDs or APIService objects.
+Replay resets retain CRDs already installed from the same recording file at the same API resource version.
+Seeding retained namespaces updates their recorded metadata or status when the server values differ.
 Creates and updates use strict field validation. A status update follows the corresponding spec update so the server
 validates status against the admitted spec. The rule evaluator uses the admitted objects and checks that their results
 agree with the offline evaluation. After each case, the next baseline reset removes any added objects.
@@ -1334,7 +1667,37 @@ An entry of `expect` gives the `status` and `value` of the check's cluster resul
 text its `reason` must contain. For a service-scoped check, the entry lists under `services` every service entry the
 case adds, changes, or removes. Each is identified by `namespace`, `name`, and `monitor` where the check has one. An
 added or changed entry gives its `status` and `value`, and optionally `reasonContains`; a removed entry gives
-`removed: true`. Every service entry not listed must equal its entry in `expected/`.
+`removed: true`. Every service entry not listed must equal its entry in `expected/`. For a workload-scoped check, the
+entry lists under `workloads` every workload entry the case adds, changes, or removes, each identified by `namespace`,
+`kind`, and `name`, with the same fields.
+
+The HLT-001 part of `shared-lab/cases/hlt_001-attribute-health-fixtures.yaml` lists all three changed workloads.
+
+```yaml
+expect:
+  HLT-001:
+    status: problem
+    value: unhealthy
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: problem
+        value: unhealthy
+        reasonContains: CrashLoopBackOff
+      - namespace: fm-health
+        kind: Pod
+        name: never-ready
+        status: problem
+        value: unhealthy
+        reasonContains: pod never-ready is not ready
+      - namespace: fm-health
+        kind: Pod
+        name: unschedulable
+        status: problem
+        value: unhealthy
+        reasonContains: didn't match Pod's node affinity/selector
+```
 
 `expect` is written by hand. `-update` rewrites the scenarios' `expected/`, not a case; after a rule change, review
 each failing case and edit its `expect`.
@@ -1344,6 +1707,8 @@ each failing case and edit its `expect`.
 The rule coverage test runs the evaluator over every scenario and case with OPA's coverage tracer, the
 `github.com/open-policy-agent/opa/v1/cover` package behind `opa test --coverage`. It adds up the lines evaluated in
 each check's `rule.rego` and `since_<release>/rule.rego`. A line no run evaluates fails the test with its file and line.
+Each case forwards the first coverage event at each source location to the shared OPA collector.
+The same evaluations also verify that the recordings and cases return every described status/value pair.
 The test leaves out only the `default result` line of each rule, which a run reaches only on a rule defect. Any other
 line it reports needs a case, or is dead code to remove once it is shown to be unreachable.
 
@@ -1352,6 +1717,44 @@ added only with the project owner's approval.
 
 `make unit-test` runs the case test and the coverage test without starting envtest. `go test -short ./internal/scenario`
 runs them with the scenario coverage checks.
+
+#### Single-read denials
+
+`TestRulePackOneDeniedRead` denies every readable resource on each recording. In an authored case, it denies
+readable resources declared by checks named in `expect` or whose results differ from the recording. It also keeps
+a denial when a check can read the resource in the case and cannot read it in the recording. The legacy
+`mongodbMonitorAuth` denial stays wherever readable because it reevaluates the full pack. The test also retains
+specific case denials when the full matrix reveals a difference that appears only under denial. The selected
+denials must cover every declared check-resource pair. Cases run in parallel within each recording, using Go's test
+parallelism limit. The evaluator loads the embedded pack once per test process and reuses the prepared queries.
+
+Run `make denial-matrix-full` before every pull request and after changing the collector, shared Rego libraries,
+or denial selection. This offline target sets `FLEET_FULL_DENIAL_MATRIX=1`, runs every denial, and compares each
+result returned for an omitted case denial with the result for the same check and denial on the recording.
+A difference means the selection needs to keep that denial.
+
+For a Kubernetes denial, the evaluator runs only checks that declare the changed read. Each query receives a view
+of its own declared resources, and need validation requires each namespace anchor to be declared as a cluster-wide
+read. The other queries therefore receive identical inputs, including the cluster, observation time, and derived
+facts. The baseline evaluation converts reads to Rego input once per case. Denials reuse these converted inputs
+except for the changed read and any namespace reads it anchors. A denial of a registered derived read runs the
+checks that declare it because registered reads are excluded from legacy `input.derived`. A change visible through
+legacy `input.derived` still runs the full pack. `make unit-test` runs the reduced matrix, the case comparisons,
+and offline coverage. It then enables the race detector for the CLI, collector, evaluator,
+schema, capture, and a sample of scenario tests. The scenario race pass includes three
+`shared-lab` states (the recording, a workload rollout, and mounted profiling configs) and exercises concurrent
+coverage tracing and the discovery test's HTTP handler. A race specific to an unsampled state or denial remains
+outside that race pass.
+
+Use `make scenario-race-full` to check all scenario tests for data races. It runs
+`go test -race -count=1 -timeout 120m ./internal/scenario/...` with the same Kubernetes assets as `make envtest`.
+The offline tests include the usual reduced denial matrix. Use `make denial-matrix-full` for exhaustive denials.
+Running replay and admission alongside the offline tests exercises concurrent use of the shared evaluator.
+The target is separate from `make unit-test`. The owner has yet to choose between running it before every
+integration merge and running it nightly and before pull requests.
+
+The server replay uses one isolated API server and applies each recording and its edits in order.
+Fixture regeneration runs serially.
 
 ### Adding a check
 

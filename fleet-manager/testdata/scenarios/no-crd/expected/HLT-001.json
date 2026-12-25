@@ -1,0 +1,56 @@
+{
+  "status": "problem",
+  "value": "unhealthy",
+  "workloads": [
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "monitoring-operator",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "victoriametrics-operator",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "vmagent-k8s",
+      "status": "problem",
+      "value": "unhealthy",
+      "reason": "expected workload missing"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "vmalert-k8s",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "vmauth-k8s",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "vmsingle-k8s",
+      "status": "ok",
+      "value": "healthy"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "StatefulSet",
+      "name": "vmalertmanager-k8s",
+      "status": "ok",
+      "value": "healthy"
+    }
+  ]
+}

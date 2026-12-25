@@ -1,0 +1,26 @@
+change: The chart ServiceMonitor is absent.
+why: The chart can omit the monitor when metrics scraping is disabled.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: opensearch
+      name: opensearch-service-monitor
+    delete: true
+expect:
+  MON-064:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: opensearch
+        name: opensearch
+        monitor: opensearch/opensearch-service-monitor
+        status: recorded
+        value: monitoring not enabled
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: opensearch
+        name: opensearch-monitoring
+        monitor: opensearch/opensearch-service-monitor
+        removed: true

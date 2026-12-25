@@ -136,7 +136,8 @@ func reportedServices(checks []catalog.Check, results map[string]evaluate.Result
 	seen := make(map[Service]struct{})
 	services := []Service{}
 	for _, check := range checks {
-		if check.Scope != "service" {
+		// Infrastructure rows identify installations even when the check has service scope.
+		if check.Scope != "service" || strings.HasPrefix(check.Node, "applications.infrastructure.") {
 			continue
 		}
 		for _, entry := range results[check.ID].Services {
@@ -161,14 +162,15 @@ var lineBreaks = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ")
 func readLimitations(snap snapshot.Snapshot) []string {
 	lines := make(map[string]struct{})
 	for resource, entry := range snap.Kubernetes {
-		switch entry.Scope {
-		case snapshot.Cluster:
+		if entry.Scope == snapshot.Cluster {
 			addLimitation(lines, resource, entry.Cluster)
-		case snapshot.Namespaces:
-			for namespace, read := range entry.Namespaces {
-				addLimitation(lines, fmt.Sprintf("%s in namespace %q", resource, namespace), read)
-			}
 		}
+		for namespace, read := range entry.Namespaces {
+			addLimitation(lines, fmt.Sprintf("%s in namespace %q", resource, namespace), read)
+		}
+	}
+	for resource, read := range snap.Derived {
+		namedReadLimitations(lines, resource, read)
 	}
 	limitations := make([]string, 0, len(lines))
 	for line := range lines {
@@ -176,6 +178,41 @@ func readLimitations(snap snapshot.Snapshot) []string {
 	}
 	slices.Sort(limitations)
 	return limitations
+}
+
+// Named GETs can fail independently of the list that identified their targets.
+// Use only the identity and outcome retained by each extractor.
+func namedReadLimitations(lines map[string]struct{}, resource string, read snapshot.Read) {
+	for _, raw := range read.Items {
+		fact, _ := raw.(map[string]any)
+		namespace, _ := fact["namespace"].(string)
+		outcome, _ := fact["outcome"].(string)
+		var kind, key string
+		switch resource {
+		case snapshot.ScrapeJobs:
+			kind, key = "Secret", "secret"
+		case snapshot.MongoDBAuth, snapshot.ConsulMonitorSecrets:
+			kind, key = "Secret", "name"
+		case snapshot.LoggingConfig:
+			kind, key = "Secret for", "workload"
+		case snapshot.LoggingForwarderConfig, snapshot.ProfilingConfigs:
+			kind, key = "ConfigMap for", "workload"
+			if fact["forbidden"] == true {
+				outcome = "forbidden"
+			}
+		default:
+			continue
+		}
+		name, _ := fact[key].(string)
+		if namespace == "" || name == "" {
+			continue
+		}
+		switch outcome {
+		case "forbidden", "failed", "unknown", "unavailable":
+			scope := lineBreaks.Replace(kind + " " + namespace + "/" + name)
+			addLimitation(lines, scope, snapshot.Read{Outcome: snapshot.Outcome(outcome)})
+		}
+	}
 }
 
 func addLimitation(lines map[string]struct{}, scope string, read snapshot.Read) {

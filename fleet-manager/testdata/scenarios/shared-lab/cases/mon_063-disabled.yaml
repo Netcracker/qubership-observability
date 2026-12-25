@@ -1,0 +1,30 @@
+change: The chart ServiceMonitor is absent.
+why: The chart can omit the monitor when metrics scraping is disabled.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: clickhouse
+      name: clickhouse-service-monitor
+    delete: true
+expect:
+  MON-063:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: clickhouse
+        name: cluster
+        monitor: clickhouse/clickhouse-service-monitor
+        status: recorded
+        value: monitoring not enabled
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: clickhouse
+        name: chi-cluster-replicated-0-0
+        monitor: clickhouse/clickhouse-service-monitor
+        removed: true
+      - namespace: clickhouse
+        name: clickhouse-metrics
+        monitor: clickhouse/clickhouse-service-monitor
+        removed: true

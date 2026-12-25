@@ -108,7 +108,9 @@ jobs:
           FLEET_TEST_IN_CLUSTER: "1"
         run: |
           sudo install -d -o "$(id -u)" -g "$(id -g)" /var/run/secrets/kubernetes.io/serviceaccount
-          make unit-test
+          python3 -m venv "$RUNNER_TEMP/recording-guard"
+          "$RUNNER_TEMP/recording-guard/bin/python" -m pip install PyYAML==6.0.3
+          PATH="$RUNNER_TEMP/recording-guard/bin:$PATH" make unit-test
 
   rego-test:
     name: Rego tests

@@ -1,0 +1,26 @@
+change: Point one Fluent Bit scrape endpoint at a port the pods do not expose.
+why: A chart override can change a Fluent Bit metrics port without changing the PodMonitor.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmpodscrapes
+      namespace: logging
+      name: fluentbit-all-pods
+    patch:
+      - op: replace
+        path: /spec/podMetricsEndpoints/1/port
+        value: wrong-metrics
+expect:
+  LOG-009:
+    status: problem
+    value: partly wired
+    reasonContains: 'wrong-metrics'
+  MON-051:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentbit-all-pods
+        status: problem
+        value: named port missing
+        reasonContains: wrong-metrics

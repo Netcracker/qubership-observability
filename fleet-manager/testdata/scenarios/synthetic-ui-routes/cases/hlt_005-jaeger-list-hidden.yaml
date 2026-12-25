@@ -1,0 +1,9 @@
+change: Deny the only remaining Jaeger route list.
+why: A cluster reader can lack OpenShift Route access when the installation exposes Jaeger through an OpenShift Route.
+deny:
+  - route.openshift.io/v1/routes
+expect:
+  HLT-005:
+    status: limitation
+    value: unknown
+    reasonContains: 'access denied (HTTP 403) when listing route.openshift.io/v1/routes'

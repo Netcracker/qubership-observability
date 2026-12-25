@@ -1,0 +1,301 @@
+change: The installation custom resource lists are forbidden.
+why: A collector account may have metrics-reader access without permission to list infrastructure operator resources.
+deny:
+  - netcracker.com/v1/patroniservices
+  - netcracker.com/v7/kafkaservices
+  - netcracker.com/v1/zookeeperservices
+  - netcracker.com/v2/dbaasredisadapters
+  - netcracker.com/v1alpha1/mongodbsupplservices
+  - netcracker.com/v1alpha1/cassandrasupplservices
+expect:
+  MON-052:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        removed: true
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/query-exporter-service-monitor
+        removed: true
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/backrest-exporter-monitor
+        removed: true
+  MON-053:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        removed: true
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        removed: true
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        removed: true
+  MON-054:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        removed: true
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        removed: true
+  MON-055:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        removed: true
+  MON-056:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        removed: true
+  MON-057:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        removed: true
+  PRF-QUB-002:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-1
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-operator
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-service-operator
+        status: limitation
+        value: unknown
+  PRF-QUB-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-1
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-operator
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-service-operator
+        status: limitation
+        value: unknown
+  TRC-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing netcracker.com/v7/kafkaservices
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-1
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-operator
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-service-operator
+        status: limitation
+        value: unknown
+  TRC-004:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing netcracker.com/v7/kafkaservices
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-1
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-operator
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-service-operator
+        status: limitation
+        value: unknown
+  TRC-005:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing netcracker.com/v7/kafkaservices
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-1
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-operator
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-service-operator
+        status: limitation
+        value: unknown

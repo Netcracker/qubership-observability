@@ -57,7 +57,6 @@ type run struct {
 	KeptObservedAt     *string                    `json:"keptObservedAt,omitempty"`
 	Limitations        []string                   `json:"limitations"`
 	Results            map[string]any             `json:"results"`
-	Workloads          json.RawMessage            `json:"workloads,omitempty"`
 }
 
 type clusterGroup struct {

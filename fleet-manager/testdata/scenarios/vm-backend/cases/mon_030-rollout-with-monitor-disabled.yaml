@@ -1,0 +1,23 @@
+change: The kube-state-metrics controller has yet to observe an update and its monitor is disabled.
+why: After applying an exporter upgrade, the controller can still report the previous generation.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: kube-state-metrics
+    patch:
+      - op: add
+        path: /status/observedGeneration
+        value: 0
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/kubeStateMetrics/serviceMonitor/install
+        value: false
+expect:
+  MON-030:
+    status: recorded
+    value: workload starting or rolling out

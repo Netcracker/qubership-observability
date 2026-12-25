@@ -14,35 +14,8 @@ import (
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 )
 
-func TestRulePackValues(t *testing.T) {
-	runner := caseEvaluator(t)
-	seen := make(map[string]map[string]string)
-	forEachCase(t, runner, func(t *testing.T, _ string, _ ruleCase, snap snapshot.Snapshot) {
-		results, defects := runner.Run(t.Context(), snap)
-		if len(defects) > 0 {
-			t.Fatalf("evaluator defects = %+v, want none", defects)
-		}
-		for id, result := range results {
-			if seen[id] == nil {
-				seen[id] = make(map[string]string)
-			}
-			seen[id][result.Value] = result.Status
-			for _, service := range result.Services {
-				seen[id][service.Value] = service.Status
-			}
-		}
-	})
-	for _, check := range runner.Catalog().Checks {
-		for _, value := range check.Values {
-			if seen[check.ID][value.Value] != value.Status {
-				t.Errorf("%s: no scenario or case returned described status/value %q/%q",
-					check.Rule.File, value.Status, value.Value)
-			}
-		}
-	}
-}
-
 func TestRulePackUnavailableReads(t *testing.T) {
+	parallelWithReplay(t)
 	runner := caseEvaluator(t)
 	forEachCase(t, runner, func(t *testing.T, _ string, _ ruleCase, snap snapshot.Snapshot) {
 		for _, test := range []struct {
@@ -58,6 +31,10 @@ func TestRulePackUnavailableReads(t *testing.T) {
 			t.Run(test.name, func(t *testing.T) {
 				unavailable := snap
 				unavailable.Kubernetes = maps.Clone(snap.Kubernetes)
+				unavailable.Derived = maps.Clone(snap.Derived)
+				for key := range unavailable.Derived {
+					unavailable.Derived[key] = test.read
+				}
 				for key, entry := range snap.Kubernetes {
 					unavailable.Kubernetes[key] = replaceCaseRead(entry, test.read)
 				}
@@ -76,6 +53,12 @@ func TestRulePackUnavailableReads(t *testing.T) {
 								id, service.Namespace, service.Name, service.Monitor, test.name, service.Status, service.Value)
 						}
 					}
+					for _, workload := range result.Workloads {
+						if workload.Status != "limitation" || workload.Value != "unknown" {
+							t.Errorf("%s workload %s %s/%s with all reads %s = %q/%q, want limitation/unknown",
+								id, workload.Kind, workload.Namespace, workload.Name, test.name, workload.Status, workload.Value)
+						}
+					}
 				}
 			})
 		}
@@ -89,49 +72,6 @@ func replaceCaseRead(entry snapshot.Entry, read snapshot.Read) snapshot.Entry {
 		entry.Namespaces[ns] = read
 	}
 	return entry
-}
-
-func TestRulePackOneDeniedRead(t *testing.T) {
-	runner := caseEvaluator(t)
-	needsByID := runner.Needs()
-	forEachCase(t, runner, func(t *testing.T, _ string, _ ruleCase, snap snapshot.Snapshot) {
-		original, defects := runner.Run(t.Context(), snap)
-		if len(defects) > 0 {
-			t.Fatalf("evaluator defects = %+v, want none", defects)
-		}
-		denials := make(map[string][]string)
-		for id, needs := range needsByID {
-			view := snapshot.View(needs, snap)
-			for _, need := range needs {
-				if view[need.Resource].(map[string]any)["outcome"] == string(snapshot.OK) {
-					denials[need.Resource] = append(denials[need.Resource], id)
-				}
-			}
-		}
-		for _, key := range slices.Sorted(maps.Keys(denials)) {
-			t.Run(key, func(t *testing.T) {
-				denied := snap
-				denied.Kubernetes = maps.Clone(snap.Kubernetes)
-				denied.Kubernetes[key] = replaceCaseRead(snap.Kubernetes[key], snapshot.Read{Outcome: snapshot.Forbidden})
-				results, defects := runner.Run(t.Context(), denied)
-				if len(defects) > 0 {
-					t.Fatalf("denying %s yields evaluator defects %+v, want none", key, defects)
-				}
-				for _, id := range denials[key] {
-					before, after := original[id], results[id]
-					if len(before.Services) > 0 && key != "v1/services" && key != "monitoring.coreos.com/v1/servicemonitors" {
-						checkServiceDenial(t, id, key, before, after)
-						continue
-					}
-					if after.Status != "limitation" &&
-						(slices.Contains(before.Reads(), key) || after.Status != before.Status || after.Value != before.Value) {
-						t.Errorf("%s after denying %s = %q/%q, want limitation or original %q/%q independent of %s (reads %v)",
-							id, key, after.Status, after.Value, before.Status, before.Value, key, before.Reads())
-					}
-				}
-			})
-		}
-	})
 }
 
 func TestMON050MonitorEndpointColumns(t *testing.T) {
@@ -195,13 +135,21 @@ func TestMON050MonitorEndpointColumns(t *testing.T) {
 
 func checkServiceDenial(t *testing.T, id, key string, before, after evaluate.Result) {
 	t.Helper()
+	// A denied identity list can prevent enumeration even when a prior verdict
+	// used only other reads. Any surviving rows still need validation.
+	if len(after.Services) == 0 && after.Status == "limitation" {
+		switch key {
+		case "v1/services", "monitoring.coreos.com/v1/servicemonitors", "monitoring.coreos.com/v1/podmonitors":
+			return
+		}
+	}
 	original := make(map[serviceID]evaluate.ServiceResult, len(before.Services))
 	for _, service := range before.Services {
 		original[serviceID{service.Namespace, service.Name, service.Monitor}] = service
 	}
 	// A denial can expose a problem in an entry that did not decide the original
 	// summary. Check the surviving verdicts first, then recompute the summary.
-	rank := map[string]int{"ok": 1, "limitation": 2, "problem": 3}
+	rank := map[string]int{"ok": 1, "disabled": 2, "recorded": 3, "limitation": 4, "problem": 5}
 	limitedMonitors := make(map[string]bool)
 	var worst evaluate.ServiceResult
 	for _, current := range after.Services {
@@ -221,13 +169,75 @@ func checkServiceDenial(t *testing.T, id, key string, before, after evaluate.Res
 		}
 	}
 	for ref, prior := range original {
-		if !slices.Contains(prior.Reads(), key) || !limitedMonitors[ref.Monitor] {
+		if len(after.Services) == 0 && after.Status == "limitation" && slices.Contains(prior.Reads(), key) {
+			continue
+		}
+		// Removing a wiring read can hide the Service identity of a prior limitation.
+		if (!slices.Contains(prior.Reads(), key) && prior.Status != "limitation") || !limitedMonitors[ref.Monitor] {
 			t.Errorf("%s service %+v disappeared after denying %s (reads %v, monitor has a limitation: %t)",
 				id, ref, key, prior.Reads(), limitedMonitors[ref.Monitor])
 		}
 	}
+	if len(after.Services) == 0 && after.Status == "limitation" {
+		return
+	}
 	if after.Status != worst.Status || after.Value != worst.Value {
 		t.Errorf("%s summary after denying %s = %q/%q, want worst service %q/%q",
 			id, key, after.Status, after.Value, worst.Status, worst.Value)
+	}
+}
+
+// checkWorkloadDenial accepts an unchanged verdict independent of the denied read or a limitation.
+// A dependent row can disappear if the summary or another row reports a limitation or the summary reason
+// names the read. A limitation can outrank the worst remaining row. Otherwise the summary must match
+// that row. An empty workload list requires a limitation.
+func checkWorkloadDenial(t *testing.T, id, key string, before, after evaluate.Result) {
+	t.Helper()
+	original := make(map[workloadID]evaluate.WorkloadResult, len(before.Workloads))
+	for _, workload := range before.Workloads {
+		original[workloadID{workload.Namespace, workload.Kind, workload.Name}] = workload
+	}
+	rank := map[string]int{"not_applicable": 1, "ok": 2, "disabled": 3, "recorded": 4, "limitation": 5, "problem": 6}
+	limited := after.Status == "limitation" || strings.Contains(after.Reason, key)
+	var worst evaluate.WorkloadResult
+	for _, current := range after.Workloads {
+		ref := workloadID{current.Namespace, current.Kind, current.Name}
+		prior, found := original[ref]
+		if current.Status != "limitation" &&
+			(!found || prior.Status != current.Status || prior.Value != current.Value || slices.Contains(current.Reads(), key)) {
+			t.Errorf("%s workload %+v after denying %s = %q/%q, want limitation or original %q/%q independent of that read (reads %v)",
+				id, ref, key, current.Status, current.Value, prior.Status, prior.Value, current.Reads())
+		}
+		delete(original, ref)
+		if current.Status == "limitation" {
+			limited = true
+		}
+		if rank[current.Status] > rank[worst.Status] {
+			worst = current
+		}
+	}
+	for ref, prior := range original {
+		if !slices.Contains(prior.Reads(), key) || !limited {
+			t.Errorf("%s workload %+v disappeared after denying %s (reads %v, result has a limitation: %t)",
+				id, ref, key, prior.Reads(), limited)
+		}
+	}
+	switch {
+	case len(after.Workloads) == 0 && after.Status != "limitation":
+		t.Errorf("%s summary after denying %s with no workload left = %q/%q, want a limitation",
+			id, key, after.Status, after.Value)
+	case len(after.Workloads) > 0 && (after.Status != worst.Status || after.Value != worst.Value) &&
+		(after.Status != "limitation" || rank[worst.Status] >= rank[after.Status]):
+		t.Errorf("%s summary after denying %s = %q/%q, want worst workload %q/%q",
+			id, key, after.Status, after.Value, worst.Status, worst.Value)
+	}
+}
+
+func TestWorkloadDenialSummaryCanReportMissingEvidence(t *testing.T) {
+	for _, status := range []string{"ok", "disabled"} {
+		row := evaluate.WorkloadResult{Namespace: "apps", Kind: "Deployment", Name: "app", Status: status, Value: status}
+		before := evaluate.Result{Status: status, Value: status, Workloads: []evaluate.WorkloadResult{row}}
+		after := evaluate.Result{Status: "limitation", Value: "unknown", Workloads: before.Workloads}
+		checkWorkloadDenial(t, "test", "v1/pods", before, after)
 	}
 }

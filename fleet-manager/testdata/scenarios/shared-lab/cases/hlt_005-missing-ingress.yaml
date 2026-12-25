@@ -1,0 +1,21 @@
+change: Remove the requested Grafana Ingress.
+why: An operator-managed Ingress can be deleted before reconciliation restores it.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/victoriametrics/vmSingle/ingress/install
+        value: false
+  - object:
+      resource: networking.k8s.io/v1/ingresses
+      namespace: monitoring
+      name: monitoring-grafana
+    delete: true
+expect:
+  HLT-005:
+    status: problem
+    value: route broken
+    reasonContains: 'monitoring-grafana: requested route is missing'

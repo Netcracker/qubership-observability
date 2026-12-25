@@ -1,0 +1,42 @@
+change: Read the agent switch from an unavailable ConfigMap.
+why: An application can enable the mode independently of the ConfigMap holding its attachment switch.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: prod
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_ESC_ENABLED
+      valueFrom:
+        configMapKeyRef:
+          name: profile-settings
+          key: NC_DIAGNOSTIC_ESC_ENABLED
+expect:
+  PRF-QUB-002:
+    status: limitation
+    value: unknown
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: limitation
+      value: unknown
+      reasonContains: NC_DIAGNOSTIC_ESC_ENABLED could not be resolved
+  PRF-QUB-004:
+    status: limitation
+    value: unknown
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: limitation
+      value: unknown
+      reasonContains: Profiler enablement could not be determined

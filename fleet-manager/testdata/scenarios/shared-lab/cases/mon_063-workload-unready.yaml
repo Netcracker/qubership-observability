@@ -1,0 +1,22 @@
+change: The monitoring workload reports no ready replicas.
+why: A monitoring controller can report no ready replicas after its readiness probes fail.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: clickhouse
+      name: clickhouse
+    patch:
+      - op: remove
+        path: /status/readyReplicas
+      - op: remove
+        path: /status/availableReplicas
+expect:
+  MON-063:
+    status: problem
+    value: workload not ready
+    services:
+      - namespace: clickhouse
+        name: cluster
+        monitor: clickhouse/clickhouse-service-monitor
+        status: problem
+        value: workload not ready

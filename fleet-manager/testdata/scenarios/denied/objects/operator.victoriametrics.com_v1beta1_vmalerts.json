@@ -1,0 +1,30 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMAlert",
+      "metadata": {
+        "name": "k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "9b13d1b5-9291-44f1-981b-cbb0cf78011f"
+      },
+      "spec": {
+        "datasource": {
+          "url": "http://vmsingle-k8s.monitoring.svc:8428"
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

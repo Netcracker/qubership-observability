@@ -1,0 +1,22 @@
+change: KafkaService points the monitoring agent at an external broker.
+why: The Kafka Service chart sets the bootstrap address for an external cluster and omits the local broker JMX monitor.
+edits:
+  - object:
+      resource: netcracker.com/v7/kafkaservices
+      namespace: kafka
+      name: kafka
+    patch:
+      - op: add
+        path: /spec/monitoring/bootstrapServers
+        value: external-kafka.example:9092
+expect:
+  MON-053:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: recorded
+        value: monitoring not enabled
+        reasonContains: points to external brokers

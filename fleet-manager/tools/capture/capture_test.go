@@ -182,7 +182,7 @@ func TestCaptureStopsOnRequiredReadFailure(t *testing.T) {
 		{"crd-lookup", "Could not enumerate CRDs"},
 		{"discovery-enumeration", "Could not enumerate API group versions"},
 		{"group-discovery", "kubectl get --raw '/apis/logging.netcracker.com/v1' failed"},
-		{"services-forbidden", "kubectl get --raw '/api/v1/services?limit=500' failed"},
+		{"services-forbidden", "kubectl get --raw '/api/v1/services' failed"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fault, func(t *testing.T) {
@@ -225,7 +225,11 @@ func TestCaptureCompletesPaginatedLists(t *testing.T) {
 func TestCaptureDoesNotPublishAPartialList(t *testing.T) {
 	lab := newLab(t)
 	out := filepath.Join(lab.dir, "capture")
-	lab.run(t, "continued-list-denied", 25*time.Second, "capture.sh", out).requireFailure(t, "continuation unavailable")
+	result := lab.run(t, "continued-list-denied", 25*time.Second, "capture.sh", out)
+	result.requireFailure(t, "kubectl get --raw '/api/v1/services' failed")
+	if strings.Contains(result.output, "continue=") {
+		t.Error("continuation request diagnostic retained its query")
+	}
 	path := filepath.Join(out, "api__v1__services.json")
 	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("stat unfinished list = %v, want file absent", err)
@@ -250,8 +254,8 @@ func TestCaptureRequestDeadline(t *testing.T) {
 		fault      string
 		diagnostic string
 	}{
-		{"kubectl-stall", "kubectl get --raw '/api/v1/services?limit=500' failed (exit 124"},
-		{"curl-stall", "Request '/api/v1/secrets?limit=500' through kubectl proxy failed (curl exit 28"},
+		{"kubectl-stall", "kubectl get --raw '/api/v1/services' failed (exit 124"},
+		{"curl-stall", "Request '/api/v1/secrets' through kubectl proxy failed (curl exit 28"},
 	} {
 		t.Run(tt.fault, func(t *testing.T) {
 			t.Parallel()
@@ -269,8 +273,8 @@ func TestCaptureCRDRequestDeadlineWithDetachedCredentialPlugin(t *testing.T) {
 	out := filepath.Join(lab.dir, "capture")
 	result := lab.run(t, "crd-stall", 10*time.Second, "capture.sh", out)
 	result.requireFailure(t, "Could not enumerate CRDs on context 'kind-fake-fleet-manager' (kubectl exit 124")
-	if !strings.Contains(result.output, "Waiting for exec credential plugin") {
-		t.Errorf("capture output = %q, want exec credential plugin diagnostic", result.output)
+	if strings.Contains(result.output, "Waiting for exec credential plugin") {
+		t.Error("capture printed raw credential plugin output")
 	}
 	started := parseTimestamp(t, strings.TrimSpace(readFile(t, lab.requestStarted)))
 	elapsed := result.endedAt.Sub(started)
@@ -309,8 +313,8 @@ func TestCaptureProxyStartupDeadline(t *testing.T) {
 		out := filepath.Join(lab.dir, "capture")
 		result := lab.run(t, "proxy-refused", 12*time.Second, "capture.sh", out)
 		result.requireFailure(t, "kubectl proxy did not become ready within 0.8s")
-		if !strings.Contains(result.output, "unable to listen on the proxy port") {
-			t.Errorf("capture output = %q, want proxy bind diagnostic", result.output)
+		if strings.Contains(result.output, "unable to listen on the proxy port") {
+			t.Error("capture printed raw proxy output")
 		}
 	})
 	t.Run("readiness request stalls", func(t *testing.T) {
@@ -426,7 +430,7 @@ func TestCapturePreservesMissingAPIResponse(t *testing.T) {
 		"apis__logging.netcracker.com__v1__loggingservices.json",
 	} {
 		if got := readFile(t, filepath.Join(out, name)); got != "404 page not found\n" {
-			t.Errorf("%s = %q, want %q", name, got, "404 page not found\n")
+			t.Errorf("%s does not contain the fixed 404 response", name)
 		}
 	}
 }

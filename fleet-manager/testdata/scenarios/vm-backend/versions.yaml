@@ -3,6 +3,8 @@ source:
   crds: crds
   archiveSHA256: 850e4765facc398d79374ba1d6244c20140f16da4d3199f1cdcc58eb6466cc6a
 kubernetes: 1.35.0
+# Rounded up to the next second from the final response file in the capture.
+observedAt: 2026-11-30T13:05:49Z
 components:
   qubership-monitoring-chart: 1.5.0
   qubership-monitoring-operator: 0.88.1
@@ -21,3 +23,34 @@ components:
   opentelemetry-operator: 0.162.0
   podinfo: 6.7.1
 crds: t002-kind
+uncovered:
+  - resource: v1/configmaps
+    reason: This archive predates the cluster-wide application ConfigMap read.
+  - resource: netcracker.com/v1/patronicores
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v1/patroniservices
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v7/kafkaservices
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v2/dbaasredisadapters
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v1/dbaasredisadapters
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v2/rabbitmqservices
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v1/rabbitmqservices
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v1alpha/rabbitmqservices
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v1alpha1/mongodbsupplservices
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v1/zookeeperservices
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v1alpha1/zookeeperservices
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: clickhouse.altinity.com/v1/clickhouseinstallations
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v1/opensearchservices
+    reason: This archive predates infrastructure discovery for application tracing.
+  - resource: netcracker.com/v1alpha1/cassandrasupplservices
+    reason: This capture predates the Cassandra supplementary services API in the shared lab.

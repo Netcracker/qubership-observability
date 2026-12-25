@@ -1,0 +1,15 @@
+change: A goldpinger-exporter container repeatedly crashes.
+why: Kubernetes reports CrashLoopBackOff after repeated exporter process exits.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: goldpinger-exporter-fgnk7
+    patch:
+      - op: add
+        path: /status/containerStatuses
+        value: [{ "name": "goldpinger-daemon", "image": "bloomberg/goldpinger:3.10.2", "imageID": "", "ready": false, "restartCount": 5, "state": { "waiting": { "reason": "CrashLoopBackOff" } } }]
+expect:
+  MON-045:
+    status: problem
+    value: pods not ready

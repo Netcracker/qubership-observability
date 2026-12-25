@@ -14,3 +14,4 @@ expect:
   MON-010:
     status: problem
     value: selector mismatch
+    reasonContains: does not select the pod labels of Deployment monitoring-operator

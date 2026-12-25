@@ -1,0 +1,41 @@
+change: Reference an unavailable profiler destination ConfigMap.
+why: A chart can reference a ConfigMap that was renamed independently of the deployment.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: prod
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_AGENT_SERVICE
+      valueFrom:
+        configMapKeyRef:
+          name: profile-route
+          key: host
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+  PRF-QUB-004:
+    status: limitation
+    value: unknown
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: limitation
+      value: unknown
+      reasonContains: Profiler destination could not be resolved

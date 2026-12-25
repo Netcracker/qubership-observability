@@ -36,9 +36,11 @@ type collectOptions struct {
 func newCollectCommand(logs *logOptions, version string) *cobra.Command {
 	var options collectOptions
 	cmd := &cobra.Command{
-		Use:   "collect",
-		Short: "Check one Kubernetes cluster and write its result",
-		Args:  cobra.NoArgs,
+		Use:     "collect",
+		Short:   "Check one Kubernetes cluster and write its result",
+		Long:    "Check one cluster and write JSON. The default is the current kubeconfig context.\nExit 0 means the result was written, even if some reads failed.\nExit 2 means discovery could not reach or authenticate to the API.",
+		Example: "  fleet-manager collect -o cluster.json\n  fleet-manager collect --context demo -o demo.json",
+		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			flags := cmd.Flags()
 			if flags.Changed("output") && options.output == "" {
@@ -55,11 +57,11 @@ func newCollectCommand(logs *logOptions, version string) *cobra.Command {
 	}
 	flags := cmd.Flags()
 	options.target.AddFlags(flags)
-	flags.StringVarP(&options.output, "output", "o", "", "Path to the result (defaults to <cluster-name>.json, - for stdout)")
+	flags.StringVarP(&options.output, "output", "o", "", "Result JSON (default <cluster-name>.json, replaces existing files, - for stdout)")
 	flags.DurationVar(&options.timeout, "timeout", 5*time.Minute, "Deadline for Kubernetes reads")
 	flags.Float32Var(&options.qps, "qps", 20, "Maximum average Kubernetes requests per second")
 	flags.IntVar(&options.burst, "burst", 40, "Maximum burst of Kubernetes requests")
-	flags.StringVar(&options.dumpSnapshot, "dump-snapshot", "", "Path to save the collected snapshot")
+	flags.StringVar(&options.dumpSnapshot, "dump-snapshot", "", "Save a sensitive snapshot (may contain credentials)")
 	flags.StringVar(&options.fromSnapshot, "from-snapshot", "", "Path to a snapshot to evaluate without connecting to Kubernetes")
 	cmd.MarkFlagsMutuallyExclusive("dump-snapshot", "from-snapshot")
 	return cmd
@@ -76,6 +78,7 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 		return fmt.Errorf("--burst %d must be greater than zero", o.burst)
 	}
 
+	started := time.Now()
 	var connection target.Target
 	var snap snapshot.Snapshot
 	var err error
@@ -103,10 +106,14 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 		ID: rand.Text(), CollectorVersion: version, Outcome: "completed", Started: time.Now(),
 	}
 	if o.fromSnapshot == "" {
+		logger.InfoContext(ctx, "Reading Kubernetes resources", "timeout", o.timeout.String())
 		readCtx, cancel := context.WithTimeout(ctx, o.timeout)
 		var deadlineReached bool
 		snap, deadlineReached, err = collect.RunTargetWithStatus(readCtx, connection, runner.Needs(), 0, logger)
 		cancel()
+		if errors.Is(err, collect.ErrDiscoveryUnavailable) {
+			return fmt.Errorf("%w (check network access, TLS settings, and credentials)", err)
+		}
 		if err != nil {
 			return err
 		}
@@ -114,7 +121,15 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 			run.Outcome = "partial"
 		}
 	}
-	run.Observed = time.Now()
+	if snap.ObservedAt != nil {
+		run.Observed = *snap.ObservedAt
+		run.Started = run.Observed
+		if snap.StartedAt != nil && !snap.StartedAt.After(run.Observed) {
+			run.Started = *snap.StartedAt
+		}
+	} else {
+		run.Observed = time.Now()
+	}
 
 	output := o.output
 	if output == "" {
@@ -135,6 +150,7 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 		return err
 	}
 
+	logger.InfoContext(ctx, "Evaluating checks")
 	results, _ := runner.Run(ctx, snap)
 	doc, err := result.Build(result.Input{
 		Cluster: snap.Cluster, Context: connection.ContextName,
@@ -156,7 +172,12 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 	if output == "-" {
 		return result.WriteTo(stdout, doc)
 	}
-	return result.Write(output, doc)
+	if err := result.Write(output, doc); err != nil {
+		return fmt.Errorf("%w (use -o with a file in a writable directory)", err)
+	}
+	logger.InfoContext(ctx, "Result saved. Run fleet-manager render with this file", "path", output,
+		"outcome", run.Outcome, "elapsed", time.Since(started).Round(time.Millisecond).String())
+	return nil
 }
 
 var clusterFilename = strings.NewReplacer("%", "%25", "/", "%2F", "\\", "%5C")

@@ -44,6 +44,7 @@ func record(c capture, versions Versions, rules map[string][]snapshot.Need) (rec
 		}
 	}
 	scopes := declaredScopes(rules)
+	projections := snapshot.MergeNeeds(slices.Collect(maps.Values(rules))...)
 	_, keepNamespaceNeed := scopes[namespaceResource]
 	if !keepNamespaceNeed {
 		scopes[namespaceResource] = []snapshot.Scope{{}}
@@ -64,6 +65,10 @@ func record(c capture, versions Versions, rules map[string][]snapshot.Need) (rec
 		}
 	}
 
+	if plan, found := projections["v1/configmaps"]; found {
+		projections["v1/configmaps"] = plan.WithEnvironmentReferences(snap)
+	}
+
 	for _, resource := range slices.Sorted(maps.Keys(scopes)) {
 		plan := plans[resource]
 		objects := make(map[ObjectRef]any)
@@ -79,7 +84,15 @@ func record(c capture, versions Versions, rules map[string][]snapshot.Need) (rec
 					if ref.Name == "" {
 						return out, fmt.Errorf("%s has a captured item without metadata.name", resource)
 					}
-					objects[ref] = stripObject(item.(map[string]any))
+					object := item.(map[string]any)
+					if resource == "v1/secrets" {
+						object = snapshot.SecretMetadata(object)
+					}
+					projected := projectRecordedObject(resource, projections[resource], object)
+					if crd := definitions[crdName(resource)]; versions.ProjectCRDSchema && crd != nil {
+						adaptProjectedCRD(crd, resource, object, projected)
+					}
+					objects[ref] = projected
 				}
 				out.objects[resource] = nil
 			}
@@ -112,7 +125,7 @@ func declaredScopes(rules map[string][]snapshot.Need) map[string][]snapshot.Scop
 	scopes := make(map[string][]snapshot.Scope)
 	for _, needs := range rules {
 		for _, need := range needs {
-			if !slices.Contains(scopes[need.Resource], need.Scope) {
+			if need.Derived == nil && !slices.Contains(scopes[need.Resource], need.Scope) {
 				scopes[need.Resource] = append(scopes[need.Resource], need.Scope)
 			}
 		}
@@ -212,13 +225,13 @@ func (p resourcePlan) selectItems(scope snapshot.Scope, snap snapshot.Snapshot, 
 	if p.lists.cluster != nil && p.lists.cluster.Outcome == snapshot.OK {
 		target = snapshot.Entry{Scope: snapshot.Cluster, Cluster: *p.lists.cluster}
 	} else {
-		if len(p.lists.namespaces) == 0 {
+		namespaces := (snapshot.PlannedRead{Anchors: []snapshot.Scope{scope}}).Namespaces(snap)
+		if len(namespaces) > 0 && len(p.lists.namespaces) == 0 {
 			if p.lists.cluster != nil {
 				return nil, "", fmt.Errorf("captured cluster-wide list is %s (%s)", p.lists.cluster.Outcome, p.lists.cluster.Error)
 			}
 			return nil, "", fmt.Errorf("capture has no list")
 		}
-		namespaces := (snapshot.PlannedRead{Anchors: []snapshot.Scope{scope}}).Namespaces(snap)
 		for _, ns := range namespaces {
 			read, exists := p.lists.namespaces[ns]
 			if !exists {
@@ -259,6 +272,53 @@ func objectRef(resource string, item any) ObjectRef {
 	name, _, _ := unstructured.NestedString(obj, "metadata", "name")
 	ns, _, _ := unstructured.NestedString(obj, "metadata", "namespace")
 	return ObjectRef{Resource: resource, Name: name, Namespace: ns}
+}
+
+func controllerGeneration(resource string) bool {
+	switch resource {
+	case "apps/v1/deployments", "apps/v1/statefulsets", "apps/v1/daemonsets":
+		return true
+	default:
+		return false
+	}
+}
+
+func projectRecordedObject(resource string, projection snapshot.PlannedRead, obj map[string]any) map[string]any {
+	cleaned := stripObject(obj)
+	if controllerGeneration(resource) {
+		if generation, found, _ := unstructured.NestedFieldNoCopy(obj, "metadata", "generation"); found {
+			cleaned["metadata"].(map[string]any)["generation"] = generation
+		}
+	}
+	projected := projection.Project(cleaned)
+	if resource == "apps/v1/statefulsets" {
+		retainClaimTemplates(projected, cleaned)
+	}
+	return projected
+}
+
+// StatefulSet admission requires the claim templates backing projected volume mounts.
+// Retain only the claim fields needed for admission, outside the collector projection.
+func retainClaimTemplates(projected, original map[string]any) {
+	templates, _, _ := unstructured.NestedSlice(original, "spec", "volumeClaimTemplates")
+	claims := make([]any, 0, len(templates))
+	for _, item := range templates {
+		template, _ := item.(map[string]any)
+		name, _, _ := unstructured.NestedString(template, "metadata", "name")
+		if name == "" {
+			continue
+		}
+		spec := make(map[string]any)
+		for _, path := range [][]string{{"accessModes"}, {"resources", "requests", "storage"}, {"volumeMode"}} {
+			if value, found, _ := unstructured.NestedFieldNoCopy(template, append([]string{"spec"}, path...)...); found {
+				_ = unstructured.SetNestedField(spec, value, path...)
+			}
+		}
+		claims = append(claims, map[string]any{"metadata": map[string]any{"name": name}, "spec": spec})
+	}
+	if len(claims) > 0 {
+		_ = unstructured.SetNestedSlice(projected, claims, "spec", "volumeClaimTemplates")
+	}
 }
 
 func stripObject(obj map[string]any) map[string]any {

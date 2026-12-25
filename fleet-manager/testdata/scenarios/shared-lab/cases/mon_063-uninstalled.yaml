@@ -1,0 +1,17 @@
+change: The component is uninstalled.
+why: Uninstalling the component chart removes its installation objects.
+edits:
+  - object:
+      resource: clickhouse.altinity.com/v1/clickhouseinstallations
+      namespace: clickhouse
+      name: cluster
+    delete: true
+expect:
+  MON-063:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: clickhouse
+        name: cluster
+        monitor: clickhouse/clickhouse-service-monitor
+        removed: true

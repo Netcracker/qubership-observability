@@ -1,0 +1,62 @@
+{
+  "status": "recorded",
+  "value": "not set",
+  "workloads": [
+    {
+      "namespace": "cert-manager",
+      "kind": "Deployment",
+      "name": "cert-manager",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "cert-manager-controller: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "cert-manager",
+      "kind": "Deployment",
+      "name": "cert-manager-cainjector",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "cert-manager-cainjector: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "cert-manager",
+      "kind": "Deployment",
+      "name": "cert-manager-webhook",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "cert-manager-webhook: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "demo-app",
+      "kind": "Deployment",
+      "name": "demo",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "demo: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "istio-system",
+      "kind": "Deployment",
+      "name": "gateway-istio",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "istio-proxy: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "istio-system",
+      "kind": "Deployment",
+      "name": "istiod",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "discovery: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "opentelemetry-operator-system",
+      "kind": "Deployment",
+      "name": "opentelemetry-operator",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "manager: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    }
+  ]
+}

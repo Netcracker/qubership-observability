@@ -1,0 +1,88 @@
+change: Use the default local diag proxy and its explicit profiler upstream.
+why: The application bootstrap and lab use nc-diagnostic-agent as the local Service name.
+edits:
+- object:
+    resource: apps/v1/statefulsets
+    namespace: profiler
+    name: profiler-backend-collector
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/args
+    value:
+    - collect
+  - op: add
+    path: /spec/template/spec/containers/0/ports
+    value:
+    - name: agent
+      containerPort: 1715
+  - op: add
+    path: /status/observedGeneration
+    value: 100
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env
+    value:
+    - name: NC_DIAGNOSTIC_MODE
+      value: prod
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: nc-diagnostic-agent
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env
+    value:
+    - name: ESC_COLLECTOR_HOST
+      value: profiler-backend-collector-agent.profiler.svc
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: ok
+      value: enabled
+      reasonContains: properties file
+  PRF-QUB-004:
+    status: ok
+    value: reaches profiler
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: ok
+      value: reaches profiler
+      reasonContains: Default nc-diagnostic-agent
+  TRC-001:
+    status: recorded
+    value: not set
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: recorded
+      value: not set
+  TRC-004:
+    status: ok
+    value: OpenTelemetry Collector to Jaeger
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: not_applicable
+      value: not applicable
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: not_applicable
+      value: not applicable

@@ -131,6 +131,7 @@ func TestBuildIncludesCountsOnlyFromSuccessfulClusterReads(t *testing.T) {
 func TestBuildDeduplicatesNamedServicesFromServiceChecks(t *testing.T) {
 	in := resultInput()
 	in.Catalog.Checks = []catalog.Check{
+		{ID: "MON-052", Scope: "service", Node: "applications.infrastructure.postgresql"},
 		{ID: "MON-050", Scope: "service"}, {ID: "MON-051", Scope: "service"}, {ID: "MON-010", Scope: "cluster"},
 	}
 	in.Snapshot.Kubernetes = map[string]snapshot.Entry{
@@ -139,6 +140,9 @@ func TestBuildDeduplicatesNamedServicesFromServiceChecks(t *testing.T) {
 		}}},
 	}
 	in.Results = map[string]evaluate.Result{
+		"MON-052": {Status: "ok", Value: "scraped", Services: []evaluate.ServiceResult{
+			serviceVerdict("postgres", "patroni-services", "postgres/monitor"),
+		}},
 		"MON-050": {Status: "ok", Value: "wired", Services: []evaluate.ServiceResult{
 			serviceVerdict("monitoring", "demo", "monitoring/prom"),
 			serviceVerdict("apps", "demo", "monitoring/prom"),
@@ -167,6 +171,13 @@ func TestBuildDeduplicatesNamedServicesFromServiceChecks(t *testing.T) {
 func TestBuildListsLimitationsPerUnavailableRead(t *testing.T) {
 	in := resultInput()
 	in.Snapshot.Kubernetes = map[string]snapshot.Entry{
+		"apps/v1/deployments": {
+			Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.Forbidden},
+			Namespaces: map[string]snapshot.Read{
+				"monitoring": {Outcome: snapshot.Failed, Error: "HTTP 500\nretry failed"},
+				"tracing":    {Outcome: snapshot.OK},
+			},
+		},
 		"v1/nodes": {Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.Unsupported}},
 		"v1/pods": {Scope: snapshot.Namespaces, Namespaces: map[string]snapshot.Read{
 			"staging": {Outcome: snapshot.Forbidden, Error: "HTTP 403\naccess denied"},
@@ -181,6 +192,8 @@ func TestBuildListsLimitationsPerUnavailableRead(t *testing.T) {
 
 	run := build(t, in).Runs[0]
 	want := []string{
+		"apps/v1/deployments (forbidden)",
+		`apps/v1/deployments in namespace "monitoring" (failed): HTTP 500 retry failed`,
 		"v1/events (failed): HTTP 500",
 		"v1/nodes (unsupported)",
 		`v1/pods in namespace "prod" (forbidden): HTTP 403 access denied`,
@@ -285,5 +298,48 @@ func requireSchemaErrorAt(t *testing.T, err error, pointer string) {
 	var validation *jsonschema.ValidationError
 	if !errors.As(err, &validation) || !strings.Contains(validation.Error(), pointer) {
 		t.Errorf("error = %v, want a schema violation at %s", err, pointer)
+	}
+}
+
+func TestBuildIncludesUnavailableNamedReads(t *testing.T) {
+	in := resultInput()
+	in.Snapshot.Derived = map[string]snapshot.Read{
+		snapshot.ScrapeJobs: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "metrics", "secret": "vmagent", "outcome": "forbidden"},
+			map[string]any{"namespace": "metrics", "secret": "vmagent-other", "outcome": "failed"},
+			map[string]any{"namespace": "metrics", "secret": "vmagent-gone", "outcome": "absent"},
+			map[string]any{"namespace": "metrics", "secret": "vmagent-ready", "outcome": "ok"},
+		}},
+		snapshot.ConsulMonitorSecrets: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "db", "name": "consul", "outcome": "unknown"},
+		}},
+		snapshot.MongoDBAuth: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "db", "name": "mongo", "outcome": "unavailable"},
+		}},
+		snapshot.LoggingConfig: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "logs", "workload": "logging-fluentd", "outcome": "forbidden"},
+		}},
+		snapshot.LoggingForwarderConfig: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "logs", "workload": "forwarder", "outcome": "failed"},
+			map[string]any{"namespace": "logs", "workload": "gone", "outcome": "absent"},
+		}},
+		snapshot.ProfilingConfigs: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "profiles", "workload": "alloy", "outcome": "failed"},
+			map[string]any{"namespace": "profiles", "workload": "gone", "outcome": "absent"},
+			map[string]any{"namespace": "profiles", "workload": "alloy", "forbidden": true},
+		}},
+	}
+	want := []string{
+		"ConfigMap for logs/forwarder (failed)",
+		"ConfigMap for profiles/alloy (failed)",
+		"ConfigMap for profiles/alloy (forbidden)",
+		"Secret db/consul (unknown)",
+		"Secret db/mongo (unavailable)",
+		"Secret for logs/logging-fluentd (forbidden)",
+		"Secret metrics/vmagent (forbidden)",
+		"Secret metrics/vmagent-other (failed)",
+	}
+	if got := build(t, in).Runs[0].Limitations; !slices.Equal(got, want) {
+		t.Errorf("limitations = %q, want %q", got, want)
 	}
 }

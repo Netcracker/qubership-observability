@@ -11,6 +11,7 @@ import {
   textsOf,
 } from "./page.mjs";
 import { fixtures, reportDir, templatePath } from "./paths.mjs";
+import { largeWorkloadFixture, workloadReport } from "./workloads.mjs";
 
 offline();
 
@@ -20,6 +21,14 @@ const reportFile = (fixture) =>
 /** Returns the `data-run` value of every element `locator` matches. */
 const runsOf = (locator) =>
   locator.evaluateAll((elements) => elements.map((e) => e.dataset.run));
+
+/** Returns the ID of every check of `catalog` that no other check shares its area with. */
+const soleChecks = (catalog) => {
+  const area = (c) => c.node.split(".").slice(0, 2).join(".");
+  return catalog.checks
+    .filter((c) => catalog.checks.filter((x) => area(x) === area(c)).length === 1)
+    .map((c) => c.id);
+};
 
 for (const fixture of fixtures) {
   test(`${fixture} opens offline, shows every check of every run, and logs no error`, async ({
@@ -33,7 +42,8 @@ for (const fixture of fixtures) {
     }
     if (doc.clusters.length > 0) {
       // Every node and check as a column, then the fleet summary of each, exercises every cell and summary.
-      // A report with one cluster opens as its card and marks its fleet table with view=fleet.
+      // A report with one cluster opens as its card and marks its fleet table with view=fleet. The sole check of an
+      // area has no column: its area's column shows it.
       const fleetView = doc.clusters.length === 1 ? { view: "fleet" } : {};
       const ids = [
         ...doc.catalog.nodes
@@ -41,12 +51,14 @@ for (const fixture of fixtures) {
           .map((n) => n.id),
         ...doc.catalog.checks.map((c) => c.id),
       ];
+      const sole = new Set(soleChecks(doc.catalog));
+      const columns = ids.filter((id) => !sole.has(id));
       for (const id of ids) {
         await showState(page, { ...fleetView, check: id, cols: ids.join(",") });
         const headers = await page.locator("thead th.chkcol[id], thead th.grpcol[id]")
           .evaluateAll((elements) => elements.map((element) => element.id.slice(3)));
-        expect(headers.toSorted()).toEqual(ids.toSorted());
-        await expect(page.locator(`.fs [data-rmcol="${id}"]`)).toBeVisible();
+        expect(headers.toSorted()).toEqual(columns.toSorted());
+        await expect(page.locator(`.fs [data-rmcol="${id}"]`)).toHaveCount(sole.has(id) ? 0 : 1);
       }
       const runToggles = page.locator("[data-runs]");
       for (let i = 0; i < (await runToggles.count()); i++)
@@ -102,6 +114,7 @@ function treeText(blocks) {
 test("the vm-backend card of each check shows the catalog's text, the cluster's value, and its evidence", async ({
   page,
 }) => {
+  test.slow();
   const doc = readFixture("single-cluster.json");
   const results = doc.clusters[0].runs[0].results;
   const { problems } = await open(page, reportFile("single-cluster.json"));
@@ -210,21 +223,29 @@ test("the vm-backend card of each check shows the catalog's text, the cluster's 
     "No link",
   ]);
   expect(await textsOf(brokenMonitor.locator(".evidence > div"))).toEqual([
+    "monitoring.coreos.com/v1/servicemonitors demo-app/demo-missing-port: metadata.name = demo-missing-port",
+    "operator.victoriametrics.com/v1beta1/vmservicescrapes demo-app/demo-missing-port: metadata.name = demo-missing-port",
+    "v1/secrets monitoring/vmagent-k8s: scrape_configs[].job_name = serviceScrape/demo-app/demo-missing-port/0",
+    "operator.victoriametrics.com/v1beta1/vmagents monitoring/k8s: metadata.name = k8s",
+    "monitoring.netcracker.com/v1/platformmonitorings monitoring/platformmonitoring: metadata.name = platformmonitoring",
     "operator.victoriametrics.com/v1beta1/vmservicescrapes demo-app/demo-missing-port: spec.endpoints[0].port = does-not-exist",
     'v1/services demo-app/demo: spec.ports[].name = ["http"]',
   ]);
 
-  const commands = await textsOf(page.locator("#chk-MON-020 .step .cmd code"));
+  const commands = await textsOf(page.locator("#chk-MON-010 .step .cmd code"));
   // The replayed result has no kubeconfig context, so the placeholder stays.
   for (const command of commands)
     expect.soft(command).toContain("--context <context> ");
-  expect(commands[1]).toContain(
-    "-n 'monitoring' get platformmonitorings.monitoring.netcracker.com 'platformmonitoring'",
-  );
-  expect(commands[2]).toContain("-n 'monitoring' get vmagents");
+  expect(commands).toEqual([
+    expect.stringContaining("get platformmonitorings.monitoring.netcracker.com -A"),
+    expect.stringContaining("-n 'monitoring' get deployments.apps"),
+    expect.stringContaining(
+      "-n 'monitoring' get podmonitors.monitoring.coreos.com 'monitoring-operator'",
+    ),
+  ]);
   expect(
     await page
-      .locator("#chk-MON-020 .step .cmd [data-copy]")
+      .locator("#chk-MON-010 .step .cmd [data-copy]")
       .evaluateAll((buttons) => buttons.map((b) => b.dataset.copy)),
   ).toEqual(commands);
 
@@ -234,6 +255,34 @@ test("the vm-backend card of each check shows the catalog's text, the cluster's 
     'Problem. ports {"does-not-exist"} are not named ports of the Service',
   );
   expect(problems).toEqual([]);
+});
+
+test("the UI routes reason keeps a separate line for each UI", async ({ page }, testInfo) => {
+  const scenario = JSON.parse(readFileSync(
+    new URL("../../testdata/scenarios/shared-lab/result.json", import.meta.url), "utf8",
+  ));
+  const [run] = scenario.runs;
+  const outcome = run.results["HLT-005"];
+  const file = testInfo.outputPath("ui-routes.html");
+  const doc = readFixture("single-cluster.json");
+  doc.clusters[0].runs[0].results["HLT-005"] = outcome;
+  const template = readFileSync(templatePath, "utf8");
+  writeFileSync(file, template.replace('id="report-data" type="application/json">null', () =>
+    `id="report-data" type="application/json">${JSON.stringify(doc).replaceAll("<", "\\u003c")}`,
+  ));
+  await open(page, file);
+  await page.locator('[data-toggle="HLT-005"]').click();
+  const reason = page.locator("#chk-HLT-005 .banner[data-banner]");
+  await expect(reason).toHaveCSS("white-space", "pre-line");
+  const lines = (await reason.innerText()).split("\n");
+  expect(lines).toEqual([
+    expect.stringMatching(/^Problem\. Grafana .*Service monitoring\/grafana-service has ready endpoints/),
+    expect.stringMatching(/^Jaeger query .*Service jaeger\/jaeger-query has ready endpoints/),
+    expect.stringMatching(/^VMAlert .*Service monitoring\/vmauth-k8s has ready endpoints/),
+    expect.stringMatching(/^VMAlertmanager .*Service monitoring\/vmalertmanager-k8s has ready endpoints/),
+    expect.stringMatching(/^VMAuth .*Service monitoring\/vmauth-k8s has ready endpoints/),
+    expect.stringMatching(/^VMSingle .*Ingress not created while VMAuth is installed; use the VMAuth route/),
+  ]);
 });
 
 test("the card of a service-scoped check with no Service entries says so", async ({
@@ -329,7 +378,7 @@ test("the latest-attempt note leaves the Cluster column as wide as it is without
   const { problems } = await open(
     page,
     reportFile("fleet.json"),
-    "cols=MON-010,MON-020,MON-050,LOG-001,LOG-002",
+    "cols=MON-010,MON-020,LOG-001,LOG-002",
   );
   const row = page.locator("tbody tr", {
     has: page.locator('.cname[data-open="stage-01"]'),
@@ -399,7 +448,8 @@ for (const filter of ["all", "problems"]) {
     if (filter !== "all") await page.locator(`[data-filter=${filter}]`).click();
     for (const query of ["demo", "demo-app/demo"]) {
       await page.locator("#q").fill(query);
-      await expect(page.locator('[data-chk="MON-050"]')).toHaveAttribute("title", /demo: named port missing/);
+      await expect(clusterRows(page)).toHaveText(["vm-backend"]);
+      await expect(page.locator('td[data-chk="MON-050"]')).toHaveAttribute("title", /demo: named port missing/);
     }
   });
 }
@@ -408,7 +458,7 @@ test("service search requires the matching namespace for a qualified name", asyn
   await open(page, reportFile("single-cluster.json"));
   await showState(page, { view: "fleet", cols: "MON-050" });
   await page.locator("#q").fill("kafka/kafka-1");
-  await expect(page.locator('[data-chk="MON-050"]')).toHaveAttribute("title", /kafka-1: selected and structurally wired/);
+  await expect(page.locator('td[data-chk="MON-050"]')).toHaveAttribute("title", /kafka-1: selected and structurally wired/);
   await page.locator("#q").fill("demo-app/kafka-1");
   await expect(page.locator("#main")).toContainText("No cluster matches");
   await page.locator("#q").fill("kafka/not-present");
@@ -418,7 +468,8 @@ test("service search requires the matching namespace for a qualified name", asyn
 test("the check disclosures and fleet link work from the keyboard", async ({ page }) => {
   await open(page, reportFile("single-cluster.json"));
   const tabTo = async (control) => {
-    for (let i = 0; i < 50; i++) {
+    const tabStops = await page.locator("a[href], button, input, select, textarea, summary, [tabindex]").count();
+    for (let i = 0; i < tabStops + 2; i++) {
       if (await control.evaluate((element) => element === document.activeElement)) return;
       await page.keyboard.press("Tab");
     }
@@ -683,7 +734,7 @@ test("Service verdict changes appear in the comparison count, table, and fleet h
     `No entry → ✓As expected ${added.value}`,
   );
 
-  await showState(page, { view: "fleet", cols: "MON-050,LOG-001,MON-020" });
+  await showState(page, { view: "fleet", cols: "LOG-001,MON-050" });
   await page.locator('[data-runs="vm-backend"]').click();
   const earlier = page.locator(
     'tr.run [data-run="vm-backend"][data-chk="MON-050"]',
@@ -694,7 +745,7 @@ test("Service verdict changes appear in the comparison count, table, and fleet h
   );
   await expect(logging).toHaveClass(/\bchanged\b/);
   const unchanged = page.locator(
-    'tr.run [data-run="vm-backend"][data-chk="MON-020"]',
+    'tr.run [data-run="vm-backend"][data-area="MON"]',
   );
   await expect(unchanged).toBeVisible();
   await expect.soft(unchanged).not.toHaveClass(/\bchanged\b/);
@@ -799,12 +850,12 @@ test("historical cards and copied commands use the selected run's connection set
     page,
     writeReportFixture(testInfo, "verification-target.html", doc),
   );
-  await showState(page, { view: "fleet", cols: "MON-020" });
+  await showState(page, { view: "fleet", cols: "MON-010" });
   await page.locator('[data-runs="vm-backend"]').click();
   await page
-    .locator('tr.run [data-run="vm-backend"][data-chk="MON-020"]')
+    .locator('tr.run [data-run="vm-backend"][data-chk="MON-010"]')
     .click();
-  const card = page.locator("#chk-MON-020");
+  const card = page.locator("#chk-MON-010");
   const header = page.locator(".card .kv .mono");
   const command = card.locator(".cmd code").first();
   const note = card.locator(".connection-note");
@@ -1058,8 +1109,8 @@ test("the card states its problem count once, as the heading of its problems", a
   page,
 }) => {
   const { problems } = await open(page, reportFile("single-cluster.json"));
-  await expect(page.locator("#main .sec > h3").first()).toHaveText("1 problem");
-  await expect(page.locator("#main").getByText(/1 problem/)).toHaveCount(1);
+  await expect(page.locator("#main .sec > h3").first()).toHaveText("4 problems");
+  await expect(page.locator("#main").getByText("4 problems", { exact: true })).toHaveCount(1);
   expect(problems).toEqual([]);
 });
 
@@ -1136,6 +1187,26 @@ test("the fleet summary of MON-050 counts Services and monitors without one apar
   await expect(row.locator("td").nth(3)).toHaveText(
     "0 services · 1 monitor without a Service",
   );
+  expect(problems).toEqual([]);
+});
+
+test("a ServiceMonitor check with only a monitor row still shows its missing Service", async ({
+  page,
+}, testInfo) => {
+  const doc = readFixture("single-cluster.json");
+  const result = doc.clusters[0].runs[0].results["MON-050"];
+  const [entry] = result.services;
+  result.services = [{ ...entry, name: "", status: "problem", value: "no selected service" }];
+  result.value = "no selected service";
+  const { problems } = await open(
+    page,
+    writeReportFixture(testInfo, "service-monitor-without-service.html", doc),
+  );
+  await expandEveryCheck(page);
+  const card = page.locator("#chk-MON-050 .detail");
+  await expect(card.getByRole("heading", { name: "Services (0)" })).toBeVisible();
+  await expect(card.getByRole("columnheader", { name: "Service", exact: true })).toBeVisible();
+  await expect(card.locator("tbody tr td").getByText("no Service", { exact: true })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -1429,12 +1500,26 @@ test.describe("a report with one cluster", () => {
     await expect(clusterRows(page)).toHaveText(["vm-backend"]);
     await page.reload();
     await expect(clusterRows(page)).toHaveText(["vm-backend"]);
+    // The catalog exceeds the default column limit. Explicit columns follow catalog order.
+    await expect(page.locator("thead th.chkcol")).toHaveCount(0);
+    await showState(page, {
+      view: "fleet",
+      cols: "TRC-013,TRC-012,TRC-008,LOG-002,LOG-009,LOG-001,MON-051,MON-050,MON-033,SCR-001,MON-011,MON-010,HLT-005",
+    });
     await expect(page.locator("thead th.chkcol .cid")).toHaveText([
+      "HLT-005",
       "MON-010",
-      "MON-020",
-      "MON-050",
+      "MON-011",
+      "SCR-001",
+      "MON-033",
       "LOG-001",
+      "LOG-009",
       "LOG-002",
+      "TRC-008",
+      "TRC-012",
+      "TRC-013",
+      "MON-050",
+      "MON-051",
     ]);
     await expect(page.locator(".chead")).toHaveCount(0);
     expect(problems).toEqual([]);
@@ -1472,17 +1557,44 @@ test("a report with several clusters opens as the fleet table with no cluster se
 });
 
 test.describe("the check columns of the fleet table", () => {
-  test("are every check of a small catalog when the URL has no cols parameter", async ({
+  test("are every check of a small catalog that shares its area with another when the URL has no cols parameter", async ({
     page,
   }) => {
     const { problems } = await open(page, reportFile("fleet.json"));
+    // MON-050 is the sole check of Applications / Metrics
     await expect(page.locator("thead th.chkcol .cid")).toHaveText([
       "MON-010",
       "MON-020",
-      "MON-050",
       "LOG-001",
       "LOG-002",
     ]);
+    expect(problems).toEqual([]);
+  });
+
+  test("leave out the sole check of an area, whose area cell shows it, even when the URL names it", async ({
+    page,
+  }) => {
+    const { problems } = await open(
+      page,
+      reportFile("tree.json"),
+      "cols=MON-001,INF-001",
+    );
+    await expect(page.locator("thead th.chkcol .cid")).toHaveText(["INF-001"]);
+    await expect(
+      page.locator('td[data-open="east-01"][data-area="MOH"]'),
+    ).toHaveText("✕2 of 14 workloads: vmagent Cr…");
+    expect(problems).toEqual([]);
+  });
+
+  test("offer no column to the sole check of an area, in the navigator or the check's summary", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "check=MON-001");
+    await expect(page.locator('#nav input[data-col="MON-001"]')).toHaveCount(0);
+    await expect(page.locator('#nav input[data-col="INF-001"]')).toHaveCount(1);
+    await expect(
+      page.locator('.fs [data-addcol="MON-001"], .fs [data-rmcol="MON-001"]'),
+    ).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 
@@ -1490,7 +1602,7 @@ test.describe("the check columns of the fleet table", () => {
     page,
   }) => {
     await open(page, reportFile("fleet.json"));
-    await expect(page.locator("thead th.chkcol")).toHaveCount(5);
+    await expect(page.locator("thead th.chkcol")).toHaveCount(4);
     const saved = new URL(page.url()).hash.slice(1);
     // components.json, a catalog of other checks, stands for the same report rendered again with a changed catalog
     const { problems } = await open(page, reportFile("components.json"), saved);
@@ -1514,11 +1626,403 @@ test.describe("the check columns of the fleet table", () => {
     const { problems } = await open(
       page,
       reportFile("fleet.json"),
-      "cols=MON-050",
+      "cols=MON-020",
     );
-    await expect(page.locator("thead th.chkcol .cid")).toHaveText(["MON-050"]);
+    await expect(page.locator("thead th.chkcol .cid")).toHaveText(["MON-020"]);
     expect(problems).toEqual([]);
   });
+});
+
+test.describe("the tree of health areas and Applications", () => {
+  const row = (page, name) =>
+    page.locator("tbody tr", {
+      has: page.locator(`.cname[data-open="${name}"]`),
+    });
+
+  test("groups the fleet table's area columns under the four signals, each with Health first, then Applications", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "cols=");
+    await expect(page.locator("thead th.rootcol")).toHaveText([
+      "Monitoring",
+      "Logging",
+      "Profiling",
+      "Tracing",
+      "Applications",
+    ]);
+    // Logging / Logging is not the only area of its root, so it goes by its name rather than "All checks"
+    await expect(page.locator('thead th[data-sort^="area:"]')).toHaveText([
+      "Health",
+      "Operators and exporters",
+      "Health",
+      "Logging",
+      "Health",
+      "Health",
+      "Metrics",
+      "Infrastructure components",
+    ]);
+    // tree.json lists the four Health areas before the other areas, as rules/nodes.yaml does
+    const headers = await page
+      .locator('thead th[data-sort^="area:"]')
+      .evaluateAll((cells) =>
+        cells.map((th) => th.dataset.sort.slice("area:".length)),
+      );
+    for (const name of ["east-01", "west-02"]) {
+      const cells = await row(page, name)
+        .locator("td[data-area]")
+        .evaluateAll((tds) => tds.map((td) => td.dataset.area));
+      expect.soft(cells, `areas of ${name}'s cells, in order`).toEqual(headers);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test("the header of an area that holds one check names that check", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "cols=");
+    await expect(
+      page.locator('thead th[data-sort="area:MOH"]'),
+    ).toHaveAttribute(
+      "title",
+      "Monitoring / Health · shows MON-001 Workloads ready. Click to sort.",
+    );
+    expect(problems).toEqual([]);
+  });
+
+  test("an area that holds one check sorts the clusters as that check's column does", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "cols=");
+    // Tracing / Health holds TRC-001: not applicable on east-01, as expected on west-02. Neither has a problem, a
+    // limitation, or an unevaluated check there, so counts alone would leave the clusters in name order.
+    await page.locator('thead th[data-sort="area:TRH"]').click();
+    await expect(page.locator("tbody tr .cname")).toHaveText([
+      "west-02",
+      "east-01",
+    ]);
+    expect(problems).toEqual([]);
+  });
+
+  test("the cell of an area whose one check was not evaluated shows that check's status", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("fleet.json"), "cols=");
+    await page.locator('[data-runs="dev-03"]').click();
+    // dev-03-a evaluated MON-010 but not MON-050, which Applications / Metrics holds alone
+    await expect(
+      page.locator('tr.run td[data-area="APM"][data-run="dev-03-a"]'),
+    ).toHaveText("○not evaluated");
+    expect(problems).toEqual([]);
+  });
+
+  test("an area cell shows the status and value of its check only when the area holds one check", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "cols=");
+    // Monitoring / Health holds MON-001 alone
+    const health = row(page, "east-01").locator('td[data-area="MOH"]');
+    await expect(health).toHaveText("✕2 of 14 workloads: vmagent Cr…");
+    await expect(health).toHaveAttribute(
+      "title",
+      "MON-001: 2 of 14 workloads: vmagent CrashLoopBackOff",
+    );
+    // Applications / Infrastructure components holds INF-001, as expected, and INF-002, a limitation
+    await expect(
+      row(page, "east-01").locator('td[data-area="APC"]'),
+    ).toHaveText("?1");
+    expect(problems).toEqual([]);
+  });
+
+  test("the cell of an area that holds one check opens that check on the cluster card", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "cols=");
+    await row(page, "west-02").locator('td[data-area="LOH"]').click();
+    await expect(page.locator(".chead h2")).toHaveText("west-02");
+    await expect(page.locator("#chk-LOG-010 .detail")).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test("the check navigator lists the four signals, then Applications", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "c=east-01");
+    await expect(page.locator("#nav .roothead")).toHaveText([
+      "Monitoring",
+      "Logging",
+      "Profiling",
+      "Tracing",
+      "Applications",
+    ]);
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe("a workload-scoped check", () => {
+  // tree.json's MON-001 on east-01: vmagent in CrashLoopBackOff and vmalertmanager in ImagePullBackOff, among 14
+  // workloads of the monitoring namespace
+  const card = (page) => page.locator("#chk-MON-001 .detail");
+  const rows = (page) => card(page).locator("table.workloads tbody tr");
+
+  test("names its root, area, and node in the card's problems table", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "c=east-01");
+    const row = page.locator('#main table.stack tr[data-goto="MON-001"]');
+    await expect(row.locator("td").first().locator(".small")).toHaveText(
+      "MON-001 · Monitoring / Health / Workloads",
+    );
+    await expect(row.locator(".act")).toHaveText(
+      "CrashLoopBackOff2 of 14 workloads: monitoring/vmagent, monitoring/vmalertmanager",
+    );
+    await expect(row.locator("td").nth(2)).toHaveText("Deployment monitoring/vmagent");
+    expect(problems).toEqual([]);
+  });
+
+  test("names an area named like its root, as its column does, in the card's problems table", async ({
+    page,
+  }) => {
+    // Logging / Logging is the Logging root's only area in fleet.json, so its column is headed by the root alone
+    const { problems } = await open(page, reportFile("fleet.json"), "c=dev-03");
+    await expect(
+      page
+        .locator('#main table.stack tr[data-goto="LOG-001"] td')
+        .first()
+        .locator(".small"),
+    ).toHaveText("LOG-001 · Logging / Collectors");
+    expect(problems).toEqual([]);
+  });
+
+  test("marks the documented workload value under a counted summary", async ({ page }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "c=east-01");
+    await expect(page.locator("#chk-MON-001 .val")).toHaveText(
+      "✕2 of 14 workloads: vmagent CrashLoopBackOff",
+    );
+    await page.locator('[data-toggle="MON-001"]').click();
+    await expect(card(page).locator("table.values tr.cur .st")).toHaveText(
+      "✕CrashLoopBackOff",
+    );
+    expect(problems).toEqual([]);
+  });
+
+  test("lists the workloads that are not ok and counts those that are ok in one row", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "c=east-01");
+    await page.locator('[data-toggle="MON-001"]').click();
+    await expect(card(page).locator('h4:text-is("Workloads (14)")')).toBeVisible();
+    await expect(card(page).locator("table.workloads thead th")).toHaveText([
+      "Workload",
+      "Result",
+      "Details",
+    ]);
+    await expect(rows(page)).toHaveText([
+      /^Deployment monitoring\/vmagent✕CrashLoopBackOff37 restarts/,
+      /^StatefulSet monitoring\/vmalertmanager✕ImagePullBackOff0 restarts/,
+      "✓12 workloads ok Show",
+    ]);
+    await expect(card(page).locator("[data-okrows]")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(problems).toEqual([]);
+  });
+
+  test("lists the workloads that are ok after its Show button, and counts them again after Hide", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "c=east-01");
+    await page.locator('[data-toggle="MON-001"]').click();
+    await card(page).locator("[data-okrows]").click();
+    await expect(card(page).locator("[data-okrows]")).toHaveText("Hide");
+    await expect(card(page).locator("[data-okrows]")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await expect(card(page).locator("[data-okrows]")).toBeFocused();
+    await expect(rows(page)).toHaveCount(15);
+    await expect(rows(page).nth(3)).toHaveText(
+      "Deployment monitoring/monitoring-operator✓readyapps/v1/deployments monitoring/monitoring-operator: status.readyReplicas = 1",
+    );
+    await expect(rows(page).last()).toHaveText(
+      /^Pod monitoring\/version-exporter✓ready/,
+    );
+    await card(page).locator("[data-okrows]").click();
+    await expect(rows(page)).toHaveCount(3);
+    expect(problems).toEqual([]);
+  });
+
+  test("whose workloads are all ok shows only their count", async ({ page }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "c=west-02");
+    await page.locator('[data-toggle="MON-001"]').click();
+    await expect(rows(page)).toHaveText(["✓5 workloads ok Show"]);
+    expect(problems).toEqual([]);
+  });
+
+  test("keeps the workloads that are ok listed on its card of another cluster after Show", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "c=east-01");
+    await page.locator('[data-toggle="MON-001"]').click();
+    await card(page).locator("[data-okrows]").click();
+    await showState(page, { c: "west-02" });
+    await expect(page.locator(".chead h2")).toHaveText("west-02");
+    await expect(card(page).locator("[data-okrows]")).toHaveText("Hide");
+    await expect(rows(page)).toHaveCount(6);
+    expect(problems).toEqual([]);
+  });
+
+  test("whose workloads all have a problem has no count row", async ({
+    page,
+  }, testInfo) => {
+    const doc = readFixture("tree.json");
+    const result = doc.clusters[0].runs[0].results["MON-001"];
+    result.workloads = result.workloads.filter((w) => w.status === "problem");
+    const { problems } = await open(
+      page,
+      writeReportFixture(testInfo, "workload-problems.html", doc),
+      "c=east-01",
+    );
+    await page.locator('[data-toggle="MON-001"]').click();
+    await expect(card(page).locator('h4:text-is("Workloads (2)")')).toBeVisible();
+    await expect(rows(page)).toHaveCount(2);
+    await expect(card(page).locator("[data-okrows]")).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test("is a check of the card's All checks, after which the card has no other section", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "c=east-01");
+    await expect(page.locator("#main .card > .sec").last()).toHaveAttribute(
+      "id",
+      "allchecks",
+    );
+    await expect(page.locator("#allchecks #chk-MON-001")).toHaveCount(1);
+    expect(problems).toEqual([]);
+  });
+
+  test("counts distinct workloads in its fleet summary", async ({ page }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "check=MON-001");
+    await expect(page.locator(".fs .fshead div.small")).toHaveText(
+      "Expected ready · 1 affected cluster · 2 affected workloads",
+    );
+    await expect(
+      page.locator(".fs table.dist tr").evaluateAll((trs) =>
+        trs.map((tr) => [...tr.cells].slice(1).map((td) => td.textContent)),
+      ),
+    ).resolves.toEqual([
+      ["CrashLoopBackOff", "1 cluster", "1 workload"],
+      ["ImagePullBackOff", "1 cluster", "1 workload"],
+      ["ready", "2 clusters", "17 workloads"],
+    ]);
+    expect(problems).toEqual([]);
+  });
+
+  test("whose result has no workload entries says so on its card", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, reportFile("tree.json"), "c=east-01");
+    await page.locator('[data-toggle="TRC-001"]').click();
+    const section = page.locator(
+      '#chk-TRC-001 .detail div:has(> h4:text-is("Workloads (0)"))',
+    );
+    await expect(section.locator(".box")).toHaveText("No workload entries.");
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe("a workload-scoped check with several hundred workload entries", () => {
+  // the generated fixture: APT-001 on big-01 has 300 workloads, 70 disabled, 18 unknown, and 212 enabled
+  const file = reportFile(largeWorkloadFixture);
+  const card = (page) => page.locator("#chk-APT-001 .detail");
+  const rows = (page) => card(page).locator("table.workloads tbody tr");
+
+  test("lists all 300 workloads after Show, offline and with no error", async ({
+    page,
+  }) => {
+    const { url, problems, requests } = await open(page, file, "c=big-01");
+    await page.locator('[data-toggle="APT-001"]').click();
+    await card(page).locator("[data-okrows]").click();
+    // 88 workloads that are not ok, the count row, and 212 that are ok
+    await expect(rows(page)).toHaveCount(301);
+    expect(problems).toEqual([]);
+    expect(requests).toEqual([url]);
+  });
+
+  test("names the first four of its 70 workloads with a problem in the card's problems table", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, file, "c=big-01");
+    await expect(
+      page.locator('#main table.stack tr[data-goto="APT-001"] .act .small'),
+    ).toHaveText(
+      "70 of 300 workloads: team-01/app-000, team-02/app-001, team-10/app-009, team-08/app-017 …",
+    );
+    expect(problems).toEqual([]);
+  });
+
+  test("shows its worst workload in the fleet table and its whole value in the cell's title", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, file);
+    const cell = page.locator('td[data-open="big-01"][data-area="APT"]');
+    await expect(cell).toHaveText("✕70 of 300 workloads: app-000 …");
+    await expect(cell).toHaveAttribute(
+      "title",
+      "APT-001: 70 of 300 workloads: app-000 disabled",
+    );
+    await expect(page.locator('td[data-open="big-02"][data-area="APT"]')).toHaveText("✓");
+    expect(problems).toEqual([]);
+  });
+
+  test("lists its problems, then its limitations, then counts the workloads that are ok", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, file, "c=big-01");
+    await page.locator('[data-toggle="APT-001"]').click();
+    await expect(card(page).locator('h4:text-is("Workloads (300)")')).toBeVisible();
+    await expect(rows(page)).toHaveCount(89);
+    await expect(rows(page).locator("td:nth-child(2) .st.prob")).toHaveCount(70);
+    await expect(rows(page).nth(69).locator(".st")).toHaveClass(/\bprob\b/);
+    await expect(rows(page).nth(70).locator(".st")).toHaveClass(/\blim\b/);
+    await expect(rows(page).last()).toHaveText("✓212 workloads ok Show");
+    expect(problems).toEqual([]);
+  });
+
+  test("counts each cluster's workloads apart in its fleet summary", async ({
+    page,
+  }) => {
+    const { problems } = await open(page, file, "check=APT-001");
+    await expect(page.locator(".fs .fshead div.small")).toHaveText(
+      "Expected enabled · 1 affected cluster · 70 affected workloads",
+    );
+    await expect(
+      page.locator(".fs table.dist tr").evaluateAll((trs) =>
+        trs.map((tr) => [...tr.cells].slice(1).map((td) => td.textContent)),
+      ),
+    ).resolves.toEqual([
+      ["disabled", "1 cluster", "70 workloads"],
+      ["unknown", "1 cluster", "18 workloads"],
+      ["enabled", "2 clusters", "462 workloads"],
+    ]);
+    expect(problems).toEqual([]);
+  });
+});
+
+test("the card of a resumed run says which results it kept from the interrupted run", async ({
+  page,
+}) => {
+  // dev-03-b resumed from dev-03-a. The card marks a check as kept when it is under Monitoring / Operators and
+  // exporters, Applications / Metrics, or Applications / Infrastructure components. MON-050 is under Applications /
+  // Metrics, and LOG-001 under Logging.
+  const { problems } = await open(page, reportFile("fleet.json"), "c=dev-03");
+  const kept = "2026-12-07 06:01 UTC (kept from the interrupted run)";
+  for (const id of ["MON-050", "LOG-001"])
+    await page.locator(`[data-toggle="${id}"]`).click();
+  await expect(page.locator("#chk-MON-050 .resbox")).toContainText(kept);
+  await expect(page.locator("#chk-LOG-001 .resbox")).not.toContainText(kept);
+  expect(problems).toEqual([]);
 });
 
 test("a report opens and switches its theme when the browser denies storage", async ({
@@ -1552,4 +2056,42 @@ test("the template as committed says it holds no report data", async ({
   await expect(page.locator("#about-btn")).toBeHidden();
   expect(problems).toEqual([]);
   expect(requests).toEqual([url]);
+});
+
+test("an unavailable Service list does not imply a monitor selected no Service", async ({ page }, testInfo) => {
+  const doc = readFixture("single-cluster.json");
+  const result = doc.clusters[0].runs[0].results["MON-050"];
+  result.status = "problem";
+  result.value = "conversion owner mismatch";
+  result.services = [
+    { ...result.services[0], name: "", status: result.status, value: result.value, reason: "access denied" },
+  ];
+  const file = writeReportFixture(testInfo, "unknown-service.html", doc);
+  const { problems } = await open(page, file);
+  await expandEveryCheck(page);
+  const row = page.locator("#chk-MON-050 .detail tbody tr").filter({ hasText: "access denied" });
+  await expect(row).toBeVisible();
+  await expect(row).not.toContainText(/no Service|without a Service/);
+  await expect(page.locator("#chk-MON-050 .detail")).toContainText("Services and monitors");
+  expect(problems).toEqual([]);
+});
+
+test("a cluster limitation is selectable even when every visible workload is healthy", async ({ page }, testInfo) => {
+  const doc = workloadReport([
+    { name: "partial", enabled: 1, disabled: 0, unknown: 0 },
+    { name: "complete", enabled: 1, disabled: 0, unknown: 0 },
+  ]);
+  const result = doc.clusters[0].runs[0].results["APT-001"];
+  result.status = "limitation";
+  result.value = "unknown";
+  const file = writeReportFixture(testInfo, "partial-workloads.html", doc);
+  const { problems } = await open(page, file, "check=APT-001");
+  const rows = page.locator(".fs table.dist tr");
+  await expect(rows.filter({ hasText: "enabled" }).locator("td").nth(2)).toHaveText("2 clusters");
+  const unknown = rows.filter({ hasText: "unknown" });
+  await expect(unknown.locator("td").nth(3)).toHaveText("0 workloads");
+  await unknown.click();
+  await expect(page.locator('.cname[data-open="partial"]')).toBeVisible();
+  await expect(page.locator('.cname[data-open="complete"]')).toHaveCount(0);
+  expect(problems).toEqual([]);
 });

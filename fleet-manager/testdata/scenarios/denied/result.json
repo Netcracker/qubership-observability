@@ -2,7 +2,7 @@
   "schemaVersion": "0.3.0",
   "catalog": {
     "id": "qubership-fleet-manager",
-    "date": "2026-12-10"
+    "date": "2026-12-24"
   },
   "cluster": {
     "name": "denied",
@@ -23,10 +23,180 @@
       "started": "2026-12-07T00:00:00Z",
       "observed": "2026-12-07T00:00:00Z",
       "limitations": [
+        "Secret monitoring/vmagent-k8s (forbidden)",
+        "clickhouse.altinity.com/v1/clickhouseinstallations (unsupported): HTTP 404: 404 page not found",
+        "integreatly.org/v1alpha1/grafanas (unsupported): HTTP 404: 404 page not found",
         "logging.netcracker.com/v1/loggingservices (forbidden): HTTP 403: loggingservices.logging.netcracker.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"loggingservices\" in API group \"logging.netcracker.com\" at the cluster scope",
-        "monitoring.coreos.com/v1/servicemonitors (forbidden): HTTP 403: servicemonitors.monitoring.coreos.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"servicemonitors\" in API group \"monitoring.coreos.com\" at the cluster scope"
+        "monitoring.coreos.com/v1/servicemonitors (forbidden): HTTP 403: servicemonitors.monitoring.coreos.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"servicemonitors\" in API group \"monitoring.coreos.com\" at the cluster scope",
+        "monitoring.coreos.com/v1/servicemonitors in namespace \"monitoring\" (forbidden): HTTP 403: servicemonitors.monitoring.coreos.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"servicemonitors\" in API group \"monitoring.coreos.com\" in the namespace \"monitoring\"",
+        "netcracker.com/v1/dbaasredisadapters (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/opensearchservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/patronicores (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/patroniservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1/zookeeperservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/cassandrasupplservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/mongodbsupplservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v1alpha1/zookeeperservices (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v2/dbaasredisadapters (unsupported): HTTP 404: 404 page not found",
+        "netcracker.com/v2/rabbitmqservices (unsupported): HTTP 404: 404 page not found",
+        "route.openshift.io/v1/routes (unsupported): HTTP 404: 404 page not found",
+        "v1/pods (forbidden): HTTP 403: pods is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"pods\" in API group \"\" at the cluster scope",
+        "v1/pods in namespace \"monitoring\" (forbidden): HTTP 403: pods is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"pods\" in API group \"\" in the namespace \"monitoring\""
       ],
       "results": {
+        "HLT-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing v1/pods",
+          "workloads": [
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "monitoring-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "victoriametrics-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "vmagent-k8s",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "vmalert-k8s",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "vmauth-k8s",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "Deployment",
+              "name": "vmsingle-k8s",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "monitoring",
+              "kind": "StatefulSet",
+              "name": "vmalertmanager-k8s",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            }
+          ]
+        },
+        "HLT-002": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices; access denied (HTTP 403) when listing v1/pods",
+          "workloads": [
+            {
+              "namespace": "logging",
+              "kind": "DaemonSet",
+              "name": "logging-fluentbit",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "logging",
+              "kind": "DaemonSet",
+              "name": "logging-fluentd",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "logging",
+              "kind": "Deployment",
+              "name": "events-reader",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "logging",
+              "kind": "Deployment",
+              "name": "logging-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "logging",
+              "kind": "StatefulSet",
+              "name": "victorialogs",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            }
+          ]
+        },
+        "HLT-003": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing v1/pods",
+          "workloads": [
+            {
+              "namespace": "jaeger",
+              "kind": "Deployment",
+              "name": "jaeger-collector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "jaeger",
+              "kind": "Deployment",
+              "name": "jaeger-query",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            },
+            {
+              "namespace": "otel",
+              "kind": "Deployment",
+              "name": "qubership-open-telemetry-collector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing v1/pods"
+            }
+          ]
+        },
+        "HLT-004": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing v1/pods"
+        },
+        "HLT-005": {
+          "status": "recorded",
+          "value": "exposure unconfirmed",
+          "reason": "Jaeger query (jaeger/jaeger-query): no route found; the Helm exposure setting is unavailable"
+        },
         "LOG-001": {
           "status": "limitation",
           "value": "unknown",
@@ -37,10 +207,84 @@
           "value": "unknown",
           "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
         },
+        "LOG-003": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-005": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-006": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-007": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+        },
+        "LOG-009": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+        },
+        "MON-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "logging/logging-operator: unknown (Secret monitoring/vmagent-k8s is forbidden (HTTP 403))",
+          "evidence": [
+            {
+              "resource": "monitoring.coreos.com/v1/podmonitors",
+              "namespace": "logging",
+              "name": "logging-operator-metrics",
+              "field": "metadata.name",
+              "value": "logging-operator-metrics"
+            },
+            {
+              "resource": "v1/secrets",
+              "namespace": "monitoring",
+              "name": "vmagent-k8s",
+              "field": "scrape_configs[].job_name",
+              "value": "forbidden"
+            },
+            {
+              "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+              "namespace": "monitoring",
+              "name": "k8s",
+              "field": "metadata.name",
+              "value": "k8s"
+            },
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "metadata.name",
+              "value": "platformmonitoring"
+            }
+          ]
+        },
         "MON-010": {
           "status": "ok",
           "value": "present",
           "evidence": [
+            {
+              "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+              "namespace": "monitoring",
+              "name": "platformmonitoring",
+              "field": "metadata.name",
+              "value": "platformmonitoring"
+            },
+            {
+              "resource": "apps/v1/deployments",
+              "namespace": "monitoring",
+              "name": "monitoring-operator",
+              "field": "metadata.name",
+              "value": "monitoring-operator"
+            },
             {
               "resource": "monitoring.coreos.com/v1/podmonitors",
               "namespace": "monitoring",
@@ -63,30 +307,854 @@
             }
           ]
         },
-        "MON-020": {
-          "status": "ok",
-          "value": "Prometheus",
+        "MON-011": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "monitoring/platformmonitoring: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)"
+        },
+        "MON-030": {
+          "installed": true,
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "monitoring: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)"
+        },
+        "MON-032": {
+          "installed": true,
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "monitoring: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)"
+        },
+        "MON-033": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "monitoring/platformmonitoring Kubernetes API server: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors); monitoring/platformmonitoring Kubelet and cAdvisor: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors); monitoring/platformmonitoring CoreDNS: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors); monitoring/platformmonitoring NGINX Ingress: excluded by the platform (monitor installation is off); monitoring/platformmonitoring etcd: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)",
           "evidence": [
             {
               "resource": "monitoring.netcracker.com/v1/platformmonitorings",
               "namespace": "monitoring",
               "name": "platformmonitoring",
-              "field": "spec.prometheus.install",
-              "value": true
-            },
-            {
-              "resource": "monitoring.coreos.com/v1/prometheuses",
-              "namespace": "monitoring",
-              "name": "k8s",
-              "field": "",
-              "value": "exists"
+              "field": "spec.kubernetesMonitors.nginxIngressPodMonitor.install",
+              "value": false
             }
           ]
+        },
+        "MON-040": {
+          "installed": false,
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-041": {
+          "installed": false,
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-042": {
+          "installed": false,
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-043": {
+          "installed": false,
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-044": {
+          "installed": false,
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-045": {
+          "installed": false,
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-046": {
+          "installed": false,
+          "status": "recorded",
+          "value": "not requested",
+          "reason": "No exporter workload or explicit install setting was observed"
+        },
+        "MON-047": {
+          "installed": true,
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "monitoring: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)"
         },
         "MON-050": {
           "status": "limitation",
           "value": "unknown",
           "reason": "access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors"
+        },
+        "MON-051": {
+          "status": "limitation",
+          "value": "unknown",
+          "services": [
+            {
+              "namespace": "jaeger",
+              "name": "",
+              "monitor": "jaeger/jaeger-collector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "jaeger",
+                  "name": "jaeger-collector",
+                  "field": "metadata.name",
+                  "value": "jaeger-collector"
+                },
+                {
+                  "resource": "v1/secrets",
+                  "namespace": "monitoring",
+                  "name": "vmagent-k8s",
+                  "field": "scrape_configs[].job_name",
+                  "value": "forbidden"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+                  "namespace": "monitoring",
+                  "name": "k8s",
+                  "field": "metadata.name",
+                  "value": "k8s"
+                },
+                {
+                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+                  "namespace": "monitoring",
+                  "name": "platformmonitoring",
+                  "field": "metadata.name",
+                  "value": "platformmonitoring"
+                }
+              ]
+            },
+            {
+              "namespace": "logging",
+              "name": "",
+              "monitor": "logging/fluentbit-all-pods",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "logging",
+                  "name": "fluentbit-all-pods",
+                  "field": "metadata.name",
+                  "value": "fluentbit-all-pods"
+                },
+                {
+                  "resource": "v1/secrets",
+                  "namespace": "monitoring",
+                  "name": "vmagent-k8s",
+                  "field": "scrape_configs[].job_name",
+                  "value": "forbidden"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+                  "namespace": "monitoring",
+                  "name": "k8s",
+                  "field": "metadata.name",
+                  "value": "k8s"
+                },
+                {
+                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+                  "namespace": "monitoring",
+                  "name": "platformmonitoring",
+                  "field": "metadata.name",
+                  "value": "platformmonitoring"
+                }
+              ]
+            },
+            {
+              "namespace": "logging",
+              "name": "",
+              "monitor": "logging/fluentd-pod-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "logging",
+                  "name": "fluentd-pod-monitor",
+                  "field": "metadata.name",
+                  "value": "fluentd-pod-monitor"
+                },
+                {
+                  "resource": "v1/secrets",
+                  "namespace": "monitoring",
+                  "name": "vmagent-k8s",
+                  "field": "scrape_configs[].job_name",
+                  "value": "forbidden"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+                  "namespace": "monitoring",
+                  "name": "k8s",
+                  "field": "metadata.name",
+                  "value": "k8s"
+                },
+                {
+                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+                  "namespace": "monitoring",
+                  "name": "platformmonitoring",
+                  "field": "metadata.name",
+                  "value": "platformmonitoring"
+                }
+              ]
+            },
+            {
+              "namespace": "logging",
+              "name": "",
+              "monitor": "logging/logging-operator-metrics",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "logging",
+                  "name": "logging-operator-metrics",
+                  "field": "metadata.name",
+                  "value": "logging-operator-metrics"
+                },
+                {
+                  "resource": "v1/secrets",
+                  "namespace": "monitoring",
+                  "name": "vmagent-k8s",
+                  "field": "scrape_configs[].job_name",
+                  "value": "forbidden"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+                  "namespace": "monitoring",
+                  "name": "k8s",
+                  "field": "metadata.name",
+                  "value": "k8s"
+                },
+                {
+                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+                  "namespace": "monitoring",
+                  "name": "platformmonitoring",
+                  "field": "metadata.name",
+                  "value": "platformmonitoring"
+                }
+              ]
+            },
+            {
+              "namespace": "monitoring",
+              "name": "",
+              "monitor": "monitoring/monitoring-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+              "evidence": [
+                {
+                  "resource": "monitoring.coreos.com/v1/podmonitors",
+                  "namespace": "monitoring",
+                  "name": "monitoring-operator",
+                  "field": "metadata.name",
+                  "value": "monitoring-operator"
+                },
+                {
+                  "resource": "v1/secrets",
+                  "namespace": "monitoring",
+                  "name": "vmagent-k8s",
+                  "field": "scrape_configs[].job_name",
+                  "value": "forbidden"
+                },
+                {
+                  "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+                  "namespace": "monitoring",
+                  "name": "k8s",
+                  "field": "metadata.name",
+                  "value": "k8s"
+                },
+                {
+                  "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+                  "namespace": "monitoring",
+                  "name": "platformmonitoring",
+                  "field": "metadata.name",
+                  "value": "platformmonitoring"
+                }
+              ]
+            }
+          ]
+        },
+        "MON-052": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1/patroniservices"
+        },
+        "MON-053": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "Monitoring agent: access denied (HTTP 403) when listing v1/pods",
+          "evidence": [
+            {
+              "resource": "netcracker.com/v7/kafkaservices",
+              "namespace": "kafka",
+              "name": "kafka",
+              "field": "spec.monitoring.dockerImage",
+              "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+            }
+          ],
+          "services": [
+            {
+              "namespace": "kafka",
+              "name": "kafka",
+              "monitor": "kafka/kafka-service-monitor",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Monitoring agent: access denied (HTTP 403) when listing v1/pods",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v7/kafkaservices",
+                  "namespace": "kafka",
+                  "name": "kafka",
+                  "field": "spec.monitoring.dockerImage",
+                  "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+                }
+              ]
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka",
+              "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Broker JMX metrics: access denied (HTTP 403) when listing v1/pods",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v7/kafkaservices",
+                  "namespace": "kafka",
+                  "name": "kafka",
+                  "field": "spec.monitoring.dockerImage",
+                  "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+                }
+              ]
+            },
+            {
+              "namespace": "kafka",
+              "name": "kafka",
+              "monitor": "kafka/kafka-lag-exporter-service-monitor",
+              "status": "recorded",
+              "value": "monitoring not enabled",
+              "reason": "Consumer lag exporter: the custom resource does not request this metrics endpoint",
+              "evidence": [
+                {
+                  "resource": "netcracker.com/v7/kafkaservices",
+                  "namespace": "kafka",
+                  "name": "kafka",
+                  "field": "spec.monitoring.lagExporter.dockerImage",
+                  "value": "not set"
+                }
+              ]
+            }
+          ]
+        },
+        "MON-054": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1/zookeeperservices"
+        },
+        "MON-055": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v2/dbaasredisadapters"
+        },
+        "MON-056": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1alpha1/mongodbsupplservices"
+        },
+        "MON-057": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1alpha1/cassandrasupplservices"
+        },
+        "MON-061": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v2/rabbitmqservices"
+        },
+        "MON-062": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors"
+        },
+        "MON-063": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve clickhouse.altinity.com/v1/clickhouseinstallations"
+        },
+        "MON-064": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "the cluster does not serve netcracker.com/v1/opensearchservices"
+        },
+        "PRF-EBPF-001": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "PRF-QUB-001": {
+          "status": "not_applicable",
+          "value": "not installed"
+        },
+        "PRF-QUB-002": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            }
+          ]
+        },
+        "PRF-QUB-004": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            }
+          ]
+        },
+        "SCR-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+          "evidence": [
+            {
+              "resource": "v1/secrets",
+              "namespace": "monitoring",
+              "name": "vmagent-k8s",
+              "field": "scrape_configs[].job_name",
+              "value": "forbidden"
+            }
+          ]
+        },
+        "TRC-001": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            }
+          ]
+        },
+        "TRC-004": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            }
+          ]
+        },
+        "TRC-005": {
+          "status": "limitation",
+          "value": "unknown",
+          "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices",
+          "workloads": [
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-cainjector",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "cert-manager",
+              "kind": "Deployment",
+              "name": "cert-manager-webhook",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "demo-app",
+              "kind": "Deployment",
+              "name": "demo",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "gateway-istio",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "istio-system",
+              "kind": "Deployment",
+              "name": "istiod",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            },
+            {
+              "namespace": "opentelemetry-operator-system",
+              "kind": "Deployment",
+              "name": "opentelemetry-operator",
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+            }
+          ]
+        },
+        "TRC-008": {
+          "status": "ok",
+          "value": "installed",
+          "evidence": [
+            {
+              "resource": "apps/v1/deployments",
+              "namespace": "otel",
+              "name": "qubership-open-telemetry-collector",
+              "field": "spec.template.spec.containers[].image",
+              "value": {
+                "image": "ghcr.io/netcracker/qubership-open-telemetry-collector:v1.4.0",
+                "version": "v1.4.0"
+              }
+            }
+          ]
+        },
+        "TRC-012": {
+          "status": "recorded",
+          "value": "policies and filters recorded",
+          "evidence": [
+            {
+              "resource": "v1/configmaps",
+              "namespace": "otel",
+              "name": "opentelemetry-collector-config",
+              "field": "data.otel.yaml",
+              "value": {
+                "tail_sampling": {
+                  "decision_cache": {
+                    "non_sampled_cache_size": 22500,
+                    "sampled_cache_size": 75000
+                  },
+                  "decision_wait": "31s",
+                  "expected_new_traces_per_sec": 200,
+                  "num_traces": 7500,
+                  "policies": [
+                    {
+                      "composite": {
+                        "composite_sub_policy": [
+                          {
+                            "name": "string_attribute",
+                            "string_attribute": {
+                              "enabled_regex_matching": true,
+                              "key": "key"
+                            },
+                            "type": "string_attribute"
+                          },
+                          {
+                            "name": "probabilistic",
+                            "probabilistic": {
+                              "sampling_percentage": 10
+                            },
+                            "type": "probabilistic"
+                          },
+                          {
+                            "name": "status_code",
+                            "status_code": {
+                              "status_codes": [
+                                "OK"
+                              ]
+                            },
+                            "type": "status_code"
+                          }
+                        ],
+                        "max_total_spans_per_second": 2000000,
+                        "policy_order": [
+                          "string_attribute",
+                          "probabilistic",
+                          "status_code",
+                          "always_sample"
+                        ],
+                        "rate_allocation": [
+                          {
+                            "percent": 45,
+                            "policy": "string_attribute"
+                          },
+                          {
+                            "percent": 10,
+                            "policy": "probabilistic"
+                          },
+                          {
+                            "percent": 45,
+                            "policy": "status_code"
+                          }
+                        ]
+                      },
+                      "name": "composite-policy",
+                      "type": "composite"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "TRC-013": {
+          "status": "ok",
+          "value": "installed",
+          "evidence": [
+            {
+              "resource": "apps/v1/deployments",
+              "namespace": "jaeger",
+              "name": "jaeger-collector",
+              "field": "spec.template.spec.containers[].image",
+              "value": {
+                "image": "jaegertracing/jaeger:2.13.0",
+                "version": "2.13.0"
+              }
+            },
+            {
+              "resource": "v1/services",
+              "namespace": "jaeger",
+              "name": "jaeger-collector",
+              "field": "spec.selector",
+              "value": {
+                "app.kubernetes.io/component": "collector",
+                "app.kubernetes.io/name": "jaeger-collector"
+              }
+            }
+          ]
         }
       }
     }

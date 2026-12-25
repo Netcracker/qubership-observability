@@ -1,0 +1,100 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "labels": {
+          "component": "apiserver",
+          "provider": "kubernetes"
+        },
+        "name": "kubernetes",
+        "namespace": "default",
+        "uid": "78f60bae-6550-4155-a205-89ac800ceca2"
+      },
+      "spec": {
+        "clusterIP": "10.96.0.1",
+        "clusterIPs": [
+          "10.96.0.1"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "https",
+            "port": 443,
+            "protocol": "TCP",
+            "targetPort": 6443
+          }
+        ],
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "jaeger",
+          "meta.helm.sh/release-namespace": "jaeger"
+        },
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-query",
+          "app.kubernetes.io/part-of": "jaeger",
+          "name": "jaeger-query"
+        },
+        "name": "jaeger-query",
+        "namespace": "jaeger",
+        "uid": "1b85d6c0-0c58-407e-b9eb-c7612256ec02"
+      },
+      "spec": {
+        "clusterIP": "10.96.72.114",
+        "clusterIPs": [
+          "10.96.72.114"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "metrics",
+            "port": 8888,
+            "protocol": "TCP",
+            "targetPort": 8888
+          },
+          {
+            "name": "healthcheck",
+            "port": 13133,
+            "protocol": "TCP",
+            "targetPort": 13133
+          },
+          {
+            "name": "http-query",
+            "port": 16686,
+            "protocol": "TCP",
+            "targetPort": 16686
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/name": "jaeger-query"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    }
+  ],
+  "kind": "List"
+}

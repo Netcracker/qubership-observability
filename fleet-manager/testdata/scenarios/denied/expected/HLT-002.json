@@ -1,0 +1,47 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices; access denied (HTTP 403) when listing v1/pods",
+  "workloads": [
+    {
+      "namespace": "logging",
+      "kind": "DaemonSet",
+      "name": "logging-fluentbit",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "logging",
+      "kind": "DaemonSet",
+      "name": "logging-fluentd",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "logging",
+      "kind": "Deployment",
+      "name": "events-reader",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "logging",
+      "kind": "Deployment",
+      "name": "logging-operator",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "logging",
+      "kind": "StatefulSet",
+      "name": "victorialogs",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "netcracker.com/v7",
+      "kind": "KafkaService",
+      "metadata": {
+        "name": "kafka",
+        "namespace": "kafka"
+      }
+    }
+  ],
+  "kind": "List"
+}

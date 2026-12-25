@@ -1,0 +1,29 @@
+source:
+  capture: t022b-shared-lab-20261218t091523z
+  archiveSHA256: 353a2cae3cf2e0e16860895ccecbbdde976766252bd2f9bee6281f470289304b
+kubernetes: 1.35.0
+observedAt: "2026-12-18T09:15:23Z"
+components:
+  qubership-monitoring-chart: 1.5.0
+  qubership-monitoring-operator: 0.88.1
+  victoria-metrics: 1.140.0
+  cert-exporter: 2.14.0
+  qubership-logging-operator: 14.33.0
+  fluent-bit: 5.1.5
+  fluentd: 1.19.3-2
+  victoria-logs: 1.53.0
+  qubership-jaeger-chart: 0.29.0
+  jaeger: 2.13.0
+  cassandra: 4.1.8
+  qubership-opentelemetry-collector: 1.4.0
+  qubership-diag-proxy: 1.5.0
+  qubership-profiler-backend-chart: 0.1.0
+  qubership-profiler-backend: aaa3b97df104fd07d19459396bda633b38e38818
+  alloy: 1.22.0
+  beyla: 3.46.0
+  patroni-core: 1.55.6
+  patroni-services: 1.55.6
+  kafka: 2.8.8
+  kafka-service: 2.8.8
+crds: t022b-shared-lab
+projectCRDSchema: true

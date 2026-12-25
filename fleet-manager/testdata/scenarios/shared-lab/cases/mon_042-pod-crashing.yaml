@@ -1,0 +1,15 @@
+change: A network-latency-exporter container repeatedly crashes.
+why: Kubernetes reports CrashLoopBackOff after repeated exporter process exits.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: network-latency-exporter-j826n
+    patch:
+      - op: add
+        path: /status/containerStatuses
+        value: [{ "name": "network-latency-exporter", "image": "ghcr.io/netcracker/qubership-network-latency-exporter:2.10.0", "imageID": "", "ready": false, "restartCount": 5, "state": { "waiting": { "reason": "CrashLoopBackOff" } } }]
+expect:
+  MON-042:
+    status: problem
+    value: pods not ready

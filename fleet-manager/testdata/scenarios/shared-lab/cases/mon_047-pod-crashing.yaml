@@ -1,0 +1,15 @@
+change: A cert-exporter container repeatedly crashes.
+why: Kubernetes reports CrashLoopBackOff after repeated exporter process exits.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: cert-exporter-c6578c84d-7rgb7
+    patch:
+      - op: add
+        path: /status/containerStatuses
+        value: [{ "name": "cert-exporter", "image": "docker.io/joeelliott/cert-exporter:v2.14.0", "imageID": "", "ready": false, "restartCount": 5, "state": { "waiting": { "reason": "CrashLoopBackOff" } } }]
+expect:
+  MON-047:
+    status: problem
+    value: pods not ready

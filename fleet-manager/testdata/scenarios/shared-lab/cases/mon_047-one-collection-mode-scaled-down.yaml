@@ -1,0 +1,16 @@
+change: Scale down the certificate exporter Deployment while file collection continues.
+why: Certificate collection modes can run independently behind the same Service.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: cert-exporter
+    patch:
+      - op: add
+        path: /spec/replicas
+        value: 0
+      - op: add
+        path: /status
+        value:
+          observedGeneration: 100
+expect: {}

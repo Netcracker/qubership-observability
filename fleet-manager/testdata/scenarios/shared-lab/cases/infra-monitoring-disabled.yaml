@@ -1,0 +1,79 @@
+change: The installation resources disable their metrics workloads.
+why: An operator or chart update can disable monitoring while the component remains installed.
+edits:
+  - object:
+      resource: netcracker.com/v1/zookeeperservices
+      namespace: zookeeper
+      name: zookeeper
+    patch:
+      - op: test
+        path: /apiVersion
+        value: netcracker.com/v1
+      - op: remove
+        path: /spec/monitoring
+  - object:
+      resource: netcracker.com/v2/dbaasredisadapters
+      namespace: redis
+      name: dbaas-redis-service
+    patch:
+      - op: replace
+        path: /spec/monitoringAgent/install
+        value: false
+  - object:
+      resource: netcracker.com/v1alpha1/mongodbsupplservices
+      namespace: mongodb
+      name: mongodb-services-operator
+    patch:
+      - op: replace
+        path: /spec/prometheusExporter/install
+        value: false
+  - object:
+      resource: netcracker.com/v1alpha1/cassandrasupplservices
+      namespace: cassandra
+      name: cassandra-services
+    patch:
+      - op: replace
+        path: /spec/monitoringAgent/install
+        value: false
+expect:
+  MON-054:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        status: recorded
+        value: monitoring not enabled
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        status: recorded
+        value: monitoring not enabled
+  MON-055:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: recorded
+        value: monitoring not enabled
+  MON-056:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: recorded
+        value: monitoring not enabled
+  MON-057:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: recorded
+        value: monitoring not enabled

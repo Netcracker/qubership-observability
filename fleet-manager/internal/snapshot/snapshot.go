@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 // Version is the snapshot format version.
@@ -20,8 +21,7 @@ const (
 	NotCollected Outcome = "not_collected"
 )
 
-// Read records the result of one list. Items hold unstructured Kubernetes objects.
-// Error, when set, describes the request failure.
+// Read records a Kubernetes list or a derived fact. Items hold the collected values.
 type Read struct {
 	Outcome Outcome `json:"outcome"`
 	Items   []any   `json:"items"`
@@ -35,7 +35,7 @@ func (r Read) MarshalJSON() ([]byte, error) {
 	return json.Marshal(r.jsonFields())
 }
 
-// UnmarshalJSON decodes a read without rounding numbers in Kubernetes objects.
+// UnmarshalJSON decodes a read without rounding numbers in its items.
 // A successful read must include an items array.
 func (r *Read) UnmarshalJSON(data []byte) error {
 	var fields readJSON
@@ -63,6 +63,15 @@ func (r Read) jsonFields() readJSON {
 	return readJSON(r)
 }
 
+// SecretMetadata keeps only the metadata of a Secret in the Kubernetes partial-object format.
+func SecretMetadata(object map[string]any) map[string]any {
+	return map[string]any{
+		"apiVersion": "meta.k8s.io/v1",
+		"kind":       "PartialObjectMetadata",
+		"metadata":   object["metadata"],
+	}
+}
+
 // EntryScope identifies how a resource was listed.
 type EntryScope string
 
@@ -71,8 +80,8 @@ const (
 	Namespaces EntryScope = "namespaces"
 )
 
-// Entry stores either one cluster-wide read or the individual namespace reads.
-// The cluster-wide read is written inline in the JSON entry.
+// Entry stores a cluster-wide read, individual namespace reads, or both when
+// the cluster-wide read is forbidden or fails. The cluster-wide read is written inline.
 type Entry struct {
 	Scope      EntryScope
 	Cluster    Read
@@ -92,6 +101,9 @@ func (e Entry) MarshalJSON() ([]byte, error) {
 	case Cluster:
 		read := e.Cluster.jsonFields()
 		fields.readJSON = &read
+		if e.Namespaces != nil {
+			fields.Namespaces = &e.Namespaces
+		}
 	case Namespaces:
 		reads := e.Namespaces
 		if reads == nil {
@@ -119,11 +131,11 @@ func (e *Entry) UnmarshalJSON(data []byte) error {
 		*e = Entry{Scope: Cluster, Cluster: Read(read)}
 	case Namespaces:
 		*e = Entry{Scope: Namespaces}
-		if fields.Namespaces != nil {
-			e.Namespaces = *fields.Namespaces
-		}
 	default:
 		return fmt.Errorf("decode snapshot entry with unknown scope %q", fields.Scope)
+	}
+	if fields.Namespaces != nil {
+		e.Namespaces = *fields.Namespaces
 	}
 	return nil
 }
@@ -134,11 +146,14 @@ func decode(data []byte, target any) error {
 	return decoder.Decode(target)
 }
 
-// Snapshot records the Kubernetes reads made for one cluster.
+// Snapshot records the Kubernetes reads, derived facts, and observation time for one cluster.
 type Snapshot struct {
 	SnapshotVersion int              `json:"snapshotVersion"`
 	Cluster         string           `json:"cluster"`
 	Kubernetes      map[string]Entry `json:"kubernetes"`
+	StartedAt       *time.Time       `json:"startedAt,omitempty"`
+	ObservedAt      *time.Time       `json:"observedAt,omitempty"`
+	Derived         map[string]Read  `json:"derived,omitempty"`
 }
 
 // UnmarshalJSON decodes a snapshot after checking that snapshotVersion is [Version].

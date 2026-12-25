@@ -1,0 +1,19 @@
+change: Remove the explicit tag from the current collector image.
+why: An image override may omit the tag, leaving Kubernetes to use its implicit tag.
+edits:
+- object:
+    resource: apps/v1/statefulsets
+    namespace: profiler
+    name: profiler-backend-collector
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/image
+    value: fleet-manager/profiler-backend
+  - op: add
+    path: /status/observedGeneration
+    value: 100
+expect:
+  PRF-QUB-001:
+    status: limitation
+    value: unknown
+    reasonContains: no collector image tag or digest in profiler/profiler-backend-collector

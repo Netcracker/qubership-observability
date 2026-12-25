@@ -1,0 +1,55 @@
+{
+  "status": "not_applicable",
+  "value": "not applicable",
+  "workloads": [
+    {
+      "namespace": "cert-manager",
+      "kind": "Deployment",
+      "name": "cert-manager",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "cert-manager",
+      "kind": "Deployment",
+      "name": "cert-manager-cainjector",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "cert-manager",
+      "kind": "Deployment",
+      "name": "cert-manager-webhook",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "demo-app",
+      "kind": "Deployment",
+      "name": "demo",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "istio-system",
+      "kind": "Deployment",
+      "name": "gateway-istio",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "istio-system",
+      "kind": "Deployment",
+      "name": "istiod",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "opentelemetry-operator-system",
+      "kind": "Deployment",
+      "name": "opentelemetry-operator",
+      "status": "not_applicable",
+      "value": "not applicable"
+    }
+  ]
+}

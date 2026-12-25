@@ -1,0 +1,1568 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "cassandra-dc-dc1",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "cassandra-operator",
+          "app.kubernetes.io/part-of": "CASSANDRA",
+          "app.kubernetes.io/version": "2.16.17",
+          "clone-mode-type": "data",
+          "name": "cassandra0",
+          "replica_number": "0",
+          "service": "cassandra-cluster"
+        },
+        "name": "cassandra0",
+        "namespace": "cassandra",
+        "uid": "c74c9efc-796b-41ec-af22-adaa45fc957a"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "cassandra-dc-dc1",
+            "app.kubernetes.io/managed-by": "operator",
+            "app.kubernetes.io/managed-by-operator": "cassandra-operator",
+            "app.kubernetes.io/part-of": "CASSANDRA",
+            "app.kubernetes.io/version": "2.16.17",
+            "clone-mode-type": "data",
+            "name": "cassandra0",
+            "replica_number": "0",
+            "service": "cassandra-cluster"
+          }
+        },
+        "serviceName": "cassandra",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "cassandra-dc-dc1",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "cassandra-operator",
+              "app.kubernetes.io/part-of": "CASSANDRA",
+              "app.kubernetes.io/version": "2.16.17",
+              "clone-mode-type": "data",
+              "name": "cassandra0",
+              "replica_number": "0",
+              "service": "cassandra-cluster"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/docker-cassandra_5.0:2.16.17",
+                "name": "cassandra0",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/var/lib/cassandra/data",
+                    "name": "data"
+                  },
+                  {
+                    "mountPath": "/var/lib/cassandra/configuration/",
+                    "name": "configuration"
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  },
+                  {
+                    "mountPath": "/home/cassandra",
+                    "name": "cassandra-home"
+                  },
+                  {
+                    "mountPath": "/opt/cassandra/conf",
+                    "name": "cassandra-conf"
+                  },
+                  {
+                    "mountPath": "/var/lib/cassandra/custom_ssh",
+                    "name": "custom-ssh"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "cassandra-data-dc0-0"
+                }
+              },
+              {
+                "emptyDir": {},
+                "name": "tmp"
+              },
+              {
+                "emptyDir": {},
+                "name": "cassandra-conf"
+              },
+              {
+                "emptyDir": {},
+                "name": "cassandra-home"
+              },
+              {
+                "emptyDir": {},
+                "name": "custom-ssh"
+              },
+              {
+                "name": "configuration",
+                "projected": {
+                  "defaultMode": 420,
+                  "sources": [
+                    {
+                      "configMap": {
+                        "items": [
+                          {
+                            "key": "config",
+                            "path": "cassandra.yaml"
+                          }
+                        ],
+                        "name": "cassandra-configuration"
+                      }
+                    },
+                    {
+                      "configMap": {
+                        "items": [
+                          {
+                            "key": "config",
+                            "path": "cassandra-env.sh"
+                          }
+                        ],
+                        "name": "cassandra-env"
+                      }
+                    },
+                    {
+                      "configMap": {
+                        "items": [
+                          {
+                            "key": "config",
+                            "path": "jvm-server.options"
+                          }
+                        ],
+                        "name": "cassandra-jvm"
+                      }
+                    },
+                    {
+                      "configMap": {
+                        "items": [
+                          {
+                            "key": "config",
+                            "path": "logback.xml"
+                          }
+                        ],
+                        "name": "cassandra-logback"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "cassandra0-767c686b49",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "cassandra0-767c686b49",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "operator",
+          "app.kubernetes.io/instance": "clickhouse",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "clickhouse",
+          "app.kubernetes.io/part-of": "clickhouse",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "0.17.0",
+          "clickhouse.altinity.com/app": "chop",
+          "clickhouse.altinity.com/chi": "cluster",
+          "clickhouse.altinity.com/cluster": "replicated",
+          "clickhouse.altinity.com/namespace": "clickhouse",
+          "clickhouse.altinity.com/object-version": "a89dbe6603c2e3ea44b9238b382923a7f0a78649",
+          "clickhouse.altinity.com/replica": "0",
+          "clickhouse.altinity.com/shard": "0",
+          "deployer.cleanup/allow": "false",
+          "name": "cluster"
+        },
+        "name": "chi-cluster-replicated-0-0",
+        "namespace": "clickhouse",
+        "ownerReferences": [
+          {
+            "apiVersion": "clickhouse.altinity.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ClickHouseInstallation",
+            "name": "cluster",
+            "uid": "a0dad058-015b-4f32-bd4b-598c73331571"
+          }
+        ],
+        "uid": "3bb1641a-80c8-4764-80c2-adf0cfdd8520"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "clickhouse.altinity.com/app": "chop",
+            "clickhouse.altinity.com/chi": "cluster",
+            "clickhouse.altinity.com/cluster": "replicated",
+            "clickhouse.altinity.com/namespace": "clickhouse",
+            "clickhouse.altinity.com/replica": "0",
+            "clickhouse.altinity.com/shard": "0"
+          }
+        },
+        "serviceName": "chi-cluster-replicated-0-0",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "operator",
+              "app.kubernetes.io/instance": "clickhouse",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "clickhouse",
+              "app.kubernetes.io/part-of": "clickhouse",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "0.17.0",
+              "clickhouse.altinity.com/app": "chop",
+              "clickhouse.altinity.com/chi": "cluster",
+              "clickhouse.altinity.com/cluster": "replicated",
+              "clickhouse.altinity.com/namespace": "clickhouse",
+              "clickhouse.altinity.com/ready": "yes",
+              "clickhouse.altinity.com/replica": "0",
+              "clickhouse.altinity.com/shard": "0",
+              "deployer.cleanup/allow": "false",
+              "name": "cluster"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-clickhouse-258:0.49.5",
+                "name": "clickhouse-pod",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/var/lib/clickhouse",
+                    "name": "clickhouse-pvc"
+                  },
+                  {
+                    "mountPath": "/var/log/clickhouse-server",
+                    "name": "clickhouse-pvc"
+                  },
+                  {
+                    "mountPath": "/var/run/secrets/clickhouse/ch-credentials",
+                    "name": "ch-credentials",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/etc/clickhouse-server/config.d/",
+                    "name": "chi-cluster-common-configd"
+                  },
+                  {
+                    "mountPath": "/etc/clickhouse-server/users.d/",
+                    "name": "chi-cluster-common-usersd"
+                  },
+                  {
+                    "mountPath": "/etc/clickhouse-server/conf.d/",
+                    "name": "chi-cluster-deploy-confd-replicated-0-0"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "ch-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "clickhouse-operator-credentials"
+                }
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "chi-cluster-common-configd"
+                },
+                "name": "chi-cluster-common-configd"
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "chi-cluster-common-usersd"
+                },
+                "name": "chi-cluster-common-usersd"
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "chi-cluster-deploy-confd-replicated-0-0"
+                },
+                "name": "chi-cluster-deploy-confd-replicated-0-0"
+              }
+            ]
+          }
+        },
+        "volumeClaimTemplates": [
+          {
+            "metadata": {
+              "name": "clickhouse-pvc"
+            },
+            "spec": {
+              "accessModes": [
+                "ReadWriteOnce"
+              ],
+              "resources": {
+                "requests": {
+                  "storage": "1Gi"
+                }
+              },
+              "volumeMode": "Filesystem"
+            }
+          }
+        ]
+      },
+      "status": {
+        "availableReplicas": 0,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "chi-cluster-replicated-0-0-8b9795cf9",
+        "observedGeneration": 1,
+        "replicas": 1,
+        "updateRevision": "chi-cluster-replicated-0-0-8b9795cf9",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "consul",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "consul-server-consul",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "consul-server",
+          "app.kubernetes.io/part-of": "consul-service",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "chart": "consul-helm",
+          "component": "server",
+          "heritage": "Helm",
+          "name": "consul-server",
+          "release": "consul"
+        },
+        "name": "consul-server",
+        "namespace": "consul",
+        "uid": "96c93648-0208-4bc5-b65e-db89d66efa66"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "consul",
+            "chart": "consul-helm",
+            "component": "server",
+            "hasDNS": "true",
+            "release": "consul"
+          }
+        },
+        "serviceName": "consul-server-internal",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "consul",
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "consul-server-consul",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "consul-server",
+              "app.kubernetes.io/part-of": "consul-service",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "",
+              "chart": "consul-helm",
+              "component": "server",
+              "hasDNS": "true",
+              "name": "consul-server",
+              "release": "consul",
+              "serviceName": "consul-server-internal"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "hashicorp/consul:2.0.4",
+                "name": "consul",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/consul/data",
+                    "name": "data-consul"
+                  },
+                  {
+                    "mountPath": "/consul/config",
+                    "name": "config"
+                  },
+                  {
+                    "mountPath": "/consul/extra-config",
+                    "name": "extra-config"
+                  },
+                  {
+                    "mountPath": "/consul/tmp/extra-config",
+                    "name": "tmp-extra-config"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "consul-server-config"
+                },
+                "name": "config"
+              },
+              {
+                "emptyDir": {},
+                "name": "extra-config"
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "consul-server-tmp-extra-config"
+                },
+                "name": "tmp-extra-config"
+              }
+            ]
+          }
+        },
+        "volumeClaimTemplates": [
+          {
+            "metadata": {
+              "name": "data-consul"
+            },
+            "spec": {
+              "accessModes": [
+                "ReadWriteOnce"
+              ],
+              "resources": {
+                "requests": {
+                  "storage": "1Gi"
+                }
+              },
+              "volumeMode": "Filesystem"
+            }
+          }
+        ]
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "consul-server-6bc96c685d",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "consul-server-6bc96c685d",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "cassandra",
+        "namespace": "jaeger",
+        "uid": "16dc8456-afe7-4f93-b167-e822b2ab1eca"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "jaeger-cassandra"
+          }
+        },
+        "serviceName": "cassandra",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "jaeger-cassandra"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "cassandra:4.1.8",
+                "name": "cassandra",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/var/lib/cassandra",
+                    "name": "data"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "volumeClaimTemplates": [
+          {
+            "metadata": {
+              "name": "data"
+            },
+            "spec": {
+              "accessModes": [
+                "ReadWriteOnce"
+              ],
+              "resources": {
+                "requests": {
+                  "storage": "2Gi"
+                }
+              },
+              "volumeMode": "Filesystem"
+            }
+          }
+        ]
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "cassandra-7f8db5bb9b",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "cassandra-7f8db5bb9b",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "victorialogs",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "victorialogs",
+          "app.kubernetes.io/part-of": "logging-service",
+          "helm.sh/chart": "qubership-victorialogs-0.1.0",
+          "name": "victorialogs"
+        },
+        "name": "victorialogs",
+        "namespace": "logging",
+        "uid": "62bcaa4a-692f-4cdb-896e-4ca957c4dfd2"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "victorialogs",
+            "app.kubernetes.io/name": "victorialogs",
+            "name": "victorialogs"
+          }
+        },
+        "serviceName": "victorialogs-headless",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "victorialogs",
+              "app.kubernetes.io/name": "victorialogs",
+              "name": "victorialogs"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/victoriametrics/victoria-logs:v1.53.0",
+                "name": "victorialogs",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/storage",
+                    "name": "data"
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "victorialogs"
+                }
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "victorialogs-545c56f56d",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "victorialogs-545c56f56d",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmalertmanager",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmalertmanager-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMAlertmanager",
+            "name": "k8s",
+            "uid": "99dde1b6-5bad-4a4d-abe1-934a2a2dbb3a"
+          }
+        ],
+        "uid": "44b36276-e792-44fc-b213-5066548fbcb5"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "monitoring",
+            "app.kubernetes.io/instance": "k8s",
+            "app.kubernetes.io/name": "vmalertmanager",
+            "managed-by": "vm-operator"
+          }
+        },
+        "serviceName": "vmalertmanager-k8s",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "monitoring",
+              "app.kubernetes.io/instance": "k8s",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "vmalertmanager",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v0.32.0",
+              "managed-by": "vm-operator",
+              "name": "k8s"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/prom/alertmanager:v0.32.0",
+                "name": "alertmanager",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/alertmanager/config",
+                    "name": "config-out",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/alertmanager",
+                    "name": "vmalertmanager-k8s-db"
+                  },
+                  {
+                    "mountPath": "/etc/alertmanager/tls_assets",
+                    "name": "tls-assets",
+                    "readOnly": true
+                  }
+                ]
+              },
+              {
+                "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
+                "name": "config-reloader",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/alertmanager/config",
+                    "name": "config-out"
+                  },
+                  {
+                    "mountPath": "/etc/alertmanager/tls_assets",
+                    "name": "tls-assets",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "initContainers": [
+              {
+                "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
+                "name": "config-init"
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {},
+                "name": "config-out"
+              },
+              {
+                "name": "tls-assets",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "vmalertmanager-k8s-config"
+                }
+              },
+              {
+                "emptyDir": {},
+                "name": "vmalertmanager-k8s-db"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "vmalertmanager-k8s-77d5cfbc8",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "vmalertmanager-k8s-77d5cfbc8",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "opensearch",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "opensearch-opensearch",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opensearch",
+          "app.kubernetes.io/part-of": "opensearch-service",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "2.7.4",
+          "chart": "opensearch-2.7.4",
+          "clone-mode-type": "data",
+          "heritage": "Helm",
+          "name": "opensearch",
+          "release": "opensearch",
+          "role": "master"
+        },
+        "name": "opensearch",
+        "namespace": "opensearch",
+        "ownerReferences": [
+          {
+            "apiVersion": "netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "OpenSearchService",
+            "name": "opensearch",
+            "uid": "5df067f6-96dc-4507-a74b-5f88f4758bc2"
+          }
+        ],
+        "uid": "ff2473ad-8dd5-42aa-ad4b-e76990f3f1e4"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "opensearch",
+            "heritage": "Helm",
+            "release": "opensearch",
+            "role": "master"
+          }
+        },
+        "serviceName": "opensearch-discovery",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "opensearch",
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "opensearch-opensearch",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "opensearch",
+              "app.kubernetes.io/part-of": "opensearch-service",
+              "app.kubernetes.io/technology": "java-others",
+              "app.kubernetes.io/version": "2.7.4",
+              "chart": "opensearch-2.7.4",
+              "heritage": "Helm",
+              "name": "opensearch",
+              "release": "opensearch",
+              "role": "master"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-docker-opensearch-3:2.7.4",
+                "name": "opensearch",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/credentials",
+                    "name": "credentials"
+                  },
+                  {
+                    "mountPath": "/etc/secrets/opensearch-pod-secrets",
+                    "name": "opensearch-pod-secrets",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/logs",
+                    "name": "logs"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/data",
+                    "name": "pvc"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/snapshots",
+                    "name": "snapshots-repository"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/opensearch.yml",
+                    "name": "config",
+                    "subPath": "opensearch.yml"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/trustcerts",
+                    "name": "trusted-certs"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/logging.yml",
+                    "name": "config",
+                    "subPath": "logging.yml"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/jvm.options",
+                    "name": "config",
+                    "subPath": "jvm.options"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/transport-crt.pem",
+                    "name": "transport-certs",
+                    "subPath": "tls.crt"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/transport-key.pem",
+                    "name": "transport-certs",
+                    "subPath": "tls.key"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/transport-root-ca.pem",
+                    "name": "transport-certs",
+                    "subPath": "ca.crt"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/rest-crt.pem",
+                    "name": "rest-certs",
+                    "subPath": "tls.crt"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/rest-key.pem",
+                    "name": "rest-certs",
+                    "subPath": "tls.key"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/rest-root-ca.pem",
+                    "name": "rest-certs",
+                    "subPath": "ca.crt"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/admin-crt.pem",
+                    "name": "admin-certs",
+                    "subPath": "tls.crt"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/admin-key.pem",
+                    "name": "admin-certs",
+                    "subPath": "tls.key"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/admin-root-ca.pem",
+                    "name": "admin-certs",
+                    "subPath": "ca.crt"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/opensearch-security/action_groups.yml",
+                    "name": "action-groups",
+                    "subPath": "action_groups.yml"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/opensearch-security/config.yml",
+                    "name": "security-config",
+                    "subPath": "config.yml"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/opensearch-security/roles.yml",
+                    "name": "roles",
+                    "subPath": "roles.yml"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/opensearch-security/roles_mapping.yml",
+                    "name": "role-mapping",
+                    "subPath": "roles_mapping.yml"
+                  },
+                  {
+                    "mountPath": "/usr/share/opensearch/config/opensearch-security/tenants.yml",
+                    "name": "tenants",
+                    "subPath": "tenants.yml"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {
+                  "sizeLimit": "8Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "30Mi"
+                },
+                "name": "logs"
+              },
+              {
+                "name": "config",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "opensearch-config"
+                }
+              },
+              {
+                "name": "credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "opensearch-secret-old"
+                }
+              },
+              {
+                "name": "opensearch-pod-secrets",
+                "projected": {
+                  "defaultMode": 420,
+                  "sources": [
+                    {
+                      "secret": {
+                        "items": [
+                          {
+                            "key": "username",
+                            "path": "OPENSEARCH_USERNAME"
+                          },
+                          {
+                            "key": "password",
+                            "path": "OPENSEARCH_PASSWORD"
+                          }
+                        ],
+                        "name": "opensearch-secret"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "transport-certs",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "opensearch-transport-certs"
+                }
+              },
+              {
+                "name": "trusted-certs",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "opensearch-trusted-certs"
+                }
+              },
+              {
+                "name": "rest-certs",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "opensearch-rest-certs"
+                }
+              },
+              {
+                "name": "admin-certs",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "opensearch-admin-certs"
+                }
+              },
+              {
+                "name": "action-groups",
+                "secret": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "action_groups.yml",
+                      "path": "action_groups.yml"
+                    }
+                  ],
+                  "secretName": "opensearch-security-configuration"
+                }
+              },
+              {
+                "name": "security-config",
+                "secret": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "config.yml",
+                      "path": "config.yml"
+                    }
+                  ],
+                  "secretName": "opensearch-security-configuration"
+                }
+              },
+              {
+                "name": "roles",
+                "secret": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "roles.yml",
+                      "path": "roles.yml"
+                    }
+                  ],
+                  "secretName": "opensearch-security-configuration"
+                }
+              },
+              {
+                "name": "role-mapping",
+                "secret": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "roles_mapping.yml",
+                      "path": "roles_mapping.yml"
+                    }
+                  ],
+                  "secretName": "opensearch-security-configuration"
+                }
+              },
+              {
+                "name": "tenants",
+                "secret": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "tenants.yml",
+                      "path": "tenants.yml"
+                    }
+                  ],
+                  "secretName": "opensearch-security-configuration"
+                }
+              },
+              {
+                "emptyDir": {},
+                "name": "snapshots-repository"
+              }
+            ]
+          }
+        },
+        "volumeClaimTemplates": [
+          {
+            "metadata": {
+              "name": "pvc"
+            },
+            "spec": {
+              "accessModes": [
+                "ReadWriteOnce"
+              ],
+              "resources": {
+                "requests": {
+                  "storage": "1Gi"
+                }
+              },
+              "volumeMode": "Filesystem"
+            }
+          }
+        ]
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "opensearch-6b6d5999f",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "opensearch-6b6d5999f",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 2,
+        "labels": {
+          "app": "patroni",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "pg-patroni-node1",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "pg-patroni-node1",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "clone-mode-type": "data",
+          "name": "pg-patroni-node1",
+          "pgcluster": "patroni"
+        },
+        "name": "pg-patroni-node1",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PatroniCore",
+            "name": "patroni-core",
+            "uid": "0a0a8ba0-789a-45a7-9520-48c99df3a1b6"
+          }
+        ],
+        "uid": "f8122ae5-eb36-458b-acbf-92eb1f3cab39"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "patroni",
+            "pgcluster": "patroni"
+          }
+        },
+        "serviceName": "backrest-headless",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "patroni",
+              "app.kubernetes.io/name": "pg-patroni-node",
+              "pgcluster": "patroni"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/pgskipper-docker-patroni-16:1.55.6",
+                "name": "pg-patroni-node1",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/patroni-properties",
+                    "name": "patroni-config"
+                  },
+                  {
+                    "mountPath": "/var/lib/pgsql/data",
+                    "name": "data"
+                  },
+                  {
+                    "mountPath": "/properties",
+                    "name": "postgresql-config"
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  },
+                  {
+                    "mountPath": "/patroni",
+                    "name": "patroni-runtime"
+                  },
+                  {
+                    "mountPath": "/dev/shm",
+                    "name": "dshm"
+                  },
+                  {
+                    "mountPath": "/etc/pgbackrest",
+                    "name": "pgbackrest-conf"
+                  },
+                  {
+                    "mountPath": "/var/lib/pgbackrest",
+                    "name": "pgbackrest"
+                  }
+                ]
+              },
+              {
+                "image": "ghcr.io/netcracker/pgskipper-docker-pgbackrest-sidecar:1.55.6",
+                "name": "pgbackrest-sidecar",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/patroni-properties",
+                    "name": "patroni-config"
+                  },
+                  {
+                    "mountPath": "/var/lib/pgsql/data",
+                    "name": "data"
+                  },
+                  {
+                    "mountPath": "/etc/pgbackrest",
+                    "name": "pgbackrest-conf"
+                  },
+                  {
+                    "mountPath": "/var/lib/pgbackrest",
+                    "name": "pgbackrest"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "patroni-patroni.config.yaml"
+                },
+                "name": "patroni-config"
+              },
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "patroni-data-1"
+                }
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "postgres-patroni.properties"
+                },
+                "name": "postgresql-config"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "patroni-runtime"
+              },
+              {
+                "emptyDir": {
+                  "medium": "Memory"
+                },
+                "name": "dshm"
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "pgbackrest-conf"
+                },
+                "name": "pgbackrest-conf"
+              },
+              {
+                "name": "pgbackrest",
+                "persistentVolumeClaim": {
+                  "claimName": "pgbackrest-backups"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "pg-patroni-node1-6d9f8f5dcb",
+        "observedGeneration": 2,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "pg-patroni-node1-6d9f8f5dcb",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/instance": "profiler-backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "profiler-backend",
+          "app.kubernetes.io/version": "1.0.0",
+          "helm.sh/chart": "profiler-backend-0.1.0"
+        },
+        "name": "profiler-backend-collector",
+        "namespace": "profiler",
+        "uid": "0b0b41fa-16aa-4f9e-a313-6baaafee2617"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "collector",
+            "app.kubernetes.io/instance": "profiler-backend",
+            "app.kubernetes.io/name": "profiler-backend"
+          }
+        },
+        "serviceName": "profiler-backend-collector-headless",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "collector",
+              "app.kubernetes.io/instance": "profiler-backend",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "profiler-backend",
+              "app.kubernetes.io/version": "1.0.0",
+              "helm.sh/chart": "profiler-backend-0.1.0"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "args": [
+                  "collect"
+                ],
+                "image": "fleet-manager/profiler-backend:aaa3b97",
+                "name": "profiler-backend",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/data",
+                    "name": "data"
+                  },
+                  {
+                    "mountPath": "/etc/profiler/s3",
+                    "name": "s3-credentials",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "s3-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "profiler-backend-s3"
+                }
+              }
+            ]
+          }
+        },
+        "volumeClaimTemplates": [
+          {
+            "metadata": {
+              "name": "data"
+            },
+            "spec": {
+              "accessModes": [
+                "ReadWriteOnce"
+              ],
+              "resources": {
+                "requests": {
+                  "storage": "20Gi"
+                }
+              },
+              "volumeMode": "Filesystem"
+            }
+          }
+        ]
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "profiler-backend-collector-665b7cdc89",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "profiler-backend-collector-665b7cdc89",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "rmqlocal",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "rabbitmq-rabbitmq",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "rabbitmq-operator",
+          "app.kubernetes.io/name": "rabbitmq",
+          "app.kubernetes.io/part-of": "rabbitmq",
+          "app.kubernetes.io/technology": "python",
+          "app.kubernetes.io/version": "",
+          "name": "rabbitmq",
+          "rabbitmq-app": "rmqlocal",
+          "velero.io/exclude-from-backup": "true"
+        },
+        "name": "rmqlocal",
+        "namespace": "rabbitmq",
+        "uid": "04ba5082-575d-4cad-a04a-8e435808fa33"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "rmqlocal",
+            "deploymentconfig": "rmqlocal"
+          }
+        },
+        "serviceName": "rmqlocal",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "rmqlocal",
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "rabbitmq-operator",
+              "app.kubernetes.io/part-of": "rabbitmq",
+              "app.kubernetes.io/technology": "python",
+              "app.kubernetes.io/version": "",
+              "deploymentconfig": "rmqlocal"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-rabbitmq-image:2.4.2",
+                "name": "rmqlocal",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/rabbitmq/rabbitmq.conf",
+                    "name": "config-volume",
+                    "readOnly": true,
+                    "subPath": "rabbitmq.conf"
+                  },
+                  {
+                    "mountPath": "/etc/rabbitmq/enabled_plugins",
+                    "name": "config-volume",
+                    "readOnly": true,
+                    "subPath": "enabled_plugins"
+                  },
+                  {
+                    "mountPath": "/etc/rabbitmq/advanced.config",
+                    "name": "config-volume",
+                    "readOnly": true,
+                    "subPath": "advanced.config"
+                  },
+                  {
+                    "mountPath": "/var/lib/rabbitmq",
+                    "name": "default-vct-name"
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  },
+                  {
+                    "mountPath": "/var/log/rabbitmq",
+                    "name": "rabbitmq-log"
+                  },
+                  {
+                    "mountPath": "/etc/secrets/rabbitmq-pod-secrets",
+                    "name": "rabbitmq-pod-secrets",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "rabbitmq.conf",
+                      "path": "rabbitmq.conf"
+                    },
+                    {
+                      "key": "enabled_plugins",
+                      "path": "enabled_plugins"
+                    },
+                    {
+                      "key": "advanced.config",
+                      "path": "advanced.config"
+                    }
+                  ],
+                  "name": "rabbitmq-config"
+                },
+                "name": "config-volume"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "8Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "64Mi"
+                },
+                "name": "rabbitmq-log"
+              },
+              {
+                "name": "rabbitmq-pod-secrets",
+                "projected": {
+                  "defaultMode": 420,
+                  "sources": [
+                    {
+                      "secret": {
+                        "items": [
+                          {
+                            "key": "user",
+                            "path": "RABBITMQ_DEFAULT_USER"
+                          },
+                          {
+                            "key": "password",
+                            "path": "RABBITMQ_DEFAULT_PASS"
+                          },
+                          {
+                            "key": "rmqcookie",
+                            "path": "RABBITMQ_COOKIE"
+                          }
+                        ],
+                        "name": "rabbitmq-default-secret"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "volumeClaimTemplates": [
+          {
+            "metadata": {
+              "name": "default-vct-name"
+            },
+            "spec": {
+              "accessModes": [
+                "ReadWriteOnce"
+              ],
+              "resources": {
+                "requests": {
+                  "storage": "1Gi"
+                }
+              },
+              "volumeMode": "Filesystem"
+            }
+          }
+        ]
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "rmqlocal-65f78df45",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "rmqlocal-65f78df45",
+        "updatedReplicas": 1
+      }
+    }
+  ],
+  "kind": "List"
+}

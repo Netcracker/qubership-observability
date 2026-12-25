@@ -1,0 +1,26 @@
+{
+  "status": "ok",
+  "value": "installed",
+  "evidence": [
+    {
+      "resource": "apps/v1/deployments",
+      "namespace": "jaeger",
+      "name": "jaeger-collector",
+      "field": "spec.template.spec.containers[].image",
+      "value": {
+        "image": "jaegertracing/jaeger:2.13.0",
+        "version": "2.13.0"
+      }
+    },
+    {
+      "resource": "v1/services",
+      "namespace": "jaeger",
+      "name": "jaeger-collector",
+      "field": "spec.selector",
+      "value": {
+        "app.kubernetes.io/component": "collector",
+        "app.kubernetes.io/name": "jaeger-collector"
+      }
+    }
+  ]
+}

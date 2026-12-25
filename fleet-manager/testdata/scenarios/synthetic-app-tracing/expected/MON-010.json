@@ -1,0 +1,5 @@
+{
+  "status": "not_applicable",
+  "value": "not applicable",
+  "reason": "no PlatformMonitoring object in the cluster"
+}

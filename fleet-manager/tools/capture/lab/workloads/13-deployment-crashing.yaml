@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crashing
+  namespace: fm-health
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app: crashing
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: crash
+        image: busybox:1.37.0
+        command:
+        - sh
+        - -c
+        - exit 1

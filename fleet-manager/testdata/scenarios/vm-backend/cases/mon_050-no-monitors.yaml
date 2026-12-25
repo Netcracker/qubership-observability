@@ -1,6 +1,6 @@
 change: The cluster has no ServiceMonitors.
 why:
-  A cluster with the Prometheus operator CRDs can remove application and infrastructure monitors while leaving
+  A cluster with the ServiceMonitor CRD can remove application and infrastructure monitors while leaving
   the API served.
 edits:
   - object:
@@ -144,3 +144,32 @@ expect:
         name: qubership-open-telemetry-collector
         monitor: otel/qubership-open-telemetry-collector-service-monitor
         removed: true
+  MON-011:
+    status: problem
+    value: missing
+  MON-033:
+    status: problem
+    value: missing
+  MON-032:
+    status: problem
+    value: monitor missing
+  MON-030:
+    status: problem
+    value: monitor missing
+  MON-047:
+    status: problem
+    value: monitor missing
+  MON-053:
+    status: problem
+    value: monitor missing
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        status: problem
+        value: monitor missing
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: problem
+        value: monitor missing

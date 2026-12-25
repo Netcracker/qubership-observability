@@ -1,0 +1,31 @@
+change: A kube-state-metrics container repeatedly crashes before its ServiceMonitor is converted.
+why: During installation the exporter can crash while the VictoriaMetrics operator has yet to convert its ServiceMonitor.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: kube-state-metrics-8559669f7-8ljnz
+    patch:
+      - op: add
+        path: /status/containerStatuses
+        value: [{ "name": "kube-state-metrics", "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0", "imageID": "", "ready": false, "restartCount": 5, "state": { "waiting": { "reason": "CrashLoopBackOff" } } }]
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: monitoring
+      name: monitoring-kube-state-metrics
+    delete: true
+expect:
+  MON-030:
+    status: problem
+    value: pods not ready
+    reasonContains: CrashLoopBackOff
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        status: limitation
+        value: unknown
+        reasonContains: no VMServiceScrape monitoring/monitoring-kube-state-metrics

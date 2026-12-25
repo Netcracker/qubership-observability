@@ -1,0 +1,87 @@
+change: Fluent Bit runs as HA forwarder and aggregator pods; the case adds no DaemonSet or StatefulSet for them.
+why: Installing the logging chart with fluentbit.aggregator.install set to true runs Fluent Bit in this layout.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: replace
+        path: /spec/fluentbit/aggregator/install
+        value: true
+  - object: { resource: v1/pods, namespace: logging, name: logging-fluentbit-4pzkp }
+    delete: true
+  - object: { resource: v1/pods }
+    add:
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: logging-fluentbit-forwarder-7k2wq
+        namespace: logging
+        labels: { app.kubernetes.io/name: logging-fluentbit-forwarder }
+      spec:
+        containers:
+          - name: logging-fluentbit-forwarder
+            image: docker.io/fluent/fluent-bit:5.1.5
+            ports:
+              - { name: http, containerPort: 2020, protocol: TCP }
+              - { name: reload-metrics, containerPort: 9533, protocol: TCP }
+  - object: { resource: v1/pods }
+    add:
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: logging-fluentbit-aggregator-0
+        namespace: logging
+        labels: { app.kubernetes.io/name: logging-fluentbit-aggregator }
+      spec:
+        containers:
+          - name: logging-fluentbit-aggregator
+            image: docker.io/fluent/fluent-bit:5.1.5
+            ports:
+              - { name: http, containerPort: 2020, protocol: TCP }
+              - { name: log-to-metrics, containerPort: 2021, protocol: TCP }
+              - { name: reload-metrics, containerPort: 9533, protocol: TCP }
+expect:
+  LOG-009:
+    status: ok
+    value: present
+    reasonContains: 'FluentBit HA: present'
+  LOG-001:
+    status: ok
+    value: "FluentD; FluentBit HA"
+  MON-051:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentbit-all-pods
+        status: ok
+        value: selected and structurally wired
+  LOG-003:
+    status: limitation
+    value: unknown
+    workloads:
+      - { namespace: logging, kind: DaemonSet, name: logging-fluentbit, removed: true }
+      - { namespace: logging, kind: DaemonSet, name: logging-fluentbit-forwarder, status: limitation, value: unknown }
+  LOG-005:
+    status: limitation
+    value: unknown
+    workloads:
+      - { namespace: logging, kind: DaemonSet, name: logging-fluentbit, removed: true }
+      - { namespace: logging, kind: DaemonSet, name: logging-fluentbit-forwarder, status: limitation, value: unknown }
+  LOG-006:
+    status: limitation
+    value: unknown
+    workloads:
+      - { namespace: logging, kind: DaemonSet, name: logging-fluentbit, removed: true }
+      - { namespace: logging, kind: DaemonSet, name: logging-fluentbit-forwarder, status: limitation, value: unknown }
+      - { namespace: logging, kind: StatefulSet, name: logging-fluentbit-aggregator, status: limitation, value: unknown }
+  LOG-007:
+    status: limitation
+    value: unknown
+    workloads:
+      - { namespace: logging, kind: DaemonSet, name: logging-fluentbit, removed: true }
+      - { namespace: logging, kind: DaemonSet, name: logging-fluentbit-forwarder, status: limitation, value: unknown }
+      - { namespace: logging, kind: StatefulSet, name: logging-fluentbit-aggregator, status: limitation, value: unknown }

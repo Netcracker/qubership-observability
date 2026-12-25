@@ -1,0 +1,62 @@
+change: Set mode from envFrom and override the legacy destination with a ConfigMap key.
+why: A shared application ConfigMap can hold configuration while a key reference selects the destination.
+edits:
+- object:
+    resource: v1/configmaps
+  add:
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: profile-route
+      namespace: fm-sample
+    data:
+      NC_DIAGNOSTIC_MODE: prod
+      profileHost: profiles.shared.example
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/envFrom
+    value:
+    - configMapRef:
+        name: profile-route
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: REMOTE_DUMP_HOST
+      value: retired-profiler
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_AGENT_SERVICE
+      valueFrom:
+        configMapKeyRef:
+          name: profile-route
+          key: profileHost
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+  PRF-QUB-004:
+    status: recorded
+    value: external destination
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: recorded
+      value: external destination
+      reasonContains: profiles.shared.example

@@ -29,23 +29,78 @@ result := k8s.limitation_for("monitoring.netcracker.com/v1/platformmonitorings")
 - `namespaces: anchor:<resource>` reads a namespaced resource only in the namespaces where the anchor's objects are,
   optionally narrowed with `?labelSelector=<selector>`. The anchor must be a cluster-wide need of the same rule, and a
   resource appears once in a rule's needs.
+- Use `derived: vmagentScrapeJobs` alongside the PlatformMonitoring and anchored VMAgent list needs for VMAgent
+  scrape jobs. The registered extractor supplies the Secret resource and its standard names to `fleet-manager rbac`.
+- A direct named need uses `names`, a non-empty list of distinct DNS subdomain object names, and
+  `namespaces: anchor:<resource>`. Omit `names` for a list. RBAC grants `get` with `resourceNames` for named
+  reads and emits separate list grants. The collector rejects direct named needs and reads registered extractors.
 - The collector reads these declarations, and the rule's input holds only the resources it declares.
 - Keep `default result` exactly as above. Rule coverage leaves out only this line.
 
+Add `projection` to a need to keep only the fields the check uses. For example, a pod need can request container
+images, selected environment variables, and phases.
+
+```rego
+#     - resource: v1/pods
+#       projection:
+#         fields: [spec.containers.image, status.phase]
+#         env: [TRACING_HOST, OTEL_EXPORTER_OTLP_ENDPOINT]
+```
+
+Use dotted paths in `fields`. A path through an array selects fields from every element. Use exact names in `env`
+and exact ConfigMap `data` keys in `keys`. An environment reference stays a reference, and URL user information is
+stripped from allowlisted literals. The collector and scenario recorder use the union of declared projections.
+A need without a projection keeps the whole resource. Projection retains object identity and any labels
+needed for namespace selection. Include fields required to replay the object through envtest.
+See [collector design](../../../../fleet-manager/docs/Design.md#3-collector).
+
 ## The result
 
-A rule defines `result` with `status`, `value`, an optional `reason`, and an optional `evidence` list. A
+A rule defines `result` with `status`, `value`, an optional `reason`, and an optional `evidence` list.
+Exporter results also set `installed` from observed workloads when discovery is conclusive. A
 service-scoped check may add `services`, a list of service entries; each entry has `namespace`, `name`, `monitor` (the
 `<namespace>/<name>` of the monitor it comes from), `status`, and `value`, and may have `reason`, `evidence`, and
 `reads`. A service-scoped check can also return a cluster result alone, such as a limitation.
+
+A workload-scoped check may add `workloads`, one entry per workload. Each entry has `namespace`, `kind`, and `name`,
+all non-empty, then `status` and `value`, and may have `reason`, `evidence`, and `reads`, as a service entry does.
+`kind` is the workload's controller, `Deployment`, `StatefulSet`, or `DaemonSet`, or `Pod` for a pod that no
+controller owns: find the controller through the pod's `ownerReferences`, and a ReplicaSet's own owner for a
+Deployment. The schema accepts no other kind, so a pod whose controller is of another kind, such as a Job or a
+ReplicaSet that no Deployment owns, is an entry of kind `Pod` under the pod's own name. Return the worst entry's
+`status` and `value` as the cluster result, picked as MON-050's `worst_entry` picks it. The report counts the affected
+workloads from the entries, so a value is the conclusion for one workload, such as `CrashLoopBackOff`, and a detail
+such as the restart count goes into the entry's `reason` or `evidence`. When the rule finds no workload, it returns a
+cluster result alone, such as `not_applicable`, as a service-scoped check does.
+
+```rego
+result := {"status": worst.status, "value": worst.value, "workloads": entries} if {
+    count(entries) > 0
+    worst := worst_entry(entries)
+}
+
+entries := [{
+    "namespace": d.metadata.namespace,
+    "kind": "Deployment",
+    "name": d.metadata.name,
+    "status": "ok",
+    "value": "ready",
+    "evidence": [k8s.evidence("apps/v1/deployments", d, "status.readyReplicas", d.status.readyReplicas)],
+    "reads": ["apps/v1/deployments"],
+} | some d in ready_deployments]
+```
+
+The evaluator turns the result into `limitation` / `unknown` with a rule defect when a check returns a `services` or
+`workloads` field its scope does not return, even an empty one, such as `services` from a workload-scoped check, or
+two entries for one workload.
 
 - `status` is one of `ok`, `problem`, `limitation`, `disabled`, `recorded`, `not_applicable`. Use `recorded` for a
   fact the check reports without grading it, such as which backend is observed; it is a regular outcome.
 - `value` is one of the values in `check.md`, with the status `check.md` gives it. A value missing from `check.md` or
   a status that conflicts with it turns the result into `limitation` / `unknown` and records a rule defect.
 - `reads` lists the keys from `needs` the conclusion depends on. Without `reads`, the result depends on every need,
-  and any unreadable need turns it into a limitation. A service entry without `reads` takes the cluster result's.
-  When a read a service entry depends on is unreadable, that entry becomes a limitation and the cluster result is
+  and any unreadable need turns it into a limitation. A service or workload entry without `reads` takes the cluster
+  result's. When a read an entry depends on is unreadable, that entry becomes a limitation and the cluster result is
   recomputed as the worst remaining entry, in the order `problem`, `limitation`, `ok`.
 - `evidence` lists what the rule read, built with the helpers of `data.lib.kubernetes`: `k8s.evidence(resource, obj,
   field, value)` for a field, `k8s.absent(resource, namespace)` for a complete read that found no object.

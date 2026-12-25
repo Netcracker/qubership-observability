@@ -1,0 +1,20 @@
+change: Turn off node-exporter and remove its workload.
+why: Turning off nodeExporter.install removes the exporter workload.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/nodeExporter/install
+        value: false
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: monitoring
+      name: node-exporter
+    delete: true
+expect:
+  MON-032:
+    status: recorded
+    value: not requested

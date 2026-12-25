@@ -1,0 +1,5 @@
+{
+  "status": "problem",
+  "value": "none",
+  "reason": "no LoggingService object in the cluster"
+}
