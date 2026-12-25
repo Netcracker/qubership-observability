@@ -1,0 +1,46 @@
+---
+# Moves unfinished issues from completed sprints to the current sprint of the
+# qubership-observability project. See tools/sprint-rollover/rollover.sh.
+
+name: Sprint Rollover
+
+on:
+  schedule:
+    # Sprints start on Mondays. A weekly run catches every sprint start, and a
+    # run in the middle of a sprint moves only issues left in older sprints.
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        type: boolean
+        description: "List the issues without moving them"
+        required: false
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: sprint-rollover
+  cancel-in-progress: false
+
+jobs:
+  rollover:
+    name: Move unfinished issues to the current sprint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Move issues
+        env:
+          # GITHUB_TOKEN cannot edit organization projects. This token needs
+          # read and write access to organization projects and read access to
+          # issues in the observability repositories.
+          GH_TOKEN: ${{ secrets.SPRINT_ROLLOVER_TOKEN }}
+          ROLLOVER_DRY_RUN: ${{ inputs.dry-run || 'false' }}
+        run: tools/sprint-rollover/rollover.sh
