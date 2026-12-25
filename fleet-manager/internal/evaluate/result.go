@@ -14,6 +14,7 @@ import (
 // Result is the schema result for one check, including the service entries of a service-scoped check or the
 // workload entries of a workload-scoped one.
 type Result struct {
+	Installed *bool            `json:"installed,omitempty"`
 	Status    string           `json:"status"`
 	Value     string           `json:"value"`
 	Reason    string           `json:"reason,omitempty"`
@@ -175,6 +176,7 @@ func (c check) enforce(ctx context.Context, raw any, outcomes map[string]snapsho
 	if clusterReadDefect != "" {
 		result.Status, result.Value, result.Reason = limitationStatus, unknownValue, clusterReadDefect
 		result.Evidence = nil
+		result.Installed = nil
 	}
 
 	var entries []entryVerdict

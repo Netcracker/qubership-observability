@@ -176,22 +176,101 @@ func TestRecordingVMAgentExceptionRequiresCanonicalJobs(t *testing.T) {
 	}
 }
 
+func TestLoggingServiceProjection(t *testing.T) {
+	for _, path := range [][]string{{"fluentd"}, {"fluentbit"}, {"fluentbit", "aggregator"}} {
+		settings := map[string]any{
+			"customOutputConf": "HTTP_Passwd", "customFilterConf": "filter", "customInputConf": "",
+			"customLuaScriptConf": map[string]any{"filter.lua": "return 0", "empty.lua": ""},
+		}
+		spec := settings
+		for i := len(path) - 1; i >= 0; i-- {
+			spec = map[string]any{path[i]: spec}
+		}
+		got := redactResponse(t, map[string]any{"kind": "LoggingService", "spec": spec})
+		for _, field := range []struct {
+			keys []string
+			want string
+		}{
+			{[]string{"customOutputConf"}, "present"},
+			{[]string{"customFilterConf"}, "present"},
+			{[]string{"customInputConf"}, ""},
+			{[]string{"customLuaScriptConf", "filter.lua"}, "present"},
+			{[]string{"customLuaScriptConf", "empty.lua"}, ""},
+		} {
+			keys := append(append([]string{"spec"}, path...), field.keys...)
+			if value := fieldValue(got, keys); value != field.want {
+				t.Errorf("%s = %q, want %q", strings.Join(keys, "."), value, field.want)
+			}
+		}
+	}
+}
+
+func TestEmbeddedConfigurationProjection(t *testing.T) {
+	for _, tc := range []struct {
+		kind, path string
+	}{
+		{"PlatformMonitoring", "victoriametrics.vmAlertManager.configRawYaml"},
+		{"VMAlertmanager", "configRawYaml"},
+		{"VMAgent", "inlineScrapeConfig"},
+		{"ClickHouseInstallation", "configuration.files.server"},
+		{"KafkaService", "mirrorMaker.config.sink"},
+		{"OpenSearchService", "externalOpenSearch.config.sink"},
+		{"VMAuth", "unauthorizedAccessConfig"},
+	} {
+		t.Run(tc.kind+"/"+tc.path, func(t *testing.T) {
+			keys := strings.Split("spec."+tc.path, ".")
+			for _, text := range []string{"", "synthetic configuration"} {
+				var item any = text
+				for i := len(keys) - 1; i >= 0; i-- {
+					item = map[string]any{keys[i]: item}
+				}
+				obj := item.(map[string]any)
+				obj["kind"] = tc.kind
+				want := ""
+				if text != "" {
+					want = "present"
+				}
+				if got := fieldValue(redactResponse(t, obj), keys); got != want {
+					t.Errorf("%s projection = %q, want %q", tc.path, got, want)
+				}
+			}
+		})
+	}
+}
+
 func TestRecordingArchiveGuard(t *testing.T) {
+	const receiver = `"receivers:\n- name: demo\n  slack_configs:\n  - api_url: https://example.invalid/fixture-private"`
+
 	for _, tc := range []struct {
 		name, member, body string
 		pass               bool
+		markers            int
 	}{
-		{"known missing API response", "capture/api__v1__pods.json", "404 page not found\n", true},
-		{"malformed API response", "capture/api__v1__pods.json", "404 unexpected response\n", false},
-		{"nested compressed member", "capture/objects.json.gz", "unsupported recording", false},
+		{"known missing API response", "capture/api__v1__pods.json", "404 page not found\n", true, 0},
+		{"malformed API response", "capture/api__v1__pods.json", "404 unexpected response\n", false, 0},
+		{"nested compressed member", "capture/objects.json.gz", "unsupported recording", false, 0},
 		{"external cases cannot grant exceptions", "cases/capture.json",
-			`{"kind":"Secret","stringData":{"fluent-bit.conf":"fixture-private"}}`, false},
+			`{"kind":"Secret","stringData":{"fluent-bit.conf":"fixture-private"}}`, false, 0},
 		{"captured annotation value", "capture/objects.json",
-			`{"kind":"Secret","metadata":{"annotations":{"rabbitmq.example/erlang-cookie":"fixture-private"}}}`, false},
+			`{"kind":"Secret","metadata":{"annotations":{"rabbitmq.example/erlang-cookie":"fixture-private"}}}`, false, 0},
 		{"captured binary ConfigMap value", "capture/objects.json",
-			`{"kind":"ConfigMap","binaryData":{"erlang-cookie":"Zml4dHVyZS1wcml2YXRl"}}`, false},
+			`{"kind":"ConfigMap","binaryData":{"erlang-cookie":"Zml4dHVyZS1wcml2YXRl"}}`, false, 0},
+		{"logging directives", "capture/api__v1__loggingservices.json",
+			`{"items":[{"spec":{"fluentd":{"customOutputConf":"password"},"fluentbit":{"customOutputConf":"HTTP_Passwd"}}}]}`, false, 2},
+		{"platform receiver", "capture/apis__v1__platformmonitorings.json",
+			`{"items":[{"spec":{"victoriametrics":{"vmAlertManager":{"configRawYaml":` + receiver + `}}}}]}`, false, 1},
+		{"standalone receiver", "capture/apis__v1beta1__vmalertmanagers.json",
+			`{"items":[{"spec":{"configRawYaml":` + receiver + `}}]}`, false, 1},
+		{"inline scrape", "capture/apis__v1beta1__vmagents.json",
+			`{"items":[{"spec":{"inlineScrapeConfig":"- job_name: demo"}}]}`, false, 1},
+		{"database parameters", "capture/apis__v1__patronicores.json",
+			`{"items":[{"spec":{"pgBackRest":{"configParams":["synthetic"]}}}]}`, false, 1},
+		{"host template files", "capture/apis__v1__clickhouseinstallations.json",
+			`{"items":[{"spec":{"templates":{"hostTemplates":[{"spec":{"files":{"server":"synthetic"}}}]}}}]}`, false, 1},
+		{"remote write headers", "capture/apis__v1__prometheuses.json",
+			`{"items":[{"spec":{"remoteWrite":[{"headers":{"X-Synthetic":"demo"}}]}}]}`, false, 1},
 		{"captured custom resource value", "capture/objects.json",
-			`{"kind":"RabbitMQService","spec":{"erlangCookie":"fixture-private"}}`, false},
+			`{"kind":"RabbitMQService","spec":{"erlangCookie":"fixture-private"}}`, false, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "capture.tar")
@@ -214,13 +293,28 @@ func TestRecordingArchiveGuard(t *testing.T) {
 				t.Fatal(err)
 			}
 			out, err := exec.Command("python3", "redact-recording.py", "check", path).CombinedOutput()
-			if (err == nil) != tc.pass || bytes.Contains(out, []byte("fixture-private")) {
-				t.Error("archive guard returned the wrong verdict or exposed the fixture value")
+			if (err == nil) != tc.pass {
+				t.Errorf("archive check error = %v, want success = %t", err, tc.pass)
+			}
+			if bytes.Contains(out, []byte("fixture-private")) {
+				t.Error("archive check exposed the fixture value")
+			}
+			if want := tc.markers; want > 0 {
+				dest := filepath.Join(t.TempDir(), "capture")
+				if err := exec.Command("python3", "redact-recording.py", "unpack", path, dest).Run(); err != nil {
+					t.Fatal(err)
+				}
+				if count := strings.Count(readFile(t, filepath.Join(dest, filepath.Base(tc.member))), `"present"`); count != want {
+					t.Errorf("unpacked configuration markers = %d, want %d", count, want)
+				}
+				if err := exec.Command("python3", "redact-recording.py", "check", dest).Run(); err != nil {
+					t.Errorf("check projected configuration: %v", err)
+				}
 			}
 			if tc.name == "known missing API response" || tc.name == "malformed API response" {
 				dest := filepath.Join(t.TempDir(), "capture")
 				if err := exec.Command("python3", "redact-recording.py", "unpack", path, dest).Run(); (err == nil) != tc.pass {
-					t.Error("unpack returned the wrong verdict for the API response")
+					t.Errorf("unpack error = %v, want success = %t", err, tc.pass)
 				} else if err == nil && readFile(t, filepath.Join(dest, "api__v1__pods.json")) != tc.body {
 					t.Error("unpack changed the fixed missing-API response")
 				}

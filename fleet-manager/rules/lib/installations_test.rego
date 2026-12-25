@@ -32,14 +32,15 @@ test_health_excludes_identified_exporters_and_infrastructure_agents if {
 	count(healthy) == 0
 }
 
-test_vmsingle_is_expected_by_default_and_vmagent_is_opt_in if {
+test_backend_requires_explicit_install[setting] if {
+	some setting, kind in {"vmAgent": "VMAgent", "vmSingle": "VMSingle"}
 	api := "monitoring.netcracker.com/v1/platformmonitorings"
-	before := {"metadata": {"name": "platform", "namespace": "monitoring"}}
-	defaults := installations.expected_backends with input.kubernetes as {api: {"outcome": "ok", "items": [before]}}
-	{kind | some [_, kind, _] in defaults} == {"VMSingle"}
-	after := object.union(before, {"spec": {"victoriametrics": {"vmAgent": {"install": true}, "vmSingle": {"install": false}}}})
-	explicit := installations.expected_backends with input.kubernetes as {api: {"outcome": "ok", "items": [after]}}
-	{kind | some [_, kind, _] in explicit} == {"VMAgent"}
+	meta := {"name": "platform", "namespace": "monitoring"}
+	every config in [{}, {setting: {}}, {setting: {"install": false}}, {setting: {"install": true}}] {
+		root := {"metadata": meta, "spec": {"victoriametrics": config}}
+		expected := installations.expected_backends with input.kubernetes as {api: {"outcome": "ok", "items": [root]}}
+		{backend | some [_, backend, _] in expected} == {kind | config[setting].install == true}
+	}
 }
 
 test_health_uses_dedicated_exporter_identity[name] if {

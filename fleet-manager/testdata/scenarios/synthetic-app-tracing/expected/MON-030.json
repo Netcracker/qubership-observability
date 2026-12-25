@@ -1,4 +1,5 @@
 {
+  "installed": false,
   "status": "not_applicable",
   "value": "not applicable",
   "reason": "No PlatformMonitoring installation or exporter workload was observed"

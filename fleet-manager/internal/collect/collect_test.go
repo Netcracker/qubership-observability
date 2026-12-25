@@ -254,6 +254,11 @@ func TestRunEmptyListEncodesAnArray(t *testing.T) {
 	if snap.ObservedAt == nil || snap.ObservedAt.Before(started) || snap.ObservedAt.After(finished) {
 		t.Errorf("collect.Run() observedAt = %v, want a timestamp in [%s, %s]", snap.ObservedAt, started, finished)
 	}
+	if snap.StartedAt == nil || snap.StartedAt.Before(started) ||
+		snap.ObservedAt == nil || snap.StartedAt.After(*snap.ObservedAt) {
+		t.Errorf("collection start = %v, want between %v and %v", snap.StartedAt, started, snap.ObservedAt)
+	}
+	snap.StartedAt = nil
 	snap.ObservedAt = nil
 	data, err := json.Marshal(snap)
 	if err != nil {
@@ -1088,6 +1093,14 @@ func TestRunReadsOnlyMountedProfilingConfigMap(t *testing.T) {
 	}
 	if !reflect.DeepEqual(facts, expected) {
 		t.Errorf("profiling config facts = %v, want %v", facts, expected)
+	}
+	for status, want := range map[int]string{http.StatusBadGateway: "failed", http.StatusNotFound: ""} {
+		read := ProfilingConfigFacts(snap, map[string]bool{"config.alloy": true}, func(string, string) (int, map[string]string) {
+			return status, nil
+		})
+		if got, _ := read.Items[0].(map[string]any)["outcome"].(string); got != want {
+			t.Errorf("mounted ConfigMap HTTP %d outcome = %q, want %q", status, got, want)
+		}
 	}
 }
 

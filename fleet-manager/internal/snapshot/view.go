@@ -72,7 +72,12 @@ func MergeNeeds(rules ...[]Need) map[string]PlannedRead {
 			entry.read.FallbackAnchors = entry.read.Anchors
 			entry.read.Anchors = nil
 		}
-		if !entry.whole {
+		if entry.whole {
+			if root := configSelection(resource); len(root.children) > 0 {
+				root.keep = true
+				entry.read.projection = root
+			}
+		} else {
 			entry.read.projection = compileProjection(resource, entry.projection, anchorLabels[resource])
 			if resource == "v1/configmaps" {
 				for _, key := range entry.projection.Keys {

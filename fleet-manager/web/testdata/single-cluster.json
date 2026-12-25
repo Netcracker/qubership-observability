@@ -423,7 +423,31 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Check all three controller kinds before concluding that a VMAgent is missing. It can run as a DaemonSet."
+                    "text": "Expect a backend workload only when the PlatformMonitoring explicitly sets "
+                  },
+                  {
+                    "type": "code",
+                    "text": "spec.victoriametrics.vmAgent.install"
+                  },
+                  {
+                    "type": "text",
+                    "text": " or "
+                  },
+                  {
+                    "type": "code",
+                    "text": "spec.victoriametrics.vmSingle.install"
+                  },
+                  {
+                    "type": "text",
+                    "text": " to "
+                  },
+                  {
+                    "type": "code",
+                    "text": "true"
+                  },
+                  {
+                    "type": "text",
+                    "text": " for that backend. Check all three controller kinds before concluding that a VMAgent is missing. It can run as a DaemonSet."
                   }
                 ]
               },
@@ -1546,7 +1570,31 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "For Jaeger, a ready route does not establish readiness if another served route API is unreadable."
+                    "text": "Discovery requires a successful list for each served route kind (Ingress, HTTPRoute and OpenShift Route). A failed or uncollected list gives "
+                  },
+                  {
+                    "type": "code",
+                    "text": "unknown"
+                  },
+                  {
+                    "type": "text",
+                    "text": " even if all visible routes are ready or no UI was found. An unsupported route API only causes "
+                  },
+                  {
+                    "type": "code",
+                    "text": "unknown"
+                  },
+                  {
+                    "type": "text",
+                    "text": " when an installation requests that route kind. A confirmed problem takes precedence over "
+                  },
+                  {
+                    "type": "code",
+                    "text": "unknown"
+                  },
+                  {
+                    "type": "text",
+                    "text": "."
                   }
                 ]
               }
@@ -1563,7 +1611,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Every requested or observed UI route points to a Service with a matching port and ready endpoints."
+                    "text": "Discovery is complete, every requested or observed UI route has a matching Service port and ready endpoints, and every Jaeger query Service has an observed route."
                   }
                 ]
               }
@@ -1641,7 +1689,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "No break was found and a required resource could not be read."
+                    "text": "No break was found, but discovery is incomplete, a requested route API is unsupported, or a required backend read failed."
                   }
                 ]
               }
@@ -1667,7 +1715,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "No monitored UI requests a route, and no Jaeger query Service or route was found."
+                    "text": "Discovery is complete, no monitored UI requests a route, and no Jaeger query Service or route was found."
                   }
                 ]
               }
@@ -1698,7 +1746,7 @@
         ],
         "rule": {
           "file": "checks/hlt_005/rule.rego",
-          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: networking.k8s.io/v1/ingresses\n#       projection:\n#         fields: [metadata.labels, metadata.ownerReferences, spec.ingressClassName, spec.rules.host, spec.rules.http.paths.path, spec.rules.http.paths.pathType, spec.rules.http.paths.backend, spec.defaultBackend]\n#     - resource: gateway.networking.k8s.io/v1/httproutes\n#       projection:\n#         fields: [metadata.labels, metadata.ownerReferences, spec.hostnames, spec.parentRefs, spec.rules.matches.path, spec.rules.backendRefs]\n#     - resource: route.openshift.io/v1/routes\n#       projection:\n#         fields: [metadata.labels, spec.host, spec.path, spec.to, spec.alternateBackends, spec.port.targetPort]\n#     - resource: v1/services\n#       projection:\n#         fields: [metadata.labels, spec.type, spec.externalName, spec.clusterIP, spec.clusterIPs, spec.ipFamilies, spec.ipFamilyPolicy, spec.selector, spec.ports]\n#     - resource: discovery.k8s.io/v1/endpointslices\n#       projection:\n#         fields: [metadata.labels, addressType, endpoints.addresses, endpoints.conditions.ready, ports]\npackage checks.hlt_005\n\nimport data.lib.kubernetes as k8s\nimport data.lib.service_endpoints as endpoints\nimport data.lib.workload_ownership as ownership\nimport rego.v1\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nplatform := k8s.served_version([\"monitoring.netcracker.com/v1/platformmonitorings\"])\ningress := k8s.served_version([\"networking.k8s.io/v1/ingresses\"])\nhttp_route := k8s.served_version([\"gateway.networking.k8s.io/v1/httproutes\"])\nopenshift := k8s.served_version([\"route.openshift.io/v1/routes\"])\nroute_keys := [ingress, http_route, openshift]\n\nuis := {\n\t\"Grafana\": [[\"grafana\"], \"grafana\"],\n\t\"VMAuth\": [[\"victoriametrics\", \"vmAuth\"], \"vmauth-k8s\"],\n\t\"VMSingle\": [[\"victoriametrics\", \"vmSingle\"], \"vmsingle-k8s\"],\n\t\"VMAlert\": [[\"victoriametrics\", \"vmAlert\"], \"vmalert-k8s\"],\n\t\"VMAlertmanager\": [[\"victoriametrics\", \"vmAlertManager\"], \"vmalertmanager-k8s\"],\n}\n\nroute_settings := {\n\t\"ingress\": [ingress, \"\"],\n\t\"httpRoute\": [http_route, \"-http-route\"],\n}\n\nrows contains labelled(label, combined(\"; \", statuses)) if {\n\tsome pm in ownership.typed_objects(platform, \"PlatformMonitoring\")\n\tsome ui, [path, suffix] in uis\n\tstatuses := {requested_route(pm, ui, resource, name) |\n\t\tsome setting, [resource, route_suffix] in route_settings\n\t\tobject.get(pm.spec, array.concat(path, [setting, \"install\"]), false) == true\n\t\tname := sprintf(\"%s-%s%s\", [pm.metadata.namespace, suffix, route_suffix])\n\t}\n\tlabel := sprintf(\"%s (%s/%s)\", [ui, pm.metadata.namespace, pm.metadata.name])\n}\n\nrequested_route(pm, ui, resource, name) := route_status(resource, route) if {\n\tsome route in k8s.items(resource)\n\troute.metadata.name == name\n\townership.controller_ref(route, pm)\n} else := labelled(name, endpoints.failure(k8s.reason(resource))) if {\n\tnot k8s.readable(resource)\n} else := labelled(name, endpoints.problem(\"Ingress not created while VMAuth is installed; use the VMAuth route\")) if {\n\tresource == ingress\n\tui == \"VMSingle\"\n\tobject.get(pm.spec, [\"victoriametrics\", \"vmAuth\", \"install\"], true) == true\n} else := labelled(name, endpoints.problem(\"requested route is missing\"))\n\nrows contains labelled(label, jaeger_status(obj.metadata)) if {\n\tsome resource in array.concat(route_keys, [endpoints.service_key])\n\tsome obj in k8s.items(resource)\n\tjaeger_query(obj)\n\tlabel := sprintf(\"Jaeger query (%s/%s)\", [obj.metadata.namespace, obj.metadata.name])\n}\n\njaeger_query(obj) if {\n\tendswith(obj.metadata.name, \"-query\")\n\tk8s.labels(obj)[\"app.kubernetes.io/component\"] == \"query\"\n\tk8s.labels(obj)[\"app.kubernetes.io/part-of\"] == \"jaeger\"\n}\n\njaeger_status(query) := combined(\"; \", statuses | read_failures(route_keys)) if {\n\tstatuses := {route_status(resource, route) |\n\t\tsome resource in route_keys\n\t\tsome route in k8s.items_in(resource, query.namespace)\n\t\troute.metadata.name == query.name\n\t\tjaeger_query(route)\n\t}\n} else := {\"status\": \"recorded\", \"reason\": \"no route found; the Helm exposure setting is unavailable\"}\n\nroute_status(resource, route) := labelled(route.metadata.name, combined(\"; \", statuses)) if {\n\tstatuses := {endpoints.backend_status(ref) |\n\t\tsome [name, namespace, port] in backends(resource, route)\n\n\t\t# An OpenShift Route names an endpoint port. The other route kinds name a Service port.\n\t\tref := {\"name\": name, \"namespace\": namespace, \"port\": port, \"endpoint_port\": resource == openshift}\n\t}\n} else := labelled(route.metadata.name, endpoints.problem(\"route has no Service backend\"))\n\nbackends(resource, route) := {[backend.service.name, route.metadata.namespace, port] |\n\tsome backend in ingress_backends(route)\n\n\t# The API server accepts exactly one of number and name.\n\tsome port in backend.service.port\n} if resource == ingress\n\nbackends(resource, route) := {[backend.name, namespace, backend.port] |\n\tsome rule in route.spec.rules\n\tsome backend in rule.backendRefs\n\tobject.get(backend, \"group\", \"\") == \"\"\n\tobject.get(backend, \"kind\", \"Service\") == \"Service\"\n\tobject.get(backend, \"weight\", 1) \u003e 0\n\tnamespace := object.get(backend, \"namespace\", route.metadata.namespace)\n} if resource == http_route\n\nbackends(resource, route) := {[backend.name, route.metadata.namespace, port] |\n\tsome backend in array.concat([route.spec.to], object.get(route.spec, \"alternateBackends\", []))\n\tobject.get(backend, \"kind\", \"Service\") == \"Service\"\n\tobject.get(backend, \"weight\", 100) \u003e 0\n\tport := object.get(route.spec, [\"port\", \"targetPort\"], null)\n} if resource == openshift\n\ningress_backends(route) := path_backends | {backend | backend := route.spec.defaultBackend} if {\n\tpath_backends := {path.backend | some rule in route.spec.rules; some path in rule.http.paths}\n}\n\nlabelled(label, message) := object.union(message, {\"reason\": sprintf(\"%s: %s\", [label, message.reason])})\n\n# The most severe status and every distinct reason. Undefined for an empty set.\ncombined(separator, messages) := {\"status\": worst, \"reason\": reason} if {\n\tworst := [status | some status in [\"problem\", \"limitation\", \"recorded\", \"ok\"]; some m in messages; m.status == status][0]\n\treason := concat(separator, sort({m.reason | some m in messages}))\n}\n\noptional_api_missing(key) if {\n\tkey != endpoints.service_key\n\tk8s.outcome(key) == \"unsupported\"\n}\n\nread_failures(keys) := {endpoints.failure(k8s.reason(key)) |\n\tsome key in keys\n\tnot k8s.readable(key)\n\tnot optional_api_missing(key)\n}\n\n# Read failures are evaluated per UI so another UI can still report a confirmed problem.\nresult := {\"status\": all.status, \"value\": values[all.status], \"reason\": all.reason, \"reads\": []} if {\n\tall := combined(\"\\n\", rows | read_failures([platform, endpoints.service_key]))\n} else := {\"status\": \"not_applicable\", \"value\": \"not applicable\", \"reads\": []}\n\nvalues := {\n\t\"ok\": \"routes ready\",\n\t\"problem\": \"route broken\",\n\t\"limitation\": \"unknown\",\n\t\"recorded\": \"exposure unconfirmed\",\n}\n"
+          "source": "# METADATA\n# custom:\n#   needs:\n#     - resource: monitoring.netcracker.com/v1/platformmonitorings\n#     - resource: networking.k8s.io/v1/ingresses\n#       projection:\n#         fields: [metadata.labels, metadata.ownerReferences, spec.ingressClassName, spec.rules.host, spec.rules.http.paths.path, spec.rules.http.paths.pathType, spec.rules.http.paths.backend, spec.defaultBackend]\n#     - resource: gateway.networking.k8s.io/v1/httproutes\n#       projection:\n#         fields: [metadata.labels, metadata.ownerReferences, spec.hostnames, spec.parentRefs, spec.rules.matches.path, spec.rules.backendRefs]\n#     - resource: route.openshift.io/v1/routes\n#       projection:\n#         fields: [metadata.labels, spec.host, spec.path, spec.to, spec.alternateBackends, spec.port.targetPort]\n#     - resource: v1/services\n#       projection:\n#         fields: [metadata.labels, spec.type, spec.externalName, spec.clusterIP, spec.clusterIPs, spec.ipFamilies, spec.ipFamilyPolicy, spec.selector, spec.ports]\n#     - resource: discovery.k8s.io/v1/endpointslices\n#       projection:\n#         fields: [metadata.labels, addressType, endpoints.addresses, endpoints.conditions.ready, ports]\npackage checks.hlt_005\n\nimport data.lib.kubernetes as k8s\nimport data.lib.service_endpoints as endpoints\nimport data.lib.workload_ownership as ownership\nimport rego.v1\n\ndefault result := {\"status\": \"limitation\", \"value\": \"unknown\", \"reason\": \"rule reached no conclusion\"}\n\nplatform := k8s.served_version([\"monitoring.netcracker.com/v1/platformmonitorings\"])\ningress := k8s.served_version([\"networking.k8s.io/v1/ingresses\"])\nhttp_route := k8s.served_version([\"gateway.networking.k8s.io/v1/httproutes\"])\nopenshift := k8s.served_version([\"route.openshift.io/v1/routes\"])\nroute_keys := [ingress, http_route, openshift]\n\nuis := {\n\t\"Grafana\": [[\"grafana\"], \"grafana\"],\n\t\"VMAuth\": [[\"victoriametrics\", \"vmAuth\"], \"vmauth-k8s\"],\n\t\"VMSingle\": [[\"victoriametrics\", \"vmSingle\"], \"vmsingle-k8s\"],\n\t\"VMAlert\": [[\"victoriametrics\", \"vmAlert\"], \"vmalert-k8s\"],\n\t\"VMAlertmanager\": [[\"victoriametrics\", \"vmAlertManager\"], \"vmalertmanager-k8s\"],\n}\n\nroute_settings := {\n\t\"ingress\": [ingress, \"\"],\n\t\"httpRoute\": [http_route, \"-http-route\"],\n}\n\nrows contains labelled(label, combined(\"; \", statuses)) if {\n\tsome pm in ownership.typed_objects(platform, \"PlatformMonitoring\")\n\tsome ui, [path, suffix] in uis\n\tstatuses := {requested_route(pm, ui, resource, name) |\n\t\tsome setting, [resource, route_suffix] in route_settings\n\t\tobject.get(pm.spec, array.concat(path, [setting, \"install\"]), false) == true\n\t\tname := sprintf(\"%s-%s%s\", [pm.metadata.namespace, suffix, route_suffix])\n\t}\n\tlabel := sprintf(\"%s (%s/%s)\", [ui, pm.metadata.namespace, pm.metadata.name])\n}\n\nrequested_route(pm, ui, resource, name) := route_status(resource, route) if {\n\tsome route in k8s.items(resource)\n\troute.metadata.name == name\n\townership.controller_ref(route, pm)\n} else := labelled(name, endpoints.failure(k8s.reason(resource))) if {\n\tnot k8s.readable(resource)\n} else := labelled(name, endpoints.problem(\"Ingress not created while VMAuth is installed; use the VMAuth route\")) if {\n\tresource == ingress\n\tui == \"VMSingle\"\n\tobject.get(pm.spec, [\"victoriametrics\", \"vmAuth\", \"install\"], true) == true\n} else := labelled(name, endpoints.problem(\"requested route is missing\"))\n\nrows contains labelled(label, jaeger_status(obj.metadata)) if {\n\tsome resource in array.concat(route_keys, [endpoints.service_key])\n\tsome obj in k8s.items(resource)\n\tjaeger_query(obj)\n\tlabel := sprintf(\"Jaeger query (%s/%s)\", [obj.metadata.namespace, obj.metadata.name])\n}\n\njaeger_query(obj) if {\n\tendswith(obj.metadata.name, \"-query\")\n\tk8s.labels(obj)[\"app.kubernetes.io/component\"] == \"query\"\n\tk8s.labels(obj)[\"app.kubernetes.io/part-of\"] == \"jaeger\"\n}\n\njaeger_status(query) := combined(\"; \", statuses | read_failures(route_keys)) if {\n\tstatuses := {route_status(resource, route) |\n\t\tsome resource in route_keys\n\t\tsome route in k8s.items_in(resource, query.namespace)\n\t\troute.metadata.name == query.name\n\t\tjaeger_query(route)\n\t}\n} else := {\"status\": \"recorded\", \"reason\": \"no route found; the Helm exposure setting is unavailable\"}\n\nroute_status(resource, route) := labelled(route.metadata.name, combined(\"; \", statuses)) if {\n\tstatuses := {endpoints.backend_status(ref) |\n\t\tsome [name, namespace, port] in backends(resource, route)\n\n\t\t# An OpenShift Route names an endpoint port. The other route kinds name a Service port.\n\t\tref := {\"name\": name, \"namespace\": namespace, \"port\": port, \"endpoint_port\": resource == openshift}\n\t}\n} else := labelled(route.metadata.name, endpoints.problem(\"route has no Service backend\"))\n\nbackends(resource, route) := {[backend.service.name, route.metadata.namespace, port] |\n\tsome backend in ingress_backends(route)\n\n\t# The API server accepts exactly one of number and name.\n\tsome port in backend.service.port\n} if resource == ingress\n\nbackends(resource, route) := {[backend.name, namespace, backend.port] |\n\tsome rule in route.spec.rules\n\tsome backend in rule.backendRefs\n\tobject.get(backend, \"group\", \"\") == \"\"\n\tobject.get(backend, \"kind\", \"Service\") == \"Service\"\n\tobject.get(backend, \"weight\", 1) \u003e 0\n\tnamespace := object.get(backend, \"namespace\", route.metadata.namespace)\n} if resource == http_route\n\nbackends(resource, route) := {[backend.name, route.metadata.namespace, port] |\n\tsome backend in array.concat([route.spec.to], object.get(route.spec, \"alternateBackends\", []))\n\tobject.get(backend, \"kind\", \"Service\") == \"Service\"\n\tobject.get(backend, \"weight\", 100) \u003e 0\n\tport := object.get(route.spec, [\"port\", \"targetPort\"], null)\n} if resource == openshift\n\ningress_backends(route) := path_backends | {backend | backend := route.spec.defaultBackend} if {\n\tpath_backends := {path.backend | some rule in route.spec.rules; some path in rule.http.paths}\n}\n\nlabelled(label, message) := object.union(message, {\"reason\": sprintf(\"%s: %s\", [label, message.reason])})\n\n# The most severe status and every distinct reason. Undefined for an empty set.\ncombined(separator, messages) := {\"status\": worst, \"reason\": reason} if {\n\tworst := [status | some status in [\"problem\", \"limitation\", \"recorded\", \"ok\"]; some m in messages; m.status == status][0]\n\treason := concat(separator, sort({m.reason | some m in messages}))\n}\n\noptional_api_missing(key) if {\n\tkey != endpoints.service_key\n\tk8s.outcome(key) == \"unsupported\"\n}\n\nread_failures(keys) := {endpoints.failure(k8s.reason(key)) |\n\tsome key in keys\n\tnot k8s.readable(key)\n\tnot optional_api_missing(key)\n}\n\n# A failed list can hide the only evidence of a Jaeger UI. Keep confirmed problems from visible routes.\nresult := {\"status\": all.status, \"value\": values[all.status], \"reason\": all.reason, \"reads\": []} if {\n\tall := combined(\"\\n\", rows | read_failures(array.concat([platform, endpoints.service_key], route_keys)))\n} else := {\"status\": \"not_applicable\", \"value\": \"not applicable\", \"reads\": []}\n\nvalues := {\n\t\"ok\": \"routes ready\",\n\t\"problem\": \"route broken\",\n\t\"limitation\": \"unknown\",\n\t\"recorded\": \"exposure unconfirmed\",\n}\n"
         },
         "sources": [
           {
@@ -17016,6 +17064,7 @@
                   "value": "platformmonitoring"
                 }
               ],
+              "installed": true,
               "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
               "status": "ok",
               "value": "scraped"
@@ -17067,6 +17116,7 @@
                   "value": "platformmonitoring"
                 }
               ],
+              "installed": true,
               "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
               "status": "ok",
               "value": "scraped"
@@ -17268,36 +17318,43 @@
               "value": "wired"
             },
             "MON-040": {
+              "installed": false,
               "reason": "No exporter workload or explicit install setting was observed",
               "status": "recorded",
               "value": "not requested"
             },
             "MON-041": {
+              "installed": false,
               "reason": "No exporter workload or explicit install setting was observed",
               "status": "recorded",
               "value": "not requested"
             },
             "MON-042": {
+              "installed": false,
               "reason": "No exporter workload or explicit install setting was observed",
               "status": "recorded",
               "value": "not requested"
             },
             "MON-043": {
+              "installed": false,
               "reason": "No exporter workload or explicit install setting was observed",
               "status": "recorded",
               "value": "not requested"
             },
             "MON-044": {
+              "installed": false,
               "reason": "No exporter workload or explicit install setting was observed",
               "status": "recorded",
               "value": "not requested"
             },
             "MON-045": {
+              "installed": false,
               "reason": "No exporter workload or explicit install setting was observed",
               "status": "recorded",
               "value": "not requested"
             },
             "MON-046": {
+              "installed": false,
               "reason": "No exporter workload or explicit install setting was observed",
               "status": "recorded",
               "value": "not requested"
@@ -17349,6 +17406,7 @@
                   "value": "platformmonitoring"
                 }
               ],
+              "installed": true,
               "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
               "status": "ok",
               "value": "scraped"

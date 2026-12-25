@@ -27,11 +27,15 @@ func TestHLT005VMSingleRouteRequests(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		name, outcome, routes, status, value, reason string
-		ingressRequested                             bool
+		ingressRequested, deniedIngress, omitRoute   bool
 		vmAuth                                       string
 	}{
 		{name: "HTTPRoute alone to cross-namespace Service", outcome: "ok", routes: "[" + route + "]",
 			status: "ok", value: "routes ready", reason: "Service metrics/vmsingle-k8s has ready endpoints (port 8429)"},
+		{name: "ready HTTPRoute with denied Ingress and uncollected Route", outcome: "ok", routes: "[" + route + "]",
+			deniedIngress: true, omitRoute: true, status: "limitation", value: "unknown", reason: "access denied (HTTP 403)"},
+		{name: "ready HTTPRoute with uncollected Route", outcome: "ok", routes: "[" + route + "]",
+			omitRoute: true, status: "limitation", value: "unknown", reason: "route.openshift.io/v1/routes was not collected"},
 		{name: "missing HTTPRoute", outcome: "ok", routes: "[]",
 			status: "problem", value: "route broken", reason: "requested route is missing"},
 		{name: "HTTPRoute API unavailable", outcome: "unsupported", routes: "null",
@@ -59,10 +63,15 @@ func TestHLT005VMSingleRouteRequests(t *testing.T) {
 				}
 				snap.Kubernetes[key] = snapshot.Entry{Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: outcome, Items: items}}
 			}
-			ingress := snapshot.Forbidden
+			ingress := snapshot.OK
+			if tc.deniedIngress {
+				ingress = snapshot.Forbidden
+			}
+			if !tc.omitRoute {
+				put("route.openshift.io/v1/routes", snapshot.Unsupported, "null")
+			}
 			pmSpec := `"vmSingle":{"httpRoute":{"install":true}}`
 			if tc.ingressRequested {
-				ingress = snapshot.OK
 				pmSpec = `"vmSingle":{"httpRoute":{"install":true},"ingress":{"install":true}},"vmAuth":` + tc.vmAuth
 			}
 			put(platform, snapshot.OK, `[{

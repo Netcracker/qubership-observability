@@ -36,3 +36,19 @@ test_conversion_mismatch_survives_service_denial if {
 	got := mon.result with input.kubernetes as reads
 	got.value == "conversion owner mismatch"
 }
+
+test_cluster_accounts_for_route_discovery[key] if {
+	some key in [routes.ingress, routes.http_route, routes.openshift]
+	ready := {{"status": "ok", "reason": "Grafana ready"}}
+	base := {routes.platform: ok([]), "v1/services": ok([]), routes.ingress: ok([]),
+		routes.http_route: ok([]), routes.openshift: ok([])}
+	denied := object.union(base, {key: {"outcome": "forbidden"}})
+	got := routes.result with routes.rows as ready with input.kubernetes as denied
+	got.status == "limitation"
+	broken := {{"status": "problem", "reason": "missing Service"}}
+	problem := routes.result with routes.rows as broken with input.kubernetes as denied
+	problem.status == "problem"
+	unsupported := object.union(base, {key: {"outcome": "unsupported"}})
+	available := routes.result with routes.rows as ready with input.kubernetes as unsupported
+	available.value == "routes ready"
+}

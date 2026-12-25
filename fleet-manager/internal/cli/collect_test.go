@@ -67,6 +67,11 @@ func TestCollectWritesResultAndSnapshot(t *testing.T) {
 	if err := json.Unmarshal(readFile(t, "snapshot.json"), &snap); err != nil {
 		t.Fatal(err)
 	}
+	replayed, _ := runCLI(t, 0, "collect", "--from-snapshot", "snapshot.json", "-o", "-")
+	live, replay := doc.Runs[0], decodeResult(t, replayed).Runs[0]
+	if !replay.Started.Equal(live.Started) || !replay.Observed.Equal(live.Observed) {
+		t.Errorf("replay interval = %v to %v, want %v to %v", replay.Started, replay.Observed, live.Started, live.Observed)
+	}
 	if got := snap.Kubernetes["v1/nodes"].Cluster.Outcome; got != snapshot.OK {
 		t.Errorf("snapshot v1/nodes outcome = %q, want %q", got, snapshot.OK)
 	}
@@ -609,6 +614,9 @@ func TestCollectFromSnapshotWithoutClusterAccess(t *testing.T) {
 	stdout, _ := runCLI(t, 0, "collect", "--from-snapshot", saved,
 		"--kubeconfig", filepath.Join(dir, "unavailable-kubeconfig"), "-o", "-")
 	doc := decodeResult(t, stdout)
+	if run := doc.Runs[0]; !run.Started.Equal(run.Observed) {
+		t.Errorf("snapshot without a start replayed from %v to %v, want the observation for both", run.Started, run.Observed)
+	}
 	if got, want := doc.Runs[0].Observed.Format(time.RFC3339Nano), "2026-12-07T08:30:04.25Z"; got != want {
 		t.Errorf("replay run observed = %s, want snapshot time %s", got, want)
 	}
@@ -632,6 +640,23 @@ func TestCollectFromSnapshotWithoutClusterAccess(t *testing.T) {
 	}
 }
 
+func TestCollectReplayStartAtOrAfterObservation(t *testing.T) {
+	observed := time.Date(2026, 12, 7, 8, 30, 4, 0, time.UTC)
+	for _, offset := range []time.Duration{0, time.Nanosecond} {
+		t.Run(offset.String(), func(t *testing.T) {
+			data := fmt.Sprintf(`{"snapshotVersion":1,"cluster":"replay","kubernetes":{},
+				"startedAt":%q,"observedAt":%q}`,
+				observed.Add(offset).Format(time.RFC3339Nano), observed.Format(time.RFC3339Nano))
+			saved := writeFile(t, t.TempDir(), "snapshot.json", []byte(data))
+			stdout, _ := runCLI(t, 0, "collect", "--from-snapshot", saved, "-o", "-")
+			run := decodeResult(t, stdout).Runs[0]
+			if !run.Started.Equal(observed) || !run.Observed.Equal(observed) {
+				t.Errorf("replay interval = [%s, %s], want both bounds at %s", run.Started, run.Observed, observed)
+			}
+		})
+	}
+}
+
 func TestCollectReplayKeepsDefaultOutputInWorkingDirectory(t *testing.T) {
 	parent := t.TempDir()
 	dir := filepath.Join(parent, "work")
@@ -645,6 +670,9 @@ func TestCollectReplayKeepsDefaultOutputInWorkingDirectory(t *testing.T) {
 	runCLI(t, 0, "collect", "--from-snapshot", saved, "--cluster-name", "../outside")
 	finished := time.Now()
 	doc := decodeResult(t, readFile(t, "..%2Foutside.json"))
+	if got := doc.Runs[0].Started; got.Before(started) || got.After(doc.Runs[0].Observed) {
+		t.Errorf("old snapshot replay start = %s, want a timestamp in [%s, %s]", got, started, doc.Runs[0].Observed)
+	}
 	if got := doc.Runs[0].Observed; got.Before(started) || got.After(finished) {
 		t.Errorf("old snapshot replay observed = %s, want a timestamp in [%s, %s]", got, started, finished)
 	}

@@ -163,7 +163,70 @@ func TestLoggingCustomProjectionKeepsOnlyPresence(t *testing.T) {
 	if got := plan.Project(source); !reflect.DeepEqual(got, want) {
 		t.Errorf("projection of custom settings = %v, want %v", got, want)
 	}
+	whole := snapshot.MergeNeeds([]snapshot.Need{{Resource: snapshot.LoggingServices}})[snapshot.LoggingServices]
+	all := whole.Project(source)
+	if text, _, err := unstructured.NestedString(all, "spec", "fluentbit", "customFilterConf"); err != nil || text != "present" {
+		t.Errorf("whole-object customFilterConf = %q, %v, want present", text, err)
+	}
 	if got := plan.Project(want); !reflect.DeepEqual(got, want) {
 		t.Errorf("projection of already redacted settings = %v, want %v", got, want)
+	}
+}
+
+func TestEmbeddedConfigurationProjection(t *testing.T) {
+	for _, tc := range []struct {
+		resource, path string
+	}{
+		{snapshot.PlatformMonitorings, "spec.victoriametrics.vmAlertManager.configRawYaml"},
+		{"operator.victoriametrics.com/v1beta1/vmalertmanagers", "spec.configRawYaml"},
+		{snapshot.VMAgents, "spec.inlineScrapeConfig"},
+		{"clickhouse.altinity.com/v1/clickhouseinstallations", "spec.configuration.files.server"},
+	} {
+		t.Run(tc.resource, func(t *testing.T) {
+			keys := strings.Split(tc.path, ".")
+			for _, projection := range []*snapshot.Projection{nil, {Fields: []string{"spec"}}} {
+				need := snapshot.Need{Resource: tc.resource, Projection: projection}
+				plan := snapshot.MergeNeeds([]snapshot.Need{need})[tc.resource]
+				source := map[string]any{}
+				if err := unstructured.SetNestedField(source, "synthetic configuration", keys...); err != nil {
+					t.Fatal(err)
+				}
+				got := plan.Project(source)
+				if original, _, _ := unstructured.NestedString(source, keys...); original != "synthetic configuration" {
+					t.Errorf("projection %v modified source field %s = %q, want %q", projection, tc.path, original,
+						"synthetic configuration")
+				}
+				if text, _, err := unstructured.NestedString(got, keys...); err != nil || text != "present" {
+					t.Errorf("projection %v, %s = %q, %v, want present", projection, tc.path, text, err)
+				}
+				if again := plan.Project(got); !reflect.DeepEqual(again, got) {
+					t.Errorf("projection %v changed an already projected %s:\nfirst  %v\nsecond %v", projection, tc.path,
+						got, again)
+				}
+			}
+		})
+	}
+}
+
+func TestEmbeddedConfigurationInLists(t *testing.T) {
+	need := snapshot.Need{Resource: snapshot.VMAgents, Projection: &snapshot.Projection{
+		Fields: []string{"spec.remoteWrite"},
+	}}
+	plan := snapshot.MergeNeeds([]snapshot.Need{need})[snapshot.VMAgents]
+	source := map[string]any{"spec": map[string]any{
+		"inlineScrapeConfig": "unselected",
+		"remoteWrite": []any{
+			map[string]any{"headers": []any{"synthetic", ""}},
+			map[string]any{"url": "https://example.invalid"},
+		},
+	}}
+	want := map[string]any{"spec": map[string]any{
+		"remoteWrite": []any{
+			map[string]any{"headers": []any{"present", ""}},
+			map[string]any{"url": "https://example.invalid"},
+		},
+	}}
+	if got := plan.Project(source); !reflect.DeepEqual(got, want) {
+		t.Errorf("remote write projection = %v, want %v", got, want)
 	}
 }

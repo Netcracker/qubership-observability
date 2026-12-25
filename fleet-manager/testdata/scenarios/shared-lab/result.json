@@ -756,6 +756,7 @@
           ]
         },
         "MON-030": {
+          "installed": true,
           "status": "ok",
           "value": "scraped",
           "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
@@ -850,6 +851,7 @@
           ]
         },
         "MON-032": {
+          "installed": true,
           "status": "ok",
           "value": "scraped",
           "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
@@ -1097,6 +1099,7 @@
           ]
         },
         "MON-040": {
+          "installed": true,
           "status": "ok",
           "value": "scraped",
           "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
@@ -1148,6 +1151,7 @@
           ]
         },
         "MON-041": {
+          "installed": true,
           "status": "ok",
           "value": "scraped",
           "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
@@ -1199,6 +1203,7 @@
           ]
         },
         "MON-042": {
+          "installed": true,
           "status": "ok",
           "value": "scraped",
           "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
@@ -1253,6 +1258,7 @@
           ]
         },
         "MON-043": {
+          "installed": true,
           "status": "ok",
           "value": "scraped",
           "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
@@ -1304,6 +1310,7 @@
           ]
         },
         "MON-044": {
+          "installed": true,
           "status": "ok",
           "value": "scraped",
           "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
@@ -1356,6 +1363,7 @@
           ]
         },
         "MON-045": {
+          "installed": true,
           "status": "ok",
           "value": "scraped",
           "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
@@ -1407,11 +1415,13 @@
           ]
         },
         "MON-046": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-047": {
+          "installed": true,
           "status": "ok",
           "value": "scraped",
           "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",

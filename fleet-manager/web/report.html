@@ -1535,16 +1535,19 @@
       const nodeHasDraftsOnly = (n) =>
         n.checks.length && n.checks.every((c) => c.draft);
       /**
-       * Returns whether a component is installed on a run, from its presence checks, or from
-       * all its checks when it has none: "present" when one of them is ok, a problem, or
-       * recorded; "absent" when every one is disabled or not applicable; "unknown" otherwise,
-       * as when one is a limitation or was not evaluated.
+       * Uses observed installation when the rule provides it. Other results infer
+       * presence from the verdict, including reports saved before workload discovery.
        */
       function presence(run, g) {
-        const ss = presenceChecks(g).map((c) => run.results[c.id].s);
-        if (ss.some((s) => ["ok", "prob", "info"].includes(s)))
-          return "present";
-        if (ss.every((s) => ["off", "na"].includes(s))) return "absent";
+        const states = presenceChecks(g).map((c) => {
+          const { installed, s } = run.results[c.id];
+          if (installed !== undefined) return installed;
+          if (["ok", "prob", "info"].includes(s)) return true;
+          if (["off", "na"].includes(s)) return false;
+          return undefined;
+        });
+        if (states.includes(true)) return "present";
+        if (states.every((state) => state === false)) return "absent";
         return "unknown";
       }
       /** Returns the checks that decide whether component `g` is installed. */
@@ -1580,7 +1583,7 @@
       }
       /**
        * Returns a node's state on one run: the counts of its checks' statuses and its bucket.
-       * A component node is absent only when `presence` says so, and a component whose
+       * A confirmed problem, then a limitation, takes precedence over absence. A component whose
        * installation is unknown, with no problem or limitation, is not evaluated. Any node
        * whose checks were all not evaluated is not evaluated; any other node is absent when
        * each of its checks is not applicable or not evaluated.
@@ -1595,12 +1598,12 @@
         const bucket =
           o.none === n
             ? "none"
-            : absent
-              ? "absent"
-              : o.prob
-                ? "prob"
-                : o.lim
-                  ? "lim"
+            : o.prob
+              ? "prob"
+              : o.lim
+                ? "lim"
+                : absent
+                  ? "absent"
                   : p === "unknown"
                     ? "none"
                     : "ok";
@@ -1969,6 +1972,7 @@
                 k,
                 {
                   s: STATUS_CODE[v.status],
+                  installed: v.installed,
                   v: v.value,
                   reason: v.reason,
                   evidence: v.evidence || [],

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { loadModel, loadModelWithoutRawJSON, readFixture } from "./model.mjs";
 import { workloadReport } from "./workloads.mjs";
@@ -323,6 +324,34 @@ test.describe("the family and group views of one component agree on its presence
   const S = { id: "S" };
   const g = { id: "g", name: "g", component: true, checks: [P, S] };
   const f = { id: "f", checks: [P, S], components: [g] };
+  test("a requested but missing workload counts as a problem and is absent", () => {
+    const { familyState, groupState } = loadModel("familyState", "groupState");
+    const run = {
+      results: {
+        P: { s: "prob", v: "workload missing", installed: false },
+        S: { s: "na" },
+      },
+    };
+    const family = familyState(run, f);
+    expect(family.present).toEqual([]);
+    expect(family.absent).toEqual([g]);
+    expect(family.o.prob).toBe(1);
+    expect(groupState(run, g)).toMatchObject({ bucket: "prob", o: { prob: 1 } });
+  });
+
+  test("a limitation on an absent component stays visible, and confirmed absence is absent", () => {
+    const { familyState, groupState } = loadModel("familyState", "groupState");
+    const limited = {
+      results: { P: { s: "lim", v: "unknown", installed: false }, S: { s: "na" } },
+    };
+    expect(familyState(limited, f)).toMatchObject({ present: [], o: { lim: 1 } });
+    expect(groupState(limited, g)).toMatchObject({ bucket: "lim", o: { lim: 1 } });
+    const confirmed = {
+      results: { P: { s: "info", v: "not requested", installed: false }, S: { s: "na" } },
+    };
+    expect(groupState(confirmed, g)).toMatchObject({ bucket: "absent" });
+  });
+
   for (const [name, p, s, want] of [
     [
       "a presence check not evaluated and a secondary check not applicable",
@@ -1892,4 +1921,30 @@ test("collect keeps the quoted cluster name when the context may point elsewhere
     expect(collect).toContain("--cluster-name 'east'\\''s <context>'");
     expect(kubectl).not.toContain("--cluster-name");
   }
+});
+
+test("exporter counts follow observed workloads on the recordings", () => {
+  const { indexCatalog, fromDoc, familyState } = loadModel(
+    "indexCatalog",
+    "fromDoc",
+    "familyState",
+  );
+  const { GROUP_BY_ID } = indexCatalog(readFixture("single-cluster.json").catalog);
+  const family = GROUP_BY_ID["monitoring.operators.exporters"];
+  for (const [scenario, count] of [["vm-backend", 3], ["shared-lab", 9]]) {
+    const file = new URL(`../../testdata/scenarios/${scenario}/result.json`, import.meta.url);
+    const run = fromDoc(JSON.parse(readFileSync(file, "utf8"))).counted;
+    const state = familyState(run, family);
+    expect(state.present, scenario).toHaveLength(count);
+    expect(state.absent, scenario).toHaveLength(10 - count);
+  }
+});
+
+test("observed exporters count during rollout and when their monitor is unreadable", () => {
+  const { presence } = loadModel("presence");
+  const component = { checks: [{ id: "A" }] };
+  for (const s of ["info", "lim", "off"]) {
+    expect(presence({ results: { A: { s, installed: true } } }, component)).toBe("present");
+  }
+  expect(presence({ results: { A: { s: "prob", installed: false } } }, component)).toBe("absent");
 });

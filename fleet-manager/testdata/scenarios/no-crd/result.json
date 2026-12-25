@@ -332,6 +332,7 @@
           ]
         },
         "MON-030": {
+          "installed": true,
           "status": "limitation",
           "value": "unknown",
           "reason": "monitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
@@ -346,6 +347,7 @@
           ]
         },
         "MON-032": {
+          "installed": true,
           "status": "limitation",
           "value": "unknown",
           "reason": "monitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
@@ -402,41 +404,49 @@
           ]
         },
         "MON-040": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-041": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-042": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-043": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-044": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-045": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-046": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-047": {
+          "installed": true,
           "status": "limitation",
           "value": "unknown",
           "reason": "monitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",

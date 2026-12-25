@@ -5,7 +5,9 @@ scope: cluster
 values:
   - value: routes ready
     status: ok
-    when: Every requested or observed UI route points to a Service with a matching port and ready endpoints.
+    when: >-
+      Discovery is complete, every requested or observed UI route has a matching Service port and ready endpoints,
+      and every Jaeger query Service has an observed route.
     meaning: The Kubernetes route objects have ready Service backends.
   - value: route broken
     status: problem
@@ -17,11 +19,13 @@ values:
     meaning: The Helm value that requests a Jaeger query route is unavailable in the objects read.
   - value: unknown
     status: limitation
-    when: No break was found and a required resource could not be read.
+    when: >-
+      No break was found, but discovery is incomplete, a requested route API is unsupported,
+      or a required backend read failed.
     meaning: The check lacks the information required to determine whether the UI route has a ready backend.
   - value: not applicable
     status: not_applicable
-    when: No monitored UI requests a route, and no Jaeger query Service or route was found.
+    when: Discovery is complete, no monitored UI requests a route, and no Jaeger query Service or route was found.
     meaning: There is no UI exposure to check in this installation.
 sources:
   - text: Monitoring Operator chart route configuration
@@ -76,7 +80,10 @@ Use the route backend's name and port. The Service defaults to the route namespa
 namespace. An Ingress or HTTPRoute selects a Service port. An OpenShift Route selects an endpoint port.
 The check requires a TCP port and at least one endpoint whose ready condition is true or unset.
 
-For Jaeger, a ready route does not establish readiness if another served route API is unreadable.
+Discovery requires a successful list for each served route kind (Ingress, HTTPRoute and OpenShift Route).
+A failed or uncollected list gives `unknown` even if all visible routes are ready or no UI was found.
+An unsupported route API only causes `unknown` when an installation requests that route kind.
+A confirmed problem takes precedence over `unknown`.
 
 ## Limits
 

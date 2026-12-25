@@ -23,6 +23,7 @@
       "started": "2026-12-07T00:00:00Z",
       "observed": "2026-12-07T00:00:00Z",
       "limitations": [
+        "Secret monitoring/vmagent-k8s (forbidden)",
         "clickhouse.altinity.com/v1/clickhouseinstallations (unsupported): HTTP 404: 404 page not found",
         "integreatly.org/v1alpha1/grafanas (unsupported): HTTP 404: 404 page not found",
         "logging.netcracker.com/v1/loggingservices (forbidden): HTTP 403: loggingservices.logging.netcracker.com is forbidden: User \"fleet-manager-scenario-denied\" cannot list resource \"loggingservices\" in API group \"logging.netcracker.com\" at the cluster scope",
@@ -312,11 +313,13 @@
           "reason": "monitoring/platformmonitoring: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)"
         },
         "MON-030": {
+          "installed": true,
           "status": "limitation",
           "value": "unknown",
           "reason": "monitoring: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)"
         },
         "MON-032": {
+          "installed": true,
           "status": "limitation",
           "value": "unknown",
           "reason": "monitoring: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)"
@@ -336,41 +339,49 @@
           ]
         },
         "MON-040": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-041": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-042": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-043": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-044": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-045": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-046": {
+          "installed": false,
           "status": "recorded",
           "value": "not requested",
           "reason": "No exporter workload or explicit install setting was observed"
         },
         "MON-047": {
+          "installed": true,
           "status": "limitation",
           "value": "unknown",
           "reason": "monitoring: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)"

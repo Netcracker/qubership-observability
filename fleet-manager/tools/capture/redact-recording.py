@@ -17,6 +17,10 @@ REDACTED = "__REDACTED__"
 ANNOTATIONS = {"kopf.zalando.org/last-handled-configuration"}
 MISSING_API = b"404 page not found\n"
 FIXTURES = Path(__file__).resolve().parents[2] / "testdata"
+CONFIG_FIELDS = json.loads((FIXTURES.parent / "internal/snapshot/embedded-config.json").read_text())
+EMBEDDED_CONFIG = {entry["kind"]: entry["paths"] for entry in CONFIG_FIELDS.values()}
+LIST_KINDS = {resource.split("/")[-1]: entry["kind"] + "List" for resource, entry in CONFIG_FIELDS.items()}
+LIST_KINDS.update(secrets="SecretList", configmaps="ConfigMapList")
 SAFE_SETTINGS = {"token_bucket_size", "token_bucket_rate", "scrapesecret"}
 # Names of references and noncredential configuration are useful replay evidence.
 REFERENCE_SUFFIXES = {"file", "name", "namespace", "ref", "selector"}
@@ -205,6 +209,41 @@ def literal(value, allowed):
     return value if isinstance(value, str) and (value in allowed or REFERENCE_VALUE.fullmatch(value)) else REDACTED
 
 
+def presence(text):
+    return "present" if isinstance(text, str) and text else ""
+
+
+def project_config(value, path):
+    """Replace inline text at a spec path with presence, preserving list positions and file names."""
+    if isinstance(value, list):
+        return [project_config(item, path) for item in value]
+    if not path:
+        if isinstance(value, dict):
+            return {key: project_config(item, ()) for key, item in value.items()}
+        if isinstance(value, str):
+            return presence(value)
+    elif isinstance(value, dict) and path[0] in value:
+        value[path[0]] = project_config(value[path[0]], path[1:])
+    return value
+
+
+def project_logging(spec):
+    """Keep the same configuration presence and script keys as the snapshot projection."""
+    bit = spec.get("fluentbit")
+    aggregator = bit.get("aggregator") if isinstance(bit, dict) else None
+    for section in (spec.get("fluentd"), bit, aggregator):
+        if not isinstance(section, dict):
+            continue
+        for key in ("customInputConf", "customFilterConf", "customOutputConf"):
+            if key in section:
+                section[key] = presence(section[key])
+        if "customLuaScriptConf" in section:
+            scripts = section["customLuaScriptConf"]
+            section["customLuaScriptConf"] = (
+                {key: presence(text) for key, text in scripts.items()} if isinstance(scripts, dict) else {}
+            )
+
+
 def redact(value, allowed, *, in_config=False, authored=False, kind=None, inherited=False, secret_metadata=False,
            schema=False):
     if isinstance(value, list):
@@ -224,7 +263,7 @@ def redact(value, allowed, *, in_config=False, authored=False, kind=None, inheri
     for key, child in value.items():
         if inherited:
             out[key] = redact(child, allowed, inherited=True)
-        elif key == "items" and kind in ("SecretList", "ConfigMapList"):
+        elif key == "items" and kind in LIST_KINDS.values():
             out[key] = redact(child, allowed, kind=kind[:-4], authored=authored)
         elif isinstance(child, dict) and key in {"data", "stringData", "binaryData"} and secret:
             name = value.get("metadata", {}).get("name", "")
@@ -261,6 +300,11 @@ def redact(value, allowed, *, in_config=False, authored=False, kind=None, inheri
             out[key] = redact(child, allowed, in_config=in_config or (config and key == "data"),
                               authored=authored, inherited=credential, schema=schema or key == "openAPIV3Schema",
                               secret_metadata=secret and key == "metadata")
+    if isinstance(kind, str) and kind in EMBEDDED_CONFIG:
+        for path in EMBEDDED_CONFIG[kind]:
+            project_config(out.get("spec"), path.split("."))
+    if kind == "LoggingService" and isinstance(out.get("spec"), dict):
+        project_logging(out["spec"])
     return out
 
 
@@ -268,7 +312,7 @@ def redact_response(obj, allowed, filename="", authored=False):
     resource = Path(filename).stem.split("__")[-1] if filename else ""
     kind = None
     if isinstance(obj, dict) and "items" in obj:
-        kind = {"secrets": "SecretList", "configmaps": "ConfigMapList"}.get(resource)
+        kind = LIST_KINDS.get(resource)
     return redact(obj, allowed, kind=kind, authored=authored)
 
 

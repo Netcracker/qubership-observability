@@ -124,11 +124,13 @@
           "reason": "the cluster does not serve monitoring.netcracker.com/v1/platformmonitorings"
         },
         "MON-030": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"
         },
         "MON-032": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"
@@ -139,41 +141,49 @@
           "reason": "the cluster does not serve monitoring.netcracker.com/v1/platformmonitorings"
         },
         "MON-040": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"
         },
         "MON-041": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"
         },
         "MON-042": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"
         },
         "MON-043": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"
         },
         "MON-044": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"
         },
         "MON-045": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"
         },
         "MON-046": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"
         },
         "MON-047": {
+          "installed": false,
           "status": "not_applicable",
           "value": "not applicable",
           "reason": "No PlatformMonitoring installation or exporter workload was observed"

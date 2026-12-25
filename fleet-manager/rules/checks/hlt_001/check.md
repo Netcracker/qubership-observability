@@ -64,6 +64,8 @@ Compare desired and ready replicas, check rollout progress, and inspect pod cond
 The check uses the snapshot time to measure a 10-minute grace period for startup and overdue termination.
 Deployments use their progress deadline. StatefulSet and DaemonSet rollouts have a 10-minute grace period.
 
+Expect a backend workload only when the PlatformMonitoring explicitly sets
+`spec.victoriametrics.vmAgent.install` or `spec.victoriametrics.vmSingle.install` to `true` for that backend.
 Check all three controller kinds before concluding that a VMAgent is missing. It can run as a DaemonSet.
 
 A dedicated exporter check takes over only when the workload name, controller kind and identifying label match.

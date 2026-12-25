@@ -34,9 +34,19 @@ readable(resources) := {resource | some resource in resources; k8s.readable(reso
 # config describes one exporter: name is the workload and Service name.
 # setting is its PlatformMonitoring section when the operator installs it, and monitor the ServiceMonitor
 # name when a chart does.
-result(config) := object.union(verdict, {"reads": sort(readable(discovery_reads(config)) | verdict.reads)}) if {
+result(config) := object.union(object.union(verdict, presence(config)), {"reads": reads}) if {
 	verdict := discovery_result(config)
+	reads := sort(readable(discovery_reads(config)) | verdict.reads)
 }
+
+# A visible workload proves installation even if another workload list or the monitor is unavailable.
+presence(config) := {"installed": true} if {
+	count(workloads(config)) > 0
+} else := {"installed": false} if {
+	every kind in installations.exporter_kinds[config.name] {
+		k8s.readable(ownership.resources[kind])
+	}
+} else := {}
 
 discovery_reads(config) := {ownership.resources[kind] | some kind in installations.exporter_kinds[config.name]} | {pms}
 

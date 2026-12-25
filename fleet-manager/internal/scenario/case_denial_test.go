@@ -286,7 +286,7 @@ func checkDenial(t *testing.T, key string, ids []string, original, results map[s
 			checkServiceDenial(t, id, key, before, after)
 			continue
 		}
-		if len(before.Workloads) > 0 {
+		if len(before.Workloads) > 0 || len(after.Workloads) > 0 {
 			checkWorkloadDenial(t, id, key, before, after)
 			continue
 		}

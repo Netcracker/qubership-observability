@@ -55,6 +55,8 @@ func ProfilingConfigFacts(snap snapshot.Snapshot, keys map[string]bool, get func
 						item["signals"] = config.signals
 					} else if config.status == http.StatusForbidden {
 						item["forbidden"] = true
+					} else if config.status != http.StatusOK && config.status != http.StatusNotFound {
+						item["outcome"] = string(snapshot.Failed)
 					}
 				}
 				read.Items = append(read.Items, item)

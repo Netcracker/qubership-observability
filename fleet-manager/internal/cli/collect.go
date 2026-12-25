@@ -123,6 +123,10 @@ func (o collectOptions) run(ctx context.Context, stdout io.Writer, logger *slog.
 	}
 	if snap.ObservedAt != nil {
 		run.Observed = *snap.ObservedAt
+		run.Started = run.Observed
+		if snap.StartedAt != nil && !snap.StartedAt.After(run.Observed) {
+			run.Started = *snap.StartedAt
+		}
 	} else {
 		run.Observed = time.Now()
 	}

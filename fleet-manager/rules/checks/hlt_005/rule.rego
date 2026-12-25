@@ -145,9 +145,9 @@ read_failures(keys) := {endpoints.failure(k8s.reason(key)) |
 	not optional_api_missing(key)
 }
 
-# Read failures are evaluated per UI so another UI can still report a confirmed problem.
+# A failed list can hide the only evidence of a Jaeger UI. Keep confirmed problems from visible routes.
 result := {"status": all.status, "value": values[all.status], "reason": all.reason, "reads": []} if {
-	all := combined("\n", rows | read_failures([platform, endpoints.service_key]))
+	all := combined("\n", rows | read_failures(array.concat([platform, endpoints.service_key], route_keys)))
 } else := {"status": "not_applicable", "value": "not applicable", "reads": []}
 
 values := {

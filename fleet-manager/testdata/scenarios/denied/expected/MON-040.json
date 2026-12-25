@@ -1,4 +1,5 @@
 {
+  "installed": false,
   "status": "recorded",
   "value": "not requested",
   "reason": "No exporter workload or explicit install setting was observed"

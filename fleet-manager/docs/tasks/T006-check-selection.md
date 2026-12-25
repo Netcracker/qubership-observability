@@ -1383,9 +1383,11 @@ otherwise.
    VMAlertmanager, and Jaeger query have ready backends.
 2. **Place in the tree.** Monitoring / Operators and exporters / UI routes, because the check evaluates what the
    installation exposes. To confirm.
-3. **Edge values.** A missing Jaeger route is `recorded` when the query Service exists and the Helm setting cannot be
-   read; a requested route kind that cannot be listed gives `limitation`; the suppressed VMSingle Ingress is a
-   `problem` that points to the VMAuth route. To confirm.
+3. **Edge values.** A confirmed problem takes precedence, including a suppressed VMSingle Ingress that points
+   the user to the VMAuth route. A failed or uncollected Ingress, HTTPRoute or OpenShift Route list gives
+   `limitation` / `unknown` even if all visible routes are ready or no UI was found. An unsupported route API
+   only gives `unknown` when that kind is requested. With no problem or limitation, a Jaeger query Service
+   without a visible route gives `recorded` because the Helm setting is unavailable. To confirm.
 4. **Shared library.** A Rego resolver from a hostname (with an optional port) to a Service and its ready
    EndpointSlices, for the trace path (22) and log destination (18) checks.
 

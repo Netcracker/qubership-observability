@@ -423,9 +423,11 @@ under `namespaces`. For example, a snapshot can hold these entries.
 ```
 
 Snapshot JSON requires `"snapshotVersion": 1`. The decoder checks the version before decoding resource entries.
-The optional `observedAt` records when collection finished as an RFC 3339 timestamp. The optional `derived` map
+The optional RFC 3339 timestamps `startedAt` and `observedAt` mark the start and end of collection.
+Replay uses the observation for both bounds if the start is missing or later than the observation.
+Without an observation, replay uses its own start and end times. The optional `derived` map
 stores named collector-computed facts with the same `outcome`, `items`, and optional `error` fields as a read.
-Both additions are compatible with existing version 1 dumps, which can still be replayed, so the version stays at 1.
+These fields are compatible with existing version 1 dumps, which can still be replayed, so the version stays at 1.
 A successful list always has an `items` array, including when it finds no objects. The snapshot decoder rejects a
 successful read with missing or null `items`. A read may carry an `error` string with request details. The outcome
 determines what the rule may conclude.
@@ -455,7 +457,7 @@ An unreadable anchor contributes no namespaces to the union, and reads for the o
 Requests list whole collections. Selectors on anchors filter the objects in the shared cluster-wide list.
 
 Add a `projection` to a need to limit what the collector keeps from each object. Omit it to keep the whole object,
-subject to the usual metadata cleanup and metadata-only reads for Secrets. The projection can contain any of these
+subject to metadata cleanup, metadata-only Secret reads and the configuration filters below. A projection accepts these
 nonempty lists.
 
 - `fields` keeps dotted object paths, including the subtree at the last segment. A path through an array applies to
@@ -473,8 +475,12 @@ nonempty lists.
 
 Projection preserves `apiVersion`, `kind`, `metadata.name`, and `metadata.namespace` when present. It also preserves
 `metadata.labels` on resources used as anchors with a label selector. The collector takes the union of projections for
-all needs of a resource. Any need without a projection takes precedence and keeps the whole object. Each rule sees
-this shared representation. The recorder applies the same projection after recording edits and namespace selection.
+all needs of a resource. Any need without a projection takes precedence and selects the whole object.
+Even for whole objects, the collector and capture redactor replace nonempty strings at the spec paths in
+[`embedded-config.json`](../internal/snapshot/embedded-config.json) with `present`. These include Alertmanager YAML,
+inline VMAgent scrape configuration and ClickHouse configuration files. Empty strings stay empty.
+Each rule sees this shared representation. The recorder applies the same projection after recording edits and
+namespace selection.
 When recording a scenario for envtest, include fields that its API server requires to admit the object, such as a
 container's image on a pod.
 
@@ -885,8 +891,9 @@ whose context name could not be saved. An empty `connection` object records defa
 can omit `connection`. For an older saved result with a single run,
 the renderer uses the context from that result's cluster metadata. In a file with several runs, a run without its
 own verification target keeps the context placeholder. The run carries the evaluator's results keyed by check ID.
-The run's `limitations` array contains a sorted, distinct line for each unavailable snapshot read. Each line names
-the resource, the namespace for a namespace-scoped read, the outcome, and any diagnostic retained by the collector.
+The run's `limitations` array contains sorted, distinct descriptions of unavailable reads. A failed list includes
+the resource, its namespace where applicable, the outcome and any retained diagnostic. A failed named read includes
+the object or its consuming workload and the extractor's outcome. Confirmed absence does not add a named-read limitation.
 Rule defects stay in the check result's `reason` and the evaluator log. Services and limitations use empty arrays
 when there are no entries. The builder returns the JSON Pointer for a schema violation. Writing validates the
 document, writes a temporary file in the destination directory, and renames it over the destination. On Linux and macOS
@@ -1092,9 +1099,11 @@ distinct workloads that share the status, as "3 of 12 workloads: crashing unheal
 shows the entry's value. A result with no entry of its status, such as a limitation from a denied read, shows its own
 value.
 
-A component is present on a cluster when one of its presence checks, or of its checks if it has none, is As expected, a
-Problem, or Recorded. It is absent when every one of them is Disabled or Not applicable, and its installation is unknown
-otherwise, as when a check is a Limitation or was not evaluated. "Present on" and a family's present count take only
+A component uses its presence checks, or all its checks if it has none. An exporter result sets `installed` to true
+when it finds a matching workload and false when all relevant workload lists are readable and none matches.
+A result without this field infers presence from As expected, Problem or Recorded, and absence from Disabled or
+Not applicable. One positive result establishes presence. All results must indicate absence to establish absence.
+Otherwise installation is unknown. "Present on" and a family's present count take only
 present components; a family shows unknown installations apart, as "? 1 unknown", and its other limitations, such as
 one on a secondary check of a present component, as a limitation count. With no present component, its cell's present
 count says "No confirmed installations". A component's group cell and summary agree

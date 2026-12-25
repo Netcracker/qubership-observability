@@ -169,12 +169,50 @@ func readLimitations(snap snapshot.Snapshot) []string {
 			addLimitation(lines, fmt.Sprintf("%s in namespace %q", resource, namespace), read)
 		}
 	}
+	for resource, read := range snap.Derived {
+		namedReadLimitations(lines, resource, read)
+	}
 	limitations := make([]string, 0, len(lines))
 	for line := range lines {
 		limitations = append(limitations, line)
 	}
 	slices.Sort(limitations)
 	return limitations
+}
+
+// Named GETs can fail independently of the list that identified their targets.
+// Use only the identity and outcome retained by each extractor.
+func namedReadLimitations(lines map[string]struct{}, resource string, read snapshot.Read) {
+	for _, raw := range read.Items {
+		fact, _ := raw.(map[string]any)
+		namespace, _ := fact["namespace"].(string)
+		outcome, _ := fact["outcome"].(string)
+		var kind, key string
+		switch resource {
+		case snapshot.ScrapeJobs:
+			kind, key = "Secret", "secret"
+		case snapshot.MongoDBAuth, snapshot.ConsulMonitorSecrets:
+			kind, key = "Secret", "name"
+		case snapshot.LoggingConfig:
+			kind, key = "Secret for", "workload"
+		case snapshot.LoggingForwarderConfig, snapshot.ProfilingConfigs:
+			kind, key = "ConfigMap for", "workload"
+			if fact["forbidden"] == true {
+				outcome = "forbidden"
+			}
+		default:
+			continue
+		}
+		name, _ := fact[key].(string)
+		if namespace == "" || name == "" {
+			continue
+		}
+		switch outcome {
+		case "forbidden", "failed", "unknown", "unavailable":
+			scope := lineBreaks.Replace(kind + " " + namespace + "/" + name)
+			addLimitation(lines, scope, snapshot.Read{Outcome: snapshot.Outcome(outcome)})
+		}
+	}
 }
 
 func addLimitation(lines map[string]struct{}, scope string, read snapshot.Read) {

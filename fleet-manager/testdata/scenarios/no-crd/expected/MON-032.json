@@ -1,4 +1,5 @@
 {
+  "installed": true,
   "status": "limitation",
   "value": "unknown",
   "reason": "monitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",

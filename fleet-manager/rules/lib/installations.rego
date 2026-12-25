@@ -132,8 +132,8 @@ health_workloads(signal) := {obj |
 # expected_backends lists each backend requested by a PlatformMonitoring and its expected workload name.
 expected_backends contains [root, kind, name] if {
 	some root in installation_roots("monitoring")
-	some kind, [setting, install_default] in {"VMAgent": ["vmAgent", false], "VMSingle": ["vmSingle", true]}
-	object.get(root, ["spec", "victoriametrics", setting, "install"], install_default) == true
+	some kind, setting in {"VMAgent": "vmAgent", "VMSingle": "vmSingle"}
+	root.spec.victoriametrics[setting].install == true
 	name := sprintf("%s-k8s", [lower(kind)])
 }
 

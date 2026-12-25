@@ -59,7 +59,9 @@ func RunTargetWithStatus(ctx context.Context, connection target.Target, rules ma
 	if _, ok := ctx.Deadline(); !ok {
 		return snapshot.Snapshot{}, false, errors.New("collection from Kubernetes requires a context with a deadline")
 	}
+	startedAt := time.Now().UTC()
 	snap = snapshot.Snapshot{
+		StartedAt:       &startedAt,
 		SnapshotVersion: snapshot.Version,
 		Kubernetes:      make(map[string]snapshot.Entry),
 	}

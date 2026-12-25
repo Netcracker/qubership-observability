@@ -1,4 +1,5 @@
 {
+  "installed": true,
   "status": "ok",
   "value": "scraped",
   "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",

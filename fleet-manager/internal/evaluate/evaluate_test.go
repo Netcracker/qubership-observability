@@ -278,12 +278,15 @@ func TestRunChecksReadOutcomes(t *testing.T) {
 		{"failed read", `, "reads": ["v1/nodes"]`, snapshot.Failed, "the request for v1/nodes failed"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			body := "result := {" + wired + test.suffix + "}"
+			body := "result := {" + wired + `, "installed": true` + test.suffix + "}"
 			runner := loadSynthetic(t, syntheticPack(t, body), nil)
 			results, defects := runner.Run(t.Context(), syntheticSnapshot(test.outcome))
 			got := validResult(t, results, checkID)
 			if got.Status != "limitation" || got.Value != "unknown" || got.Reason != test.reason {
 				t.Errorf("Run(%s, nodes %s) = %+v, want limitation/unknown with reason %q", body, test.outcome, got, test.reason)
+			}
+			if got.Installed != nil {
+				t.Errorf("installed = %t after read enforcement, want omitted", *got.Installed)
 			}
 			want := []Defect{{CheckID: checkID, Rule: ruleFile, Reason: test.reason}}
 			if !slices.Equal(defects, want) {

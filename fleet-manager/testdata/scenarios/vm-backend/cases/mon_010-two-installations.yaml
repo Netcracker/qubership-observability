@@ -21,12 +21,3 @@ expect:
   MON-033:
     status: ok
     value: wired
-  HLT-001:
-    status: problem
-    value: unhealthy
-    workloads:
-      - namespace: monitoring
-        kind: Deployment
-        name: vmsingle-k8s
-        status: problem
-        value: unhealthy

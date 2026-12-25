@@ -151,6 +151,7 @@ type Snapshot struct {
 	SnapshotVersion int              `json:"snapshotVersion"`
 	Cluster         string           `json:"cluster"`
 	Kubernetes      map[string]Entry `json:"kubernetes"`
+	StartedAt       *time.Time       `json:"startedAt,omitempty"`
 	ObservedAt      *time.Time       `json:"observedAt,omitempty"`
 	Derived         map[string]Read  `json:"derived,omitempty"`
 }

@@ -529,6 +529,10 @@
       "properties": {
         "status": { "$ref": "#/$defs/status" },
         "value": { "type": "string" },
+        "installed": {
+          "description": "Whether a component workload was observed. Omit when discovery is inconclusive.",
+          "type": "boolean"
+        },
         "reason": {
           "description": "Why the result is a limitation or was not evaluated.",
           "type": "string"

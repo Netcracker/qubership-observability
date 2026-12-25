@@ -56,7 +56,8 @@ See [collector design](../../../../fleet-manager/docs/Design.md#3-collector).
 
 ## The result
 
-A rule defines `result` with `status`, `value`, an optional `reason`, and an optional `evidence` list. A
+A rule defines `result` with `status`, `value`, an optional `reason`, and an optional `evidence` list.
+Exporter results also set `installed` from observed workloads when discovery is conclusive. A
 service-scoped check may add `services`, a list of service entries; each entry has `namespace`, `name`, `monitor` (the
 `<namespace>/<name>` of the monitor it comes from), `status`, and `value`, and may have `reason`, `evidence`, and
 `reads`. A service-scoped check can also return a cluster result alone, such as a limitation.

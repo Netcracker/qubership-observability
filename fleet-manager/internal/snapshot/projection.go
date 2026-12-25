@@ -1,6 +1,8 @@
 package snapshot
 
 import (
+	_ "embed"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"net"
@@ -102,8 +104,57 @@ func (s *fieldSelection) path(path string) *fieldSelection {
 	return s
 }
 
-func compileProjection(resource string, p *Projection, anchorLabels bool) *fieldSelection {
+// The recorder and snapshot collector share spec paths for embedded configuration.
+//
+//go:embed embedded-config.json
+var embeddedConfigJSON []byte
+
+var configFields map[string]struct{ Paths []string }
+
+func init() {
+	if err := json.Unmarshal(embeddedConfigJSON, &configFields); err != nil {
+		panic(err)
+	}
+}
+
+func configSelection(resource string) *fieldSelection {
 	root := &fieldSelection{}
+	for _, path := range configFields[resource].Paths {
+		root.path("spec." + path).filter = configPresence
+	}
+	if resource == LoggingServices {
+		for _, section := range []string{"spec.fluentd.", "spec.fluentbit.", "spec.fluentbit.aggregator."} {
+			for _, name := range []string{"customInputConf", "customFilterConf", "customOutputConf"} {
+				root.path(section + name).filter = configText
+			}
+			root.path(section + "customLuaScriptConf").filter = loggingCustomScripts
+		}
+	}
+	return root
+}
+
+func configPresence(value any) any {
+	switch v := value.(type) {
+	case string:
+		return configText(v)
+	case []any:
+		items := make([]any, len(v))
+		for i, item := range v {
+			items[i] = configPresence(item)
+		}
+		return items
+	case map[string]any:
+		fields := make(map[string]any, len(v))
+		for key, item := range v {
+			fields[key] = configPresence(item)
+		}
+		return fields
+	}
+	return value
+}
+
+func compileProjection(resource string, p *Projection, anchorLabels bool) *fieldSelection {
+	root := configSelection(resource)
 	for _, path := range []string{"apiVersion", "kind", "metadata.name", "metadata.namespace"} {
 		root.path(path).keep = true
 	}
@@ -117,14 +168,6 @@ func compileProjection(resource string, p *Projection, anchorLabels bool) *field
 		// An empty collector section still declares an installation.
 		root.path("spec.fluentd").preserveObject = true
 		root.path("spec.fluentbit").preserveObject = true
-	}
-	if resource == LoggingServices {
-		for _, section := range []string{"spec.fluentd.", "spec.fluentbit.", "spec.fluentbit.aggregator."} {
-			for _, name := range []string{"customInputConf", "customFilterConf", "customOutputConf"} {
-				root.path(section + name).filter = loggingCustomSetting
-			}
-			root.path(section + "customLuaScriptConf").filter = loggingCustomScripts
-		}
 	}
 	if resource == "v1/configmaps" {
 		data := root.path("data")
@@ -254,8 +297,8 @@ func (s *fieldSelection) selectsFields() bool {
 	return false
 }
 
-// LoggingService custom settings can embed credentials. Keep presence and script key names only.
-func loggingCustomSetting(value any) any {
+// Config text can embed credentials. Keep only the distinction between empty and nonempty strings.
+func configText(value any) any {
 	if text, ok := value.(string); ok && text != "" {
 		// Keep the CRD field type so recorded objects can be admitted on replay.
 		return "present"
@@ -267,7 +310,7 @@ func loggingCustomScripts(value any) any {
 	scripts, _ := value.(map[string]any)
 	presence := make(map[string]any, len(scripts))
 	for key, script := range scripts {
-		presence[key] = loggingCustomSetting(script)
+		presence[key] = configText(script)
 	}
 	return presence
 }

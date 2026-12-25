@@ -300,3 +300,46 @@ func requireSchemaErrorAt(t *testing.T, err error, pointer string) {
 		t.Errorf("error = %v, want a schema violation at %s", err, pointer)
 	}
 }
+
+func TestBuildIncludesUnavailableNamedReads(t *testing.T) {
+	in := resultInput()
+	in.Snapshot.Derived = map[string]snapshot.Read{
+		snapshot.ScrapeJobs: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "metrics", "secret": "vmagent", "outcome": "forbidden"},
+			map[string]any{"namespace": "metrics", "secret": "vmagent-other", "outcome": "failed"},
+			map[string]any{"namespace": "metrics", "secret": "vmagent-gone", "outcome": "absent"},
+			map[string]any{"namespace": "metrics", "secret": "vmagent-ready", "outcome": "ok"},
+		}},
+		snapshot.ConsulMonitorSecrets: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "db", "name": "consul", "outcome": "unknown"},
+		}},
+		snapshot.MongoDBAuth: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "db", "name": "mongo", "outcome": "unavailable"},
+		}},
+		snapshot.LoggingConfig: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "logs", "workload": "logging-fluentd", "outcome": "forbidden"},
+		}},
+		snapshot.LoggingForwarderConfig: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "logs", "workload": "forwarder", "outcome": "failed"},
+			map[string]any{"namespace": "logs", "workload": "gone", "outcome": "absent"},
+		}},
+		snapshot.ProfilingConfigs: {Outcome: snapshot.OK, Items: []any{
+			map[string]any{"namespace": "profiles", "workload": "alloy", "outcome": "failed"},
+			map[string]any{"namespace": "profiles", "workload": "gone", "outcome": "absent"},
+			map[string]any{"namespace": "profiles", "workload": "alloy", "forbidden": true},
+		}},
+	}
+	want := []string{
+		"ConfigMap for logs/forwarder (failed)",
+		"ConfigMap for profiles/alloy (failed)",
+		"ConfigMap for profiles/alloy (forbidden)",
+		"Secret db/consul (unknown)",
+		"Secret db/mongo (unavailable)",
+		"Secret for logs/logging-fluentd (forbidden)",
+		"Secret metrics/vmagent (forbidden)",
+		"Secret metrics/vmagent-other (failed)",
+	}
+	if got := build(t, in).Runs[0].Limitations; !slices.Equal(got, want) {
+		t.Errorf("limitations = %q, want %q", got, want)
+	}
+}
