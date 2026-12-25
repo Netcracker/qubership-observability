@@ -13,9 +13,7 @@
   },
   "logging.netcracker.com/v1/loggingservices": {
     "kind": "LoggingService",
-    "paths": [
-      "fluentd.output.http.headers"
-    ]
+    "paths": ["fluentd.output.http.headers"]
   },
   "monitoring.coreos.com/v1/prometheuses": {
     "kind": "Prometheus",
@@ -46,10 +44,7 @@
   },
   "netcracker.com/v1/opensearchservices": {
     "kind": "OpenSearchService",
-    "paths": [
-      "externalOpenSearch.config",
-      "opensearch.indexSettings.settings"
-    ]
+    "paths": ["externalOpenSearch.config", "opensearch.indexSettings.settings"]
   },
   "netcracker.com/v1/patronicores": {
     "kind": "PatroniCore",
@@ -69,10 +64,7 @@
   },
   "operator.victoriametrics.com/v1beta1/vmagents": {
     "kind": "VMAgent",
-    "paths": [
-      "inlineScrapeConfig",
-      "remoteWrite.headers"
-    ]
+    "paths": ["inlineScrapeConfig", "remoteWrite.headers"]
   },
   "operator.victoriametrics.com/v1beta1/vmalertmanagers": {
     "kind": "VMAlertmanager",
@@ -109,14 +101,10 @@
   },
   "operator.victoriametrics.com/v1beta1/vmpodscrapes": {
     "kind": "VMPodScrape",
-    "paths": [
-      "podMetricsEndpoints.vm_scrape_params.headers"
-    ]
+    "paths": ["podMetricsEndpoints.vm_scrape_params.headers"]
   },
   "operator.victoriametrics.com/v1beta1/vmservicescrapes": {
     "kind": "VMServiceScrape",
-    "paths": [
-      "endpoints.vm_scrape_params.headers"
-    ]
+    "paths": ["endpoints.vm_scrape_params.headers"]
   }
 }
