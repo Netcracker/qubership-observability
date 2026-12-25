@@ -43,14 +43,11 @@ values:
     meaning: There is no Logging Operator self-monitor to check.
 sources:
   - text: Logging Operator startup checks SKIP_METRICS_SERVICE
-    url: "https://github.com/Netcracker/qubership-logging-operator/blob/09bcea09ceb7a2421cd444dc45503ab6239541cc/\
-      internal/manager/manager.go#L139"
+    url: "https://github.com/Netcracker/qubership-logging-operator/blob/09bcea09ceb7a2421cd444dc45503ab6239541cc/internal/manager/manager.go#L139"
   - text: Logging Operator builds the PodMonitor endpoint
-    url: "https://github.com/Netcracker/qubership-logging-operator/blob/09bcea09ceb7a2421cd444dc45503ab6239541cc/\
-      internal/utils/service-monitor.go#L53"
+    url: "https://github.com/Netcracker/qubership-logging-operator/blob/09bcea09ceb7a2421cd444dc45503ab6239541cc/internal/utils/service-monitor.go#L53"
   - text: Logging Operator Deployment declares the metrics port
-    url: "https://github.com/Netcracker/qubership-logging-operator/blob/09bcea09ceb7a2421cd444dc45503ab6239541cc/\
-      charts/qubership-logging-operator/templates/operator/deployment.yaml#L98"
+    url: "https://github.com/Netcracker/qubership-logging-operator/blob/09bcea09ceb7a2421cd444dc45503ab6239541cc/charts/qubership-logging-operator/templates/operator/deployment.yaml#L98"
 ---
 
 ## What it checks

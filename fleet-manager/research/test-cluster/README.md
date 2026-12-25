@@ -222,7 +222,7 @@ Two chart fixes were needed for the recorded releases:
 | Variant | What it records |
 | --- | --- |
 | [vm-backend](../../testdata/scenarios/vm-backend/) | Both log collectors and a VictoriaMetrics backend. |
-| [prometheus-backend](../../testdata/scenarios/prometheus-backend/) | The same release after switching to Prometheus. `PlatformMonitoring` requested Prometheus and had no `spec.victoriametrics`. `prometheus-k8s-0` ran `prom/prometheus:v3.11.2`, and existing VMAgent, VMSingle, VMAlert, VMAlertmanager, and VMAuth objects remained. |
+| [prometheus-backend](https://github.com/Netcracker/qubership-observability/tree/f327465c72f09d391b22d1ea4248b6590e5d63ae/fleet-manager/testdata/scenarios/prometheus-backend) | The same release after switching to Prometheus. `PlatformMonitoring` requested Prometheus and had no `spec.victoriametrics`. `prometheus-k8s-0` ran `prom/prometheus:v3.11.2`, and existing VMAgent, VMSingle, VMAlert, VMAlertmanager, and VMAuth objects remained. |
 | `denied` | The Prometheus variant as the restricted service account. Three lists returned HTTP 403 `Status` documents with reason `Forbidden`. Other lists, including VMAgent and Secret metadata, succeeded. |
 | `no-crd` | A second, single-node kind cluster with no custom APIs. VMAgent and LoggingService lists returned HTTP 404 with `Content-Type: text/plain` and body `404 page not found`. |
 
