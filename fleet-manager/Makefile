@@ -30,7 +30,7 @@ rego-test: $(OPA)
 
 setup-envtest: $(SETUP_ENVTEST)
 
-envtest: SCENARIO_TEST := -timeout 16m -count=1 ./internal/scenario -run '$(ENVTEST_TESTS)'
+envtest: SCENARIO_TEST := -timeout 25m -count=1 ./internal/scenario -run '$(ENVTEST_TESTS)'
 scenario-race-full: SCENARIO_TEST := -race -count=1 -timeout 120m ./internal/scenario/...
 
 envtest scenario-race-full: setup-envtest

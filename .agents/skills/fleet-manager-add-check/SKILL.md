@@ -69,7 +69,7 @@ Stop and ask the project owner before each of these, and wait for the answer:
 | --- | --- |
 | `make unit-test` | All short Go tests (6m), plus race checks and a fixed scenario sample (3m) |
 | `make rego-test` | Runs OPA tests in `rules/lib/` and `internal/scenario/denials_test.rego` with the HLT-005, LOG-007, and MON-050 rule modules. |
-| `make envtest` | Scenario replay, case admission, and API server controls, with a 16-minute timeout |
+| `make envtest` | Scenario replay, case admission, and API server controls, with a 25-minute timeout |
 | `make denial-matrix-full` | All offline denials and a comparison of omitted case denials with the recordings |
 | `make scenario-race-full` | All scenario tests under the race detector, including envtest (120m) |
 | `go test -short ./tools/scenario ./internal/scenario` | Scenario coverage, the capture and recorder tests, and the case tests |

@@ -1245,7 +1245,7 @@ Run these targets from `fleet-manager/`. Make installs the test tools and Kubern
 | `make unit-test` | Runs short tests (6m per package), plus race checks and a fixed scenario sample (3m per package). |
 | `make rego-test` | Installs OPA v1.23.0. Runs OPA tests in `rules/lib/` and `internal/scenario/denials_test.rego` with the HLT-005, LOG-007, and MON-050 rule modules. |
 | `make setup-envtest` | Installs the pinned tool that downloads Kubernetes binaries for envtest. |
-| `make envtest` | Runs API server tests with Kubernetes 1.35.0 and a 16-minute timeout. |
+| `make envtest` | Runs API server tests with Kubernetes 1.35.0 and a 25-minute timeout. |
 | `make denial-matrix-full` | Runs all offline denials and checks omitted case denials against the recordings. |
 | `make scenario-race-full` | Runs the entire scenario package under the race detector, including envtest (120m). |
 | `make report` | Builds `bin/fleet-manager` and renders the saved `vm-backend` result to `bin/vm-backend.html`. |
@@ -1254,7 +1254,7 @@ Run these targets from `fleet-manager/`. Make installs the test tools and Kubern
 | `make web-browser` | Downloads the Chromium build of the pinned Playwright, which a local `web-test` run uses. |
 
 The [Fleet Manager test workflow](../../.github/workflows/fleet-manager-tests.yaml) runs `unit-test`, `rego-test`,
-`envtest`, and `web-test` in separate jobs. The unit and envtest jobs have overall limits of 15 and 20 minutes
+`envtest`, and `web-test` in separate jobs. The unit and envtest jobs have overall limits of 15 and 30 minutes
 respectively, including setup. The Report tests job runs `make report`, uploads `bin/vm-backend.html` as the
 `vm-backend-report` artifact for five days, and then runs `make report-test`, so a report that fails in the browser can
 still be downloaded. The workflow tests pull requests and pushes

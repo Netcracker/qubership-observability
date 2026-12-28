@@ -188,9 +188,9 @@ func checkServiceDenial(t *testing.T, id, key string, before, after evaluate.Res
 }
 
 // checkWorkloadDenial accepts an unchanged verdict independent of the denied read or a limitation.
-// A dependent row can disappear if the summary or another row reports a limitation or the summary reason
-// names the read. A limitation can outrank the worst remaining row. Otherwise the summary must match
-// that row. An empty workload list requires a limitation.
+// A dependent row can disappear if the summary or another row reports a limitation, or if a problem
+// summary names the read in its reason. A limitation can outrank the worst remaining row. Otherwise the
+// summary must match that row. An empty workload list requires a limitation.
 func checkWorkloadDenial(t *testing.T, id, key string, before, after evaluate.Result) {
 	t.Helper()
 	original := make(map[workloadID]evaluate.WorkloadResult, len(before.Workloads))
@@ -198,7 +198,7 @@ func checkWorkloadDenial(t *testing.T, id, key string, before, after evaluate.Re
 		original[workloadID{workload.Namespace, workload.Kind, workload.Name}] = workload
 	}
 	rank := map[string]int{"not_applicable": 1, "ok": 2, "disabled": 3, "recorded": 4, "limitation": 5, "problem": 6}
-	limited := after.Status == "limitation" || strings.Contains(after.Reason, key)
+	limited := after.Status == "limitation" || after.Status == "problem" && strings.Contains(after.Reason, key)
 	var worst evaluate.WorkloadResult
 	for _, current := range after.Workloads {
 		ref := workloadID{current.Namespace, current.Kind, current.Name}

@@ -334,6 +334,13 @@ func TestCollectKeepsOnlyScrapeJobNamesFromNamedSecret(t *testing.T) {
 			stdout, stderr := runCLI(t, 0, "collect", "--kubeconfig", writeKubeconfig(t, dir, server.URL),
 				"--log-level", "debug", "--dump-snapshot", dump, "-o", "-")
 			data := readFile(t, dump)
+			wantWarnings := 0
+			if tc.code == http.StatusForbidden {
+				wantWarnings = 1
+			}
+			if got := bytes.Count(stderr, []byte("fleet-manager rbac")); got != wantWarnings {
+				t.Errorf("Secret GET with HTTP %d produced %d RBAC warnings, want %d", tc.code, got, wantWarnings)
+			}
 			for name, output := range map[string][]byte{"result": stdout, "log": stderr, "snapshot dump": data} {
 				if bytes.Contains(output, []byte(canary)) || bytes.Contains(output, []byte(base64.StdEncoding.EncodeToString([]byte(canary)))) || (tc.data != "" && bytes.Contains(output, []byte(tc.data))) {
 					t.Errorf("%s contains Secret content", name)
