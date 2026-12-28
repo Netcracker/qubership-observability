@@ -1,0 +1,15 @@
+change: The cluster has no LoggingService.
+why: Uninstalling the logging release removes the LoggingService before the CRD is cleaned up.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    delete: true
+expect:
+  LOG-001:
+    status: problem
+    value: none
+  LOG-002:
+    status: not_applicable
+    value: not applicable

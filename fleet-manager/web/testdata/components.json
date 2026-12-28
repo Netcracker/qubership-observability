@@ -1,0 +1,762 @@
+{
+  "schemaVersion": "0.3.0",
+  "report": {
+    "rendererVersion": "v0.0.0-report-fixture",
+    "generatedAt": "2026-12-07T09:00:00Z",
+    "collectionStart": "2026-12-07T08:00:00Z",
+    "collectionEnd": "2026-12-07T08:01:00Z"
+  },
+  "catalog": {
+    "schemaVersion": "0.3.0",
+    "catalog": {
+      "id": "exporter-fixture",
+      "date": "2026-12-07"
+    },
+    "nodes": [
+      {
+        "id": "monitoring",
+        "parent": null,
+        "name": "Monitoring"
+      },
+      {
+        "id": "monitoring.operators",
+        "parent": "monitoring",
+        "name": "Operators and exporters"
+      },
+      {
+        "id": "monitoring.operators.exporters",
+        "parent": "monitoring.operators",
+        "name": "Exporters"
+      },
+      {
+        "id": "monitoring.operators.exporters.blackbox",
+        "parent": "monitoring.operators.exporters",
+        "name": "Blackbox exporter",
+        "component": true
+      },
+      {
+        "id": "monitoring.operators.exporters.cert",
+        "parent": "monitoring.operators.exporters",
+        "name": "Cert exporter",
+        "component": true
+      },
+      {
+        "id": "monitoring.operators.exporters.json",
+        "parent": "monitoring.operators.exporters",
+        "name": "JSON exporter",
+        "component": true,
+        "draft": true
+      }
+    ],
+    "checks": [
+      {
+        "id": "EXP-001",
+        "node": "monitoring.operators.exporters.blackbox",
+        "title": "Blackbox exporter",
+        "scope": "cluster",
+        "presence": true,
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether the Blackbox exporter runs on the cluster, read from its "
+              },
+              {
+                "type": "code",
+                "text": "Deployment"
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Find the exporter",
+            "command": "kubectl --context <context> get deployments.apps -A -l app.kubernetes.io/name=blackbox-exporter",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per exporter Deployment."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "installed",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists a Deployment."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The exporter runs."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not installed",
+            "status": "disabled",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists nothing."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The exporter is not deployed."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Presence is not known."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reads Deployments only; a DaemonSet installation is not seen."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/exp_001/rule.rego",
+          "source": "package checks.exp_001\n"
+        },
+        "sources": [
+          {
+            "text": "Exporter documentation",
+            "url": "https://example.invalid/exporters"
+          }
+        ]
+      },
+      {
+        "id": "EXP-004",
+        "node": "monitoring.operators.exporters.blackbox",
+        "title": "Blackbox probes",
+        "scope": "cluster",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether a ServiceMonitor scrapes the Blackbox exporter's probes."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Find the probe monitor",
+            "command": "kubectl --context <context> get servicemonitors.monitoring.coreos.com -A -l app.kubernetes.io/name=blackbox-exporter",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per ServiceMonitor of the exporter."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "scraped",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists a ServiceMonitor."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The probe results reach the metrics."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not scraped",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists nothing."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The probe results are not collected."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell whether the probes are scraped."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "EXP-001 finds no Blackbox exporter."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "There are no probes to scrape."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reads ServiceMonitors only."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/exp_004/rule.rego",
+          "source": "package checks.exp_004\n"
+        },
+        "sources": [
+          {
+            "text": "Exporter documentation",
+            "url": "https://example.invalid/exporters"
+          }
+        ]
+      },
+      {
+        "id": "EXP-002",
+        "node": "monitoring.operators.exporters.cert",
+        "title": "Cert exporter",
+        "scope": "cluster",
+        "presence": true,
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether the Cert exporter runs on the cluster, read from its "
+              },
+              {
+                "type": "code",
+                "text": "Deployment"
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Find the exporter",
+            "command": "kubectl --context <context> get deployments.apps -A -l app.kubernetes.io/name=cert-exporter",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per exporter Deployment."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "installed",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists a Deployment."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The exporter runs."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not installed",
+            "status": "disabled",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists nothing."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The exporter is not deployed."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Presence is not known."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reads Deployments only; a DaemonSet installation is not seen."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/exp_002/rule.rego",
+          "source": "package checks.exp_002\n"
+        },
+        "sources": [
+          {
+            "text": "Exporter documentation",
+            "url": "https://example.invalid/exporters"
+          }
+        ]
+      },
+      {
+        "id": "EXP-003",
+        "node": "monitoring.operators.exporters.json",
+        "title": "JSON exporter",
+        "scope": "cluster",
+        "presence": true,
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether the JSON exporter runs on the cluster, read from its "
+              },
+              {
+                "type": "code",
+                "text": "Deployment"
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Find the exporter",
+            "command": "kubectl --context <context> get deployments.apps -A -l app.kubernetes.io/name=json-exporter",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per exporter Deployment."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "installed",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists a Deployment."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The exporter runs."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not installed",
+            "status": "disabled",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists nothing."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The exporter is not deployed."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Presence is not known."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reads Deployments only; a DaemonSet installation is not seen."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/exp_003/rule.rego",
+          "source": "package checks.exp_003\n"
+        },
+        "sources": [
+          {
+            "text": "Exporter documentation",
+            "url": "https://example.invalid/exporters"
+          }
+        ],
+        "draft": true
+      }
+    ]
+  },
+  "clusters": [
+    {
+      "schemaVersion": "0.3.0",
+      "catalog": {
+        "id": "exporter-fixture",
+        "date": "2026-12-07"
+      },
+      "cluster": {
+        "name": "exporters-mixed",
+        "context": "exporters-mixed"
+      },
+      "services": [],
+      "tools": [],
+      "runs": [
+        {
+          "id": "exporters-mixed-older\"><img src=x onerror=\"globalThis.__xss=2\">",
+          "collectorVersion": "v0.0.0-scenario",
+          "outcome": "completed",
+          "started": "2026-12-07T07:00:00Z",
+          "observed": "2026-12-07T07:01:00Z",
+          "limitations": [],
+          "results": {
+            "EXP-001": {
+              "status": "disabled",
+              "value": "not installed"
+            },
+            "EXP-002": {
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "listing deployments.apps is forbidden"
+            },
+            "EXP-003": {
+              "status": "disabled",
+              "value": "not installed"
+            },
+            "EXP-004": {
+              "status": "not_applicable",
+              "value": "not applicable"
+            }
+          }
+        },
+        {
+          "id": "exporters-mixed-run",
+          "collectorVersion": "v0.0.0-scenario",
+          "outcome": "completed",
+          "started": "2026-12-07T08:00:00Z",
+          "observed": "2026-12-07T08:01:00Z",
+          "limitations": [],
+          "results": {
+            "EXP-001": {
+              "status": "ok",
+              "value": "installed"
+            },
+            "EXP-002": {
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "Forbidden: list deployments.apps in namespace \"monitoring\""
+            },
+            "EXP-003": {
+              "status": "disabled",
+              "value": "not installed"
+            },
+            "EXP-004": {
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "listing servicemonitors.monitoring.coreos.com is forbidden"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "0.3.0",
+      "catalog": {
+        "id": "exporter-fixture",
+        "date": "2026-12-07"
+      },
+      "cluster": {
+        "name": "exporters-all",
+        "context": "exporters-all"
+      },
+      "services": [],
+      "tools": [],
+      "runs": [
+        {
+          "id": "exporters-all-run",
+          "collectorVersion": "v0.0.0-scenario",
+          "outcome": "completed",
+          "started": "2026-12-07T08:00:00Z",
+          "observed": "2026-12-07T08:01:00Z",
+          "limitations": [],
+          "results": {
+            "EXP-001": {
+              "status": "ok",
+              "value": "installed"
+            },
+            "EXP-002": {
+              "status": "ok",
+              "value": "installed"
+            },
+            "EXP-003": {
+              "status": "ok",
+              "value": "installed"
+            },
+            "EXP-004": {
+              "status": "problem",
+              "value": "not scraped",
+              "reason": "no ServiceMonitor selects the Blackbox exporter"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

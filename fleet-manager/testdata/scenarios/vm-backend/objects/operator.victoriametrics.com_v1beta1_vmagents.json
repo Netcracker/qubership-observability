@@ -1,0 +1,156 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMAgent",
+      "metadata": {
+        "finalizers": [
+          "apps.victoriametrics.com/finalizer"
+        ],
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics",
+          "app.kubernetes.io/instance": "k8s-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "vmagent",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v1.140.0",
+          "name": "vmagent"
+        },
+        "name": "k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "5e7d3c04-12ed-4667-b0f1-9cfb02307ecd"
+      },
+      "spec": {
+        "additionalScrapeConfigs": {
+          "key": "prometheus-additional.yaml",
+          "name": "vm-additional-scrape-configs"
+        },
+        "arbitraryFSAccessThroughSMs": {},
+        "configReloaderResources": {},
+        "extraArgs": {
+          "promscrape.maxScrapeSize": "256MiB",
+          "promscrape.streamParse": "true"
+        },
+        "image": {
+          "repository": "docker.io/victoriametrics/vmagent",
+          "tag": "v1.140.0"
+        },
+        "nodeScrapeNamespaceSelector": {
+          "matchExpressions": [
+            {
+              "key": "openshift.io/cluster-monitoring",
+              "operator": "NotIn",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "nodeScrapeSelector": {},
+        "podMetadata": {
+          "labels": {
+            "app.kubernetes.io/component": "victoriametrics",
+            "app.kubernetes.io/instance": "k8s-monitoring",
+            "app.kubernetes.io/managed-by": "monitoring-operator",
+            "app.kubernetes.io/name": "k8s",
+            "app.kubernetes.io/part-of": "monitoring",
+            "app.kubernetes.io/version": "v1.140.0",
+            "name": "k8s"
+          }
+        },
+        "podScrapeNamespaceSelector": {
+          "matchExpressions": [
+            {
+              "key": "openshift.io/cluster-monitoring",
+              "operator": "NotIn",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "podScrapeSelector": {},
+        "probeNamespaceSelector": {
+          "matchExpressions": [
+            {
+              "key": "openshift.io/cluster-monitoring",
+              "operator": "NotIn",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "probeSelector": {},
+        "remoteWrite": [
+          {
+            "url": "http://vmsingle-k8s.monitoring.svc:8428/api/v1/write"
+          }
+        ],
+        "replicaCount": 1,
+        "resources": {
+          "limits": {
+            "cpu": "500m",
+            "memory": "512Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "256Mi"
+          }
+        },
+        "scrapeInterval": "30s",
+        "secrets": [
+          "kube-etcd-client-certs"
+        ],
+        "securityContext": {
+          "fsGroup": 2000,
+          "runAsUser": 2000
+        },
+        "selectAllByDefault": true,
+        "serviceAccountName": "monitoring-vmagent",
+        "serviceScrapeNamespaceSelector": {
+          "matchExpressions": [
+            {
+              "key": "openshift.io/cluster-monitoring",
+              "operator": "NotIn",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "serviceScrapeSelector": {},
+        "staticScrapeNamespaceSelector": {
+          "matchExpressions": [
+            {
+              "key": "openshift.io/cluster-monitoring",
+              "operator": "NotIn",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "staticScrapeSelector": {}
+      },
+      "status": {
+        "observedGeneration": 1,
+        "replicas": 1,
+        "selector": "app.kubernetes.io/component=monitoring,app.kubernetes.io/instance=k8s,app.kubernetes.io/name=vmagent,managed-by=vm-operator",
+        "updateStatus": "operational"
+      }
+    }
+  ],
+  "kind": "List"
+}

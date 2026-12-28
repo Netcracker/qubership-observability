@@ -1,0 +1,110 @@
+change: VMAgent has no selectors and selectAllByDefault is false.
+why: An operator can remove broad VMAgent selectors before migrating to an opt-in scrape configuration.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmagents
+      namespace: monitoring
+      name: k8s
+    patch:
+      - op: remove
+        path: /spec/serviceScrapeSelector
+      - op: remove
+        path: /spec/serviceScrapeNamespaceSelector
+      - op: add
+        path: /spec/selectAllByDefault
+        value: false
+expect:
+  MON-050:
+    status: problem
+    value: monitor unselected
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: logging
+        name: victorialogs
+        monitor: logging/victorialogs
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        status: problem
+        value: monitor unselected
+        reasonContains: no selectors and selectAllByDefault is false

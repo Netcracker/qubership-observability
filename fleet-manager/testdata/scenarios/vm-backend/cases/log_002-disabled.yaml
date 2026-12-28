@@ -1,0 +1,18 @@
+change: Neither collector is configured for standard container logs.
+why: The logging chart lets operators disable container log inputs while keeping custom inputs enabled.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: add
+        path: /spec/fluentbit/containerLogging
+        value: false
+      - op: add
+        path: /spec/fluentd/containerLogging
+        value: false
+expect:
+  LOG-002:
+    status: disabled
+    value: Not configured

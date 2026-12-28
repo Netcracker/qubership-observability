@@ -1,0 +1,9 @@
+change: The collector cannot list PodMonitors.
+why: Cluster RBAC may grant Deployment reads to a collector without granting access to PodMonitors.
+deny:
+  - monitoring.coreos.com/v1/podmonitors
+expect:
+  MON-010:
+    status: limitation
+    value: unknown
+    reasonContains: HTTP 403

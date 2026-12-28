@@ -1,0 +1,545 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "monitoring.netcracker.com/v1",
+      "kind": "PlatformMonitoring",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "qubership-monitoring-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "platformmonitoring",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "monitoring-operator",
+          "name": "platformmonitoring"
+        },
+        "name": "platformmonitoring",
+        "namespace": "monitoring",
+        "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+      },
+      "spec": {
+        "integration": {
+          "clickHouse": {
+            "createGrafanaDataSource": true
+          },
+          "jaeger": {
+            "createGrafanaDataSource": true
+          }
+        },
+        "kubeStateMetrics": {
+          "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0",
+          "install": true,
+          "paused": false,
+          "resources": {
+            "limits": {
+              "cpu": "100m",
+              "memory": "100Mi"
+            },
+            "requests": {
+              "cpu": "50m",
+              "memory": "50Mi"
+            }
+          },
+          "securityContext": {
+            "fsGroup": 2000,
+            "runAsUser": 2000
+          },
+          "serviceAccount": {
+            "annotations": {},
+            "labels": {}
+          },
+          "serviceMonitor": {
+            "install": true,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [],
+            "scrapeTimeout": "10s"
+          }
+        },
+        "kubernetesMonitors": {
+          "apiserverServiceMonitor": {
+            "install": true,
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "keep",
+                "regex": "apiserver_request_(.*)|apiserver_storage_(.*)|workqueue_(.*)|etcd_(.*)|process_(.*)|go_(.*)",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "apiserver_request_duration_seconds_bucket;(0.005|0.05|0.8|1.25|3|4|5|6|8|15|20|45)",
+                "sourceLabels": [
+                  "__name__",
+                  "le"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "etcd_request_duration_seconds_bucket;(0.005|0.8|1.25|1.5|3|4|5|6|8|15|20|45)",
+                "sourceLabels": [
+                  "__name__",
+                  "le"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "apiserver_request_(slo|sli)_duration_seconds_.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              }
+            ],
+            "relabelings": [
+              {
+                "action": "replace",
+                "replacement": "kube-apiserver",
+                "sourceLabels": [
+                  "job"
+                ],
+                "targetLabel": "job"
+              }
+            ],
+            "scrapeTimeout": "10s"
+          },
+          "coreDnsServiceMonitor": {
+            "install": true,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(.*)",
+                "replacement": "$1",
+                "sourceLabels": [
+                  "__meta_kubernetes_pod_node_name"
+                ],
+                "targetLabel": "node"
+              }
+            ],
+            "scrapeTimeout": "10s"
+          },
+          "etcdServiceMonitor": {
+            "install": true,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [],
+            "scrapeTimeout": "10s"
+          },
+          "kubeControllerManagerServiceMonitor": {
+            "install": false,
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "etcd_(debugging|disk|request|server).*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              }
+            ],
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(.+)(?::\\d+)",
+                "replacement": "$1:10252",
+                "sourceLabels": [
+                  "__address__"
+                ],
+                "targetLabel": "__address__"
+              }
+            ],
+            "scrapeTimeout": "10s"
+          },
+          "kubeSchedulerServiceMonitor": {
+            "install": false,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(.+)(?::\\d+)",
+                "replacement": "$1:10251",
+                "sourceLabels": [
+                  "__address__"
+                ],
+                "targetLabel": "__address__"
+              }
+            ],
+            "scrapeTimeout": "10s"
+          },
+          "kubeletServiceMonitor": {
+            "install": true,
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "container_start_time_seconds;\\/metrics\\/resource",
+                "separator": ";",
+                "sourceLabels": [
+                  "__name__",
+                  "metrics_path"
+                ]
+              },
+              {
+                "action": "labeldrop",
+                "regex": "metrics_path"
+              },
+              {
+                "action": "replace",
+                "regex": "(.+)",
+                "sourceLabels": [
+                  "pod_name"
+                ],
+                "targetLabel": "pod"
+              },
+              {
+                "action": "replace",
+                "regex": "(.+)",
+                "sourceLabels": [
+                  "container_name"
+                ],
+                "targetLabel": "container"
+              },
+              {
+                "action": "labeldrop",
+                "regex": "pod_name"
+              },
+              {
+                "action": "labeldrop",
+                "regex": "container_name"
+              },
+              {
+                "action": "replace",
+                "regex": "kubelet_running_pods",
+                "replacement": "kubelet_running_pod_count",
+                "sourceLabels": [
+                  "__name__"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "replace",
+                "regex": "kubelet_running_containers",
+                "replacement": "kubelet_running_container_count",
+                "sourceLabels": [
+                  "__name__"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "drop",
+                "regex": "container_tasks_state",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "container_blkio_device_usage_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "container_memory_failures_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "labeldrop",
+                "regex": "id"
+              }
+            ],
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(\\/metrics\\/resource)",
+                "replacement": "$1",
+                "sourceLabels": [
+                  "__metrics_path__"
+                ],
+                "targetLabel": "metrics_path"
+              }
+            ],
+            "scrapeTimeout": "10s"
+          },
+          "nginxIngressPodMonitor": {
+            "install": false,
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "nginx_ingress_controller_response_size_bucket",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "nginx_ingress_controller_request_size_bucket",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "nginx_ingress_controller_connect_duration_seconds_bucket",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "nginx_ingress_controller_header_duration_seconds_bucket",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "nginx_ingress_controller_bytes_sent_bucket",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "nginx_ingress_controller_orphan_ingress",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              }
+            ],
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(.*)",
+                "replacement": "$1",
+                "sourceLabels": [
+                  "__meta_kubernetes_pod_node_name"
+                ],
+                "targetLabel": "node"
+              }
+            ],
+            "scrapeTimeout": "10s"
+          },
+          "openshiftApiserverOperatorServiceMonitor": {
+            "install": false,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [],
+            "scrapeTimeout": "10s"
+          },
+          "openshiftApiserverServiceMonitor": {
+            "install": false,
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "etcd_(debugging|disk|server).*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "apiserver_admission_controller_admission_latencies_seconds_.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "apiserver_admission_step_admission_latencies_seconds_.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "apiserver_request_duration_seconds_bucket;(0.15|0.25|0.3|0.35|0.4|0.45|0.6|0.7|0.8|0.9|1.25|1.5|1.75|2.5|3|3.5|4.5|6|7|8|9|15|25|30|50)",
+                "sourceLabels": [
+                  "__name__",
+                  "le"
+                ]
+              }
+            ],
+            "relabelings": [
+              {
+                "action": "replace",
+                "replacement": "openshift-apiserver",
+                "targetLabel": "apiserver"
+              }
+            ],
+            "scrapeTimeout": "10s"
+          },
+          "openshiftClusterVersionOperatorServiceMonitor": {
+            "install": false,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [],
+            "scrapeTimeout": "10s"
+          },
+          "openshiftHAProxyServiceMonitor": {
+            "install": false,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [],
+            "scrapeTimeout": "10s"
+          },
+          "openshiftStatemetricsServiceMonitor": {
+            "install": false,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [],
+            "scrapeTimeout": "10s"
+          }
+        },
+        "nodeExporter": {
+          "collectorTextfileDirectory": "/var/spool/monitoring",
+          "image": "docker.io/prom/node-exporter:v1.11.1",
+          "install": true,
+          "paused": false,
+          "port": 9900,
+          "resources": {
+            "limits": {
+              "cpu": "500m",
+              "memory": "100Mi"
+            },
+            "requests": {
+              "cpu": "50m",
+              "memory": "50Mi"
+            }
+          },
+          "securityContext": {
+            "fsGroup": 2000,
+            "runAsUser": 2000
+          },
+          "serviceAccount": {
+            "annotations": {},
+            "labels": {}
+          },
+          "serviceMonitor": {
+            "install": true,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [],
+            "scrapeTimeout": "10s"
+          },
+          "setupSecurityContext": true
+        },
+        "prometheus": {
+          "configReloaderImage": "quay.io/prometheus-operator/prometheus-config-reloader:v0.90.1",
+          "containers": [],
+          "enableAdminAPI": true,
+          "evaluationInterval": "30s",
+          "externalLabels": {},
+          "externalUrl": "",
+          "image": "docker.io/prom/prometheus:v3.11.2",
+          "ingress": {},
+          "install": true,
+          "operator": {
+            "image": "quay.io/prometheus-operator/prometheus-operator:v0.90.1",
+            "paused": false,
+            "podMonitor": {
+              "install": true,
+              "interval": "30s",
+              "metricRelabelings": [],
+              "relabelings": [],
+              "scrapeTimeout": "10s"
+            },
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "250Mi"
+              },
+              "requests": {
+                "cpu": "30m",
+                "memory": "100Mi"
+              }
+            },
+            "securityContext": {
+              "fsGroup": 2000,
+              "runAsUser": 2000
+            },
+            "serviceAccount": {
+              "annotations": {},
+              "labels": {}
+            }
+          },
+          "paused": false,
+          "podMonitor": {
+            "install": true,
+            "interval": "30s",
+            "metricRelabelings": [],
+            "relabelings": [],
+            "scrapeTimeout": "10s"
+          },
+          "query": {
+            "lookbackDelta": "2m"
+          },
+          "remoteRead": [],
+          "remoteWrite": [],
+          "replicas": 1,
+          "resources": {
+            "limits": {
+              "memory": "1Gi"
+            },
+            "requests": {
+              "cpu": "200m",
+              "memory": "512Mi"
+            }
+          },
+          "retention": "24h",
+          "scrapeInterval": "30s",
+          "scrapeTimeout": "10s",
+          "secrets": [],
+          "securityContext": {
+            "fsGroup": 2000,
+            "runAsUser": 2000
+          },
+          "serviceAccount": {
+            "annotations": {},
+            "labels": {}
+          }
+        },
+        "prometheusRules": {
+          "install": true,
+          "ruleGroups": [
+            "SelfMonitoring",
+            "AlertManager",
+            "KubebernetesAlerts",
+            "NodeProcesses",
+            "NodeExporters",
+            "DockerContainers",
+            "Etcd",
+            "NginxIngressAlerts",
+            "CoreDnsAlerts",
+            "BackupAlerts"
+          ]
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30 13:08:08.951531965 +0000 UTC m=+1057.003743187",
+            "message": "Monitoring service reconcile cycle succeeded",
+            "reason": "ReconcileCycleStatus",
+            "status": "True",
+            "type": "Successful"
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "List"
+}

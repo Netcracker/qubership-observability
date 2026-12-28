@@ -1,0 +1,26 @@
+{
+  "status": "ok",
+  "value": "present",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-operator",
+      "field": "spec.selector",
+      "value": {
+        "matchLabels": {
+          "app.kubernetes.io/name": "monitoring-operator"
+        }
+      }
+    },
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-operator",
+      "field": "spec.podMetricsEndpoints[].port, portNumber, targetPort",
+      "value": [
+        "http"
+      ]
+    }
+  ]
+}

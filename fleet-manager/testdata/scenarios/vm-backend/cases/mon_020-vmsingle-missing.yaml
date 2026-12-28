@@ -1,0 +1,12 @@
+change: The requested VMSingle is missing.
+why: Deleting VMSingle during storage recovery can leave the VMAgent present before reconciliation.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmsingles
+      namespace: monitoring
+      name: k8s
+    delete: true
+expect:
+  MON-020:
+    status: problem
+    value: VMSingle missing

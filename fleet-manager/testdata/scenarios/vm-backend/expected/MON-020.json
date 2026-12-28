@@ -1,0 +1,34 @@
+{
+  "status": "ok",
+  "value": "VictoriaMetrics",
+  "evidence": [
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "spec.victoriametrics.vmAgent.install",
+      "value": true
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "spec.victoriametrics.vmSingle.install",
+      "value": true
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "",
+      "value": "exists"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmsingles",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "",
+      "value": "exists"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+change: The fluentbit configuration omits its container logging flag.
+why: A hand-written LoggingService that sets up only custom inputs can leave the optional containerLogging field out.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/fluentd
+      - op: remove
+        path: /spec/fluentbit/containerLogging
+expect:
+  LOG-001:
+    status: ok
+    value: FluentBit
+  LOG-002:
+    status: disabled
+    value: Not configured

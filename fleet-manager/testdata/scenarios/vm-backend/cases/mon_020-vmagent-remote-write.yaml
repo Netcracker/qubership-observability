@@ -1,0 +1,29 @@
+change: VMAgent sends metrics to external storage and local VMSingle is disabled.
+why: Qubership supports remote write to storage outside the monitored cluster.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/victoriametrics/vmSingle/install
+        value: false
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmagents
+      namespace: monitoring
+      name: k8s
+    patch:
+      - op: add
+        path: /spec/remoteWrite/0/url
+        value: https://metrics.example.test/api/v1/write
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmsingles
+      namespace: monitoring
+      name: k8s
+    delete: true
+expect:
+  MON-020:
+    status: recorded
+    value: VictoriaMetrics observed
+    reasonContains: Local VMSingle was not requested

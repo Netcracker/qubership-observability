@@ -1,0 +1,17 @@
+change: Only FluentD is installed.
+why: The logging chart omits spec.fluentbit when Fluent Bit is disabled.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/fluentbit
+expect:
+  LOG-001:
+    status: ok
+    value: FluentD
+  LOG-002:
+    status: ok
+    value: Configured

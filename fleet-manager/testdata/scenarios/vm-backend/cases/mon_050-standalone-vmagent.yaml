@@ -1,0 +1,15 @@
+change: The monitoring namespace also runs a standalone VMAgent.
+why: An administrator can run a second VMAgent in the operator namespace to send a separate set of metrics elsewhere.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmagents
+    add:
+      apiVersion: operator.victoriametrics.com/v1beta1
+      kind: VMAgent
+      metadata:
+        namespace: monitoring
+        name: standalone
+      spec:
+        remoteWrite:
+          - url: http://standalone-storage.monitoring.svc:8428/api/v1/write
+expect: {}

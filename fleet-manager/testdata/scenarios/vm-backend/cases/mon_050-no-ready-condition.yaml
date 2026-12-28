@@ -1,0 +1,34 @@
+change: An EndpointSlice supplies other conditions but omits readiness.
+why: A custom EndpointSlice controller for a selectorless Service can publish serving without providing ready.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo-missing-port
+    delete: true
+  - object:
+      resource: discovery.k8s.io/v1/endpointslices
+      namespace: demo-app
+      name: demo-4k9wf
+    patch:
+      - op: remove
+        path: /endpoints/0/conditions/ready
+expect:
+  MON-050:
+    status: ok
+    value: selected and structurally wired
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: ok
+        value: selected and structurally wired
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: ok
+        value: selected and structurally wired

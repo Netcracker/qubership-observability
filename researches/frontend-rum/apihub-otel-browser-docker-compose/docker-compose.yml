@@ -2,7 +2,7 @@ version: '3.9'
 services:
   ################################################# APIHUB components ################################################
   qubership-apihub-backend:
-    image: ghcr.io/netcracker/qubership-apihub-backend:dev@sha256:975a795b09abae5e51db2b124e3643716c839e86ee61ae74bf3d246b159a3246
+    image: ghcr.io/netcracker/qubership-apihub-backend:dev@sha256:95c7b2850a27a2c6f199710333e11c86a6e8f0039f6afa73e4a0e85e09600204
     #image: localhost/netcracker/qubership-apihub-backend:latest
     container_name: qubership-apihub-backend
     ports:
@@ -35,7 +35,7 @@ services:
         condition: service_healthy
 
   qubership-apihub-build-task-consumer:
-    image: ghcr.io/netcracker/qubership-apihub-build-task-consumer:dev@sha256:56709001a02f600399d2a0de098268cff431a2fff0faaed63c6095e2ce275c96
+    image: ghcr.io/netcracker/qubership-apihub-build-task-consumer:dev@sha256:6fc6915439722c85d35548a8a7915a3e5ee888f2e02a664bc1eb6cd03e74227d
     container_name: qubership-apihub-build-task-consumer
     ports:
     - "3001:3001"
@@ -87,7 +87,7 @@ services:
         condition: service_healthy
 
   qubership-api-linter-service:
-    image: ghcr.io/netcracker/qubership-api-linter-service:dev@sha256:03d39c8bfa2ee431b5b0a9e336a34e086a050db87081e5a1db3ac00216e822c4
+    image: ghcr.io/netcracker/qubership-api-linter-service:dev@sha256:cde2cc6867082888fa1730b15bf55186dc0b11fc534234555861fdb0c464a094
     container_name: qubership-api-linter-service
     ports:
     - "8091:8080"
@@ -113,7 +113,7 @@ services:
         condition: service_healthy
 
   qubership-apihub-agents-backend:
-    image: ghcr.io/netcracker/qubership-apihub-agents-backend:dev@sha256:92bd0ec643b6c32b8fa1c7be6526ed73a22ba188876b94c18019254894af64e9
+    image: ghcr.io/netcracker/qubership-apihub-agents-backend:dev@sha256:95e61df0f190c4f1e51d16cf441c13ac2128a3913279a0dbe2c55b87433ab500
     container_name: qubership-apihub-agents-backend
     ports:
     - "8092:8080"
@@ -139,7 +139,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: docker.io/postgres@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: docker.io/postgres@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     container_name: postgres
     command:
     - "postgres"
@@ -197,7 +197,7 @@ services:
   # OpenTelemetry Collector — single entrypoint for all Grafana Faro telemetry (OTLP).
   # Fans out: logs -> VictoriaLogs, traces -> Grafana Tempo.
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.165.0@sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
     container_name: otel-collector
     command: ["--config=/etc/otelcol/config.yaml"]
     volumes:
@@ -213,7 +213,7 @@ services:
 
   # VictoriaLogs — log storage & query backend.
   victorialogs:
-    image: victoriametrics/victoria-logs:v1.54.0@sha256:ee4e820cac3721f5f5d91641b950c22439593adc4224f9655e5333d5a84c1dfe
+    image: victoriametrics/victoria-logs:v1.56.0@sha256:66f069eca6c23ac2480e4344df62e70875834d90659d54897ab8ab46380ab673
     container_name: victorialogs
     command:
     - "--storageDataPath=/vlogs"
@@ -226,7 +226,7 @@ services:
 
   # Grafana Tempo — trace storage & query backend.
   tempo:
-    image: grafana/tempo:3.1.1@sha256:64e2fbd56d9c2b3412a4b430a58ea59e91a670b1e75f920a0c702213ad145044
+    image: grafana/tempo:3.1.2@sha256:9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731
     container_name: tempo
     command: ["-config.file=/etc/tempo/tempo.yaml"]
     user: "0:0"
@@ -239,7 +239,7 @@ services:
 
   # Grafana — visualization, wired to both VictoriaLogs and Tempo.
   grafana:
-    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     container_name: grafana
     environment:
     - GF_SECURITY_ADMIN_USER=admin

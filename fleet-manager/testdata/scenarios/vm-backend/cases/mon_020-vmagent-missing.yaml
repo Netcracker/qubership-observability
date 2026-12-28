@@ -1,0 +1,108 @@
+change: The requested VMAgent is missing.
+why:
+  Deleting the VMAgent while attempting to recover scrape configuration leaves the installation requesting
+  it.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmagents
+      namespace: monitoring
+      name: k8s
+    delete: true
+expect:
+  MON-020:
+    status: problem
+    value: VMAgent missing
+  MON-050:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: logging
+        name: victorialogs
+        monitor: logging/victorialogs
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: no Prometheus or VMAgent owned by PlatformMonitoring

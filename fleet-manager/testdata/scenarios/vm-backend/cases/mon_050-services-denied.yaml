@@ -1,0 +1,70 @@
+change: The collector cannot list Services.
+why: A monitoring-only role can grant custom resource lists without access to core Services.
+deny:
+  - v1/services
+expect:
+  MON-050:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/services
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        removed: true
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        removed: true
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        removed: true
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        removed: true
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        removed: true
+      - namespace: logging
+        name: victorialogs
+        monitor: logging/victorialogs
+        removed: true
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        removed: true
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        removed: true
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        removed: true
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        removed: true
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        removed: true
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        removed: true

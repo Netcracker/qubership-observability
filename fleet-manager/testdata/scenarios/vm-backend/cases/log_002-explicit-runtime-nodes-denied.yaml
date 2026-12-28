@@ -1,0 +1,5 @@
+change: Node reads are denied with an explicit supported runtime on the LoggingService.
+why: A namespaced logging reader can verify the explicit configuration without permission to list Nodes.
+deny:
+  - v1/nodes
+expect: {}

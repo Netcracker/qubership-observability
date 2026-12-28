@@ -1,0 +1,5 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "the cluster does not serve operator.victoriametrics.com/v1beta1/vmagents"
+}

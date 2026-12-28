@@ -1,0 +1,9 @@
+change: The collector cannot list VMSingle.
+why: A role may grant VMAgent read access without granting access to storage objects.
+deny:
+  - operator.victoriametrics.com/v1beta1/vmsingles
+expect:
+  MON-020:
+    status: limitation
+    value: unknown
+    reasonContains: vmsingles

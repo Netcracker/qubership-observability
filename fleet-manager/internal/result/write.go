@@ -1,0 +1,33 @@
+package result
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/fileoutput"
+)
+
+// Write validates the document and replaces path with its JSON. It writes a
+// temporary file in the destination directory and renames it over path, so on
+// Unix a reader sees either the previous file or the complete new one. On
+// other platforms the rename is not guaranteed to be atomic.
+func Write(path string, r ClusterResult) error {
+	data, err := marshal(r)
+	if err != nil {
+		return fmt.Errorf("write cluster result to %q: %w", path, err)
+	}
+	return fileoutput.Replace(path, ".cluster-result-*", "cluster result", bytes.NewReader(data))
+}
+
+// WriteTo validates r and writes its JSON followed by a newline to w.
+func WriteTo(w io.Writer, r ClusterResult) error {
+	data, err := marshal(r)
+	if err != nil {
+		return err
+	}
+	if _, err := w.Write(data); err != nil {
+		return fmt.Errorf("write cluster result: %w", err)
+	}
+	return nil
+}

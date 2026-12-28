@@ -1,0 +1,37 @@
+change: The demo endpoint is not ready.
+why: A readiness probe failure updates the endpoint condition during a rollout.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo-missing-port
+    delete: true
+  - object:
+      resource: discovery.k8s.io/v1/endpointslices
+      namespace: demo-app
+      name: demo-4k9wf
+    patch:
+      - op: add
+        path: /endpoints/0/conditions/ready
+        value: false
+expect:
+  MON-050:
+    status: problem
+    value: no ready endpoint
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: problem
+        value: no ready endpoint
+        reasonContains: no ready endpoint on ports {"http"}
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: problem
+        value: no ready endpoint
+        reasonContains: no ready endpoint on ports {"http"}
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        removed: true

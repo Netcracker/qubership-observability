@@ -1,0 +1,15 @@
+{
+  "kind": "APIGroupList",
+  "apiVersion": "v1",
+  "groups": [
+    {
+      "name": "example.com",
+      "versions": [
+        {
+          "groupVersion": "example.com/v1",
+          "version": "v1"
+        }
+      ]
+    }
+  ]
+}

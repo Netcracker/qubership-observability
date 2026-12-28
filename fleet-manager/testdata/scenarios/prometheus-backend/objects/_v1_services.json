@@ -1,0 +1,2181 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "cert-manager",
+          "meta.helm.sh/release-namespace": "cert-manager"
+        },
+        "labels": {
+          "app": "cert-manager",
+          "app.kubernetes.io/component": "controller",
+          "app.kubernetes.io/instance": "cert-manager",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cert-manager",
+          "app.kubernetes.io/version": "v1.16.2",
+          "helm.sh/chart": "cert-manager-v1.16.2"
+        },
+        "name": "cert-manager",
+        "namespace": "cert-manager",
+        "uid": "a80950ba-44c9-4f5f-a3e3-de9b718bd362"
+      },
+      "spec": {
+        "clusterIP": "10.96.165.14",
+        "clusterIPs": [
+          "10.96.165.14"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "tcp-prometheus-servicemonitor",
+            "port": 9402,
+            "protocol": "TCP",
+            "targetPort": 9402
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "controller",
+          "app.kubernetes.io/instance": "cert-manager",
+          "app.kubernetes.io/name": "cert-manager"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "cert-manager",
+          "meta.helm.sh/release-namespace": "cert-manager"
+        },
+        "labels": {
+          "app": "cainjector",
+          "app.kubernetes.io/component": "cainjector",
+          "app.kubernetes.io/instance": "cert-manager",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cainjector",
+          "app.kubernetes.io/version": "v1.16.2",
+          "helm.sh/chart": "cert-manager-v1.16.2"
+        },
+        "name": "cert-manager-cainjector",
+        "namespace": "cert-manager",
+        "uid": "9d6e730d-8f73-4d40-a4c3-59509ebd86f6"
+      },
+      "spec": {
+        "clusterIP": "10.96.168.30",
+        "clusterIPs": [
+          "10.96.168.30"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http-metrics",
+            "port": 9402,
+            "protocol": "TCP",
+            "targetPort": 9402
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "cainjector",
+          "app.kubernetes.io/instance": "cert-manager",
+          "app.kubernetes.io/name": "cainjector"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "cert-manager",
+          "meta.helm.sh/release-namespace": "cert-manager"
+        },
+        "labels": {
+          "app": "webhook",
+          "app.kubernetes.io/component": "webhook",
+          "app.kubernetes.io/instance": "cert-manager",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "webhook",
+          "app.kubernetes.io/version": "v1.16.2",
+          "helm.sh/chart": "cert-manager-v1.16.2"
+        },
+        "name": "cert-manager-webhook",
+        "namespace": "cert-manager",
+        "uid": "8e79a508-bc57-4771-a5d7-e2d89d3f607d"
+      },
+      "spec": {
+        "clusterIP": "10.96.62.109",
+        "clusterIPs": [
+          "10.96.62.109"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "https",
+            "port": 443,
+            "protocol": "TCP",
+            "targetPort": "https"
+          },
+          {
+            "name": "metrics",
+            "port": 9402,
+            "protocol": "TCP",
+            "targetPort": "http-metrics"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "webhook",
+          "app.kubernetes.io/instance": "cert-manager",
+          "app.kubernetes.io/name": "webhook"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "component": "apiserver",
+          "provider": "kubernetes"
+        },
+        "name": "kubernetes",
+        "namespace": "default",
+        "uid": "56489a05-071d-41d4-b8d7-05c2d3363a2b"
+      },
+      "spec": {
+        "clusterIP": "10.96.0.1",
+        "clusterIPs": [
+          "10.96.0.1"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "https",
+            "port": 443,
+            "protocol": "TCP",
+            "targetPort": 6443
+          }
+        ],
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "demo"
+        },
+        "name": "demo",
+        "namespace": "demo-app",
+        "uid": "fc5bdb2d-49eb-4a18-888f-5b2796e98903"
+      },
+      "spec": {
+        "clusterIP": "10.96.103.238",
+        "clusterIPs": [
+          "10.96.103.238"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 9898,
+            "protocol": "TCP",
+            "targetPort": "http"
+          }
+        ],
+        "selector": {
+          "app": "demo"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "gateway.istio.io/managed": "istio.io-gateway-controller",
+          "gateway.networking.k8s.io/gateway-name": "gateway",
+          "istio": "gateway-istio",
+          "istio.io/gateway-name": "gateway"
+        },
+        "name": "gateway-istio",
+        "namespace": "istio-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "gateway.networking.k8s.io/v1beta1",
+            "kind": "Gateway",
+            "name": "gateway",
+            "uid": "938130a6-574c-48c0-9614-1659740d755b"
+          }
+        ],
+        "uid": "a6cda32e-bbf6-4161-abce-83c5713e6fa0"
+      },
+      "spec": {
+        "allocateLoadBalancerNodePorts": true,
+        "clusterIP": "10.96.153.27",
+        "clusterIPs": [
+          "10.96.153.27"
+        ],
+        "externalTrafficPolicy": "Cluster",
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "appProtocol": "tcp",
+            "name": "status-port",
+            "nodePort": 32297,
+            "port": 15021,
+            "protocol": "TCP",
+            "targetPort": 15021
+          },
+          {
+            "appProtocol": "https",
+            "name": "https",
+            "nodePort": 30443,
+            "port": 443,
+            "protocol": "TCP",
+            "targetPort": 443
+          },
+          {
+            "appProtocol": "http",
+            "name": "http",
+            "nodePort": 30080,
+            "port": 80,
+            "protocol": "TCP",
+            "targetPort": 80
+          }
+        ],
+        "selector": {
+          "gateway.networking.k8s.io/gateway-name": "gateway"
+        },
+        "sessionAffinity": "None",
+        "type": "LoadBalancer"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "istiod",
+          "meta.helm.sh/release-namespace": "istio-system"
+        },
+        "labels": {
+          "app": "istiod",
+          "app.kubernetes.io/managed-by": "Helm",
+          "install.operator.istio.io/owning-resource": "unknown",
+          "istio": "pilot",
+          "istio.io/rev": "default",
+          "operator.istio.io/component": "Pilot",
+          "release": "istiod"
+        },
+        "name": "istiod",
+        "namespace": "istio-system",
+        "uid": "cbce36f2-ed77-4c55-9862-b37100a781c3"
+      },
+      "spec": {
+        "clusterIP": "10.96.112.230",
+        "clusterIPs": [
+          "10.96.112.230"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "grpc-xds",
+            "port": 15010,
+            "protocol": "TCP",
+            "targetPort": 15010
+          },
+          {
+            "name": "https-dns",
+            "port": 15012,
+            "protocol": "TCP",
+            "targetPort": 15012
+          },
+          {
+            "name": "https-webhook",
+            "port": 443,
+            "protocol": "TCP",
+            "targetPort": 15017
+          },
+          {
+            "name": "http-monitoring",
+            "port": 15014,
+            "protocol": "TCP",
+            "targetPort": 15014
+          }
+        ],
+        "selector": {
+          "app": "istiod",
+          "istio": "pilot"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "name": "cassandra",
+        "namespace": "jaeger",
+        "uid": "56585a37-b277-4723-b89e-ae355722ab13"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "cql",
+            "port": 9042,
+            "protocol": "TCP",
+            "targetPort": 9042
+          }
+        ],
+        "selector": {
+          "app": "cassandra"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "jaeger",
+          "meta.helm.sh/release-namespace": "jaeger"
+        },
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector",
+          "app.kubernetes.io/part-of": "jaeger",
+          "name": "jaeger-collector"
+        },
+        "name": "jaeger-collector",
+        "namespace": "jaeger",
+        "uid": "46d296ca-59e0-4c88-beb8-0cdc4a0d66b0"
+      },
+      "spec": {
+        "clusterIP": "10.96.4.218",
+        "clusterIPs": [
+          "10.96.4.218"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "appProtocol": "grpc",
+            "name": "otlp-grpc",
+            "port": 4317,
+            "protocol": "TCP",
+            "targetPort": 4317
+          },
+          {
+            "name": "otlp-http",
+            "port": 4318,
+            "protocol": "TCP",
+            "targetPort": 4318
+          },
+          {
+            "name": "sampling-http",
+            "port": 5778,
+            "protocol": "TCP",
+            "targetPort": 5778
+          },
+          {
+            "name": "sampling-grpc",
+            "port": 5779,
+            "protocol": "TCP",
+            "targetPort": 5779
+          },
+          {
+            "name": "metrics",
+            "port": 8888,
+            "protocol": "TCP",
+            "targetPort": 8888
+          },
+          {
+            "name": "zipkin",
+            "port": 9411,
+            "protocol": "TCP",
+            "targetPort": 9411
+          },
+          {
+            "name": "healthcheck",
+            "port": 13133,
+            "protocol": "TCP",
+            "targetPort": 13133
+          },
+          {
+            "name": "thrift-grpc",
+            "port": 14250,
+            "protocol": "TCP",
+            "targetPort": 14250
+          },
+          {
+            "name": "thrift-http",
+            "port": 14268,
+            "protocol": "TCP",
+            "targetPort": 14268
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/name": "jaeger-collector"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "jaeger",
+          "meta.helm.sh/release-namespace": "jaeger",
+          "service.beta.openshift.io/serving-cert-secret-name": "jaeger-collector-headless-tls"
+        },
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector-headless",
+          "app.kubernetes.io/part-of": "jaeger",
+          "name": "jaeger-collector-headless"
+        },
+        "name": "jaeger-collector-headless",
+        "namespace": "jaeger",
+        "uid": "c2af4c04-6fec-4768-ab26-57ed36f92a80"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "otlp-grpc",
+            "port": 4317,
+            "protocol": "TCP",
+            "targetPort": 4317
+          },
+          {
+            "name": "otlp-http",
+            "port": 4318,
+            "protocol": "TCP",
+            "targetPort": 4318
+          },
+          {
+            "name": "sampling-http",
+            "port": 5778,
+            "protocol": "TCP",
+            "targetPort": 5778
+          },
+          {
+            "name": "sampling-grpc",
+            "port": 5779,
+            "protocol": "TCP",
+            "targetPort": 5779
+          },
+          {
+            "name": "metrics",
+            "port": 8888,
+            "protocol": "TCP",
+            "targetPort": 8888
+          },
+          {
+            "name": "zipkin",
+            "port": 9411,
+            "protocol": "TCP",
+            "targetPort": 9411
+          },
+          {
+            "name": "healthcheck",
+            "port": 13133,
+            "protocol": "TCP",
+            "targetPort": 13133
+          },
+          {
+            "name": "thrift-grpc",
+            "port": 14250,
+            "protocol": "TCP",
+            "targetPort": 14250
+          },
+          {
+            "name": "thrift-http",
+            "port": 14268,
+            "protocol": "TCP",
+            "targetPort": 14268
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/name": "jaeger-collector"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "jaeger",
+          "meta.helm.sh/release-namespace": "jaeger"
+        },
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-query",
+          "app.kubernetes.io/part-of": "jaeger",
+          "name": "jaeger-query"
+        },
+        "name": "jaeger-query",
+        "namespace": "jaeger",
+        "uid": "686259f0-8c45-4e9e-8e18-6fb85414db0a"
+      },
+      "spec": {
+        "clusterIP": "10.96.10.141",
+        "clusterIPs": [
+          "10.96.10.141"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "metrics",
+            "port": 8888,
+            "protocol": "TCP",
+            "targetPort": 8888
+          },
+          {
+            "name": "healthcheck",
+            "port": 13133,
+            "protocol": "TCP",
+            "targetPort": 13133
+          },
+          {
+            "name": "http-query",
+            "port": 16686,
+            "protocol": "TCP",
+            "targetPort": 16686
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/name": "jaeger-query"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "name": "kafka"
+        },
+        "name": "kafka",
+        "namespace": "kafka",
+        "uid": "3c2e6918-8039-4c79-8bc8-0023639df9dc"
+      },
+      "spec": {
+        "clusterIP": "10.96.50.43",
+        "clusterIPs": [
+          "10.96.50.43"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "kafka-client",
+            "port": 9092,
+            "protocol": "TCP",
+            "targetPort": 9092
+          },
+          {
+            "name": "external-kafka-client",
+            "port": 9094,
+            "protocol": "TCP",
+            "targetPort": 9094
+          },
+          {
+            "name": "nonencrypted-kafka-client",
+            "port": 9095,
+            "protocol": "TCP",
+            "targetPort": 9095
+          },
+          {
+            "name": "jolokia-http",
+            "port": 9087,
+            "protocol": "TCP",
+            "targetPort": 9087
+          }
+        ],
+        "selector": {
+          "clusterName": "kafka",
+          "component": "kafka"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "service.alpha.kubernetes.io/tolerate-unready-endpoints": "true"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "name": "kafka-1"
+        },
+        "name": "kafka-1",
+        "namespace": "kafka",
+        "uid": "959626f9-1d67-4a03-bfce-9029c44b8a87"
+      },
+      "spec": {
+        "clusterIP": "10.96.21.118",
+        "clusterIPs": [
+          "10.96.21.118"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "kafka-client",
+            "port": 9092,
+            "protocol": "TCP",
+            "targetPort": 9092
+          },
+          {
+            "name": "external-kafka-client",
+            "port": 9094,
+            "protocol": "TCP",
+            "targetPort": 9094
+          },
+          {
+            "name": "nonencrypted-kafka-client",
+            "port": 9095,
+            "protocol": "TCP",
+            "targetPort": 9095
+          },
+          {
+            "name": "jolokia-http",
+            "port": 9087,
+            "protocol": "TCP",
+            "targetPort": 9087
+          },
+          {
+            "name": "prometheus-http",
+            "port": 8080,
+            "protocol": "TCP",
+            "targetPort": 8080
+          }
+        ],
+        "publishNotReadyAddresses": true,
+        "selector": {
+          "clusterName": "kafka",
+          "component": "kafka",
+          "name": "kafka-1"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "name": "kafka"
+        },
+        "name": "kafka-broker",
+        "namespace": "kafka",
+        "uid": "d7529522-d5b8-4ee2-9d50-a7f9f0421bd4"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "kafka-inter-broker",
+            "port": 9093,
+            "protocol": "TCP",
+            "targetPort": 9093
+          },
+          {
+            "name": "jolokia-http",
+            "port": 9087,
+            "protocol": "TCP",
+            "targetPort": 9087
+          },
+          {
+            "name": "kafka-controller",
+            "port": 9096,
+            "protocol": "TCP",
+            "targetPort": 9096
+          }
+        ],
+        "publishNotReadyAddresses": true,
+        "selector": {
+          "clusterName": "kafka",
+          "component": "kafka"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-service-operator",
+          "app.kubernetes.io/name": "kafka-monitoring",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": "",
+          "component": "kafka-monitoring",
+          "name": "kafka-monitoring"
+        },
+        "name": "kafka-monitoring",
+        "namespace": "kafka",
+        "uid": "9161b580-031b-4de1-a090-243691e00815"
+      },
+      "spec": {
+        "clusterIP": "10.96.250.31",
+        "clusterIPs": [
+          "10.96.250.31"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "kafka-monitoring-statsd",
+            "port": 8125,
+            "protocol": "TCP",
+            "targetPort": 8125
+          },
+          {
+            "name": "kafka-monitoring-tcp",
+            "port": 8094,
+            "protocol": "TCP",
+            "targetPort": 8094
+          },
+          {
+            "name": "kafka-monitoring-udp",
+            "port": 8092,
+            "protocol": "UDP",
+            "targetPort": 8092
+          },
+          {
+            "name": "prometheus-cli",
+            "port": 8096,
+            "protocol": "TCP",
+            "targetPort": 8096
+          }
+        ],
+        "selector": {
+          "component": "kafka-monitoring",
+          "name": "kafka-monitoring"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "etcd",
+          "app.kubernetes.io/instance": "etcd-kube-system",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "etcd",
+          "app.kubernetes.io/part-of": "monitoring",
+          "k8s-app": "etcd",
+          "name": "etcd"
+        },
+        "name": "etcd",
+        "namespace": "kube-system",
+        "uid": "917b4569-633e-4dbc-8b7d-cb21028a39f1"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "metrics",
+            "port": 2379,
+            "protocol": "TCP",
+            "targetPort": 2379
+          }
+        ],
+        "selector": {
+          "component": "etcd"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "prometheus.io/port": "9153",
+          "prometheus.io/scrape": "true"
+        },
+        "labels": {
+          "k8s-app": "kube-dns",
+          "kubernetes.io/cluster-service": "true",
+          "kubernetes.io/name": "CoreDNS"
+        },
+        "name": "kube-dns",
+        "namespace": "kube-system",
+        "uid": "45d0e764-06ae-4283-99c0-1f1f1ecd4a37"
+      },
+      "spec": {
+        "clusterIP": "10.96.0.10",
+        "clusterIPs": [
+          "10.96.0.10"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "dns",
+            "port": 53,
+            "protocol": "UDP",
+            "targetPort": 53
+          },
+          {
+            "name": "dns-tcp",
+            "port": 53,
+            "protocol": "TCP",
+            "targetPort": 53
+          },
+          {
+            "name": "metrics",
+            "port": 9153,
+            "protocol": "TCP",
+            "targetPort": 9153
+          }
+        ],
+        "selector": {
+          "k8s-app": "kube-dns"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "events-reader",
+          "app.kubernetes.io/part-of": "logging-service",
+          "name": "events-reader"
+        },
+        "name": "events-reader",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "logging.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "LoggingService",
+            "name": "logging",
+            "uid": "c7f63ee2-a486-45a2-801a-e1bfd5699fc3"
+          }
+        ],
+        "uid": "0e37c6cf-35a0-4672-8fdf-4cce8206f2d0"
+      },
+      "spec": {
+        "clusterIP": "10.96.246.201",
+        "clusterIPs": [
+          "10.96.246.201"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "events-reader",
+            "port": 8080,
+            "protocol": "TCP",
+            "targetPort": 8080
+          }
+        ],
+        "selector": {
+          "name": "events-reader"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-fluentbit",
+          "app.kubernetes.io/part-of": "logging-service",
+          "component": "logging-fluentbit",
+          "name": "logging-fluentbit",
+          "provider": "kubernetes"
+        },
+        "name": "logging-fluentbit",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "logging.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "LoggingService",
+            "name": "logging",
+            "uid": "c7f63ee2-a486-45a2-801a-e1bfd5699fc3"
+          }
+        ],
+        "uid": "fb9d8bfa-8e97-44e4-b32b-41795f8c3e9b"
+      },
+      "spec": {
+        "clusterIP": "10.96.139.224",
+        "clusterIPs": [
+          "10.96.139.224"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "logging-fluentbit",
+            "port": 2020,
+            "protocol": "TCP",
+            "targetPort": 2020
+          },
+          {
+            "name": "log-to-metrics",
+            "port": 2021,
+            "protocol": "TCP",
+            "targetPort": 2021
+          }
+        ],
+        "selector": {
+          "name": "logging-fluentbit"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-fluentd",
+          "app.kubernetes.io/part-of": "logging-service",
+          "component": "logging-fluentd",
+          "name": "logging-fluentd",
+          "provider": "kubernetes"
+        },
+        "name": "logging-fluentd",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "logging.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "LoggingService",
+            "name": "logging",
+            "uid": "c7f63ee2-a486-45a2-801a-e1bfd5699fc3"
+          }
+        ],
+        "uid": "2c43cd26-9c80-4b11-950b-e54a61002e54"
+      },
+      "spec": {
+        "clusterIP": "10.96.145.197",
+        "clusterIPs": [
+          "10.96.145.197"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "logging-fluentd",
+            "port": 24220,
+            "protocol": "TCP",
+            "targetPort": 24220
+          }
+        ],
+        "selector": {
+          "name": "logging-fluentd"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "logging-service",
+          "meta.helm.sh/release-namespace": "logging"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "logging-operator",
+          "app.kubernetes.io/part-of": "logging-service",
+          "name": "logging-operator"
+        },
+        "name": "logging-operator",
+        "namespace": "logging",
+        "uid": "1a04ad93-ceae-4f71-8a27-2de96d763867"
+      },
+      "spec": {
+        "clusterIP": "10.96.149.78",
+        "clusterIPs": [
+          "10.96.149.78"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "pprof",
+            "port": 9180,
+            "protocol": "TCP",
+            "targetPort": 9180
+          }
+        ],
+        "selector": {
+          "name": "logging-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "victorialogs",
+          "meta.helm.sh/release-namespace": "logging"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "victorialogs",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "victorialogs",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/service-role": "client",
+          "helm.sh/chart": "qubership-victorialogs-0.1.0",
+          "name": "victorialogs"
+        },
+        "name": "victorialogs",
+        "namespace": "logging",
+        "uid": "10c2b336-7467-4d70-8114-cac31b17910e"
+      },
+      "spec": {
+        "clusterIP": "10.96.105.192",
+        "clusterIPs": [
+          "10.96.105.192"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 9428,
+            "protocol": "TCP",
+            "targetPort": "http"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "victorialogs",
+          "app.kubernetes.io/name": "victorialogs",
+          "name": "victorialogs"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "victorialogs",
+          "meta.helm.sh/release-namespace": "logging"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "victorialogs",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "victorialogs",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/service-role": "headless",
+          "helm.sh/chart": "qubership-victorialogs-0.1.0",
+          "name": "victorialogs"
+        },
+        "name": "victorialogs-headless",
+        "namespace": "logging",
+        "uid": "addae53f-5a45-48f4-a6b6-0e37c1a264b4"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 9428,
+            "protocol": "TCP",
+            "targetPort": "http"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "victorialogs",
+          "app.kubernetes.io/name": "victorialogs",
+          "name": "victorialogs"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring",
+          "prometheus.io/scrape": "true"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "certExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cert-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "name": "cert-exporter"
+        },
+        "name": "cert-exporter",
+        "namespace": "monitoring",
+        "uid": "07dfa4be-f54e-40a4-b0f5-046947bc3919"
+      },
+      "spec": {
+        "clusterIP": "10.96.214.22",
+        "clusterIPs": [
+          "10.96.214.22"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "metrics",
+            "port": 9219,
+            "protocol": "TCP",
+            "targetPort": 8080
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/name": "cert-exporter"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "prometheus.io/scrape": "true"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "kube-state-metrics",
+          "app.kubernetes.io/instance": "kube-state-metrics-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "kube-state-metrics",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v2.17.0",
+          "name": "kube-state-metrics",
+          "platform.monitoring.app": "kube-state-metrics"
+        },
+        "name": "kube-state-metrics",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "76b7aa17-a7c4-47f1-a24b-fa47b9bef060"
+      },
+      "spec": {
+        "clusterIP": "10.96.234.107",
+        "clusterIPs": [
+          "10.96.234.107"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http-metrics",
+            "port": 8080,
+            "protocol": "TCP",
+            "targetPort": "http-metrics"
+          },
+          {
+            "name": "telemetry",
+            "port": 8081,
+            "protocol": "TCP",
+            "targetPort": "telemetry"
+          }
+        ],
+        "selector": {
+          "platform.monitoring.app": "kube-state-metrics"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics",
+          "app.kubernetes.io/instance": "kubelet-monitoring",
+          "app.kubernetes.io/managed-by": "prometheus-operator",
+          "app.kubernetes.io/name": "kubelet",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.68.4",
+          "k8s-app": "kubelet",
+          "name": "kubelet"
+        },
+        "name": "kubelet",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "834f1e53-d059-4297-93a1-5394d386aeb3"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4",
+          "IPv6"
+        ],
+        "ipFamilyPolicy": "RequireDualStack",
+        "ports": [
+          {
+            "name": "https-metrics",
+            "port": 10250,
+            "protocol": "TCP",
+            "targetPort": 10250
+          },
+          {
+            "name": "cadvisor",
+            "port": 4194,
+            "protocol": "TCP",
+            "targetPort": 4194
+          },
+          {
+            "name": "http-metrics",
+            "port": 10255,
+            "protocol": "TCP",
+            "targetPort": 10255
+          }
+        ],
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "prometheus.io/scrape": "true"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "node-exporter",
+          "app.kubernetes.io/instance": "node-exporter-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "node-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v1.11.1",
+          "name": "node-exporter",
+          "platform.monitoring.app": "node-exporter"
+        },
+        "name": "node-exporter",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "81ad494e-1ce1-4e16-afa7-abd6bb8404cc"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "metrics",
+            "port": 9900,
+            "protocol": "TCP",
+            "targetPort": 9900
+          }
+        ],
+        "selector": {
+          "platform.monitoring.app": "node-exporter"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/managed-by": "prometheus-operator",
+          "managed-by": "prometheus-operator",
+          "operated-prometheus": "true"
+        },
+        "name": "prometheus-operated",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "kind": "Prometheus",
+            "name": "k8s",
+            "uid": "7193eb50-65f5-4774-b98b-72936cadc23e"
+          }
+        ],
+        "uid": "8ae58ffe-ffd7-4f4c-a650-6c84bf308129"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "web",
+            "port": 9090,
+            "protocol": "TCP",
+            "targetPort": "web"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/name": "prometheus"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "prometheus",
+          "app.kubernetes.io/instance": "prometheus-operator-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "prometheus-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.90.1",
+          "name": "prometheus-operator",
+          "platform.monitoring.app": "prometheus-operator"
+        },
+        "name": "prometheus-operator",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "8d6daa5d-2936-4f00-adaa-9558e97c2eef"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 8080,
+            "protocol": "TCP",
+            "targetPort": "http"
+          }
+        ],
+        "selector": {
+          "platform.monitoring.app": "prometheus-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "qubership-monitoring-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-monitoring-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "name": "qubership-monitoring-operator"
+        },
+        "name": "qubership-monitoring-operator",
+        "namespace": "monitoring",
+        "uid": "cf4cfe3f-a22b-46ba-9f23-9d3e7945d91f"
+      },
+      "spec": {
+        "clusterIP": "10.96.79.74",
+        "clusterIPs": [
+          "10.96.79.74"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "pprof",
+            "port": 9180,
+            "protocol": "TCP",
+            "targetPort": 9180
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/name": "qubership-monitoring-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmagent",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmagent-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMAgent",
+            "name": "k8s",
+            "uid": "5e7d3c04-12ed-4667-b0f1-9cfb02307ecd"
+          }
+        ],
+        "uid": "8e3f18a9-ab36-41b9-adc2-17f99df3aa32"
+      },
+      "spec": {
+        "clusterIP": "10.96.218.25",
+        "clusterIPs": [
+          "10.96.218.25"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 8429,
+            "protocol": "TCP",
+            "targetPort": 8429
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmagent",
+          "managed-by": "vm-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmalert",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmalert-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMAlert",
+            "name": "k8s",
+            "uid": "9b13d1b5-9291-44f1-981b-cbb0cf78011f"
+          }
+        ],
+        "uid": "86f1bc44-b71a-4cae-a0f3-939b2dc44655"
+      },
+      "spec": {
+        "clusterIP": "10.96.123.198",
+        "clusterIPs": [
+          "10.96.123.198"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 8080,
+            "protocol": "TCP",
+            "targetPort": 8080
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmalert",
+          "managed-by": "vm-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmalertmanager",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmalertmanager-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMAlertmanager",
+            "name": "k8s",
+            "uid": "e7215a93-a472-4d9b-8672-3639b5834c6f"
+          }
+        ],
+        "uid": "be457767-91c8-4647-9ef6-706b50da9283"
+      },
+      "spec": {
+        "clusterIP": "None",
+        "clusterIPs": [
+          "None"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 9093,
+            "protocol": "TCP",
+            "targetPort": "web"
+          },
+          {
+            "name": "tcp-mesh",
+            "port": 9094,
+            "protocol": "TCP",
+            "targetPort": 9094
+          },
+          {
+            "name": "udp-mesh",
+            "port": 9094,
+            "protocol": "UDP",
+            "targetPort": 9094
+          }
+        ],
+        "publishNotReadyAddresses": true,
+        "selector": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmalertmanager",
+          "managed-by": "vm-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmauth",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmauth-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMAuth",
+            "name": "k8s",
+            "uid": "e519d8df-faa9-4a70-bcd5-dcb1edd747f9"
+          }
+        ],
+        "uid": "5f6662b4-3c8d-4048-90d9-5b14d31899e4"
+      },
+      "spec": {
+        "clusterIP": "10.96.211.65",
+        "clusterIPs": [
+          "10.96.211.65"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 8427,
+            "protocol": "TCP",
+            "targetPort": 8427
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmauth",
+          "managed-by": "vm-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmsingle",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmsingle-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMSingle",
+            "name": "k8s",
+            "uid": "f6041315-e7db-4062-a55a-e818871f385e"
+          }
+        ],
+        "uid": "1ce226f1-80b7-4a56-9b7e-dbc75a86f1c2"
+      },
+      "spec": {
+        "clusterIP": "10.96.153.166",
+        "clusterIPs": [
+          "10.96.153.166"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 8429,
+            "protocol": "TCP",
+            "targetPort": 8429
+          },
+          {
+            "name": "http-alias",
+            "port": 8428,
+            "protocol": "TCP",
+            "targetPort": 8429
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmsingle",
+          "managed-by": "vm-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "opentelemetry-operator",
+          "meta.helm.sh/release-namespace": "opentelemetry-operator-system"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "controller-manager",
+          "app.kubernetes.io/instance": "opentelemetry-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opentelemetry-operator",
+          "app.kubernetes.io/part-of": "opentelemetry-operator",
+          "app.kubernetes.io/version": "0.162.0",
+          "helm.sh/chart": "opentelemetry-operator-0.129.3"
+        },
+        "name": "opentelemetry-operator",
+        "namespace": "opentelemetry-operator-system",
+        "uid": "1c9c6bbc-4f72-4e83-b039-25f118f7708a"
+      },
+      "spec": {
+        "clusterIP": "10.96.29.107",
+        "clusterIPs": [
+          "10.96.29.107"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "metrics",
+            "port": 8443,
+            "protocol": "TCP",
+            "targetPort": "metrics"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "controller-manager",
+          "app.kubernetes.io/name": "opentelemetry-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "opentelemetry-operator",
+          "meta.helm.sh/release-namespace": "opentelemetry-operator-system"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "controller-manager",
+          "app.kubernetes.io/instance": "opentelemetry-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opentelemetry-operator",
+          "app.kubernetes.io/part-of": "opentelemetry-operator",
+          "app.kubernetes.io/version": "0.162.0",
+          "helm.sh/chart": "opentelemetry-operator-0.129.3"
+        },
+        "name": "opentelemetry-operator-webhook",
+        "namespace": "opentelemetry-operator-system",
+        "uid": "d3385012-f316-4569-9bba-b0775c385474"
+      },
+      "spec": {
+        "clusterIP": "10.96.68.89",
+        "clusterIPs": [
+          "10.96.68.89"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "port": 443,
+            "protocol": "TCP",
+            "targetPort": "webhook-server"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "controller-manager",
+          "app.kubernetes.io/name": "opentelemetry-operator"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "otel-collector",
+          "meta.helm.sh/release-namespace": "otel"
+        },
+        "labels": {
+          "app": "open-telemetry-collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-open-telemetry-collector",
+          "app.kubernetes.io/part-of": "open-telemetry-collector",
+          "name": "qubership-open-telemetry-collector"
+        },
+        "name": "qubership-open-telemetry-collector",
+        "namespace": "otel",
+        "uid": "01589f19-d5b0-4409-9dca-608afd7644f3"
+      },
+      "spec": {
+        "clusterIP": "10.96.79.83",
+        "clusterIPs": [
+          "10.96.79.83"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "jaeger-compact",
+            "port": 6831,
+            "protocol": "UDP",
+            "targetPort": "jaeger-compact"
+          },
+          {
+            "name": "http-zipkin",
+            "port": 9411,
+            "protocol": "TCP",
+            "targetPort": "zipkin"
+          },
+          {
+            "name": "grpc",
+            "port": 14250,
+            "protocol": "TCP",
+            "targetPort": "jaeger-grpc"
+          },
+          {
+            "name": "c-tchan-trft",
+            "port": 14267,
+            "protocol": "TCP",
+            "targetPort": "c-tchan-trft"
+          },
+          {
+            "name": "http-c-binary-trft",
+            "port": 14268,
+            "protocol": "TCP",
+            "targetPort": "jaeger-thrift"
+          },
+          {
+            "name": "otlp",
+            "port": 4317,
+            "protocol": "TCP",
+            "targetPort": "otlp"
+          },
+          {
+            "name": "otlp-http",
+            "port": 4318,
+            "protocol": "TCP",
+            "targetPort": "otlp-http"
+          },
+          {
+            "name": "exporter-prom",
+            "port": 8889,
+            "protocol": "TCP",
+            "targetPort": "exporter-prom"
+          },
+          {
+            "name": "sentry-receiver",
+            "port": 8080,
+            "protocol": "TCP",
+            "targetPort": "sentry-receiver"
+          },
+          {
+            "name": "pprof",
+            "port": 1777,
+            "protocol": "TCP",
+            "targetPort": "pprof"
+          },
+          {
+            "name": "self-telemetry",
+            "port": 8888,
+            "protocol": "TCP",
+            "targetPort": "self-telemetry"
+          }
+        ],
+        "selector": {
+          "app": "open-telemetry-collector"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    }
+  ],
+  "kind": "List"
+}

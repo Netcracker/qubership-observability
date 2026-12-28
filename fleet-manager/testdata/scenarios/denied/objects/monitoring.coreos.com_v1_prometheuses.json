@@ -1,0 +1,198 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "Prometheus",
+      "metadata": {
+        "labels": {
+          "app": "prometheus",
+          "app.kubernetes.io/component": "prometheus",
+          "app.kubernetes.io/instance": "v3.11.2",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "prometheus",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "k8s-monitoring",
+          "name": "prometheus",
+          "platform.monitoring.app": "prometheus"
+        },
+        "name": "k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "7193eb50-65f5-4774-b98b-72936cadc23e"
+      },
+      "spec": {
+        "additionalAlertManagerConfigs": {
+          "key": "alertmanager-additional.yaml",
+          "name": "additional-alertmanager-configs"
+        },
+        "additionalAlertRelabelConfigs": {
+          "key": "alertrelabel-additional.yaml",
+          "name": "additional-alertrelabel-configs"
+        },
+        "additionalScrapeConfigs": {
+          "key": "prometheus-additional.yaml",
+          "name": "additional-scrape-configs"
+        },
+        "affinity": {
+          "podAntiAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": [
+              {
+                "labelSelector": {
+                  "matchExpressions": [
+                    {
+                      "key": "app",
+                      "operator": "In",
+                      "values": [
+                        "prometheus"
+                      ]
+                    }
+                  ]
+                },
+                "topologyKey": "kubernetes.io/hostname"
+              }
+            ]
+          }
+        },
+        "alerting": {
+          "alertmanagers": []
+        },
+        "arbitraryFSAccessThroughSMs": {},
+        "enableAdminAPI": true,
+        "evaluationInterval": "30s",
+        "image": "docker.io/prom/prometheus:v3.11.2",
+        "podMetadata": {
+          "labels": {
+            "app.kubernetes.io/component": "prometheus",
+            "app.kubernetes.io/instance": "prometheus-monitoring",
+            "app.kubernetes.io/managed-by": "monitoring-operator",
+            "app.kubernetes.io/name": "prometheus",
+            "app.kubernetes.io/part-of": "monitoring",
+            "app.kubernetes.io/version": "v3.11.2",
+            "name": "prometheus"
+          }
+        },
+        "podMonitorNamespaceSelector": {
+          "matchExpressions": [
+            {
+              "key": "openshift.io/cluster-monitoring",
+              "operator": "NotIn",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "podMonitorSelector": {},
+        "portName": "web",
+        "probeNamespaceSelector": {
+          "matchExpressions": [
+            {
+              "key": "openshift.io/cluster-monitoring",
+              "operator": "NotIn",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "probeSelector": {},
+        "query": {
+          "lookbackDelta": "2m"
+        },
+        "replicas": 1,
+        "resources": {
+          "limits": {
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "512Mi"
+          }
+        },
+        "retention": "24h",
+        "ruleNamespaceSelector": {
+          "matchExpressions": [
+            {
+              "key": "openshift.io/cluster-monitoring",
+              "operator": "NotIn",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "ruleSelector": {},
+        "rules": {
+          "alert": {}
+        },
+        "scrapeInterval": "30s",
+        "scrapeTimeout": "10s",
+        "securityContext": {
+          "fsGroup": 2000,
+          "runAsUser": 2000
+        },
+        "serviceAccountName": "monitoring-prometheus",
+        "serviceMonitorNamespaceSelector": {
+          "matchExpressions": [
+            {
+              "key": "openshift.io/cluster-monitoring",
+              "operator": "NotIn",
+              "values": [
+                "true"
+              ]
+            }
+          ]
+        },
+        "serviceMonitorSelector": {},
+        "tsdb": {}
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T13:08:31Z",
+            "message": "",
+            "observedGeneration": 1,
+            "reason": "",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T13:07:31Z",
+            "message": "",
+            "observedGeneration": 1,
+            "reason": "",
+            "status": "True",
+            "type": "Reconciled"
+          }
+        ],
+        "paused": false,
+        "replicas": 1,
+        "selector": "app.kubernetes.io/instance=k8s,app.kubernetes.io/managed-by=prometheus-operator,app.kubernetes.io/name=prometheus,operator.prometheus.io/name=k8s,prometheus=k8s",
+        "shardStatuses": [
+          {
+            "availableReplicas": 1,
+            "replicas": 1,
+            "shardID": "0",
+            "unavailableReplicas": 0,
+            "updatedReplicas": 1
+          }
+        ],
+        "shards": 1,
+        "unavailableReplicas": 0,
+        "updatedReplicas": 1
+      }
+    }
+  ],
+  "kind": "List"
+}

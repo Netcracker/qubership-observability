@@ -1,0 +1,102 @@
+change: Only Prometheus exists without an explicit request.
+why:
+  After disabling Prometheus in the installation, a previous Prometheus object can still be present during
+  reconciliation.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/prometheus/install
+        value: false
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmagents
+      namespace: monitoring
+      name: k8s
+    delete: true
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmsingles
+      namespace: monitoring
+      name: k8s
+    delete: true
+expect:
+  MON-020:
+    status: recorded
+    value: Prometheus observed
+  MON-050:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        status: ok
+        value: selected and structurally wired
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: ok
+        value: selected and structurally wired
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: ok
+        value: selected and structurally wired
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        status: problem
+        value: named port missing
+        reasonContains: ports {"does-not-exist"} are not named ports of the Service
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: ok
+        value: selected and structurally wired
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        status: ok
+        value: selected and structurally wired
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        status: ok
+        value: selected and structurally wired
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        status: ok
+        value: selected and structurally wired
+      - namespace: logging
+        name: victorialogs
+        monitor: logging/victorialogs
+        status: ok
+        value: selected and structurally wired
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        status: ok
+        value: selected and structurally wired
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        status: ok
+        value: selected and structurally wired
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        status: ok
+        value: selected and structurally wired
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        status: ok
+        value: selected and structurally wired
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        status: ok
+        value: selected and structurally wired

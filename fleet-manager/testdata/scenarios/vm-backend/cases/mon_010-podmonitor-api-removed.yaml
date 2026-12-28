@@ -1,0 +1,9 @@
+change: The cluster no longer serves PodMonitor.
+why: Removing the Prometheus operator's PodMonitor CRD during a partial uninstall removes its API and its objects.
+omitCRDs:
+  - podmonitors.monitoring.coreos.com
+expect:
+  MON-010:
+    status: limitation
+    value: unknown
+    reasonContains: does not serve

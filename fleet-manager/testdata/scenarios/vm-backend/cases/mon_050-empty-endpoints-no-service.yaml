@@ -1,0 +1,29 @@
+change: The converted scrape has no endpoints and selects no Services.
+why: A chart can render an empty endpoint list when all target ports are disabled.
+edits:
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app-other
+      name: demo-by-expression
+    patch:
+      - op: add
+        path: /spec/endpoints
+        value: []
+      - op: add
+        path: /spec/selector
+        value:
+          matchLabels: { app: absent }
+expect:
+  MON-050:
+    status: problem
+    value: no scrape endpoints
+    services:
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        removed: true
+      - namespace: demo-app-other
+        name: ""
+        monitor: demo-app-other/demo-by-expression
+        status: problem
+        value: no scrape endpoints

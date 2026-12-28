@@ -1,0 +1,12 @@
+change: The PodMonitor names the operator port and still carries an outdated port number.
+why: A Helm overlay can add a stable port name while keeping a portNumber from the previous release.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: add
+        path: /spec/podMetricsEndpoints/0/portNumber
+        value: 9090
+expect: {}

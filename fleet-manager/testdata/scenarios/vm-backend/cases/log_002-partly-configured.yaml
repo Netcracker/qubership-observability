@@ -1,0 +1,16 @@
+change: Only FluentD collects standard container logs.
+why: During a migration an operator can turn off standard input in the second collector to avoid duplicate logs.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: add
+        path: /spec/fluentbit/containerLogging
+        value: false
+expect:
+  LOG-002:
+    status: recorded
+    value: Partly configured
+    reasonContains: "FluentBit: Not configured; FluentD: Configured"

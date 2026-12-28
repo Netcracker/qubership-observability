@@ -3,7 +3,7 @@
 # ships. See tools/release-radar/README.md for the full reference.
 
 # Repository that hosts the tracking issues.
-hub-repo: Netcracker/qubership-observability-examples
+hub-repo: Netcracker/qubership-observability
 
 defaults:
   # Components that ship by dispatching a workflow use this file unless they

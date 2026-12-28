@@ -1,0 +1,17 @@
+change: Both backends exist without an explicit request.
+why:
+  After the backend switch captured in prometheus-backend, a subsequent chart update can clear the Prometheus
+  flag while both objects remain.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/prometheus/install
+        value: false
+expect:
+  MON-020:
+    status: recorded
+    value: both backends observed

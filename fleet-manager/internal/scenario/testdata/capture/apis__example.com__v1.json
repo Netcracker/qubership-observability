@@ -1,0 +1,23 @@
+{
+  "kind": "APIResourceList",
+  "apiVersion": "v1",
+  "groupVersion": "example.com/v1",
+  "resources": [
+    {
+      "name": "widgets",
+      "kind": "Widget",
+      "namespaced": true,
+      "verbs": [
+        "list"
+      ]
+    },
+    {
+      "name": "gadgets",
+      "kind": "Gadget",
+      "namespaced": true,
+      "verbs": [
+        "list"
+      ]
+    }
+  ]
+}

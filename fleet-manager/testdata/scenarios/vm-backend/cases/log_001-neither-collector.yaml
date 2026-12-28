@@ -1,0 +1,19 @@
+change: The LoggingService has no collector sections.
+why: The logging chart can disable both collectors while leaving its events reader enabled.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/fluentbit
+      - op: remove
+        path: /spec/fluentd
+expect:
+  LOG-001:
+    status: problem
+    value: none
+  LOG-002:
+    status: not_applicable
+    value: not applicable

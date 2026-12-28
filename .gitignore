@@ -18,3 +18,7 @@ researches/frontend-rum/apihub-otel-browser-docker-compose/data/
 !researches/frontend-rum/apihub-otel-browser-docker-compose/data/.gitkeep
 
 __pycache__/
+
+
+# APM dependencies
+apm_modules/

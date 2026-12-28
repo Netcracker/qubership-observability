@@ -1,0 +1,20 @@
+change: Fluent Bit runs with its aggregator.
+why: An installation can disable FluentD and enable the Fluent Bit aggregator to buffer logs.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/fluentd
+      - op: add
+        path: /spec/fluentbit/aggregator/install
+        value: true
+expect:
+  LOG-001:
+    status: ok
+    value: FluentBit HA
+  LOG-002:
+    status: ok
+    value: Configured

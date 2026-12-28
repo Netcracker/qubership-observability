@@ -1,0 +1,16 @@
+change: The PodMonitor names a port absent from the operator containers.
+why: Renaming a container port in the Deployment leaves a separately managed PodMonitor pointing at the old name.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: monitoring
+      name: monitoring-operator
+    patch:
+      - op: add
+        path: /spec/podMetricsEndpoints/0/port
+        value: old-http
+expect:
+  MON-010:
+    status: problem
+    value: selector mismatch
+    reasonContains: endpoint ports {"old-http"} are not container ports of Deployment monitoring-operator

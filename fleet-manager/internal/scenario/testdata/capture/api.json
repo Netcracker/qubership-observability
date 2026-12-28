@@ -1,0 +1,7 @@
+{
+  "kind": "APIVersions",
+  "apiVersion": "v1",
+  "versions": [
+    "v1"
+  ]
+}

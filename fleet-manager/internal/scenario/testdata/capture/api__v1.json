@@ -1,0 +1,39 @@
+{
+  "kind": "APIResourceList",
+  "apiVersion": "v1",
+  "groupVersion": "v1",
+  "resources": [
+    {
+      "name": "configmaps",
+      "kind": "ConfigMap",
+      "namespaced": true,
+      "verbs": [
+        "list"
+      ]
+    },
+    {
+      "name": "namespaces",
+      "kind": "Namespace",
+      "namespaced": false,
+      "verbs": [
+        "list"
+      ]
+    },
+    {
+      "name": "services",
+      "kind": "Service",
+      "namespaced": true,
+      "verbs": [
+        "list"
+      ]
+    },
+    {
+      "name": "nodes",
+      "kind": "Node",
+      "namespaced": false,
+      "verbs": [
+        "list"
+      ]
+    }
+  ]
+}

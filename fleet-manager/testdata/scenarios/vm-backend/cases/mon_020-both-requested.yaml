@@ -1,0 +1,21 @@
+change: The installation explicitly requests both backends.
+why:
+  An upgrade overlay that enables Prometheus without clearing the previous VictoriaMetrics flags can write
+  both requests.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/prometheus
+        value:
+          install: true
+          image: docker.io/prom/prometheus:v3.11.2
+          operator:
+            image: quay.io/prometheus-operator/prometheus-operator:v0.90.1
+expect:
+  MON-020:
+    status: recorded
+    value: both backends requested

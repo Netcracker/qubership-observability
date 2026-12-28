@@ -1,0 +1,17 @@
+change: The collector cannot list Nodes.
+why: A collector role restricted to namespaced logging objects can lack permission to list Nodes.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/containerRuntimeType
+deny:
+  - v1/nodes
+expect:
+  LOG-002:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/nodes

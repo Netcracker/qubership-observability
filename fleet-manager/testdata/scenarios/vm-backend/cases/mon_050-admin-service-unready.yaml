@@ -1,0 +1,105 @@
+change: Both Services expose the admin port, and only the original Service has a ready admin endpoint.
+why: >-
+  During a migration to a dedicated admin Service, the old Service can still expose that port while the new endpoint is unready.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          port: admin
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/endpoints/-
+        value:
+          port: admin
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: demo-app
+      name: demo-missing-port
+    delete: true
+  - object:
+      resource: v1/services
+      namespace: demo-app
+      name: demo
+    patch:
+      - op: add
+        path: /spec/ports/-
+        value:
+          name: admin
+          port: 9999
+  - object:
+      resource: discovery.k8s.io/v1/endpointslices
+      namespace: demo-app
+      name: demo-4k9wf
+    patch:
+      - op: add
+        path: /ports/-
+        value:
+          name: admin
+          port: 9999
+  - object:
+      resource: v1/services
+    add:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: demo-admin
+        namespace: demo-app
+        labels:
+          app: demo
+      spec:
+        ports:
+          - name: admin
+            port: 9999
+  - object:
+      resource: discovery.k8s.io/v1/endpointslices
+    add:
+      apiVersion: discovery.k8s.io/v1
+      kind: EndpointSlice
+      metadata:
+        name: demo-admin-worker
+        namespace: demo-app
+        labels:
+          kubernetes.io/service-name: demo-admin
+      addressType: IPv4
+      ports:
+        - name: admin
+          port: 9999
+      endpoints:
+        - addresses:
+            - 10.244.2.20
+          conditions:
+            ready: false
+expect:
+  MON-050:
+    status: problem
+    value: no ready endpoint
+    services:
+      - namespace: demo-app
+        name: demo-admin
+        monitor: demo-app/demo
+        status: problem
+        value: no ready endpoint
+        reasonContains: no ready endpoint on ports {"admin"}
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        removed: true
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: ok
+        value: selected and structurally wired
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: ok
+        value: selected and structurally wired

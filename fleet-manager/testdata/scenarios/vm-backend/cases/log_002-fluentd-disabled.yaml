@@ -1,0 +1,20 @@
+change: FluentD is installed for custom inputs only.
+why: A FluentD-only deployment can use a custom input without standard container logging.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: remove
+        path: /spec/fluentbit
+      - op: add
+        path: /spec/fluentd/containerLogging
+        value: false
+expect:
+  LOG-001:
+    status: ok
+    value: FluentD
+  LOG-002:
+    status: disabled
+    value: Not configured
