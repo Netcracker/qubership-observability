@@ -1,0 +1,15 @@
+change: Rename the Jaeger collector container configured by the chart.
+why: The Jaeger chart supports overriding collector.name for its main container.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: jaeger
+      name: jaeger-collector
+    patch:
+      - op: replace
+        path: /spec/template/spec/containers/0/name
+        value: jaeger-ingest
+      - op: add
+        path: /status/observedGeneration
+        value: 100
+expect: {}

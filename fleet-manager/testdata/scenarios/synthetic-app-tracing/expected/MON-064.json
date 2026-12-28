@@ -1,0 +1,15 @@
+{
+  "status": "recorded",
+  "value": "monitoring not enabled",
+  "reason": "Monitoring agent: the expected ServiceMonitor was not found",
+  "services": [
+    {
+      "namespace": "postgres",
+      "name": "opensearchservice",
+      "monitor": "postgres/opensearchservice-service-monitor",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "Monitoring agent: the expected ServiceMonitor was not found"
+    }
+  ]
+}

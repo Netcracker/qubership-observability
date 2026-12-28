@@ -9,27 +9,85 @@ import (
 )
 
 // PlannedRead describes how to list one resource. An empty Anchors slice calls for
-// one cluster-wide list. Otherwise the resource is listed once per namespace in the union.
+// a cluster-wide list, with FallbackAnchors used if that list is forbidden or fails.
 type PlannedRead struct {
-	Anchors []Scope
+	Anchors         []Scope
+	FallbackAnchors []Scope
+	projection      *fieldSelection
+	environmentKeys []string
+	environmentRefs map[configMapRef]map[string]bool
 }
 
 // MergeNeeds combines rules' needs by resource. One cluster-wide need
-// takes precedence over any anchored needs for the same resource.
+// takes precedence, with anchored needs retained for forbidden or failed lists.
+// Fields and allowlists are combined unless one need requests the whole object.
 // The collector checks each rule's declared scopes against discovery before merging.
 func MergeNeeds(rules ...[]Need) map[string]PlannedRead {
-	plan := make(map[string]PlannedRead)
+	type mergedRead struct {
+		read       PlannedRead
+		projection *Projection
+		whole      bool
+		cluster    bool
+	}
+	merged := make(map[string]mergedRead)
+	anchorLabels := make(map[string]bool)
+	environment := make(map[string]bool)
 	for _, needs := range rules {
 		for _, need := range needs {
-			read, exists := plan[need.Resource]
+			if need.Derived != nil {
+				continue
+			}
+			entry := merged[need.Resource]
 			switch {
 			case need.Scope.Anchor == "":
-				plan[need.Resource] = PlannedRead{}
-			case !exists || (len(read.Anchors) > 0 && !slices.Contains(read.Anchors, need.Scope)):
-				read.Anchors = append(read.Anchors, need.Scope)
-				plan[need.Resource] = read
+				entry.cluster = true
+			case !slices.Contains(entry.read.Anchors, need.Scope):
+				entry.read.Anchors = append(entry.read.Anchors, need.Scope)
+			}
+			if need.Scope.LabelSelector != "" {
+				anchorLabels[need.Scope.Anchor] = true
+			}
+			if need.Projection == nil {
+				entry.whole = true
+			} else {
+				if entry.projection == nil {
+					entry.projection = &Projection{}
+				}
+				entry.projection.Fields = append(entry.projection.Fields, need.Projection.Fields...)
+				entry.projection.Env = append(entry.projection.Env, need.Projection.Env...)
+				entry.projection.Args = append(entry.projection.Args, need.Projection.Args...)
+				if slices.Contains(environmentWorkloads, need.Resource) {
+					for _, name := range need.Projection.Env {
+						environment[name] = true
+					}
+				}
+				entry.projection.Keys = append(entry.projection.Keys, need.Projection.Keys...)
+			}
+			merged[need.Resource] = entry
+		}
+	}
+	plan := make(map[string]PlannedRead, len(merged))
+	for resource, entry := range merged {
+		if entry.cluster {
+			entry.read.FallbackAnchors = entry.read.Anchors
+			entry.read.Anchors = nil
+		}
+		if entry.whole {
+			if root := configSelection(resource); len(root.children) > 0 {
+				root.keep = true
+				entry.read.projection = root
+			}
+		} else {
+			entry.read.projection = compileProjection(resource, entry.projection, anchorLabels[resource])
+			if resource == "v1/configmaps" {
+				for _, key := range entry.projection.Keys {
+					if environment[key] && !slices.Contains(entry.read.environmentKeys, key) {
+						entry.read.environmentKeys = append(entry.read.environmentKeys, key)
+					}
+				}
 			}
 		}
+		plan[resource] = entry.read
 	}
 	return plan
 }
@@ -55,12 +113,19 @@ func View(needs []Need, snap Snapshot) map[string]any {
 	view := make(map[string]any, len(needs))
 	for _, need := range needs {
 		read := viewRead(need, snap)
-		view[need.Resource] = map[string]any{"outcome": string(read.Outcome), "items": read.Items}
+		value := map[string]any{"outcome": string(read.Outcome), "items": read.Items}
+		if need.Derived != nil && read.Error != "" {
+			value["error"] = read.Error
+		}
+		view[need.Resource] = value
 	}
 	return view
 }
 
 func viewRead(need Need, snap Snapshot) Read {
+	if need.Derived != nil {
+		return viewClusterRead(snap.Derived[need.Resource], nil)
+	}
 	entry := snap.Kubernetes[need.Resource]
 	if need.Scope.Anchor == "" {
 		if entry.Scope == Cluster {
@@ -74,10 +139,13 @@ func viewRead(need Need, snap Snapshot) Read {
 		return emptyRead(NotCollected)
 	case len(namespaces) == 0:
 		return emptyRead(OK)
-	case entry.Scope == Cluster:
-		return viewClusterRead(entry.Cluster, namespaces)
 	case entry.Scope == Namespaces:
 		return combineReads(entry.Namespaces, namespaces)
+	case entry.Scope == Cluster:
+		if entry.Namespaces != nil && (entry.Cluster.Outcome == Forbidden || entry.Cluster.Outcome == Failed) {
+			return combineReads(entry.Namespaces, namespaces)
+		}
+		return viewClusterRead(entry.Cluster, namespaces)
 	default:
 		return emptyRead(NotCollected)
 	}

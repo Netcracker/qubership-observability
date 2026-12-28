@@ -1,0 +1,17 @@
+change: Remove both certificate exporter workloads.
+why: Removing the optional chart or turning off all collection modes removes the exporter workloads.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: cert-exporter
+    delete: true
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: monitoring
+      name: cert-exporter
+    delete: true
+expect:
+  MON-047:
+    status: recorded
+    value: not requested

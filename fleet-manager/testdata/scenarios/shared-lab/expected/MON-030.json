@@ -1,0 +1,95 @@
+{
+  "installed": true,
+  "status": "ok",
+  "value": "scraped",
+  "reason": "monitoring: scraped (Exporter Service ports have generated VMAgent scrape jobs)",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-kube-state-metrics",
+      "field": "metadata.name",
+      "value": "monitoring-kube-state-metrics"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+      "namespace": "monitoring",
+      "name": "monitoring-kube-state-metrics",
+      "field": "metadata.name",
+      "value": "monitoring-kube-state-metrics"
+    },
+    {
+      "resource": "v1/services",
+      "namespace": "monitoring",
+      "name": "kube-state-metrics",
+      "field": "spec.ports[].name",
+      "value": [
+        "http-metrics",
+        "telemetry"
+      ]
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/monitoring/monitoring-kube-state-metrics/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/monitoring/monitoring-kube-state-metrics/1"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/monitoring/monitoring-kube-state-metrics/2"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ]
+}

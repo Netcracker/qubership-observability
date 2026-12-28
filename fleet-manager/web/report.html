@@ -337,10 +337,10 @@
         align-items: center;
         font-size: 12px;
       }
-      .sig {
+      .navroot {
         border-bottom: 1px solid var(--line2);
       }
-      .sig > .sighead {
+      .navroot > .roothead {
         padding: 7px 12px;
         font-weight: 650;
         font-size: 12px;
@@ -630,7 +630,7 @@
         font-size: 11px;
         color: var(--text);
       }
-      table.fleet thead th.sig {
+      table.fleet thead th.rootcol {
         font-weight: 500;
         color: var(--muted);
         height: 25px;
@@ -1133,6 +1133,9 @@
         font-size: 13px;
         border: 1px solid;
       }
+      .banner[data-banner] {
+        white-space: pre-line;
+      }
       .banner.prob {
         background: var(--prob-bg);
         border-color: var(--prob);
@@ -1340,14 +1343,21 @@
         not_applicable: "na",
         not_evaluated: "none",
       };
-      // Internal short keys for the fixed areas; the catalog and the result documents use node ids.
+      // Internal short keys for the areas the schema fixes; the catalog and the result documents use node ids.
       const AREA_CODE = {
+        "monitoring.health": "MOH",
         "monitoring.operators": "MON",
-        "monitoring.infrastructure": "INF",
+        "logging.health": "LOH",
         "logging.logging": "LOG",
+        "profiling.health": "PRH",
         "profiling.qubership": "PRQ",
         "profiling.ebpf": "PRE",
+        "tracing.health": "TRH",
         "tracing.tracing": "TRC",
+        "applications.metrics": "APM",
+        "applications.infrastructure": "APC",
+        "applications.tracing": "APT",
+        "applications.profiling": "APP",
       };
       const BUCKETS = {
         prob: ["prob", "With problems"],
@@ -1390,6 +1400,8 @@
       /**
        * Indexes the catalog of a report document: the node tree, the checks attached to
        * it, the areas, and the depth-first order the report shows nodes and checks in.
+       * A check's and an area's `root` is the name of the top-level node above them: a
+       * signal, such as Monitoring, or Applications.
        */
       function indexCatalog(catalog) {
         const NODE_BY_ID = {};
@@ -1422,7 +1434,7 @@
             draft: !!src.draft,
             presence: !!src.presence,
             scope: src.scope,
-            signal: path[0].name,
+            root: path[0].name,
             area: path[1].name,
             areaKey: AREA_CODE[path[1].id],
             group: path
@@ -1453,15 +1465,23 @@
           n.family = !n.component && n.components.length > 0;
           n.groups = n.components;
         });
+        // tree order: nodes.yaml lists every Health area right after the roots, so one root's areas are not adjacent
+        // in the catalog
         const AREAS = Object.values(NODE_BY_ID)
-          .filter((n) => n.depth === 1)
+          .filter((n) => !n.parent)
+          .flatMap((n) => n.children)
           .map((n) => ({
             key: AREA_CODE[n.id],
             node: n,
-            signal: NODE_BY_ID[n.parent].name,
+            root: NODE_BY_ID[n.parent].name,
             name: n.name,
           }));
         const AREA = Object.fromEntries(AREAS.map((a) => [a.key, a]));
+        // the fleet table's cell of an area shows its sole check, so that check gets no column of its own
+        AREAS.forEach((a) => {
+          const only = soleCheck(a);
+          if (only) only.sole = true;
+        });
         // Depth-first order of every node below an area and every check, used for columns, the check list, and the card.
         const DFS = [];
         (function walk(n) {
@@ -1504,25 +1524,30 @@
       /**
        * Returns the IDs of the check columns the fleet table shows when the URL has no `cols` parameter: every check of
        * `checks`, drafts included, in their order, when there are at most {@link ALL_COLUMNS_MAX} of them, and none
-       * otherwise.
+       * otherwise. The sole check of an area is left out either way, since the area's cell shows it.
        */
       function defaultColumns(checks) {
-        return checks.length <= ALL_COLUMNS_MAX ? checks.map((c) => c.id) : [];
+        return checks.length <= ALL_COLUMNS_MAX
+          ? checks.filter((c) => !c.sole).map((c) => c.id)
+          : [];
       }
 
       const nodeHasDraftsOnly = (n) =>
         n.checks.length && n.checks.every((c) => c.draft);
       /**
-       * Returns whether a component is installed on a run, from its presence checks, or from
-       * all its checks when it has none: "present" when one of them is ok, a problem, or
-       * recorded; "absent" when every one is disabled or not applicable; "unknown" otherwise,
-       * as when one is a limitation or was not evaluated.
+       * Uses observed installation when the rule provides it. Other results infer
+       * presence from the verdict, including reports saved before workload discovery.
        */
       function presence(run, g) {
-        const ss = presenceChecks(g).map((c) => run.results[c.id].s);
-        if (ss.some((s) => ["ok", "prob", "info"].includes(s)))
-          return "present";
-        if (ss.every((s) => ["off", "na"].includes(s))) return "absent";
+        const states = presenceChecks(g).map((c) => {
+          const { installed, s } = run.results[c.id];
+          if (installed !== undefined) return installed;
+          if (["ok", "prob", "info"].includes(s)) return true;
+          if (["off", "na"].includes(s)) return false;
+          return undefined;
+        });
+        if (states.includes(true)) return "present";
+        if (states.every((state) => state === false)) return "absent";
         return "unknown";
       }
       /** Returns the checks that decide whether component `g` is installed. */
@@ -1558,7 +1583,7 @@
       }
       /**
        * Returns a node's state on one run: the counts of its checks' statuses and its bucket.
-       * A component node is absent only when `presence` says so, and a component whose
+       * A confirmed problem, then a limitation, takes precedence over absence. A component whose
        * installation is unknown, with no problem or limitation, is not evaluated. Any node
        * whose checks were all not evaluated is not evaluated; any other node is absent when
        * each of its checks is not applicable or not evaluated.
@@ -1573,12 +1598,12 @@
         const bucket =
           o.none === n
             ? "none"
-            : absent
-              ? "absent"
-              : o.prob
-                ? "prob"
-                : o.lim
-                  ? "lim"
+            : o.prob
+              ? "prob"
+              : o.lim
+                ? "lim"
+                : absent
+                  ? "absent"
                   : p === "unknown"
                     ? "none"
                     : "ok";
@@ -1672,8 +1697,8 @@
       /**
        * Returns what a step's command reads with `kubectl … get`: the resources of the first
        * argument after `get` that is not a flag, split at commas, as `{plural, group}`, and
-       * whether the argument after them is the `<name>` placeholder, the name of the object
-       * read. The group is empty for a core resource, such as `services`.
+       * whether a positional argument or a metadata.name field selector uses `<name>` to
+       * identify the object read. The group is empty for a core resource, such as `services`.
        */
       function commandReads(command) {
         const words = command.split(/\s+/);
@@ -1689,7 +1714,17 @@
             ? { plural: r, group: "" }
             : { plural: r.slice(0, dot), group: r.slice(dot + 1) };
         });
-        return { resources, namesObject: words[at + 1] === "<name>" };
+        const namesObject =
+          words[at + 1] === "<name>" ||
+          words
+            .slice(at + 1)
+            .some(
+              (word, i) =>
+                word === "--field-selector=metadata.name=<name>" ||
+                (word === "metadata.name=<name>" &&
+                  words[at + i] === "--field-selector"),
+            );
+        return { resources, namesObject };
       }
 
       /**
@@ -1697,8 +1732,8 @@
        * `<context>` is the run's kubeconfig context when it is recorded. An explicitly
        * context-free run leaves out the context flag.
        *
-       * Where `<name>` names the object the command reads (`get <resource> <name>`), or does
-       * not occur, `<namespace>` and `<name>` come from the evidence entries with a name whose
+       * Where `<name>` names the object the command reads (positionally or in a metadata.name
+       * field selector), or does not occur, `<namespace>` and `<name>` come from the evidence entries with a name whose
        * resource the command reads: those of the focused service entry `focus` if it has any,
        * else those of the result, `evidence`. Where `<name>` occurs elsewhere, as in a label
        * selector, the command reads the objects of a Service, so both come from the Service
@@ -1710,6 +1745,13 @@
        * other placeholder, or one the evidence does not settle, stays for the reader.
        */
       function fillCommand(command, target, focus, evidence) {
+        return command
+          .split(/\n(?=(?:kubectl|fleet-manager collect)\s)/)
+          .map((part) => fillInvocation(part, target, focus, evidence))
+          .join("\n");
+      }
+
+      function fillInvocation(command, target, focus, evidence) {
         if (target.connection?.noContext)
           command = command.replace("--context <context> ", "");
         const { resources, namesObject } = commandReads(command);
@@ -1741,10 +1783,14 @@
           namespace: agreed("namespace"),
           name: agreed("name"),
         };
-        return command.replace(
+        command = command.replace(
           /<(context|namespace|name)>/g,
           (placeholder, key) =>
             values[key] ? shellQuote(values[key]) : placeholder,
+        );
+        return command.replace(
+          /^(kubectl|fleet-manager collect)(?=\s)/,
+          (program) => verificationSettings(target, program).invocation,
         );
       }
 
@@ -1754,8 +1800,10 @@
           : target.context;
       }
 
-      function verificationSettings(target) {
-        let invocation = "kubectl";
+      function verificationSettings(target, program = "kubectl") {
+        let invocation = program;
+        if (program === "fleet-manager collect" && target.clusterName)
+          invocation += " --cluster-name " + shellQuote(target.clusterName);
         const instructions = [];
         if (target.connection?.inCluster) {
           invocation += " --kubeconfig '<verification kubeconfig>'";
@@ -1807,7 +1855,7 @@
               "Set proxy-url on the verification kubeconfig cluster for --proxy-url.",
             );
           instructions.push(
-            "Replace '<connection-flags>' with the matching kubectl flags, or remove it if the kubeconfig supplies all of them.",
+            "Replace '<connection-flags>' with the matching flags for each command, or remove it if the kubeconfig supplies all of them.",
           );
         }
         if (target.connection?.noContext)
@@ -1834,11 +1882,12 @@
       }
 
       /**
-       * Returns the service entry a service-scoped result is shown by, the first entry with
-       * the result's status, or `null` when no entry has it or the result has no entries.
+       * Returns the service or workload entry a result is shown by, the first entry with the
+       * result's status, or `null` when no entry has it or the result has no entries.
        */
       function focusEntry(r) {
-        return (r.svc && r.svc.find((x) => x.s === r.s)) || null;
+        const entries = r.svc || r.wl;
+        return (entries && entries.find((x) => x.s === r.s)) || null;
       }
 
       /**
@@ -1918,21 +1967,32 @@
             resumedFrom: r.resumedFrom,
             keptObserved: ms(r.keptObservedAt),
             limitations: r.limitations,
-            workloads: r.workloads || [],
             results: Object.fromEntries(
               Object.entries(r.results).map(([k, v]) => [
                 k,
                 {
                   s: STATUS_CODE[v.status],
+                  installed: v.installed,
                   v: v.value,
                   reason: v.reason,
                   evidence: v.evidence || [],
-                  // an empty services array means no Service entries, as an omitted one does
+                  // an empty services or workloads array means no entries, as an omitted one does
                   svc: v.services?.length
                     ? v.services.map((x) => ({
                         svc: x.name,
                         ns: x.namespace,
                         monitor: x.monitor,
+                        s: STATUS_CODE[x.status],
+                        v: x.value,
+                        reason: x.reason,
+                        evidence: x.evidence || [],
+                      }))
+                    : undefined,
+                  wl: v.workloads?.length
+                    ? v.workloads.map((x) => ({
+                        ns: x.namespace,
+                        kind: x.kind,
+                        name: x.name,
                         s: STATUS_CODE[x.status],
                         v: x.value,
                         reason: x.reason,
@@ -1949,8 +2009,10 @@
         cl.counted = counted;
         // A legacy report only retained the shared context of the counted run.
         for (const run of cl.runs)
-          run.verificationTarget ??= {
+          run.verificationTarget = {
             context: run === counted ? d.cluster.context : "",
+            ...run.verificationTarget,
+            clusterName: cl.name,
           };
         cl.note = attemptNote(cl);
         cl.noteBrief = attemptBrief(cl);
@@ -1971,11 +2033,16 @@
        */
       const collectorsDiffer = (runs) =>
         new Set(runs.map((r) => r.collectorVersion ?? null)).size > 1;
+      const isMonitorCheck = (check) => check.id === "MON-051";
+      const isInstallationMonitorCheck = (check) =>
+        check.node.startsWith("applications.infrastructure.");
+      const serviceLabel = (check) =>
+        isInstallationMonitorCheck(check) ? "installation" : "service";
+
       /**
        * Returns the distinct Services among the service entries of one result, by namespace
-       * and name in the order they first appear, and apart from them the number of entries
-       * whose monitor selects no Service, which have an empty name. A Service that several
-       * monitors select has an entry for each and counts once.
+       * and name in the order they first appear, plus the number of monitor entries with
+       * an empty Service name. A Service that several monitors select counts once.
        */
       function serviceTally(entries) {
         const services = new Map();
@@ -1985,6 +2052,31 @@
           else monitors++;
         }
         return { services: [...services.values()], monitors };
+      }
+      /**
+       * Returns the distinct workloads among the workload entries of one result, by namespace,
+       * kind, and name, in the order they first appear.
+       */
+      function workloadTally(entries) {
+        const workloads = new Map();
+        for (const x of entries)
+          workloads.set([x.ns, x.kind, x.name].join("\u0000"), x);
+        return [...workloads.values()];
+      }
+      /**
+       * Returns the value a workload-scoped result shows in the fleet table and in the card's list
+       * of checks: that of its focused entry, the first workload entry with the result's status.
+       * When that status is not ok, the value also names the entry's workload and counts the
+       * distinct workloads with that status among all of the result's, as in "2 of 14 workloads:
+       * vmagent CrashLoopBackOff". A result with no focused entry shows its own value.
+       */
+      function workloadValue(r) {
+        const focus = r.wl ? focusEntry(r) : null;
+        if (!focus) return r.v;
+        if (r.s === "ok") return focus.v;
+        const all = workloadTally(r.wl).length;
+        const same = workloadTally(r.wl.filter((x) => x.s === r.s)).length;
+        return `${same} of ${all} ${all === 1 ? "workload" : "workloads"}: ${focus.name} ${focus.v}`;
       }
       /**
        * Chooses two runs of a cluster by time, whatever order the runs are listed in. The
@@ -2086,24 +2178,36 @@
         });
         return o;
       }
+      /**
+       * Returns the check of area `a` when the area holds exactly one check, and `null` otherwise. The fleet table's
+       * cell of such an area shows that check's status and value instead of the area's counts.
+       */
+      const soleCheck = (a) =>
+        a.node.checks.length === 1 ? a.node.checks[0] : null;
       function runCounts(checks, run) {
         const o = {};
         ORDER.forEach((s) => (o[s] = 0));
         checks.forEach((c) => o[run.results[c.id].s]++);
         return o;
       }
+      // A denied read can limit the cluster even when every visible entry is healthy.
+      const resultVerdicts = (r) => [r, ...(r.svc ?? r.wl ?? [])];
+
       /**
        * Returns the fleet rows of check `c` over the counted runs of `fleet`, one row per
        * status and value as the results write them, with the clusters that got each. For a
        * service-scoped check a row also counts its distinct Services, by cluster, namespace,
-       * and name, and apart from them its monitors that select no Service: entries with an
-       * empty name. `affectedSvc` counts the distinct Services with a problem.
+       * and name, and apart from them its monitor-only entries, which have an
+       * empty name. `affectedSvc` counts the distinct Services with a problem. For a
+       * workload-scoped check a row counts its distinct workloads, by cluster, namespace, kind,
+       * and name, and `affectedWl` counts the distinct workloads with a problem.
        */
       function checkStats(c, fleet) {
         const byVal = new Map();
         const byStatus = {};
         ORDER.forEach((s) => (byStatus[s] = 0));
         const affected = new Set();
+        const affectedWl = new Set();
         const row = (s, v) => {
           const k = s + "|" + v;
           if (!byVal.has(k))
@@ -2113,23 +2217,32 @@
               clusters: new Set(),
               services: new Set(),
               monitors: new Set(),
+              workloads: new Set(),
             });
           return byVal.get(k);
         };
         fleet.forEach((cl) => {
           const r = cl.counted.results[c.id];
           byStatus[r.s]++;
+          for (const verdict of resultVerdicts(r))
+            row(verdict.s, verdict.v).clusters.add(cl.name);
           if (c.scope === "service" && r.svc) {
             r.svc.forEach((x) => {
               const e = row(x.s, x.v);
-              e.clusters.add(cl.name);
               if (x.svc) {
                 const id = [cl.name, x.ns, x.svc].join("\u0000");
                 e.services.add(id);
                 if (x.s === "prob") affected.add(id);
               } else e.monitors.add([cl.name, x.monitor].join("\u0000"));
             });
-          } else row(r.s, r.v).clusters.add(cl.name);
+          } else if (c.scope === "workload" && r.wl) {
+            r.wl.forEach((x) => {
+              const e = row(x.s, x.v);
+              const id = [cl.name, x.ns, x.kind, x.name].join("\u0000");
+              e.workloads.add(id);
+              if (x.s === "prob") affectedWl.add(id);
+            });
+          }
         });
         const rows = [...byVal.values()]
           .map((e) => ({
@@ -2138,13 +2251,19 @@
             clusters: e.clusters,
             svcs: e.services.size,
             monitors: e.monitors.size,
+            wls: e.workloads.size,
           }))
           .sort(
             (a, b) =>
               STATUS[b.s].rank - STATUS[a.s].rank ||
               b.clusters.size - a.clusters.size,
           );
-        return { rows, byStatus, affectedSvc: affected.size };
+        return {
+          rows,
+          byStatus,
+          affectedSvc: affected.size,
+          affectedWl: affectedWl.size,
+        };
       }
       /**
        * Returns `rows` ordered by `keyOf`, ascending for `dir` 1 and descending for -1, with
@@ -2172,12 +2291,14 @@
           "completed",
         ].indexOf(o);
       /**
-       * Returns the changed verdicts grouped by monitor and Service identity. An empty
-       * array means only the check verdict changed, and null means no comparable change.
+       * Returns the changed verdicts grouped by entry identity: monitor and Service for a
+       * service entry, namespace, kind, and name for a workload entry. An empty array means
+       * only the check verdict changed, and null means no comparable change.
        */
       function resultDifference(before, after) {
         if (before.s === "none" || after.s === "none") return null;
-        if (!before.svc?.length && !after.svc?.length)
+        const rows = (r) => r.svc ?? r.wl ?? [];
+        if (!rows(before).length && !rows(after).length)
           return before.s !== after.s || before.v !== after.v ? [] : null;
 
         const entries = new Map();
@@ -2185,8 +2306,12 @@
           [before, "before"],
           [after, "after"],
         ]) {
-          for (const entry of result.svc ?? []) {
-            const key = JSON.stringify([entry.monitor, entry.ns, entry.svc]);
+          for (const entry of rows(result)) {
+            const key = JSON.stringify(
+              entry.kind === undefined
+                ? [entry.monitor, entry.ns, entry.svc]
+                : [entry.kind, entry.ns, entry.name],
+            );
             if (!entries.has(key))
               entries.set(key, { entry, before: [], after: [] });
             entries.get(key)[side].push(entry);
@@ -2239,10 +2364,15 @@
       const REPORT_TIME = DOC ? ms(DOC.report.generatedAt) : 0;
       const COLLECT_START = DOC ? ms(DOC.report.collectionStart) : 0;
       const COLLECT_END = DOC ? ms(DOC.report.collectionEnd) : 0;
+      // an area named like its root, such as Logging / Logging, goes by the root's name only while it is the root's
+      // one area in the catalog
+      const isOnlyAreaNamedLikeRoot = (a) =>
+        a.root === a.name &&
+        AREAS.filter((x) => x.root === a.root).length === 1;
       const areaLabel = (k) =>
-        AREA[k].signal === AREA[k].name
+        isOnlyAreaNamedLikeRoot(AREA[k])
           ? AREA[k].name
-          : AREA[k].signal + " / " + AREA[k].name;
+          : AREA[k].root + " / " + AREA[k].name;
       const isGroup = (id) => !!GROUP_BY_ID[id];
       const isFamily = (id) => !!(GROUP_BY_ID[id] && GROUP_BY_ID[id].family);
       const colOrder = (id) => DFS_INDEX[id] ?? 1e6;
@@ -2302,6 +2432,8 @@
         navCard: false,
         chkFilter: "all",
         openChecks: {},
+        // check IDs whose card lists its workload entries that are ok; a card shows only their count otherwise
+        okRows: {},
         cmpRuns: false,
         onlyChanged: false,
       };
@@ -2323,7 +2455,9 @@
             ? p
                 .get("cols")
                 .split(",")
-                .filter((id) => BY_ID[id] || GROUP_BY_ID[id])
+                .filter(
+                  (id) => (BY_ID[id] && !BY_ID[id].sole) || GROUP_BY_ID[id],
+                )
             : [];
         // the URL of a one-cluster report names no cluster, and `view=fleet` marks its fleet table
         if (SINGLE) {
@@ -2548,7 +2682,7 @@
             if (single) cbs[run.results[c.id].s]++;
             else fleet.forEach((cl) => cbs[cl.counted.results[c.id].s]++);
             h += `<div class="chk ${state.cols.includes(c.id) ? "sel" : ""} ${state.check === c.id ? "focus" : ""}" style="--lvl:${level + 1}" data-id="${c.id}" title="${esc(c.id + " · " + c.group + " / " + c.row)}">
-        ${single ? `<span>${chip(run.results[c.id].s, "")}</span>` : checkbox(c.id, c.id)}
+        ${single ? `<span>${chip(run.results[c.id].s, "")}</span>` : c.sole ? '<span title="Shown in the column of its area"></span>' : checkbox(c.id, c.id)}
         <span class="lbl"><span class="cid">${c.id}</span> ${esc(c.row)}</span>
         ${single ? "" : navCounts(cbs)}</div>`;
           });
@@ -2558,14 +2692,14 @@
         let html = `<div class="navhead"><h2>Checks <span class="faint small" title="${CATALOG_SIZE} catalog checks and ${drafts} draft checks">${drafts ? `${CATALOG_SIZE} + ${drafts} draft` : CATALOG_SIZE}</span></h2>
     <input type="search" id="navQ" placeholder="Search checks" value="${esc(state.navQ)}">
     ${!single && state.cols.length ? `<div class="navtools"><button class="btn sm" id="clearCols" title="Remove all node and check columns">Clear ${state.cols.length} selected</button></div>` : ""}</div>`;
-        let sig = null;
+        let root = null;
         AREAS.forEach((a) => {
           const list = a.node.checks.filter(match);
           if (!list.length) return;
-          if (sig !== a.signal) {
-            if (sig) html += "</div>";
-            sig = a.signal;
-            html += `<div class="sig"><div class="sighead">${esc(a.signal)}</div>`;
+          if (root !== a.root) {
+            if (root) html += "</div>";
+            root = a.root;
+            html += `<div class="navroot"><div class="roothead">${esc(a.root)}</div>`;
           }
           const open = !!(
             q ||
@@ -2578,7 +2712,7 @@
           a.node.children.forEach((n) => (html += nodeHtml(n, 0)));
           html += `</div>`;
         });
-        if (sig) html += "</div>";
+        if (root) html += "</div>";
         if (!CHECKS.some(match))
           html += `<div class="empty">No check matches "${esc(state.navQ)}".</div>`;
         const nav = $("#nav");
@@ -2666,9 +2800,8 @@
         } else if (state.check && state.value) {
           const r = run.results[state.check];
           const [s, v] = splitVal(state.value);
-          if (r.svc) {
-            if (!r.svc.some((x) => x.s === s && x.v === v)) return false;
-          } else if (!(r.s === s && r.v === v)) return false;
+          if (!resultVerdicts(r).some((x) => x.s === s && x.v === v))
+            return false;
         }
         return true;
       }
@@ -2852,24 +2985,60 @@
         const prob = fleet.filter(
           (cl) => cl.counted.results[c.id].s === "prob",
         ).length;
+        const monitorsOnly = isMonitorCheck(c);
+        const per = {
+          service: isInstallationMonitorCheck(c)
+            ? " · per monitoring part"
+            : monitorsOnly
+              ? " · per monitor"
+              : " · per service",
+          workload: " · per workload",
+        };
+        const affected = {
+          service: monitorsOnly
+            ? ""
+            : ` · <b>${st.affectedSvc}</b> affected ${serviceLabel(c)}${st.affectedSvc === 1 ? "" : "s"}`,
+          workload: ` · <b>${st.affectedWl}</b> ${st.affectedWl === 1 ? "affected workload" : "affected workloads"}`,
+        };
+        const entryCounts = (r) =>
+          c.scope === "service"
+            ? monitorsOnly
+              ? plural(r.monitors, "monitor", "monitors")
+              : serviceCounts(r, serviceLabel(c))
+            : c.scope === "workload"
+              ? plural(r.wls, "workload", "workloads")
+              : "";
+        // the sole check of an area is shown by the area's column and has no column of its own
+        const columnButton = c.sole
+          ? ""
+          : state.cols.includes(c.id)
+            ? `<button class="btn sm" data-rmcol="${c.id}">Remove column</button>`
+            : `<button class="btn sm" data-addcol="${c.id}">Add column</button>`;
         return `<div class="fs"><div class="fshead">
-      <div style="flex:1;min-width:0"><h3><span class="mono muted" style="font-size:12px;font-weight:500">${c.id}</span> ${esc(c.row)} <span class="small muted" style="font-weight:400">${esc(c.group)}${c.scope === "service" ? " · per service" : ""}</span></h3>
-      <div class="small muted" style="margin-top:2px">${expected.length ? `Expected ${expected.map((v) => `<b class="exp">${esc(v)}</b>`).join(" or ")} · ` : ""}<b>${prob}</b> ${prob === 1 ? "affected cluster" : "affected clusters"}${c.scope === "service" ? ` · <b>${st.affectedSvc}</b> ${st.affectedSvc === 1 ? "affected service" : "affected services"}` : ""}</div></div>
-      ${state.cols.includes(c.id) ? `<button class="btn sm" data-rmcol="${c.id}">Remove column</button>` : `<button class="btn sm" data-addcol="${c.id}">Add column</button>`}
+      <div style="flex:1;min-width:0"><h3><span class="mono muted" style="font-size:12px;font-weight:500">${c.id}</span> ${esc(c.row)} <span class="small muted" style="font-weight:400">${esc(c.group)}${per[c.scope] ?? ""}</span></h3>
+      <div class="small muted" style="margin-top:2px">${expected.length ? `Expected ${expected.map((v) => `<b class="exp">${esc(v)}</b>`).join(" or ")} · ` : ""}<b>${prob}</b> ${prob === 1 ? "affected cluster" : "affected clusters"}${affected[c.scope] ?? ""}</div></div>
+      ${columnButton}
       <button class="btn sm" id="fsClose" title="Close">✕</button></div>
     <table class="dist"><tbody>${st.rows
       .map((r) => {
         const k = r.s + "|" + r.v;
-        return `<tr data-val="${esc(k)}" class="${sel === k ? "sel" : ""}" title="${sel === k ? "Show all clusters" : "Show only these clusters"}"><td style="width:28px;padding-left:12px">${chip(r.s, "")}</td><td>${esc(r.v)}</td><td class="num">${r.clusters.size} ${r.clusters.size === 1 ? "cluster" : "clusters"}</td><td class="num" style="padding-right:12px">${c.scope === "service" ? serviceCounts(r) : ""}</td></tr>`;
+        return `<tr data-val="${esc(k)}" class="${sel === k ? "sel" : ""}" title="${sel === k ? "Show all clusters" : "Show only these clusters"}"><td style="width:28px;padding-left:12px">${chip(r.s, "")}</td><td>${esc(r.v)}</td><td class="num">${r.clusters.size} ${r.clusters.size === 1 ? "cluster" : "clusters"}</td><td class="num" style="padding-right:12px">${entryCounts(r)}</td></tr>`;
       })
       .join("")}</tbody></table></div>`;
       }
       const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-      const serviceCounts = (r) =>
-        plural(r.svcs, "service", "services") +
-        (r.monitors
-          ? ` · ${plural(r.monitors, "monitor", "monitors")} without a Service`
-          : "");
+      const noService = (entry) => entry.v === "no selected service";
+      const monitorCount = (count, unmatched) =>
+        plural(count, "monitor", "monitors") +
+        (unmatched ? " without a Service" : "");
+      const serviceCounts = (r, label) => {
+        if (r.monitors && !r.svcs && !noService(r))
+          return monitorCount(r.monitors, false);
+        return (
+          plural(r.svcs, label, label + "s") +
+          (r.monitors ? ` · ${monitorCount(r.monitors, noService(r))}` : "")
+        );
+      };
       function sortVal(cl, key) {
         // outcomes come from the latest attempt, everything else from the counted run
         const run = cl.counted;
@@ -2882,6 +3051,8 @@
         // the run's precise observation key; a run never observed sorts first
         if (key === "observed") return run.observedKey ?? "";
         if (key.startsWith("area:")) {
+          const only = soleCheck(AREA[key.slice(5)]);
+          if (only) return sortVal(cl, only.id);
           const o = areaCounts(CHECKS, run, key.slice(5));
           return -(o.prob * 1000 + o.lim * 10 + o.none);
         }
@@ -2898,14 +3069,13 @@
         const r = run.results[key];
         return -STATUS[r.s].rank * 1000 + (r.v.charCodeAt(0) || 0);
       }
-      // Column model: each area has its summary column, followed by its selected groups, then its selected checks, in catalog order.
+      // Column model: each area has its summary column, followed by its selected groups, then its selected checks, in the
+      // section tree's order. The sole check of an area has no column of its own: the area's column shows it.
       function columnModel() {
         return AREAS.map((a) => ({
           a,
           shown: DFS.filter(
-            (x) =>
-              state.cols.includes(x.id) &&
-              (x.children ? x.areaKey === a.key : x.areaKey === a.key),
+            (x) => state.cols.includes(x.id) && x.areaKey === a.key && !x.sole,
           ),
         }));
       }
@@ -2936,12 +3106,16 @@
         let r1 = `<th ${rs(H)} class="sticky sortable" data-sort="name" title="Sort by name. Default order: worst first">Cluster${arrow("name")}</th><th ${rs(H)} class="sortable" data-sort="outcome">Collection${arrow("outcome")}</th><th ${rs(H)} class="sortable" data-sort="observed" title="Age of the observation at report generation">Age${arrow("observed")}</th>`;
         let r2 = "",
           r3 = "";
-        [...new Set(AREAS.map((a) => a.signal))].forEach((s) => {
-          const ms = model.filter((m) => m.a.signal === s);
-          r1 += `<th colspan="${ms.reduce((n, m) => n + 1 + m.shown.length, 0)}" class="areastart sig">${esc(s)}</th>`;
+        [...new Set(AREAS.map((a) => a.root))].forEach((s) => {
+          const ms = model.filter((m) => m.a.root === s);
+          r1 += `<th colspan="${ms.reduce((n, m) => n + 1 + m.shown.length, 0)}" class="areastart rootcol">${esc(s)}</th>`;
           ms.forEach((m) => {
-            const solo = m.a.name === s;
-            r2 += `<th ${rs(H - 1)} class="areastart sortable" data-sort="area:${m.a.key}" title="${esc(areaLabel(m.a.key))} · ${nChecks(m.a.key)} checks: problems, limitations, not evaluated. Click to sort.">${esc(solo ? "All checks" : m.a.name)}${arrow("area:" + m.a.key)}</th>`;
+            const solo = isOnlyAreaNamedLikeRoot(m.a);
+            const only = soleCheck(m.a);
+            const shows = only
+              ? `shows ${only.id} ${only.row}`
+              : `${nChecks(m.a.key)} checks: problems, limitations, not evaluated`;
+            r2 += `<th ${rs(H - 1)} class="areastart sortable" data-sort="area:${m.a.key}" title="${esc(`${areaLabel(m.a.key)} · ${shows}. Click to sort.`)}">${esc(solo ? "All checks" : m.a.name)}${arrow("area:" + m.a.key)}</th>`;
             m.shown.forEach((c, i) => {
               if (c.family || c.checks) {
                 r2 += `<th ${rs(H - 1)} data-sort="${c.id}" id="th-${c.id}" class="sortable grpcol ${state.check === c.id ? "focus" : ""} ${state.flash === c.id ? "flash" : ""}" title="${esc(
@@ -3026,17 +3200,62 @@
           );
         }
         const q = state.q.trim().toLowerCase();
+        // the status icon and value of check c, its tooltip, and whether it differs from the counted run
+        const checkCell = (c) => {
+          let r = run.results[c.id];
+          const sv =
+            q && r.svc
+              ? r.svc.reduce((worst, entry) => {
+                  if (!serviceMatches(entry.ns, entry.svc, q)) return worst;
+                  return !worst || STATUS[entry.s].rank > STATUS[worst.s].rank
+                    ? entry
+                    : worst;
+                }, null)
+              : null;
+          if (sv) r = { s: sv.s, v: `${sv.svc}: ${sv.v}`, reason: sv.reason };
+          else if (r.wl) r = { ...r, v: workloadValue(r) };
+          const difference = ref
+            ? resultDifference(ref.results[c.id], run.results[c.id])
+            : null;
+          const changed =
+            difference !== null &&
+            (!sv ||
+              difference.some(
+                ({ entry }) =>
+                  entry.monitor === sv.monitor &&
+                  entry.ns === sv.ns &&
+                  entry.svc === sv.svc,
+              ));
+          // a check with one expected value shows only its icon while it gets that value
+          const quiet = r.s === "ok" && !sv && okValues(c).length === 1;
+          return {
+            body: `${chip(r.s, "")}${quiet ? "" : `<span class="v">${esc(trunc(r.v, 30))}</span>`}`,
+            title:
+              c.id +
+              ": " +
+              r.v +
+              (r.reason ? " — " + r.reason : "") +
+              (changed ? " (differs from the counted run)" : ""),
+            changed,
+          };
+        };
         model.forEach((m) => {
           const a = m.a;
-          const o = areaCounts(CHECKS, run, a.key);
-          const ch = ref
-            ? CHECKS.filter(
-                (c) =>
-                  c.areaKey === a.key &&
-                  differs(ref.results[c.id], run.results[c.id]),
-              ).length
-            : 0;
-          h += `<td class="cellchk areastart ${ch ? "changed" : ""}" ${ch ? `title="${ch} checks differ from the counted run"` : ""} data-open="${esc(cl.name)}" data-area="${a.key}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${o.none && !o.prob && !o.lim && !o.ok && !o.info && !o.off ? '<span class="faint" title="Not evaluated: collection stopped before this area">—</span>' : countsHtml(o)}</td>`;
+          const only = soleCheck(a);
+          if (only) {
+            const cell = checkCell(only);
+            h += `<td class="cellchk areastart ${cell.changed ? "changed" : ""}" data-open="${esc(cl.name)}" data-area="${a.key}" ${isRun ? `data-run="${esc(run.id)}"` : ""} title="${esc(cell.title)}">${cell.body}</td>`;
+          } else {
+            const o = areaCounts(CHECKS, run, a.key);
+            const ch = ref
+              ? CHECKS.filter(
+                  (c) =>
+                    c.areaKey === a.key &&
+                    differs(ref.results[c.id], run.results[c.id]),
+                ).length
+              : 0;
+            h += `<td class="cellchk areastart ${ch ? "changed" : ""}" ${ch ? `title="${ch} checks differ from the counted run"` : ""} data-open="${esc(cl.name)}" data-area="${a.key}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${o.none && !o.prob && !o.lim && !o.ok && !o.info && !o.off ? '<span class="faint" title="Not evaluated: collection stopped before this area">—</span>' : countsHtml(o)}</td>`;
+          }
           m.shown.forEach((c) => {
             if (c.family) {
               // family cell: how many exporters are present, plus problems
@@ -3064,32 +3283,8 @@
               h += `<td class="cellchk grpcol ${state.check === c.id ? "focus" : ""} ${ch ? "changed" : ""}" data-open="${esc(cl.name)}" data-grp="${c.id}" ${isRun ? `data-run="${esc(run.id)}"` : ""}>${body}</td>`;
               return;
             }
-            let r = run.results[c.id];
-            const sv =
-              q && r.svc
-                ? r.svc.reduce((worst, entry) => {
-                    if (!serviceMatches(entry.ns, entry.svc, q)) return worst;
-                    return !worst || STATUS[entry.s].rank > STATUS[worst.s].rank
-                      ? entry
-                      : worst;
-                  }, null)
-                : null;
-            if (sv) r = { s: sv.s, v: `${sv.svc}: ${sv.v}`, reason: sv.reason };
-            const difference = ref
-              ? resultDifference(ref.results[c.id], run.results[c.id])
-              : null;
-            const changed =
-              difference !== null &&
-              (!sv ||
-                difference.some(
-                  ({ entry }) =>
-                    entry.monitor === sv.monitor &&
-                    entry.ns === sv.ns &&
-                    entry.svc === sv.svc,
-                ));
-            // a check with one expected value shows only its icon while it gets that value
-            const quiet = r.s === "ok" && !sv && okValues(c).length === 1;
-            h += `<td class="cellchk chkcol ${state.check === c.id ? "focus" : ""} ${changed ? "changed" : ""}" data-open="${esc(cl.name)}" data-chk="${c.id}" ${isRun ? `data-run="${esc(run.id)}"` : ""} title="${esc(c.id + ": " + r.v + (r.reason ? " — " + r.reason : "") + (changed ? " (differs from the counted run)" : ""))}">${chip(r.s, "")}${quiet ? "" : `<span class="v">${esc(trunc(r.v, 30))}</span>`}</td>`;
+            const cell = checkCell(c);
+            h += `<td class="cellchk chkcol ${state.check === c.id ? "focus" : ""} ${cell.changed ? "changed" : ""}" data-open="${esc(cl.name)}" data-chk="${c.id}" ${isRun ? `data-run="${esc(run.id)}"` : ""} title="${esc(cell.title)}">${cell.body}</td>`;
           });
         });
         return h + "</tr>";
@@ -3238,10 +3433,13 @@
         }
         const op = t.closest("[data-open]");
         if (op) {
-          const chk = op.dataset.chk,
-            area =
+          const area =
               op.dataset.area ||
-              (op.dataset.grp && GROUP_BY_ID[op.dataset.grp].areaKey);
+              (op.dataset.grp && GROUP_BY_ID[op.dataset.grp].areaKey),
+            // the cell of an area that holds one check shows that check, so it opens it
+            chk =
+              op.dataset.chk ||
+              (op.dataset.area && soleCheck(AREA[op.dataset.area])?.id);
           state.openChecks = {};
           if (chk) state.openChecks[chk] = true;
           state.areaTab = chk ? BY_ID[chk].areaKey : area || "all";
@@ -3285,7 +3483,7 @@
         }
         return changes;
       }
-      function serviceChangesHtml(changes) {
+      function serviceChangesHtml(changes, monitorsOnly) {
         if (!changes?.length) return "";
         const verdicts = (entries) =>
           entries.length
@@ -3295,10 +3493,15 @@
             : '<span class="muted">No entry</span>';
         return `<ul class="service-changes small">${changes
           .map(({ entry, before, after }) => {
-            const service = entry.svc
-              ? [entry.ns, entry.svc].filter(Boolean).join("/")
-              : "No Service";
-            const monitor = entry.monitor ? ` · ${esc(entry.monitor)}` : "";
+            const service = entry.kind
+              ? entryName(entry)
+              : entry.svc
+                ? [entry.ns, entry.svc].filter(Boolean).join("/")
+                : monitorsOnly
+                  ? entry.monitor
+                  : svcName(entry);
+            const monitor =
+              !monitorsOnly && entry.monitor ? ` · ${esc(entry.monitor)}` : "";
             return `<li><b>${esc(service)}</b>${monitor}<br />${verdicts(before)} → ${verdicts(after)}</li>`;
           })
           .join("")}</ul>`;
@@ -3356,20 +3559,25 @@
           h += `<div class="body" style="padding:0"><table class="t stack"><thead><tr><th style="padding-left:12px">Check</th><th>Value</th><th>Where</th></tr></thead><tbody>${needs
             .map((c) => {
               const r = run.results[c.id];
-              const bad = r.svc ? r.svc.filter((x) => x.s === "prob") : null;
-              // the first object the rule read by name; a service entry names its monitor instead
+              const entries = r.svc || r.wl;
+              const bad = entries
+                ? entries.filter((x) => x.s === "prob")
+                : null;
+              // the first object the rule read by name; a service entry names its monitor, a workload entry its workload
               const ev = r.evidence.find((e) => e.name);
               const where = bad
                 ? bad.length
-                  ? `monitor ${bad[0].monitor}`
+                  ? r.wl
+                    ? entryName(bad[0])
+                    : `monitor ${bad[0].monitor}`
                   : "—"
                 : ev
                   ? `${ev.resource} ${ev.namespace ? ev.namespace + "/" : ""}${ev.name}`
                   : "—";
-              return `<tr class="clk" data-goto="${c.id}"><td style="padding-left:12px"><b>${esc(c.row)}</b><div class="small muted"><span class="mono">${c.id}</span> · ${esc(c.signal)} / ${esc(c.group)}</div></td>
+              return `<tr class="clk" data-goto="${c.id}"><td style="padding-left:12px"><b>${esc(c.row)}</b><div class="small muted"><span class="mono">${c.id}</span> · ${esc(areaLabel(c.areaKey) + (c.group ? " / " + c.group : ""))}</div></td>
       <td class="act">${esc(bad && bad.length ? bad[0].v : r.v)}${
         bad && bad.length
-          ? `<div class="small muted" style="font-weight:400">${serviceProblems(r.svc, bad)}</div>`
+          ? `<div class="small muted" style="font-weight:400">${r.wl ? workloadProblems(r.wl, bad) : serviceProblems(r.svc, bad, c)}</div>`
           : ""
       }</td>
       <td class="small"><span class="mono">${esc(where)}</span></td></tr>`;
@@ -3384,9 +3592,12 @@
         .slice(0, 50)
         .map((c) => {
           const r = run.results[c.id];
+          const entries = r.svc || r.wl;
           const why =
             r.reason ||
-            (r.svc ? (r.svc.find((x) => x.s === "lim") || {}).reason : "") ||
+            (entries
+              ? (entries.find((x) => x.s === "lim") || {}).reason
+              : "") ||
             "Inconclusive evidence.";
           return `<tr class="clk" data-goto="${c.id}"><td style="width:120px"><span class="mono small">${c.id}</span></td><td><b>${esc(c.row)}</b> <span class="muted small">${esc(areaLabel(c.areaKey))}</span><div class="small">${esc(why)}</div></td></tr>`;
         })
@@ -3436,7 +3647,7 @@
               .map((r) => {
                 const x = r.results[c.id];
                 const ch = changes.get(c.id).get(r.id);
-                return `<td data-cmp-run="${esc(r.id)}" class="cmpcell ${ch ? "changed" : ""}" title="${esc(x.v)}">${chip(x.s, "")} <span class="small">${esc(trunc(x.v, 34))}</span>${serviceChangesHtml(ch)}</td>`;
+                return `<td data-cmp-run="${esc(r.id)}" class="cmpcell ${ch ? "changed" : ""}" title="${esc(x.v)}">${chip(x.s, "")} <span class="small">${esc(trunc(x.v, 34))}</span>${serviceChangesHtml(ch, isMonitorCheck(c))}</td>`;
               })
               .join("")}</tr>`,
         )
@@ -3460,11 +3671,8 @@
               .join("") ||
             `<div class="empty">No check matches this filter.</div>`;
         }
-        h += `</div>`;
-
-        // workload conditions
-        h += `<div class="sec"><h3>Workload readiness</h3><div class="body">${workloads(cl, run)}</div></div>`;
-        h += `</div>`;
+        // the All checks section, then the card
+        h += `</div></div>`;
         $("#main").innerHTML = h;
         document
           .querySelectorAll("#main [data-card]")
@@ -3486,33 +3694,59 @@
           };
       }
       /**
-       * Returns the line of a service-scoped problem that counts the distinct Services with a
-       * problem among all the result's Services, names up to four of them, and counts apart
-       * the monitors with a problem that select no Service.
+       * Counts the problem monitors for MON-051. For ServiceMonitor checks, names up to
+       * four distinct Services with a problem and counts monitor-only entries separately.
        */
-      function serviceProblems(entries, bad) {
+      function serviceProblems(entries, bad, check) {
+        const label = serviceLabel(check);
         const all = serviceTally(entries).services.length;
         const { services, monitors } = serviceTally(bad);
         const parts = [];
         if (services.length)
           parts.push(
-            `${services.length} of ${plural(all, "service", "services")}: ${services
+            `${services.length} of ${plural(all, label, label + "s")}: ${services
               .slice(0, 4)
               .map((x) => esc(x.ns + "/" + x.svc))
               .join(", ")}${services.length > 4 ? " …" : ""}`,
           );
         if (monitors)
           parts.push(
-            `${plural(monitors, "monitor", "monitors")} without a Service`,
+            isMonitorCheck(check)
+              ? `${monitors} of ${plural(entries.length, "monitor", "monitors")}`
+              : monitorCount(
+                  monitors,
+                  bad.every((x) => x.svc || noService(x)),
+                ),
           );
         return parts.join(" · ");
       }
+      /**
+       * Returns the line of a workload-scoped problem that counts the distinct workloads with a
+       * problem among all the result's workloads and names up to four of them.
+       */
+      function workloadProblems(entries, bad) {
+        const all = workloadTally(entries).length;
+        const workloads = workloadTally(bad);
+        return `${workloads.length} of ${plural(all, "workload", "workloads")}: ${workloads
+          .slice(0, 4)
+          .map((x) => esc(x.ns + "/" + x.name))
+          .join(", ")}${workloads.length > 4 ? " …" : ""}`;
+      }
       function checkRow(cl, run, c) {
         const r = run.results[c.id];
+        const v = workloadValue(r);
         const open = !!state.openChecks[c.id];
+        const per = {
+          service: isInstallationMonitorCheck(c)
+            ? "per monitoring part"
+            : isMonitorCheck(c)
+              ? "per monitor"
+              : "per service",
+          workload: "per workload",
+        };
         return `<div class="chrow ${open ? "open" : ""}" id="chk-${c.id}"><button type="button" class="sum" data-toggle="${c.id}" aria-expanded="${open}"><span class="caret">▸</span><span class="mono small muted">${c.id}</span>
-    <span><b>${esc(c.row)}</b> <span class="grpl">${c.scope === "service" ? "per service" : ""}</span></span>
-    <span class="val">${chip(r.s, "")}<span class="t ${r.s}" title="${esc(r.v)}">${esc(r.v)}</span></span></button>
+    <span><b>${esc(c.row)}</b> <span class="grpl">${per[c.scope] ?? ""}</span></span>
+    <span class="val">${chip(r.s, "")}<span class="t ${r.s}" title="${esc(v)}">${esc(v)}</span></span></button>
     ${open ? `<div data-card="${c.id}"></div>` : ""}</div>`;
       }
       /**
@@ -3542,12 +3776,21 @@
               ...children,
             )
           : el("span", {}, ...children);
-      const svcName = (x) => (x.svc ? x.ns + "/" + x.svc : "no Service");
+      const svcName = (x) =>
+        x.svc
+          ? x.ns + "/" + x.svc
+          : noService(x)
+            ? "no Service"
+            : "monitor only";
+      // a workload entry by its kind, namespace, and name; a service entry by its Service
+      const entryName = (x) =>
+        x.kind ? `${x.kind} ${x.ns}/${x.name}` : svcName(x);
 
       /**
        * Builds the card of check `c` for `run` of cluster `cl`, in the order of Design
        * section 4: the reason banner, what it checks, how to check it, the result, the
-       * services of a service-scoped check, limits, automation, and sources.
+       * services of a service-scoped check or the workloads of a workload-scoped one, limits,
+       * automation, and sources.
        */
       function checkCard(cl, run, c) {
         const r = run.results[c.id];
@@ -3565,7 +3808,7 @@
               )
             : null;
         const kept =
-          run.keptObserved != null && ["MON", "INF"].includes(c.areaKey);
+          run.keptObserved != null && ["MON", "APM", "APC"].includes(c.areaKey);
         const card = el(
           "div",
           { class: "detail" },
@@ -3582,7 +3825,11 @@
                 focus ? focus.v : r.v,
               ),
               focus
-                ? el("div", { class: "small muted" }, svcName(focus))
+                ? el(
+                    "div",
+                    { class: "small muted" },
+                    isMonitorCheck(c) ? focus.monitor : entryName(focus),
+                  )
                 : null,
             ),
             kept
@@ -3624,9 +3871,7 @@
             el("div", { class: "box" }, text(c.summary)),
           ),
         );
-        const { invocation, instructions } = verificationSettings(
-          run.verificationTarget,
-        );
+        const { instructions } = verificationSettings(run.verificationTarget);
         card.append(
           section(
             "How to check it (read-only)",
@@ -3644,7 +3889,7 @@
                     run.verificationTarget,
                     focus,
                     r.evidence,
-                  ).replace(/^kubectl(?=\s)/, () => invocation);
+                  );
                   return el(
                     "div",
                     { class: "step" },
@@ -3716,14 +3961,28 @@
             ),
           ),
         );
-        // The result has no services field when the check found no Service entries.
+        // Service-scoped checks can return a cluster verdict without entry rows.
         const entries = c.scope === "service" ? r.svc || [] : null;
+        const monitorsOnly = isMonitorCheck(c);
+        const installations = isInstallationMonitorCheck(c);
+        const entryLabel = installations ? "Installation" : "Service";
+        const serviceLogs = !monitorsOnly && !installations;
         if (entries)
           card.append(
             section(
-              `Services (${serviceTally(entries).services.length})`,
+              monitorsOnly
+                ? `Monitors (${entries.length})`
+                : entries.some((x) => !x.svc && !noService(x))
+                  ? "Services and monitors"
+                  : `${entryLabel}s (${serviceTally(entries).services.length})`,
               entries.length === 0
-                ? el("div", { class: "box muted small" }, "No Service entries.")
+                ? el(
+                    "div",
+                    { class: "box muted small" },
+                    monitorsOnly
+                      ? "No monitor entries."
+                      : `No ${entryLabel} entries.`,
+                  )
                 : el(
                     "div",
                     {
@@ -3739,12 +3998,22 @@
                         el(
                           "tr",
                           {},
-                          el("th", { style: "padding-left:10px" }, "Service"),
-                          el("th", {}, "Monitor"),
+                          monitorsOnly
+                            ? null
+                            : el(
+                                "th",
+                                { style: "padding-left:10px" },
+                                entryLabel,
+                              ),
+                          el(
+                            "th",
+                            monitorsOnly ? { style: "padding-left:10px" } : {},
+                            "Monitor",
+                          ),
                           el("th", {}, "Result"),
                           el("th", {}, "Value"),
                           el("th", {}, "Evidence"),
-                          el("th", {}, "Logs"),
+                          serviceLogs ? el("th", {}, "Logs") : null,
                         ),
                       ),
                       el(
@@ -3757,12 +4026,26 @@
                             el(
                               "tr",
                               {},
+                              monitorsOnly
+                                ? null
+                                : el(
+                                    "td",
+                                    {
+                                      style: "padding-left:10px",
+                                      class: "mono",
+                                    },
+                                    svcName(x),
+                                  ),
                               el(
                                 "td",
-                                { style: "padding-left:10px", class: "mono" },
-                                svcName(x),
+                                {
+                                  class: "mono small",
+                                  style: monitorsOnly
+                                    ? "padding-left:10px"
+                                    : null,
+                                },
+                                x.monitor,
                               ),
-                              el("td", { class: "mono small" }, x.monitor),
                               el("td", {}, chipEl(x.s)),
                               el(
                                 "td",
@@ -3773,16 +4056,36 @@
                                   : null,
                               ),
                               el("td", {}, evidenceList(x.evidence)),
-                              el(
-                                "td",
-                                { class: "small", style: "white-space:nowrap" },
-                                x.svc ? logsLink(cl, x) : null,
-                              ),
+                              serviceLogs
+                                ? el(
+                                    "td",
+                                    {
+                                      class: "small",
+                                      style: "white-space:nowrap",
+                                    },
+                                    x.svc ? logsLink(cl, x) : null,
+                                  )
+                                : null,
                             ),
                           ),
                       ),
                     ),
                   ),
+            ),
+          );
+        // The result has no workloads field when the check found no workload entries.
+        const workloads = c.scope === "workload" ? r.wl || [] : null;
+        if (workloads)
+          card.append(
+            section(
+              `Workloads (${workloadTally(workloads).length})`,
+              workloads.length === 0
+                ? el(
+                    "div",
+                    { class: "box muted small" },
+                    "No workload entries.",
+                  )
+                : workloadTable(c, workloads, evidenceList),
             ),
           );
         card.append(
@@ -3850,10 +4153,87 @@
           )
           .join("");
       }
-      function workloads(cl, run) {
-        if (!run.workloads.length)
-          return '<span class="muted">No workload conditions were collected.</span>';
-        return `<table class="t stack"><thead><tr><th>Namespace</th><th>Kind</th><th>Name</th><th>Ready</th><th>Condition</th></tr></thead><tbody>${run.workloads.map((w) => `<tr><td class="mono">${esc(w.namespace)}</td><td>${esc(w.kind)}</td><td class="mono">${esc(w.name)}</td><td>${w.ready}/${w.desired}</td><td>${w.ready === w.desired ? chip("ok", "Available") : chip("prob", "Not all replicas ready")}</td></tr>`).join("")}</tbody></table>`;
+      /**
+       * Builds the table of the workload entries of check `c`: one row for each entry that is not
+       * ok, worst first, then one row that counts the entries that are ok. That row's button lists
+       * them below it, and the card keeps them listed until the button hides them again.
+       */
+      function workloadTable(c, entries, evidenceList) {
+        const open = !!state.okRows[c.id];
+        const listed = entries
+          .filter((x) => x.s !== "ok")
+          .sort((a, b) => STATUS[b.s].rank - STATUS[a.s].rank);
+        const ok = entries.filter((x) => x.s === "ok");
+        const row = (x) =>
+          el(
+            "tr",
+            {},
+            el(
+              "td",
+              { style: "padding-left:10px" },
+              el("span", { class: "small muted" }, x.kind),
+              " ",
+              el("span", { class: "mono" }, x.ns + "/" + x.name),
+            ),
+            el("td", {}, chipEl(x.s, x.v)),
+            el(
+              "td",
+              { class: "small" },
+              x.reason ? el("div", { class: "muted" }, x.reason) : null,
+              evidenceList(x.evidence),
+            ),
+          );
+        const okCount = ok.length
+          ? el(
+              "tr",
+              { class: "okrows" },
+              el(
+                "td",
+                { colspan: "3", style: "padding-left:10px" },
+                chipEl(
+                  "ok",
+                  `${plural(ok.length, "workload", "workloads")} ok`,
+                ),
+                " ",
+                el(
+                  "button",
+                  {
+                    type: "button",
+                    class: "btn sm",
+                    "data-okrows": c.id,
+                    "aria-expanded": String(open),
+                  },
+                  open ? "Hide" : "Show",
+                ),
+              ),
+            )
+          : null;
+        return el(
+          "div",
+          { class: "box", style: "padding:0;max-height:420px;overflow:auto" },
+          el(
+            "table",
+            { class: "t workloads" },
+            el(
+              "thead",
+              {},
+              el(
+                "tr",
+                {},
+                el("th", { style: "padding-left:10px" }, "Workload"),
+                el("th", {}, "Result"),
+                el("th", {}, "Details"),
+              ),
+            ),
+            el(
+              "tbody",
+              {},
+              listed.map(row),
+              okCount,
+              open ? ok.map(row) : null,
+            ),
+          ),
+        );
       }
       $("#main").addEventListener("click", (e) => {
         if (state.view !== "cluster") return;
@@ -3879,6 +4259,14 @@
         if (tb) {
           state.areaTab = tb.dataset.tab;
           renderCluster();
+          return;
+        }
+        const ok = t.closest("[data-okrows]");
+        if (ok) {
+          const id = ok.dataset.okrows;
+          state.okRows[id] = !state.okRows[id];
+          renderCluster();
+          document.querySelector(`#chk-${id} [data-okrows]`).focus();
           return;
         }
         const tg = t.closest("[data-toggle]");

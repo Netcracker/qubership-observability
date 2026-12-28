@@ -1,0 +1,44 @@
+change: Keep a chart-managed etcd ServiceMonitor with the controller's etcd monitor disabled.
+why: The older etcd chart template renders its own monitor independently of the controller flag on self-managed clusters.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/kubernetesMonitors/etcdServiceMonitor/install
+        value: false
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+    add:
+      apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata:
+        name: etcd
+        namespace: monitoring
+        labels:
+          app.kubernetes.io/managed-by: Helm
+          app.kubernetes.io/component: etcd-certs-to-secret
+      spec:
+        namespaceSelector:
+          matchNames: [kube-system]
+        selector:
+          matchLabels:
+            k8s-app: etcd
+        endpoints:
+          - port: metrics
+expect:
+  MON-033:
+    status: problem
+    value: not wired
+    reasonContains: 'etcd: not wired'
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/etcd
+        status: problem
+        value: monitor unselected

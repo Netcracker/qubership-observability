@@ -1,0 +1,50 @@
+change: Disable profiling in the application.
+why: Application charts can ship with mode off.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env
+    value:
+    - name: NC_DIAGNOSTIC_MODE
+      value: 'off'
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: disabled
+      value: disabled
+  TRC-001:
+    status: recorded
+    value: not set
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: recorded
+      value: not set
+  TRC-004:
+    status: ok
+    value: OpenTelemetry Collector to Jaeger
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: not_applicable
+      value: not applicable
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: not_applicable
+      value: not applicable

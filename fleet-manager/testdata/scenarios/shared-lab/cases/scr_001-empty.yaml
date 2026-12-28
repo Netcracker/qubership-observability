@@ -1,0 +1,379 @@
+change: The named VMAgent scrape configuration is empty.
+why: The generated configuration can be missing, inaccessible, invalid, or empty during installation or reconciliation.
+scrapeSecret: empty
+expect:
+  LOG-009:
+    status: problem
+    value: partly wired
+  MON-001:
+    status: problem
+    value: job missing
+  MON-011:
+    status: problem
+    value: missing
+  MON-030:
+    status: problem
+    value: monitor not wired
+  MON-032:
+    status: problem
+    value: monitor not wired
+  MON-033:
+    status: problem
+    value: not wired
+  MON-040:
+    status: problem
+    value: monitor not wired
+  MON-041:
+    status: problem
+    value: monitor not wired
+  MON-042:
+    status: problem
+    value: monitor not wired
+  MON-043:
+    status: problem
+    value: monitor not wired
+  MON-044:
+    status: problem
+    value: monitor not wired
+  MON-045:
+    status: problem
+    value: monitor not wired
+  MON-047:
+    status: problem
+    value: monitor not wired
+  MON-050:
+    status: problem
+    value: monitor unselected
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: fm-sample
+        name: sample-diag
+        monitor: fm-sample/sample-diag
+        status: problem
+        value: monitor unselected
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: blackbox-exporter
+        monitor: monitoring/blackbox-exporter
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: cloud-events-exporter
+        monitor: monitoring/cloud-events-exporter
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: goldpinger-exporter
+        monitor: monitoring/goldpinger-exporter
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: json-exporter
+        monitor: monitoring/json-exporter-self
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: network-latency-exporter
+        monitor: monitoring/network-latency-exporter
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: version-exporter
+        monitor: monitoring/version-exporter
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        status: problem
+        value: monitor unselected
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: postgres
+        name: monitoring-collector
+        monitor: postgres/postgres-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: postgres
+        name: query-exporter
+        monitor: postgres/query-exporter-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: postgres
+        name: backrest-exporter
+        monitor: postgres/backrest-exporter-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: problem
+        value: monitor unselected
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: cassandra
+        name: ''
+        monitor: cassandra/cassandra-operator-exporter-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: cassandra
+        name: cassandra-metrics
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: clickhouse
+        name: ''
+        monitor: clickhouse/clickhouse-backup-daemon-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: clickhouse
+        name: chi-cluster-replicated-0-0
+        monitor: clickhouse/clickhouse-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: clickhouse
+        name: clickhouse-metrics
+        monitor: clickhouse/clickhouse-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: consul
+        name: consul-server
+        monitor: consul/consul-server-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: mongodb
+        name: mongodb-prometheus-exporter
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: opensearch
+        name: opensearch-monitoring
+        monitor: opensearch/opensearch-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: rabbitmq
+        name: rabbitmq
+        monitor: rabbitmq/rabbitmq-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: redis
+        name: redis-monitoring-agent
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: zookeeper
+        name: zookeeper-1
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        status: problem
+        value: monitor unselected
+      - namespace: zookeeper
+        name: zookeeper-monitoring
+        monitor: zookeeper/zookeeper-service-monitor
+        status: problem
+        value: monitor unselected
+  MON-051:
+    status: problem
+    value: monitor unselected
+    services:
+      - namespace: fm-sample
+        name: ''
+        monitor: fm-sample/sample-otel
+        status: problem
+        value: monitor unselected
+      - namespace: jaeger
+        name: ''
+        monitor: jaeger/jaeger-collector
+        status: problem
+        value: monitor unselected
+      - namespace: logging
+        name: ''
+        monitor: logging/fluentbit-all-pods
+        status: problem
+        value: monitor unselected
+      - namespace: logging
+        name: ''
+        monitor: logging/fluentd-pod-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: logging
+        name: ''
+        monitor: logging/logging-operator-metrics
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: ''
+        monitor: monitoring/monitoring-grafana-operator-pod-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: ''
+        monitor: monitoring/monitoring-grafana-pod-monitor
+        status: problem
+        value: monitor unselected
+      - namespace: monitoring
+        name: ''
+        monitor: monitoring/monitoring-operator
+        status: problem
+        value: monitor unselected
+  MON-052:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        status: problem
+        value: scrape job missing
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/query-exporter-service-monitor
+        status: problem
+        value: scrape job missing
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/backrest-exporter-monitor
+        status: problem
+        value: scrape job missing
+  MON-053:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        status: problem
+        value: scrape job missing
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: problem
+        value: scrape job missing
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        status: problem
+        value: scrape job missing
+  MON-054:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        status: problem
+        value: scrape job missing
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        status: problem
+        value: scrape job missing
+  MON-055:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: problem
+        value: scrape job missing
+  MON-056:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: problem
+        value: scrape job missing
+  MON-057:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: problem
+        value: scrape job missing
+  SCR-001:
+    status: ok
+    value: configuration readable
+  MON-061:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-service-monitor
+        status: problem
+        value: scrape job missing
+  MON-062:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: problem
+        value: scrape job missing
+  MON-063:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: clickhouse
+        name: cluster
+        monitor: clickhouse/clickhouse-service-monitor
+        status: problem
+        value: scrape job missing
+  MON-064:
+    status: problem
+    value: scrape job missing
+    services:
+      - namespace: opensearch
+        name: opensearch
+        monitor: opensearch/opensearch-service-monitor
+        status: problem
+        value: scrape job missing

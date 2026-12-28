@@ -1,0 +1,20 @@
+change: Set the desired pod count of node-exporter to zero.
+why: Maintenance scaling or DaemonSet scheduling constraints can leave the controller with zero desired pods.
+edits:
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: monitoring
+      name: node-exporter
+    patch:
+      - op: add
+        path: /status
+        value:
+          observedGeneration: 100
+          desiredNumberScheduled: 0
+          currentNumberScheduled: 0
+          numberReady: 0
+          numberMisscheduled: 0
+expect:
+  MON-032:
+    status: disabled
+    value: workload scaled to zero

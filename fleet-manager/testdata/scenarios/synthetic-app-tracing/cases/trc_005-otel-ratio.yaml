@@ -1,0 +1,22 @@
+change: Configure sampling at the lower contract bound using the OpenTelemetry sampler.
+why: Applications migrating to OpenTelemetry can preserve their Qubership sampling fraction.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: sample-diag
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "TRACING_ENABLED", "value": "true" }, { "name": "OTEL_TRACES_SAMPLER", "value": "parentbased_traceidratio" }, { "name": "OTEL_TRACES_SAMPLER_ARG", "value": "0.01" }]
+expect:
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: recorded
+        value: fraction recorded
+        reasonContains: "0.01"

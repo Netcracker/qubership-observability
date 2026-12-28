@@ -1,0 +1,471 @@
+change: Deny the pods list when evaluating mounted configurations.
+why: Collector configuration can be readable under RBAC while a separate inventory list is denied.
+deny: [v1/pods]
+edits:
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentd
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentd
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluentd/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentbit
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentbit
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluent-bit/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentd }
+      stringData:
+        input-k8s-container.conf: |-
+          <source>
+           @type tail
+           path /var/log/pods/*/*/*.log
+           exclude_path ["/var/log/pods/logging_events-reader-*_*/events-reader/*.log"]
+          </source>
+        fluent.conf: |-
+          @include /fluentd/etc/input-k8s-container.conf
+          <match **>
+           @type http
+           endpoint http://victorialogs.logging.svc:9428/write
+          </match>
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentbit }
+      stringData:
+        fluent-bit.conf: |-
+          [INPUT]
+           Name tail
+           Path /var/log/pods/*/*/*.log
+expect:
+  HLT-001:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: monitoring
+        kind: Deployment
+        name: grafana-deployment
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        kind: Deployment
+        name: grafana-operator
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        kind: Deployment
+        name: monitoring-operator
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        kind: Deployment
+        name: victoriametrics-operator
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        kind: Deployment
+        name: vmagent-k8s
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        kind: Deployment
+        name: vmalert-k8s
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        kind: Deployment
+        name: vmauth-k8s
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        kind: Deployment
+        name: vmsingle-k8s
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        kind: StatefulSet
+        name: vmalertmanager-k8s
+        status: limitation
+        value: unknown
+  HLT-002:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: Deployment
+        name: events-reader
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: Deployment
+        name: logging-operator
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: StatefulSet
+        name: victorialogs
+        status: limitation
+        value: unknown
+  HLT-003:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: jaeger
+        kind: Deployment
+        name: jaeger-collector
+        status: limitation
+        value: unknown
+      - namespace: jaeger
+        kind: Deployment
+        name: jaeger-query
+        status: limitation
+        value: unknown
+      - namespace: jaeger
+        kind: StatefulSet
+        name: cassandra
+        status: limitation
+        value: unknown
+      - namespace: otel
+        kind: Deployment
+        name: qubership-open-telemetry-collector
+        status: limitation
+        value: unknown
+  HLT-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: profiler
+        kind: Deployment
+        name: profiler-backend-query
+        status: limitation
+        value: unknown
+      - namespace: profiler
+        kind: Deployment
+        name: profiler-backend-seaweedfs-all-in-one
+        status: limitation
+        value: unknown
+      - namespace: profiler
+        kind: StatefulSet
+        name: profiler-backend-collector
+        status: limitation
+        value: unknown
+      - namespace: profiling
+        kind: DaemonSet
+        name: beyla
+        status: limitation
+        value: unknown
+      - namespace: profiling
+        kind: Deployment
+        name: alloy
+        status: limitation
+        value: unknown
+  LOG-003:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no exclusions
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+  LOG-005:
+    status: recorded
+    value: sources not collected
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: sources not collected
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: sources not collected
+  LOG-006:
+    status: ok
+    value: no custom parts
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no custom parts
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: no custom parts
+  LOG-007:
+    status: problem
+    value: no destination
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: problem
+        value: no destination
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: destinations recorded
+  LOG-009:
+    status: limitation
+    value: unknown
+  MON-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-011:
+    status: limitation
+    value: unknown
+  MON-030:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-032:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-040:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-041:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-042:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-043:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-044:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-045:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-047:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing v1/pods
+  MON-051:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: fm-sample
+        name: ''
+        monitor: fm-sample/sample-otel
+        status: limitation
+        value: unknown
+      - namespace: jaeger
+        name: ''
+        monitor: jaeger/jaeger-collector
+        status: limitation
+        value: unknown
+      - namespace: logging
+        name: ''
+        monitor: logging/fluentbit-all-pods
+        status: limitation
+        value: unknown
+      - namespace: logging
+        name: ''
+        monitor: logging/fluentd-pod-monitor
+        status: limitation
+        value: unknown
+      - namespace: logging
+        name: ''
+        monitor: logging/logging-operator-metrics
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: ''
+        monitor: monitoring/monitoring-grafana-operator-pod-monitor
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: ''
+        monitor: monitoring/monitoring-grafana-pod-monitor
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: ''
+        monitor: monitoring/monitoring-operator
+        status: limitation
+        value: unknown
+  MON-052:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/backrest-exporter-monitor
+        status: limitation
+        value: unknown
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/query-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-053:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+  MON-054:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+  MON-055:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-056:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-057:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: limitation
+        value: unknown
+  MON-061:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-service-monitor
+        status: limitation
+        value: unknown
+  MON-062:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: limitation
+        value: unknown
+  MON-063:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: clickhouse
+        name: cluster
+        monitor: clickhouse/clickhouse-service-monitor
+        status: limitation
+        value: unknown
+  MON-064:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: opensearch
+        name: opensearch
+        monitor: opensearch/opensearch-service-monitor
+        status: limitation
+        value: unknown

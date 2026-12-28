@@ -1,0 +1,356 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "services": [
+    {
+      "namespace": "fm-sample",
+      "name": "sample-diag",
+      "monitor": "fm-sample/sample-diag",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "fm-sample",
+          "name": "sample-diag",
+          "field": "metadata.name",
+          "value": "sample-diag"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "fm-sample",
+          "name": "sample-diag",
+          "field": "metadata.name",
+          "value": "sample-diag"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "fm-sample",
+          "name": "sample-diag",
+          "field": "spec.endpoints[0].port",
+          "value": "http"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "fm-sample",
+          "name": "sample-diag",
+          "field": "spec.ports[].name",
+          "value": [
+            "http"
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka-monitoring",
+      "monitor": "kafka/kafka-lag-exporter-service-monitor",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "kafka",
+          "name": "kafka-lag-exporter-service-monitor",
+          "field": "metadata.name",
+          "value": "kafka-lag-exporter-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-lag-exporter-service-monitor",
+          "field": "metadata.name",
+          "value": "kafka-lag-exporter-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-lag-exporter-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "http"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "kafka",
+          "name": "kafka-monitoring",
+          "field": "spec.ports[].name",
+          "value": [
+            "kafka-monitoring-statsd",
+            "kafka-monitoring-tcp",
+            "kafka-monitoring-udp",
+            "prometheus-cli",
+            "http"
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka-monitoring",
+      "monitor": "kafka/kafka-service-monitor",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "prometheus-cli"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "kafka",
+          "name": "kafka-monitoring",
+          "field": "spec.ports[].name",
+          "value": [
+            "kafka-monitoring-statsd",
+            "kafka-monitoring-tcp",
+            "kafka-monitoring-udp",
+            "prometheus-cli",
+            "http"
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka-1",
+      "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor-jmx-exporter",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor-jmx-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor-jmx-exporter",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor-jmx-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor-jmx-exporter",
+          "field": "spec.endpoints[0].port",
+          "value": "prometheus-http"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "kafka",
+          "name": "kafka-1",
+          "field": "spec.ports[].name",
+          "value": [
+            "kafka-client",
+            "external-kafka-client",
+            "nonencrypted-kafka-client",
+            "jolokia-http",
+            "prometheus-http"
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "otel",
+      "name": "qubership-open-telemetry-collector",
+      "monitor": "otel/qubership-open-telemetry-collector-service-monitor",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "metadata.name",
+          "value": "qubership-open-telemetry-collector-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "metadata.name",
+          "value": "qubership-open-telemetry-collector-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "exporter-prom"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "spec.endpoints[1].port",
+          "value": "self-telemetry"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector",
+          "field": "spec.ports[].name",
+          "value": [
+            "jaeger-compact",
+            "http-zipkin",
+            "grpc",
+            "c-tchan-trft",
+            "http-c-binary-trft",
+            "otlp",
+            "otlp-http",
+            "exporter-prom",
+            "sentry-receiver",
+            "pprof",
+            "self-telemetry"
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "postgres",
+      "name": "backrest-exporter",
+      "monitor": "postgres/backrest-exporter-monitor",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "postgres",
+          "name": "backrest-exporter-monitor",
+          "field": "metadata.name",
+          "value": "backrest-exporter-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "postgres",
+          "name": "backrest-exporter-monitor",
+          "field": "metadata.name",
+          "value": "backrest-exporter-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "postgres",
+          "name": "backrest-exporter-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "brexporter"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "postgres",
+          "name": "backrest-exporter",
+          "field": "spec.ports[].name",
+          "value": [
+            "brexporter"
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "postgres",
+      "name": "monitoring-collector",
+      "monitor": "postgres/postgres-service-monitor",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "postgres",
+          "name": "postgres-service-monitor",
+          "field": "metadata.name",
+          "value": "postgres-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "postgres",
+          "name": "postgres-service-monitor",
+          "field": "metadata.name",
+          "value": "postgres-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "postgres",
+          "name": "postgres-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "prometheus-port"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "postgres",
+          "name": "monitoring-collector",
+          "field": "spec.ports[].name",
+          "value": [
+            "port",
+            "prometheus-port"
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "postgres",
+      "name": "query-exporter",
+      "monitor": "postgres/query-exporter-service-monitor",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "no VMAgent owned by PlatformMonitoring",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "postgres",
+          "name": "query-exporter-service-monitor",
+          "field": "metadata.name",
+          "value": "query-exporter-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "postgres",
+          "name": "query-exporter-service-monitor",
+          "field": "metadata.name",
+          "value": "query-exporter-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "postgres",
+          "name": "query-exporter-service-monitor",
+          "field": "spec.endpoints[0].port",
+          "value": "web"
+        },
+        {
+          "resource": "v1/services",
+          "namespace": "postgres",
+          "name": "query-exporter",
+          "field": "spec.ports[].name",
+          "value": [
+            "web"
+          ]
+        }
+      ]
+    }
+  ]
+}

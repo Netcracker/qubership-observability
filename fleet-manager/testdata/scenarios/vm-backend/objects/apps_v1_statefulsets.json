@@ -1,0 +1,183 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "cassandra",
+        "namespace": "jaeger",
+        "uid": "a6e14c48-ed9f-409f-abe4-d292ca785ab4"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "cassandra"
+          }
+        },
+        "serviceName": "cassandra",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "cassandra"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "cassandra:4.1.8",
+                "name": "cassandra"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "cassandra-65bcc699fd",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "cassandra-65bcc699fd",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "victorialogs",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "victorialogs",
+          "app.kubernetes.io/part-of": "logging-service",
+          "helm.sh/chart": "qubership-victorialogs-0.1.0",
+          "name": "victorialogs"
+        },
+        "name": "victorialogs",
+        "namespace": "logging",
+        "uid": "0e1f884c-975c-42cd-9047-652357b32e24"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "victorialogs",
+            "app.kubernetes.io/name": "victorialogs",
+            "name": "victorialogs"
+          }
+        },
+        "serviceName": "victorialogs-headless",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "victorialogs",
+              "app.kubernetes.io/name": "victorialogs",
+              "name": "victorialogs"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/victoriametrics/victoria-logs:v1.53.0",
+                "name": "victorialogs"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "victorialogs-7748bb4694",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "victorialogs-7748bb4694",
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmalertmanager",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmalertmanager-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "operator.victoriametrics.com/v1beta1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "VMAlertmanager",
+            "name": "k8s",
+            "uid": "e7215a93-a472-4d9b-8672-3639b5834c6f"
+          }
+        ],
+        "uid": "0909c206-27d9-4fdb-8098-c71a4aa354ee"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "monitoring",
+            "app.kubernetes.io/instance": "k8s",
+            "app.kubernetes.io/name": "vmalertmanager",
+            "managed-by": "vm-operator"
+          }
+        },
+        "serviceName": "vmalertmanager-k8s",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "monitoring",
+              "app.kubernetes.io/instance": "k8s",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "vmalertmanager",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v0.32.0",
+              "managed-by": "vm-operator",
+              "name": "k8s"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/prom/alertmanager:v0.32.0",
+                "name": "alertmanager"
+              },
+              {
+                "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
+                "name": "config-reloader"
+              }
+            ],
+            "initContainers": [
+              {
+                "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
+                "name": "config-init"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "collisionCount": 0,
+        "currentReplicas": 1,
+        "currentRevision": "vmalertmanager-k8s-77d5cfbc8",
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "updateRevision": "vmalertmanager-k8s-77d5cfbc8",
+        "updatedReplicas": 1
+      }
+    }
+  ],
+  "kind": "List"
+}

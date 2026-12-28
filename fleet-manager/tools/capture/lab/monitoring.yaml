@@ -1,0 +1,77 @@
+global:
+  privilegedRights: true
+  profile: small
+grafana:
+  install: true
+  ingress:
+    install: true
+    host: grafana.fleet-manager.test
+commonDashboards:
+  install: false
+grafanaDashboards:
+  install: false
+prometheus:
+  install: false
+victoriametrics:
+  vmOperator:
+    install: true
+  vmAgent:
+    install: true
+  vmSingle:
+    install: true
+    retentionPeriod: 1d
+    storage:
+      storageClassName: standard
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 2Gi
+    ingress:
+      install: true
+      host: vmsingle.fleet-manager.test
+  vmCluster:
+    install: false
+  vmAlert:
+    install: true
+    ingress:
+      install: true
+      host: vmalert.fleet-manager.test
+  vmAlertManager:
+    install: true
+    ingress:
+      install: true
+      host: vmalertmanager.fleet-manager.test
+  vmAuth:
+    install: true
+    ingress:
+      install: true
+      host: vmauth.fleet-manager.test
+certExporter:
+  install: true
+  setupGrafanaDashboard: false
+kubernetesMonitors:
+  nginxIngressPodMonitor:
+    install: false
+  openshiftApiserverServiceMonitor:
+    install: false
+  openshiftApiserverOperatorServiceMonitor:
+    install: false
+  openshiftClusterVersionOperatorServiceMonitor:
+    install: false
+  openshiftStatemetricsServiceMonitor:
+    install: false
+  openshiftHAProxyServiceMonitor:
+    install: false
+blackboxExporter:
+  install: true
+jsonExporter:
+  install: true
+networkLatencyExporter:
+  install: true
+versionExporter:
+  install: true
+cloudEventsExporter:
+  install: true
+goldpingerExporter:
+  install: true

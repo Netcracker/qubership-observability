@@ -1,0 +1,23 @@
+operator:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 250m, memory: 384Mi }
+kafka:
+  replicas: 1
+  heapSize: 256
+  kraft:
+    enabled: true
+  storage:
+    className: [standard]
+    size: 1Gi
+  resources:
+    requests: { cpu: 100m, memory: 512Mi }
+    limits: { cpu: 500m, memory: 800Mi }
+  config:
+    default.replication.factor: "1"
+    offsets.topic.replication.factor: "1"
+    transaction.state.log.replication.factor: "1"
+    transaction.state.log.min.isr: "1"
+    min.insync.replicas: "1"
+groupMigration:
+  enabled: false

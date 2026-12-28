@@ -1,0 +1,72 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "name": "sample-otel",
+        "namespace": "fm-sample",
+        "uid": "f0c8d61d-98af-4918-8120-3dc0850d3ceb"
+      },
+      "spec": {
+        "podMetricsEndpoints": [
+          {
+            "path": "/metrics",
+            "port": "http"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app": "sample-otel"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "jaeger",
+          "meta.helm.sh/release-namespace": "jaeger"
+        },
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector",
+          "app.kubernetes.io/part-of": "jaeger",
+          "name": "jaeger-collector"
+        },
+        "name": "jaeger-collector",
+        "namespace": "jaeger",
+        "uid": "428d6ab1-5dc3-4bc6-9582-90f39aa862d3"
+      },
+      "spec": {
+        "jobLabel": "k8s",
+        "podMetricsEndpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "metrics",
+            "scheme": "http"
+          }
+        ],
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/component",
+              "operator": "In",
+              "values": [
+                "collector",
+                "query"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

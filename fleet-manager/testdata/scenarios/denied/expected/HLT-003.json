@@ -1,0 +1,31 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "access denied (HTTP 403) when listing v1/pods",
+  "workloads": [
+    {
+      "namespace": "jaeger",
+      "kind": "Deployment",
+      "name": "jaeger-collector",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "jaeger",
+      "kind": "Deployment",
+      "name": "jaeger-query",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "otel",
+      "kind": "Deployment",
+      "name": "qubership-open-telemetry-collector",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+change: Use no exclusions and remove a downstream Service while the other output is disabled.
+why: An ingest Service can be deleted while the collector configuration still references its address.
+edits:
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentd
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentd
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluentd/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentbit
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentbit
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluent-bit/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentd }
+      stringData:
+        input-k8s-container.conf: |-
+          <source>
+           @type tail
+           path /var/log/pods/*/*/*.log
+           exclude_path []
+          </source>
+        fluent.conf: |-
+          @include /fluentd/etc/input-k8s-container.conf
+          <match **>
+           @type http
+           endpoint https://removed-logs.logging.svc.lab.example:443/write
+          </match>
+          <match **>
+           @type loki
+           url http://removed-logs.monitoring:3100
+          </match>
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentbit }
+      stringData:
+        fluent-bit.conf: |-
+          [INPUT]
+           Name tail
+           Path /var/log/pods/*/*/*.log
+expect:
+  LOG-003:
+    status: ok
+    value: no exclusions
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: no exclusions
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no exclusions
+  LOG-005:
+    status: recorded
+    value: sources not collected
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: sources not collected
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: sources not collected
+  LOG-007:
+    status: problem
+    value: no destination
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: problem
+        value: destination Service missing
+        reasonContains: |-
+          Service logging/removed-logs is missing
+          Service monitoring/removed-logs is missing
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: problem
+        value: no destination
+        reasonContains: |-
+          LoggingService enables: http
+          Enabled in LoggingService but absent from mounted outputs: http
+  LOG-006:
+    status: ok
+    value: no custom parts
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no custom parts
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: no custom parts

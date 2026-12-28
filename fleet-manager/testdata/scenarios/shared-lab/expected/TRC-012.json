@@ -1,0 +1,13 @@
+{
+  "status": "recorded",
+  "value": "none",
+  "evidence": [
+    {
+      "resource": "v1/configmaps",
+      "namespace": "otel",
+      "name": "opentelemetry-collector-config",
+      "field": "data.otel.yaml",
+      "value": {}
+    }
+  ]
+}

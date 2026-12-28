@@ -1,0 +1,22 @@
+change: The monitoring workload reports no ready replicas.
+why: A monitoring controller can report no ready replicas after its readiness probes fail.
+edits:
+  - object:
+      resource: apps/v1/statefulsets
+      namespace: consul
+      name: consul-server
+    patch:
+      - op: remove
+        path: /status/readyReplicas
+      - op: remove
+        path: /status/availableReplicas
+expect:
+  MON-062:
+    status: problem
+    value: workload not ready
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: problem
+        value: workload not ready

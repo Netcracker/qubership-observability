@@ -1,0 +1,29 @@
+change: Hold jaeger-query in a rollout within its progress deadline.
+why: A Deployment can remain partially available while its replacement pods start.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: jaeger
+      name: jaeger-query
+    patch:
+      - op: add
+        path: /status
+        value:
+          observedGeneration: 100
+          conditions:
+            - type: Progressing
+              status: 'True'
+              reason: ReplicaSetUpdated
+              lastUpdateTime: '2026-12-18T09:14:23Z'
+              lastTransitionTime: '2026-12-18T09:14:23Z'
+expect:
+  HLT-003:
+    status: recorded
+    value: starting or rolling out
+    workloads:
+      - namespace: jaeger
+        kind: Deployment
+        name: jaeger-query
+        status: recorded
+        value: starting or rolling out
+        reasonContains: rollout in progress

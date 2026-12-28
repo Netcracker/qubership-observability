@@ -1,0 +1,14 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "Secret monitoring/vmagent-k8s is forbidden (HTTP 403)",
+  "evidence": [
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "forbidden"
+    }
+  ]
+}

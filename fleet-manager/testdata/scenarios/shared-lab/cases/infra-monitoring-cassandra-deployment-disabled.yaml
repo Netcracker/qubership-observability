@@ -1,0 +1,22 @@
+change: Disable chart-managed Cassandra while leaving the supplementary monitoring flag enabled.
+why: The supplementary chart can be configured to use an external Cassandra installation.
+edits:
+  - object:
+      resource: netcracker.com/v1alpha1/cassandrasupplservices
+      namespace: cassandra
+      name: cassandra-services
+    patch:
+      - op: replace
+        path: /spec/cassandra/install
+        value: false
+expect:
+  MON-057:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: recorded
+        value: monitoring not enabled
+        reasonContains: chart-managed Cassandra installation

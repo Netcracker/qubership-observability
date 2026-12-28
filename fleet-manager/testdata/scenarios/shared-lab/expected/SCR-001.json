@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "value": "configuration readable",
+  "evidence": [
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "53 jobs"
+    }
+  ]
+}

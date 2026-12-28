@@ -1,0 +1,102 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "172.18.0.3"
+          ],
+          "conditions": {
+            "ready": true
+          }
+        }
+      ],
+      "metadata": {
+        "labels": {
+          "kubernetes.io/service-name": "kubernetes"
+        },
+        "name": "kubernetes",
+        "namespace": "default",
+        "uid": "9f481012-a0c5-405f-837c-21db0252a54b"
+      },
+      "ports": [
+        {
+          "name": "https",
+          "port": 6443,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.45"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "jaeger-query-6cfc84748c-ns74c",
+            "namespace": "jaeger",
+            "uid": "4c0da8cd-0504-45ce-a939-74fcfd9d4335"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:42:29Z"
+        },
+        "generateName": "jaeger-query-",
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-query",
+          "app.kubernetes.io/part-of": "jaeger",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "jaeger-query",
+          "name": "jaeger-query"
+        },
+        "name": "jaeger-query-78q7h",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "jaeger-query",
+            "uid": "1b85d6c0-0c58-407e-b9eb-c7612256ec02"
+          }
+        ],
+        "uid": "14c83415-f968-4cae-aae7-a97f8fc61eaf"
+      },
+      "ports": [
+        {
+          "name": "metrics",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "healthcheck",
+          "port": 13133,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http-query",
+          "port": 16686,
+          "protocol": "TCP"
+        }
+      ]
+    }
+  ],
+  "kind": "List"
+}

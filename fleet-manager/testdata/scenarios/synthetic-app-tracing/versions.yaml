@@ -1,0 +1,17 @@
+# Synthetic subset of the 2026-12-17 T022a lab capture. The cluster ConfigMap list combines
+# namespace lists for the five retained workload namespaces. The additional infrastructure
+# CRDs model namespace membership with synthetic objects. Their versions match the
+# upstream chart revisions linked in research/telemetry-checks/2026-11-13/infrastructure-monitoring.md.
+source:
+  capture: synthetic-app-tracing
+  archiveSHA256: 3deabbb06faede0f6230dde8dc355cb5060c6ebacd20714df15c48ea95c25065
+observedAt: "2026-12-17T18:15:17Z"
+kubernetes: 1.35.0
+components:
+  jaeger: 2.13.0
+  qubership-open-telemetry-collector: 1.4.0
+  qubership-diag-proxy: 1.5.0
+crds: synthetic-app-tracing
+uncovered:
+  - resource: netcracker.com/v1alpha1/cassandrasupplservices
+    reason: This capture predates the Cassandra supplementary services API in the shared lab.

@@ -1,0 +1,66 @@
+change: The PodMonitor list is empty.
+why: Operators can remove the PodMonitors while leaving their CRD installed.
+edits:
+  - object: { resource: monitoring.coreos.com/v1/podmonitors, namespace: fm-sample, name: sample-otel }
+    delete: true
+  - object: { resource: monitoring.coreos.com/v1/podmonitors, namespace: jaeger, name: jaeger-collector }
+    delete: true
+  - object: { resource: monitoring.coreos.com/v1/podmonitors, namespace: logging, name: fluentbit-all-pods }
+    delete: true
+  - object: { resource: monitoring.coreos.com/v1/podmonitors, namespace: logging, name: fluentd-pod-monitor }
+    delete: true
+  - object: { resource: monitoring.coreos.com/v1/podmonitors, namespace: logging, name: logging-operator-metrics }
+    delete: true
+  - object: { resource: monitoring.coreos.com/v1/podmonitors, namespace: monitoring, name: monitoring-grafana-operator-pod-monitor }
+    delete: true
+  - object: { resource: monitoring.coreos.com/v1/podmonitors, namespace: monitoring, name: monitoring-grafana-pod-monitor }
+    delete: true
+  - object: { resource: monitoring.coreos.com/v1/podmonitors, namespace: monitoring, name: monitoring-operator }
+    delete: true
+expect:
+  MON-051:
+    status: not_applicable
+    value: not applicable
+    services:
+      - namespace: fm-sample
+        name: ""
+        monitor: fm-sample/sample-otel
+        removed: true
+      - namespace: jaeger
+        name: ""
+        monitor: jaeger/jaeger-collector
+        removed: true
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentbit-all-pods
+        removed: true
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentd-pod-monitor
+        removed: true
+      - namespace: logging
+        name: ""
+        monitor: logging/logging-operator-metrics
+        removed: true
+      - namespace: monitoring
+        name: ""
+        monitor: monitoring/monitoring-grafana-operator-pod-monitor
+        removed: true
+      - namespace: monitoring
+        name: ""
+        monitor: monitoring/monitoring-grafana-pod-monitor
+        removed: true
+      - namespace: monitoring
+        name: ""
+        monitor: monitoring/monitoring-operator
+        removed: true
+  MON-010:
+    status: problem
+    value: missing
+  LOG-009:
+    status: problem
+    value: missing
+    reasonContains: 'FluentD: missing'
+  MON-001:
+    status: problem
+    value: monitor missing

@@ -1,0 +1,28 @@
+change: Scale alloy to zero.
+why: An operator can suspend a component during maintenance.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: profiling
+      name: alloy
+    patch:
+      - op: add
+        path: /spec/replicas
+        value: 0
+      - op: add
+        path: /status
+        value:
+          observedGeneration: 100
+expect:
+  HLT-004:
+    status: disabled
+    value: scaled to zero
+    workloads:
+      - namespace: profiling
+        kind: Deployment
+        name: alloy
+        status: disabled
+        value: scaled to zero
+  PRF-EBPF-001:
+    status: limitation
+    value: unknown

@@ -1,0 +1,15 @@
+change: A version-exporter container repeatedly crashes.
+why: Kubernetes reports CrashLoopBackOff after repeated exporter process exits.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: version-exporter-5b7b6bbd75-p2jl8
+    patch:
+      - op: add
+        path: /status/containerStatuses
+        value: [{ "name": "version-exporter", "image": "ghcr.io/netcracker/qubership-version-exporter:0.6.0", "imageID": "", "ready": false, "restartCount": 5, "state": { "waiting": { "reason": "CrashLoopBackOff" } } }]
+expect:
+  MON-043:
+    status: problem
+    value: pods not ready

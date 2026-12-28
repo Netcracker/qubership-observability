@@ -17,6 +17,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
+	kubejson "k8s.io/apimachinery/pkg/util/json"
 	"k8s.io/client-go/discovery"
 	"k8s.io/client-go/rest"
 )
@@ -28,41 +29,48 @@ type replayAPI struct {
 
 type replayAPIs map[string]replayAPI
 
-func discoverReplayAPIs(ctx context.Context, data replayData, needs map[string][]snapshot.Need) (replayAPIs, error) {
-	disco, err := discovery.NewDiscoveryClientForConfig(replayConfig)
+func discoverReplayAPIs(ctx context.Context, config *rest.Config, data replayData, needs map[string][]snapshot.Need) (replayAPIs, error) {
+	disco, err := discovery.NewDiscoveryClientForConfig(config)
 	if err != nil {
 		return nil, err
 	}
 	keys := snapshot.MergeNeeds(slices.Collect(maps.Values(needs))...)
 	keys[namespaceResource] = snapshot.PlannedRead{}
+	for _, reads := range needs {
+		for _, need := range reads {
+			if need.Derived != nil {
+				keys[need.Derived.Resource] = snapshot.PlannedRead{}
+			}
+		}
+	}
 	api := make(replayAPIs)
 	groups := make(map[string]*metav1.APIResourceList)
 	for _, key := range slices.Sorted(maps.Keys(keys)) {
 		gv, plural := splitResource(key)
 		list, queried := groups[gv]
 		if !queried {
-			path := "/apis/" + gv
-			if gv == "v1" {
-				path = "/api/v1"
-			}
-			list = new(metav1.APIResourceList)
-			err := disco.RESTClient().Get().AbsPath(path).Do(ctx).Into(list)
-			if err != nil && !apierrors.IsNotFound(err) {
-				return nil, fmt.Errorf("discover %s: %w", gv, err)
+			list, err = discoverReplayGroup(ctx, disco, gv)
+			if err != nil {
+				return nil, err
 			}
 			groups[gv] = list
 		}
-		var served replayAPI
-		for _, resource := range list.APIResources {
-			switch resource.Name {
-			case plural:
-				served.kind = resource.Kind
-			case plural + "/status":
-				served.status = true
+		served := replayGroupResource(list, plural)
+		if _, installed := data.crds[crdName(key)]; installed && served.kind == "" {
+			// A CRD can be Established before the discovery handler lists it.
+			if err := pollReplay(ctx, func(ctx context.Context) (bool, error) {
+				fresh, err := discoverReplayGroup(ctx, disco, gv)
+				if err != nil {
+					return false, err
+				}
+				groups[gv] = fresh
+				served = replayGroupResource(fresh, plural)
+				return served.kind != "", nil
+			}); err != nil {
+				return nil, fmt.Errorf("wait for discovery to serve %s: %w", key, err)
 			}
 		}
-		_, recorded := data.objects.Kubernetes[key]
-		if served.kind == "" && recorded {
+		if _, recorded := data.objects.Kubernetes[key]; recorded && served.kind == "" {
 			return nil, fmt.Errorf("discovery does not serve %s, which is marked present in the scenario", key)
 		}
 		if served.kind != "" {
@@ -72,7 +80,32 @@ func discoverReplayAPIs(ctx context.Context, data replayData, needs map[string][
 	return api, nil
 }
 
-func (c *replayCluster) collectorConfig(t *testing.T, ctx context.Context, scenario string, needs map[string][]snapshot.Need, deny []string) *rest.Config {
+func discoverReplayGroup(ctx context.Context, disco *discovery.DiscoveryClient, gv string) (*metav1.APIResourceList, error) {
+	path := "/apis/" + gv
+	if gv == "v1" {
+		path = "/api/v1"
+	}
+	list := new(metav1.APIResourceList)
+	if err := disco.RESTClient().Get().AbsPath(path).Do(ctx).Into(list); err != nil && !apierrors.IsNotFound(err) {
+		return nil, fmt.Errorf("discover %s: %w", gv, err)
+	}
+	return list, nil
+}
+
+func replayGroupResource(list *metav1.APIResourceList, plural string) replayAPI {
+	var served replayAPI
+	for _, resource := range list.APIResources {
+		switch resource.Name {
+		case plural:
+			served.kind = resource.Kind
+		case plural + "/status":
+			served.status = true
+		}
+	}
+	return served
+}
+
+func (c *replayCluster) collectorConfig(t *testing.T, ctx context.Context, scenario string, needs map[string][]snapshot.Need, deny []string, mongoAuth ...mongoAuthFixture) *rest.Config {
 	t.Helper()
 	if len(deny) == 0 {
 		return replayConfig
@@ -96,6 +129,32 @@ func (c *replayCluster) collectorConfig(t *testing.T, ctx context.Context, scena
 		}
 		rules = append(rules, map[string]any{
 			"apiGroups": []any{gvr.Group}, "resources": []any{gvr.Resource}, "verbs": []any{"get", "list"},
+		})
+	}
+	namedGets := make(map[string][]string)
+	for _, reads := range needs {
+		for _, need := range reads {
+			if named := need.Derived; named != nil && !named.ExternalGrant && !slices.Contains(deny, named.Resource) {
+				namedGets[named.Resource] = append(namedGets[named.Resource], named.ResourceNames...)
+			}
+		}
+	}
+	if !slices.Contains(deny, "v1/secrets") {
+		for _, fixture := range mongoAuth {
+			namedGets["v1/secrets"] = append(namedGets["v1/secrets"], fixture.Name)
+		}
+	}
+	for _, resource := range slices.Sorted(maps.Keys(namedGets)) {
+		gvr := resourceGVR(resource)
+		names := namedGets[resource]
+		slices.Sort(names)
+		resourceNames := []any{}
+		for _, name := range slices.Compact(names) {
+			resourceNames = append(resourceNames, name)
+		}
+		rules = append(rules, map[string]any{
+			"apiGroups": []any{gvr.Group}, "resources": []any{gvr.Resource}, "verbs": []any{"get"},
+			"resourceNames": resourceNames,
 		})
 	}
 	roles := c.admin.Resource(resourceGVR(rbacVersion + "/clusterroles"))
@@ -171,7 +230,8 @@ func (c *replayCluster) verify(t *testing.T, ctx context.Context, snap snapshot.
 	}
 	for _, key := range slices.Sorted(maps.Keys(plan)) {
 		entry := snap.Kubernetes[key]
-		recorded := data.objects.Kubernetes[key].Cluster.Items
+		planned := plan[key].WithEnvironmentReferences(anchors)
+		recorded := projectedReplayItems(planned, data.objects.Kubernetes[key].Cluster.Items)
 		denied := slices.Contains(data.versions.Identity.Deny, key)
 		_, served := api[key]
 		absent := slices.ContainsFunc(data.index[key], func(record NeedRecord) bool {
@@ -182,12 +242,11 @@ func (c *replayCluster) verify(t *testing.T, ctx context.Context, snap snapshot.
 		})
 		want := snapshot.OK
 		switch {
-		case absent || (!served && waived):
+		case absent || (!served && (waived || waives(data.versions.Uncovered, key))):
 			want = snapshot.Unsupported
 		case denied:
 			want = snapshot.Forbidden
 		}
-		planned := plan[key]
 		if len(planned.Anchors) == 0 {
 			if entry.Scope != snapshot.Cluster {
 				t.Errorf("collect.Run(%s) scope = %q, want %q", key, entry.Scope, snapshot.Cluster)
@@ -233,6 +292,7 @@ func (c *replayCluster) verify(t *testing.T, ctx context.Context, snap snapshot.
 		if collected && len(planned.Anchors) == 0 && !slices.Contains(data.versions.Identity.Deny, key) {
 			continue
 		}
+		planned = planned.WithEnvironmentReferences(data.objects)
 		items, err := c.admin.Resource(resourceGVR(key)).List(ctx, metav1.ListOptions{})
 		if err != nil {
 			t.Errorf("list %s as admin for fidelity: %v", key, err)
@@ -240,10 +300,18 @@ func (c *replayCluster) verify(t *testing.T, ctx context.Context, snap snapshot.
 		}
 		got := make([]any, 0, len(items.Items))
 		for _, item := range items.Items {
-			got = append(got, item.Object)
+			got = append(got, planned.Project(item.Object))
 		}
-		compareReplayItems(t, key, "", data.objects.Kubernetes[key].Cluster.Items, got, uids)
+		compareReplayItems(t, key, "", projectedReplayItems(planned, data.objects.Kubernetes[key].Cluster.Items), got, uids)
 	}
+}
+
+func projectedReplayItems(plan snapshot.PlannedRead, items []any) []any {
+	projected := make([]any, 0, len(items))
+	for _, item := range items {
+		projected = append(projected, plan.Project(item.(map[string]any)))
+	}
+	return projected
 }
 
 func verifyReplayRead(t *testing.T, key, ns string, read snapshot.Read, want snapshot.Outcome, recorded []any, uids map[types.UID]types.UID) {
@@ -265,20 +333,28 @@ func verifyReplayRead(t *testing.T, key, ns string, read snapshot.Read, want sna
 
 func compareReplayItems(t *testing.T, key, namespace string, recorded, got []any, uids map[types.UID]types.UID) {
 	t.Helper()
-	index := func(items []any, remap map[types.UID]types.UID) (map[string]map[string]any, int) {
+	index := func(items []any, remap map[types.UID]types.UID) (map[string]map[string]any, map[string]bool) {
 		objects := make(map[string]map[string]any)
-		apiObjects := 0
+		apiObjects := make(map[string]bool)
 		for _, item := range items {
 			body, err := json.Marshal(item)
 			if err != nil {
 				t.Fatalf("encode %s for fidelity: %v", key, err)
 			}
 			var obj unstructured.Unstructured
-			if err := jsondiff.Decode(body, &obj.Object); err != nil {
+			if err := kubejson.Unmarshal(body, &obj.Object); err != nil {
 				t.Fatalf("decode %s for fidelity: %v", key, err)
 			}
 			if apiServerObject(key, &obj) {
-				apiObjects++
+				// EndpointSlice names can vary between clusters. Each API server ConfigMap has a fixed name.
+				identity := "default/kubernetes"
+				if key == "v1/configmaps" {
+					identity = obj.GetNamespace() + "/" + obj.GetName()
+				}
+				if apiObjects[identity] {
+					t.Errorf("%s lists API server object %s twice, want one", key, identity)
+				}
+				apiObjects[identity] = true
 				continue
 			}
 			name := obj.GetName()
@@ -294,8 +370,10 @@ func compareReplayItems(t *testing.T, key, namespace string, recorded, got []any
 	}
 	wantObjects, recordedAPI := index(recorded, uids)
 	gotObjects, listedAPI := index(got, nil)
-	if listedAPI > 1 || (recordedAPI > 0 && listedAPI != 1) {
-		t.Errorf("%s lists %d default/kubernetes objects with %d recorded, want one", key, listedAPI, recordedAPI)
+	for identity := range recordedAPI {
+		if !listedAPI[identity] {
+			t.Errorf("fidelity %s missing API server object %s", key, identity)
+		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(wantObjects)) {
 		want := wantObjects[name]
@@ -316,6 +394,9 @@ func compareReplayItems(t *testing.T, key, namespace string, recorded, got []any
 }
 
 func comparableReplayObject(key string, obj *unstructured.Unstructured, uids map[types.UID]types.UID) map[string]any {
+	if uids != nil {
+		restoreUnobservedGeneration(key, obj)
+	}
 	cleanReplayObject(obj)
 	remapOwners(obj, uids)
 	delete(obj.Object, "apiVersion")
@@ -336,6 +417,10 @@ func normalizeReplayPair(key string, want, got map[string]any) {
 		}
 	case "v1/nodes":
 		removeAddedNotReadyTaint(want, got)
+	case "apps/v1/deployments", "apps/v1/statefulsets", "apps/v1/daemonsets":
+		if observed, _, _ := unstructured.NestedInt64(want, "status", "observedGeneration"); observed == 0 {
+			unstructured.RemoveNestedField(want, "status", "observedGeneration")
+		}
 	}
 }
 
@@ -370,4 +455,48 @@ func removeAddedNotReadyTaint(want, got map[string]any) {
 		return
 	}
 	_ = unstructured.SetNestedSlice(got, listed, "spec", "taints")
+}
+
+func TestReplayConfigMapReferences(t *testing.T) {
+	const workloads = "apps/v1/deployments"
+	const configs = "v1/configmaps"
+	needs := map[string][]snapshot.Need{"test": {
+		{Resource: workloads, Projection: &snapshot.Projection{Env: []string{"TRACING_ENABLED"}}},
+		{Resource: configs, Projection: &snapshot.Projection{Keys: []string{"TRACING_ENABLED"}}},
+	}}
+	for name, container := range map[string]string{
+		"direct": `{"name":"app","env":[{"name":"TRACING_ENABLED","valueFrom":{"configMapKeyRef":{"name":"settings","key":"ENABLED"}}}]}`,
+		"prefix": `{"name":"app","envFrom":[{"prefix":"TRACING_","configMapRef":{"name":"settings"}}]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			var workload map[string]any
+			if err := json.Unmarshal([]byte(`{"apiVersion":"apps/v1","kind":"Deployment","metadata":{"name":"demo","namespace":"apps"},"spec":{"template":{"spec":{"containers":[`+container+`]}}}}`), &workload); err != nil {
+				t.Fatal(err)
+			}
+			cm := map[string]any{"apiVersion": "v1", "kind": "ConfigMap", "metadata": map[string]any{"namespace": "apps", "name": "settings"}, "data": map[string]any{"ENABLED": "true"}}
+			entry := func(item any) snapshot.Entry {
+				return snapshot.Entry{Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.OK, Items: []any{item}}}
+			}
+			recorded := snapshot.Snapshot{Kubernetes: map[string]snapshot.Entry{workloads: entry(workload), configs: entry(cm)}}
+			collected := snapshot.Snapshot{Kubernetes: map[string]snapshot.Entry{workloads: entry(snapshot.MergeNeeds(needs["test"])[workloads].Project(workload)), configs: entry(cm)}}
+			cluster := replayCluster{}
+			cluster.verify(t, t.Context(), collected, replayData{objects: recorded}, replayAPIs{workloads: {}, configs: {}}, needs, nil)
+		})
+	}
+}
+
+func TestProjectedRequirementsInLists(t *testing.T) {
+	for _, depth := range []int{1, 2} {
+		item := map[string]any{"required": []any{"port", "path"}}
+		var original, projected any = map[string]any{"port": "web", "path": "/metrics"}, map[string]any{"port": "web"}
+		schema := item
+		for range depth {
+			schema = map[string]any{"items": schema}
+			original, projected = []any{original}, []any{projected}
+		}
+		relaxProjectedRequirements(map[string]any{"properties": map[string]any{"endpoints": schema}}, map[string]any{"endpoints": original}, map[string]any{"endpoints": projected})
+		if !reflect.DeepEqual(item["required"], []any{"port"}) {
+			t.Errorf("list depth %d required = %v, want [port]", depth, item["required"])
+		}
+	}
 }

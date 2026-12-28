@@ -1,0 +1,16 @@
+change: Change the node exporter monitor to use an absent port.
+why: Manual changes to a scrape object can drift from the exporter Service during reconciliation.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-node-exporter
+    patch:
+      - op: replace
+        path: /spec/endpoints/0/port
+        value: "wrong-metrics"
+expect:
+  MON-032:
+    status: problem
+    value: monitor not wired
+    reasonContains: 'Exporter Service lacks ports'

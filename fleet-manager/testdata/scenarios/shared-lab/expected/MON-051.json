@@ -1,0 +1,722 @@
+{
+  "status": "problem",
+  "value": "named port missing",
+  "services": [
+    {
+      "namespace": "fm-sample",
+      "name": "",
+      "monitor": "fm-sample/sample-otel",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "fm-sample",
+          "name": "sample-otel",
+          "field": "metadata.name",
+          "value": "sample-otel"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/fm-sample/sample-otel/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "fm-sample",
+          "name": "sample-otel",
+          "field": "metadata.name",
+          "value": "sample-otel"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "fm-sample",
+          "name": "sample-otel",
+          "field": "spec.podMetricsEndpoints",
+          "value": [
+            {
+              "mode": "named",
+              "port": "http"
+            }
+          ]
+        },
+        {
+          "resource": "v1/pods",
+          "namespace": "fm-sample",
+          "name": "sample-otel-fb9f4449f-c4s6c",
+          "field": "spec containers and init containers: ports",
+          "value": [
+            {
+              "containerPort": 8080,
+              "name": "http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "jaeger",
+      "name": "",
+      "monitor": "jaeger/jaeger-collector",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "jaeger",
+          "name": "jaeger-collector",
+          "field": "metadata.name",
+          "value": "jaeger-collector"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/jaeger/jaeger-collector/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "jaeger",
+          "name": "jaeger-collector",
+          "field": "metadata.name",
+          "value": "jaeger-collector"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "jaeger",
+          "name": "jaeger-collector",
+          "field": "spec.podMetricsEndpoints",
+          "value": [
+            {
+              "mode": "named",
+              "port": "metrics"
+            }
+          ]
+        },
+        {
+          "resource": "v1/pods",
+          "namespace": "jaeger",
+          "name": "jaeger-collector-6c8d55d669-f6fcr",
+          "field": "spec containers and init containers: ports",
+          "value": [
+            {
+              "containerPort": 4317,
+              "name": "otlp-grpc",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 4318,
+              "name": "otlp-http",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 5778,
+              "name": "sampling-http",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 5779,
+              "name": "sampling-grpc",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 8888,
+              "name": "metrics",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 9411,
+              "name": "zipkin",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 13133,
+              "name": "healthcheck",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 14250,
+              "name": "thrift-grpc",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 14268,
+              "name": "thrift-http",
+              "protocol": "TCP"
+            }
+          ]
+        },
+        {
+          "resource": "v1/pods",
+          "namespace": "jaeger",
+          "name": "jaeger-query-6cfc84748c-ns74c",
+          "field": "spec containers and init containers: ports",
+          "value": [
+            {
+              "containerPort": 8888,
+              "name": "metrics",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 13133,
+              "name": "healthcheck",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 16685,
+              "name": "query-grpc",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 16686,
+              "name": "query-http",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/fluentbit-all-pods",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "fluentbit-all-pods",
+          "field": "metadata.name",
+          "value": "fluentbit-all-pods"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/logging/fluentbit-all-pods/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/logging/fluentbit-all-pods/1"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/logging/fluentbit-all-pods/2"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "logging",
+          "name": "fluentbit-all-pods",
+          "field": "metadata.name",
+          "value": "fluentbit-all-pods"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "logging",
+          "name": "fluentbit-all-pods",
+          "field": "spec.podMetricsEndpoints",
+          "value": [
+            {
+              "mode": "named",
+              "port": "log-to-metrics"
+            },
+            {
+              "mode": "named",
+              "port": "http"
+            },
+            {
+              "mode": "named",
+              "port": "reload-metrics"
+            }
+          ]
+        },
+        {
+          "resource": "v1/pods",
+          "namespace": "logging",
+          "name": "logging-fluentbit-4pzkp",
+          "field": "spec containers and init containers: ports",
+          "value": [
+            {
+              "containerPort": 2020,
+              "name": "http",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 2021,
+              "name": "log-to-metrics",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 9533,
+              "name": "reload-metrics",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/fluentd-pod-monitor",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "fluentd-pod-monitor",
+          "field": "metadata.name",
+          "value": "fluentd-pod-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/logging/fluentd-pod-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "logging",
+          "name": "fluentd-pod-monitor",
+          "field": "metadata.name",
+          "value": "fluentd-pod-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "logging",
+          "name": "fluentd-pod-monitor",
+          "field": "spec.podMetricsEndpoints",
+          "value": [
+            {
+              "mode": "named",
+              "port": "metrics"
+            }
+          ]
+        },
+        {
+          "resource": "v1/pods",
+          "namespace": "logging",
+          "name": "logging-fluentd-b6t25",
+          "field": "spec containers and init containers: ports",
+          "value": [
+            {
+              "containerPort": 9533,
+              "name": "metrics",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 24220,
+              "name": "http",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 24232,
+              "name": "metrics",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/logging-operator-metrics",
+      "status": "problem",
+      "value": "named port missing",
+      "reason": "no selected Pod declares the named container ports {\"http-metrics\"}",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "logging-operator-metrics",
+          "field": "metadata.name",
+          "value": "logging-operator-metrics"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/logging/logging-operator-metrics/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "logging",
+          "name": "logging-operator-metrics",
+          "field": "metadata.name",
+          "value": "logging-operator-metrics"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "logging",
+          "name": "logging-operator-metrics",
+          "field": "spec.podMetricsEndpoints",
+          "value": [
+            {
+              "mode": "named",
+              "port": "http-metrics"
+            }
+          ]
+        },
+        {
+          "resource": "v1/pods",
+          "namespace": "logging",
+          "name": "logging-operator-8f4c99447-pxfl9",
+          "field": "spec containers and init containers: ports",
+          "value": [
+            {
+              "containerPort": 8080,
+              "name": "metrics",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 8081,
+              "name": "http",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 9180,
+              "name": "pprof",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "",
+      "monitor": "monitoring/monitoring-grafana-operator-pod-monitor",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-grafana-operator-pod-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-grafana-operator-pod-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/monitoring/monitoring-grafana-operator-pod-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-grafana-operator-pod-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-grafana-operator-pod-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-grafana-operator-pod-monitor",
+          "field": "spec.podMetricsEndpoints",
+          "value": [
+            {
+              "mode": "named",
+              "port": "metrics"
+            }
+          ]
+        },
+        {
+          "resource": "v1/pods",
+          "namespace": "monitoring",
+          "name": "grafana-operator-54b74ff57b-j6z8c",
+          "field": "spec containers and init containers: ports",
+          "value": [
+            {
+              "containerPort": 8080,
+              "name": "metrics",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "",
+      "monitor": "monitoring/monitoring-grafana-pod-monitor",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-grafana-pod-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-grafana-pod-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/monitoring/monitoring-grafana-pod-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-grafana-pod-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-grafana-pod-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-grafana-pod-monitor",
+          "field": "spec.podMetricsEndpoints",
+          "value": [
+            {
+              "mode": "named",
+              "port": "grafana-http"
+            }
+          ]
+        },
+        {
+          "resource": "v1/pods",
+          "namespace": "monitoring",
+          "name": "grafana-deployment-cd4fd956-cmtzk",
+          "field": "spec containers and init containers: ports",
+          "value": [
+            {
+              "containerPort": 3000,
+              "name": "grafana-http",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 9094,
+              "name": "grafana-alert",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 9094,
+              "name": "grafana-alert-u",
+              "protocol": "UDP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "",
+      "monitor": "monitoring/monitoring-operator",
+      "status": "ok",
+      "value": "selected and structurally wired",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-operator",
+          "field": "metadata.name",
+          "value": "monitoring-operator"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "podScrape/monitoring/monitoring-operator/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-operator",
+          "field": "metadata.name",
+          "value": "monitoring-operator"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmpodscrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-operator",
+          "field": "spec.podMetricsEndpoints",
+          "value": [
+            {
+              "mode": "named",
+              "port": "http"
+            }
+          ]
+        },
+        {
+          "resource": "v1/pods",
+          "namespace": "monitoring",
+          "name": "monitoring-operator-5c86764ff8-4hpz5",
+          "field": "spec containers and init containers: ports",
+          "value": [
+            {
+              "containerPort": 8080,
+              "name": "http",
+              "protocol": "TCP"
+            },
+            {
+              "containerPort": 9180,
+              "name": "pprof",
+              "protocol": "TCP"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

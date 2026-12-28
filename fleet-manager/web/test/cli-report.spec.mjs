@@ -75,6 +75,36 @@ test("the report the CLI renders opens offline and shows the card of every check
     expect(await expandEveryCheck(page), `open checks of run ${run.id}`).toBe(
       sourceChecks.length,
     );
+    const podMonitors = run.results["MON-051"].services;
+    const podMonitorTable = page.locator("#chk-MON-051 .detail table.services");
+    await expect(podMonitorTable.getByRole("columnheader")).toHaveText([
+      "Monitor",
+      "Result",
+      "Value",
+      "Evidence",
+    ]);
+    await expect(podMonitorTable.locator("tbody tr td:first-child")).toHaveText(
+      podMonitors.map((row) => row.monitor),
+    );
+    const kafkaTable = page.locator("#chk-MON-053 .detail table.services");
+    await expect(kafkaTable.getByRole("columnheader")).toHaveText([
+      "Installation",
+      "Monitor",
+      "Result",
+      "Value",
+      "Evidence",
+    ]);
+    const kafkaRows = kafkaTable.locator("tbody tr");
+    await expect(kafkaRows.locator("td:first-child")).toHaveText([
+      "kafka/kafka",
+      "kafka/kafka",
+      "kafka/kafka",
+    ]);
+    await expect(kafkaRows.locator("td:nth-child(2)")).toHaveText([
+      "kafka/kafka-lag-exporter-service-monitor",
+      "kafka/kafka-service-monitor",
+      "kafka/kafka-service-monitor-jmx-exporter",
+    ]);
     for (const check of doc.catalog.checks) {
       expect
         .soft(

@@ -1,0 +1,25 @@
+change: The component installation has been removed.
+why: Uninstalling the component chart removes its installation resource while the CRD can remain.
+edits:
+  - object:
+      resource: netcracker.com/v1/patroniservices
+      namespace: postgres
+      name: patroni-services
+    delete: true
+expect:
+  MON-052:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        removed: true
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/query-exporter-service-monitor
+        removed: true
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/backrest-exporter-monitor
+        removed: true

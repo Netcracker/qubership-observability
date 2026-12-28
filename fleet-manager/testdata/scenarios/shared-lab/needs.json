@@ -1,0 +1,392 @@
+{
+  "apps/v1/daemonsets": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 9,
+      "scope": "cluster"
+    }
+  ],
+  "apps/v1/deployments": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 14,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 55,
+      "scope": "cluster"
+    }
+  ],
+  "apps/v1/statefulsets": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 10,
+      "scope": "cluster"
+    }
+  ],
+  "clickhouse.altinity.com/v1/clickhouseinstallations": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/clickhouseinstallations.clickhouse.altinity.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "discovery.k8s.io/v1/endpointslices": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 83,
+      "scope": "cluster"
+    }
+  ],
+  "gateway.networking.k8s.io/v1/httproutes": [
+    {
+      "absent": "not served by the recorded cluster",
+      "scope": "cluster"
+    }
+  ],
+  "integreatly.org/v1alpha1/grafanas": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/grafanas.integreatly.org.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "logging.netcracker.com/v1/loggingservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/loggingservices.logging.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "monitoring.coreos.com/v1/podmonitors": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/podmonitors.monitoring.coreos.com.json",
+      "objectCount": 3,
+      "scope": "anchor:logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/podmonitors.monitoring.coreos.com.json",
+      "objectCount": 3,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/podmonitors.monitoring.coreos.com.json",
+      "objectCount": 8,
+      "scope": "cluster"
+    }
+  ],
+  "monitoring.coreos.com/v1/servicemonitors": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/servicemonitors.monitoring.coreos.com.json",
+      "objectCount": 0,
+      "scope": "anchor:logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/servicemonitors.monitoring.coreos.com.json",
+      "objectCount": 14,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/servicemonitors.monitoring.coreos.com.json",
+      "objectCount": 33,
+      "scope": "cluster"
+    }
+  ],
+  "monitoring.netcracker.com/v1/platformmonitorings": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/platformmonitorings.monitoring.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1/dbaasredisadapters": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/dbaasredisadapters.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1/opensearchservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/opensearchservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1/patronicores": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/patronicores.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1/patroniservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/patroniservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1/rabbitmqservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/rabbitmqservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1/zookeeperservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/zookeeperservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1alpha/rabbitmqservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/rabbitmqservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1alpha1/cassandrasupplservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/cassandrasupplservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1alpha1/mongodbsupplservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/mongodbsupplservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v1alpha1/zookeeperservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/zookeeperservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v2/dbaasredisadapters": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/dbaasredisadapters.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v2/rabbitmqservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/rabbitmqservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "netcracker.com/v7/kafkaservices": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/kafkaservices.netcracker.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "networking.k8s.io/v1/ingresses": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 7,
+      "scope": "cluster"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmagents": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmagents.operator.victoriametrics.com.json",
+      "objectCount": 1,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmagents.operator.victoriametrics.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmalertmanagers": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmalertmanagers.operator.victoriametrics.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmalerts": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmalerts.operator.victoriametrics.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmauths": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmauths.operator.victoriametrics.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmpodscrapes": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmpodscrapes.operator.victoriametrics.com.json",
+      "objectCount": 3,
+      "scope": "anchor:logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmpodscrapes.operator.victoriametrics.com.json",
+      "objectCount": 3,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmpodscrapes.operator.victoriametrics.com.json",
+      "objectCount": 8,
+      "scope": "cluster"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmservicescrapes": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmservicescrapes.operator.victoriametrics.com.json",
+      "objectCount": 0,
+      "scope": "anchor:logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmservicescrapes.operator.victoriametrics.com.json",
+      "objectCount": 19,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmservicescrapes.operator.victoriametrics.com.json",
+      "objectCount": 38,
+      "scope": "cluster"
+    }
+  ],
+  "operator.victoriametrics.com/v1beta1/vmsingles": [
+    {
+      "captureScope": "cluster",
+      "crd": "crds/t022b-shared-lab/vmsingles.operator.victoriametrics.com.json",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "route.openshift.io/v1/routes": [
+    {
+      "absent": "not served by the recorded cluster",
+      "scope": "cluster"
+    }
+  ],
+  "v1/configmaps": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 2,
+      "scope": "anchor:apps/v1/deployments?labelSelector=app=open-telemetry-collector"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 97,
+      "scope": "cluster"
+    }
+  ],
+  "v1/namespaces": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 24,
+      "scope": "cluster"
+    }
+  ],
+  "v1/nodes": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 1,
+      "scope": "cluster"
+    }
+  ],
+  "v1/pods": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 5,
+      "scope": "anchor:logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 19,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 85,
+      "scope": "cluster"
+    }
+  ],
+  "v1/services": [
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 6,
+      "scope": "anchor:logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 19,
+      "scope": "anchor:monitoring.netcracker.com/v1/platformmonitorings"
+    },
+    {
+      "captureScope": "cluster",
+      "crd": "built-in",
+      "objectCount": 83,
+      "scope": "cluster"
+    }
+  ]
+}

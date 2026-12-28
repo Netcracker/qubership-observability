@@ -1,0 +1,67 @@
+{
+  "status": "recorded",
+  "value": "monitoring not enabled",
+  "reason": "Metric collector: the custom resource does not request this metrics endpoint",
+  "evidence": [
+    {
+      "resource": "netcracker.com/v1/patroniservices",
+      "namespace": "postgres",
+      "name": "patroni-services",
+      "field": "spec.metricCollector.image",
+      "value": "not set"
+    }
+  ],
+  "services": [
+    {
+      "namespace": "postgres",
+      "name": "patroni-services",
+      "monitor": "postgres/postgres-service-monitor",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "Metric collector: the custom resource does not request this metrics endpoint",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v1/patroniservices",
+          "namespace": "postgres",
+          "name": "patroni-services",
+          "field": "spec.metricCollector.image",
+          "value": "not set"
+        }
+      ]
+    },
+    {
+      "namespace": "postgres",
+      "name": "patroni-services",
+      "monitor": "postgres/query-exporter-service-monitor",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "Query exporter: the custom resource does not request this metrics endpoint",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v1/patroniservices",
+          "namespace": "postgres",
+          "name": "patroni-services",
+          "field": "spec.queryExporter.install",
+          "value": "not set"
+        }
+      ]
+    },
+    {
+      "namespace": "postgres",
+      "name": "patroni-services",
+      "monitor": "postgres/backrest-exporter-monitor",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "pgBackRest exporter: the custom resource does not request this metrics endpoint",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v1/patroniservices",
+          "namespace": "postgres",
+          "name": "patroni-services",
+          "field": "spec.pgBackRestExporter.install",
+          "value": "not set"
+        }
+      ]
+    }
+  ]
+}

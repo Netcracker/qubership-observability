@@ -1,0 +1,14 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "monitoring/platformmonitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-victoriametrics-operator",
+      "field": "metadata.name",
+      "value": "monitoring-victoriametrics-operator"
+    }
+  ]
+}

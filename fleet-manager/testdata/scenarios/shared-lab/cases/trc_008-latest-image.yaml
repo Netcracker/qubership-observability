@@ -1,0 +1,16 @@
+change: The OpenTelemetry Collector Deployment uses the latest image tag.
+why: The OpenTelemetry Collector chart uses latest when no image repository and tag override is configured.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: otel
+      name: qubership-open-telemetry-collector
+    patch:
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: qubership-open-telemetry-collector:latest
+expect:
+  TRC-008:
+    status: limitation
+    value: unknown
+    reasonContains: no recognized collector image with a version

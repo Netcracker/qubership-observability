@@ -1,0 +1,151 @@
+{
+  "status": "ok",
+  "value": "scraped",
+  "reason": "Monitoring agent: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+  "evidence": [
+    {
+      "resource": "netcracker.com/v7/kafkaservices",
+      "namespace": "kafka",
+      "name": "kafka",
+      "field": "spec.monitoring.dockerImage",
+      "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/kafka/kafka-service-monitor/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ],
+  "services": [
+    {
+      "namespace": "kafka",
+      "name": "kafka",
+      "monitor": "kafka/kafka-service-monitor",
+      "status": "ok",
+      "value": "scraped",
+      "reason": "Monitoring agent: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v7/kafkaservices",
+          "namespace": "kafka",
+          "name": "kafka",
+          "field": "spec.monitoring.dockerImage",
+          "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/kafka/kafka-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka",
+      "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+      "status": "ok",
+      "value": "scraped",
+      "reason": "Broker JMX metrics: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v7/kafkaservices",
+          "namespace": "kafka",
+          "name": "kafka",
+          "field": "spec.monitoring.dockerImage",
+          "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/kafka/kafka-service-monitor-jmx-exporter/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka",
+      "monitor": "kafka/kafka-lag-exporter-service-monitor",
+      "status": "ok",
+      "value": "scraped",
+      "reason": "Consumer lag exporter: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v7/kafkaservices",
+          "namespace": "kafka",
+          "name": "kafka",
+          "field": "spec.monitoring.lagExporter.dockerImage",
+          "value": "ghcr.io/netcracker/qubership-docker-kafka-lag-exporter:2.8.8"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/kafka/kafka-lag-exporter-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    }
+  ]
+}

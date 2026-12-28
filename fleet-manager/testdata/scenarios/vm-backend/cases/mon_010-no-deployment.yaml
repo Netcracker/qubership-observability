@@ -13,3 +13,16 @@ expect:
     status: limitation
     value: unknown
     reasonContains: no monitoring operator Deployment
+  HLT-001:
+    status: ok
+    value: healthy
+    workloads:
+      - namespace: monitoring
+        kind: Deployment
+        name: monitoring-operator
+        removed: true
+      - namespace: monitoring
+        kind: Pod
+        name: monitoring-operator-5c86764ff8-4wkfx
+        status: ok
+        value: healthy

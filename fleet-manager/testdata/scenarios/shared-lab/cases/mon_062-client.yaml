@@ -1,0 +1,99 @@
+change: Enable metrics on Consul clients alongside the server.
+why: The chart adds a DaemonSet, Service, and ServiceMonitor when the client and monitoring flags are enabled.
+edits:
+  - object:
+      resource: apps/v1/daemonsets
+    add:
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: consul
+        namespace: consul
+        labels:
+          app: consul
+          component: client
+          release: consul
+          app.kubernetes.io/part-of: consul-service
+      spec:
+        selector:
+          matchLabels: &id001
+            app: consul
+            component: client
+            release: consul
+        template:
+          metadata:
+            labels: *id001
+          spec:
+            containers:
+              - name: consul
+                image: hashicorp/consul:1.21.5
+      status:
+        observedGeneration: 1
+        currentNumberScheduled: 1
+        desiredNumberScheduled: 1
+        numberMisscheduled: 0
+        numberReady: 1
+  - object:
+      resource: v1/services
+    add:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: consul-client-monitoring
+        namespace: consul
+        labels: *id001
+      spec:
+        selector: *id001
+        clusterIP: None
+        ports:
+          - name: http
+            port: 8500
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+    add:
+      apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata:
+        name: consul-client-service-monitor
+        namespace: consul
+        labels:
+          app.kubernetes.io/part-of: consul-service
+      spec:
+        namespaceSelector:
+          matchNames:
+            - consul
+        selector:
+          matchLabels:
+            component: client
+        endpoints:
+          - port: http
+            scheme: http
+            path: /v1/agent/metrics
+            params:
+              format:
+                - prometheus
+addScrapeJobs:
+  monitoring/k8s:
+    - serviceScrape/consul/consul-client-service-monitor/0
+expect:
+  MON-062:
+    status: ok
+    value: scraped
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-client-service-monitor
+        status: ok
+        value: scraped
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: consul
+        name: consul-client-monitoring
+        monitor: consul/consul-client-service-monitor
+        status: limitation
+        value: unknown
+  SCR-001:
+    status: ok
+    value: configuration readable

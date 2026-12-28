@@ -1,0 +1,91 @@
+change: The component is uninstalled.
+why: Uninstalling the component chart removes its installation objects.
+edits:
+  - object:
+      resource: netcracker.com/v2/rabbitmqservices
+      namespace: rabbitmq
+      name: rabbitmq-service
+    delete: true
+expect:
+  MON-061:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-service-monitor
+        removed: true
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-per-object-service-monitor
+        removed: true
+  TRC-001:
+    status: recorded
+    value: not set
+    workloads:
+      - namespace: rabbitmq
+        kind: Deployment
+        name: rabbitmq-operator
+        status: recorded
+        value: not set
+      - namespace: rabbitmq
+        kind: StatefulSet
+        name: rmqlocal
+        status: recorded
+        value: not set
+  TRC-004:
+    status: ok
+    value: diag proxy to Jaeger
+    workloads:
+      - namespace: rabbitmq
+        kind: Deployment
+        name: rabbitmq-operator
+        status: not_applicable
+        value: not applicable
+      - namespace: rabbitmq
+        kind: StatefulSet
+        name: rmqlocal
+        status: not_applicable
+        value: not applicable
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+      - namespace: rabbitmq
+        kind: Deployment
+        name: rabbitmq-operator
+        status: not_applicable
+        value: not applicable
+      - namespace: rabbitmq
+        kind: StatefulSet
+        name: rmqlocal
+        status: not_applicable
+        value: not applicable
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+      - namespace: rabbitmq
+        kind: Deployment
+        name: rabbitmq-operator
+        status: not_applicable
+        value: not applicable
+      - namespace: rabbitmq
+        kind: StatefulSet
+        name: rmqlocal
+        status: not_applicable
+        value: not applicable
+  PRF-QUB-004:
+    status: not_applicable
+    value: not applicable
+    workloads:
+      - namespace: rabbitmq
+        kind: Deployment
+        name: rabbitmq-operator
+        status: not_applicable
+        value: not applicable
+      - namespace: rabbitmq
+        kind: StatefulSet
+        name: rmqlocal
+        status: not_applicable
+        value: not applicable

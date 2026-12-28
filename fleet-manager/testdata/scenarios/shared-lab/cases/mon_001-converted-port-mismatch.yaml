@@ -1,0 +1,14 @@
+change: Only the VMPodScrape uses a port name the operator pods do not expose.
+why: Updating a monitor and refreshing its VictoriaMetrics conversion are separate API operations.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: logging
+      name: logging-operator-metrics
+    patch:
+      - { op: replace, path: /spec/podMetricsEndpoints/0/port, value: metrics }
+expect:
+  MON-001:
+    status: problem
+    value: port mismatch
+    reasonContains: "VMPodScrape logging/logging-operator-metrics"

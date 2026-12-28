@@ -1,0 +1,3 @@
+ID            REPORT ROW                                                                                      READS
+MON-050       Applications / Metrics / ServiceMonitor wiring                                                  core/namespaces, core/secrets[vmagent,vmagent-k8s] (installation-specific names), core/services, discovery.k8s.io/endpointslices, monitoring.coreos.com/servicemonitors, monitoring.netcracker.com/platformmonitorings, operator.victoriametrics.com/vmagents, operator.victoriametrics.com/vmservicescrapes
+TRC-008       Tracing / Tracing / OpenTelemetry Collector installation                                        apps/deployments

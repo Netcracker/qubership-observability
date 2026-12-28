@@ -1,0 +1,14 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "monitoring/platformmonitoring Kubernetes API server: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors); monitoring/platformmonitoring Kubelet and cAdvisor: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors); monitoring/platformmonitoring CoreDNS: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors); monitoring/platformmonitoring NGINX Ingress: excluded by the platform (monitor installation is off); monitoring/platformmonitoring etcd: unknown (access denied (HTTP 403) when listing monitoring.coreos.com/v1/servicemonitors)",
+  "evidence": [
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "spec.kubernetesMonitors.nginxIngressPodMonitor.install",
+      "value": false
+    }
+  ]
+}

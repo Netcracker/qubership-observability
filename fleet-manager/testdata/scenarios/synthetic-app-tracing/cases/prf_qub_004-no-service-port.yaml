@@ -1,0 +1,40 @@
+change: Remove the profiler TCP listener from the diag proxy Service.
+why: A trace-only proxy Service can keep its other listeners while dropping the profiler port.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: prod
+- object:
+    resource: v1/services
+    namespace: fm-sample
+    name: nc-diagnostic-agent
+  patch:
+  - op: remove
+    path: /spec/ports/0
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+  PRF-QUB-004:
+    status: problem
+    value: broken path
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: problem
+      value: broken path
+      reasonContains: Service has no matching TCP port

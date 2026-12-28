@@ -1,0 +1,14 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "netcracker.com/v1alpha1",
+      "kind": "MongodbSupplService",
+      "metadata": {
+        "name": "mongodbsupplservice",
+        "namespace": "postgres"
+      }
+    }
+  ],
+  "kind": "List"
+}

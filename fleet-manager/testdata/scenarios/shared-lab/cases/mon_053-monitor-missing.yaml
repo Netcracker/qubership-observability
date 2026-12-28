@@ -1,0 +1,26 @@
+change: The ServiceMonitor for the metric endpoint is missing.
+why: Helm allows enabling the metrics component while leaving ServiceMonitor creation disabled.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: kafka
+      name: kafka-service-monitor-jmx-exporter
+    delete: true
+expect:
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        removed: true
+  MON-053:
+    status: problem
+    value: monitor missing
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: problem
+        value: monitor missing

@@ -1,0 +1,67 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "Monitoring agent: access denied (HTTP 403) when listing v1/pods",
+  "evidence": [
+    {
+      "resource": "netcracker.com/v7/kafkaservices",
+      "namespace": "kafka",
+      "name": "kafka",
+      "field": "spec.monitoring.dockerImage",
+      "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+    }
+  ],
+  "services": [
+    {
+      "namespace": "kafka",
+      "name": "kafka",
+      "monitor": "kafka/kafka-service-monitor",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "Monitoring agent: access denied (HTTP 403) when listing v1/pods",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v7/kafkaservices",
+          "namespace": "kafka",
+          "name": "kafka",
+          "field": "spec.monitoring.dockerImage",
+          "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka",
+      "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "Broker JMX metrics: access denied (HTTP 403) when listing v1/pods",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v7/kafkaservices",
+          "namespace": "kafka",
+          "name": "kafka",
+          "field": "spec.monitoring.dockerImage",
+          "value": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8"
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka",
+      "monitor": "kafka/kafka-lag-exporter-service-monitor",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "Consumer lag exporter: the custom resource does not request this metrics endpoint",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v7/kafkaservices",
+          "namespace": "kafka",
+          "name": "kafka",
+          "field": "spec.monitoring.lagExporter.dockerImage",
+          "value": "not set"
+        }
+      ]
+    }
+  ]
+}

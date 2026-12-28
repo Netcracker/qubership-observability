@@ -84,22 +84,22 @@ expect:
     value: no ready endpoint
     services:
       - namespace: demo-app
-        name: demo-admin
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: ok
+        value: selected and structurally wired
+      - namespace: demo-app
+        name: demo
         monitor: demo-app/demo
-        status: problem
-        value: no ready endpoint
-        reasonContains: no ready endpoint on ports {"admin"}
+        status: ok
+        value: selected and structurally wired
       - namespace: demo-app
         name: demo
         monitor: demo-app/demo-missing-port
         removed: true
       - namespace: demo-app
-        name: demo
+        name: demo-admin
         monitor: demo-app/demo
-        status: ok
-        value: selected and structurally wired
-      - namespace: demo-app
-        name: demo
-        monitor: demo-app-other/demo-by-expression
-        status: ok
-        value: selected and structurally wired
+        status: problem
+        value: no ready endpoint
+        reasonContains: no ready endpoint on ports {"admin"}

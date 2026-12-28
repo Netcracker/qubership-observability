@@ -1,0 +1,63 @@
+{
+  "status": "problem",
+  "value": "partly wired",
+  "reason": "logging/logging FluentD: partly wired (No configured job matches podScrape/logging/fluentd-pod-monitor/\u003cindex\u003e); logging/logging FluentBit: partly wired (No configured job matches podScrape/logging/fluentbit-all-pods/\u003cindex\u003e)",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "logging",
+      "name": "fluentd-pod-monitor",
+      "field": "metadata.name",
+      "value": "fluentd-pod-monitor"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "25 jobs"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "logging",
+      "name": "fluentbit-all-pods",
+      "field": "metadata.name",
+      "value": "fluentbit-all-pods"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "25 jobs"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ]
+}

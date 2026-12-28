@@ -1,0 +1,373 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "kindnet",
+          "k8s-app": "kindnet",
+          "tier": "node"
+        },
+        "name": "kindnet",
+        "namespace": "kube-system",
+        "uid": "91100a65-db5f-4fd6-8126-026841501c12"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app": "kindnet"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "kindnet",
+              "k8s-app": "kindnet",
+              "tier": "node"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/kindest/kindnetd:v20251212-v0.29.0-alpha-105-g20ccfc88",
+                "name": "kindnet-cni"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 3,
+        "desiredNumberScheduled": 3,
+        "numberAvailable": 3,
+        "numberMisscheduled": 0,
+        "numberReady": 3,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 3
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "k8s-app": "kube-proxy"
+        },
+        "name": "kube-proxy",
+        "namespace": "kube-system",
+        "uid": "a4464d8e-3be9-4219-b140-37899a7c754c"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "k8s-app": "kube-proxy"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "k8s-app": "kube-proxy"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "registry.k8s.io/kube-proxy:v1.35.0",
+                "name": "kube-proxy"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 3,
+        "desiredNumberScheduled": 3,
+        "numberAvailable": 3,
+        "numberMisscheduled": 0,
+        "numberReady": 3,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 3
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "logging-fluentbit-logging",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-fluentbit",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/technology": "c",
+          "app.kubernetes.io/version": "5.1.5",
+          "component": "logging-fluentbit",
+          "kubernetes.io/cluster-service": "true",
+          "name": "logging-fluentbit",
+          "provider": "kubernetes"
+        },
+        "name": "logging-fluentbit",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "logging.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "LoggingService",
+            "name": "logging",
+            "uid": "c7f63ee2-a486-45a2-801a-e1bfd5699fc3"
+          }
+        ],
+        "uid": "38f875c8-81de-48fd-bfea-cc1155713fd4"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "component": "logging-fluentbit",
+            "provider": "kubernetes"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "logging-fluentbit-logging",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "logging-operator",
+              "app.kubernetes.io/name": "logging-fluentbit",
+              "app.kubernetes.io/part-of": "logging-service",
+              "app.kubernetes.io/technology": "c",
+              "app.kubernetes.io/version": "5.1.5",
+              "component": "logging-fluentbit",
+              "kubernetes.io/cluster-service": "true",
+              "name": "logging-fluentbit",
+              "provider": "kubernetes"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/jimmidyson/configmap-reload:v0.15.0",
+                "name": "configmap-reload"
+              },
+              {
+                "image": "docker.io/fluent/fluent-bit:5.1.5",
+                "name": "logging-fluentbit"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 3,
+        "desiredNumberScheduled": 3,
+        "numberAvailable": 3,
+        "numberMisscheduled": 0,
+        "numberReady": 3,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 3
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "logging-fluentd-logging",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-fluentd",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/technology": "ruby",
+          "app.kubernetes.io/version": "1.19.3-2",
+          "component": "logging-fluentd",
+          "name": "logging-fluentd",
+          "provider": "kubernetes"
+        },
+        "name": "logging-fluentd",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "logging.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "LoggingService",
+            "name": "logging",
+            "uid": "c7f63ee2-a486-45a2-801a-e1bfd5699fc3"
+          }
+        ],
+        "uid": "b5cead23-d6f7-42a0-aa63-3ccba1315494"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "component": "logging-fluentd",
+            "provider": "kubernetes"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "logging-fluentd-logging",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "logging-operator",
+              "app.kubernetes.io/name": "logging-fluentd",
+              "app.kubernetes.io/part-of": "logging-service",
+              "app.kubernetes.io/technology": "ruby",
+              "app.kubernetes.io/version": "1.19.3-2",
+              "component": "logging-fluentd",
+              "name": "logging-fluentd",
+              "provider": "kubernetes"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/jimmidyson/configmap-reload:v0.15.0",
+                "name": "configmap-reload"
+              },
+              {
+                "image": "ghcr.io/netcracker/qubership-fluentd:1.19.3-2",
+                "name": "logging-fluentd"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 3,
+        "desiredNumberScheduled": 3,
+        "numberAvailable": 3,
+        "numberMisscheduled": 0,
+        "numberReady": 3,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 3
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "certExporter",
+          "app.kubernetes.io/instance": "monitoring-cert-exporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cert-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "v2.14.0",
+          "name": "cert-exporter"
+        },
+        "name": "cert-exporter",
+        "namespace": "monitoring",
+        "uid": "6ae91df6-afed-44cd-8431-344c42b9cda4"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app": "cert-exporter"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "cert-exporter",
+              "app.kubernetes.io/component": "certExporter",
+              "app.kubernetes.io/instance": "monitoring-cert-exporter",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "cert-exporter",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "v2.14.0",
+              "name": "cert-exporter"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/joeelliott/cert-exporter:v2.14.0",
+                "name": "cert-exporter"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 3,
+        "desiredNumberScheduled": 3,
+        "numberAvailable": 3,
+        "numberMisscheduled": 0,
+        "numberReady": 3,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 3
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "node-exporter",
+          "app.kubernetes.io/instance": "node-exporter-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "node-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v1.11.1",
+          "name": "node-exporter",
+          "platform.monitoring.app": "node-exporter"
+        },
+        "name": "node-exporter",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "fe21cc83-62f6-4221-b334-1dc6221bcea6"
+          }
+        ],
+        "uid": "05cbff6f-5a05-4fcc-8181-d62bbdaf6b99"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "platform.monitoring.app": "node-exporter"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "node-exporter",
+              "app.kubernetes.io/instance": "node-exporter-monitoring",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "node-exporter",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v1.11.1",
+              "name": "node-exporter",
+              "platform.monitoring.app": "node-exporter"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/prom/node-exporter:v1.11.1",
+                "name": "node-exporter"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 3,
+        "desiredNumberScheduled": 3,
+        "numberAvailable": 3,
+        "numberMisscheduled": 0,
+        "numberReady": 3,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 3
+      }
+    }
+  ],
+  "kind": "List"
+}

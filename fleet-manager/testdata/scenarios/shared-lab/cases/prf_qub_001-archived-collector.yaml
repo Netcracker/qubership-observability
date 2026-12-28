@@ -1,0 +1,81 @@
+change: Replace the current StatefulSet with the collector and UI Deployments of the archived chart.
+why: The archived profiler-stack chart installs both Deployments by default, with the same part-of label.
+edits:
+- object:
+    resource: apps/v1/statefulsets
+    namespace: profiler
+    name: profiler-backend-collector
+  delete: true
+- object:
+    resource: apps/v1/deployments
+  add:
+    apiVersion: apps/v1
+    kind: Deployment
+    status:
+      observedGeneration: 100
+      readyReplicas: 0
+    metadata:
+      namespace: profiler
+      name: collector
+      labels:
+        app.kubernetes.io/part-of: cloud-profiler
+        app.kubernetes.io/name: collector
+        app.kubernetes.io/component: collector
+    spec:
+      selector:
+        matchLabels:
+          app: collector
+      template:
+        metadata:
+          labels:
+            app: collector
+        spec:
+          containers:
+          - name: collector
+            image: registry.example.com/agents/legacy-collector:latest
+- object:
+    resource: apps/v1/deployments
+  add:
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      namespace: profiler
+      name: ui
+      labels:
+        app.kubernetes.io/part-of: cloud-profiler
+        app.kubernetes.io/name: ui
+        app.kubernetes.io/component: ui
+    spec:
+      selector:
+        matchLabels:
+          app: ui
+      template:
+        metadata:
+          labels:
+            app: ui
+        spec:
+          containers:
+          - name: ui
+            image: registry.example.com/agents/legacy-ui:latest
+expect:
+  PRF-QUB-001:
+    status: ok
+    value: present
+  HLT-004:
+    status: problem
+    value: unhealthy
+    workloads:
+    - namespace: profiler
+      kind: Deployment
+      name: collector
+      status: problem
+      value: unhealthy
+    - namespace: profiler
+      kind: StatefulSet
+      name: profiler-backend-collector
+      removed: true
+    - namespace: profiler
+      kind: Pod
+      name: profiler-backend-collector-0
+      status: ok
+      value: healthy

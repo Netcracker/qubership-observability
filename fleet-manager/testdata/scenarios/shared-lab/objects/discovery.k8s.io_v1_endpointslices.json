@@ -1,0 +1,5574 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.137"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "cassandra0-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cassandra0-0",
+            "namespace": "cassandra",
+            "uid": "ab52b6aa-4c2b-4ce4-ad5a-e60df496bf51"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T07:36:29Z"
+        },
+        "generateName": "cassandra-",
+        "labels": {
+          "app": "cassandra-cluster",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "cassandra",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "cassandra-operator",
+          "app.kubernetes.io/name": "cassandra",
+          "app.kubernetes.io/technology": "java",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "cassandra",
+          "microservice": "cassandra",
+          "name": "cassandra",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "cassandra-8mxrq",
+        "namespace": "cassandra",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "cassandra",
+            "uid": "ee29ba8e-02fb-4aac-b0dc-b287b0532061"
+          }
+        ],
+        "uid": "f7f3609e-e009-446c-a297-a859a864d7ea"
+      },
+      "ports": [
+        {
+          "name": "reaper",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "cql-port",
+          "port": 9042,
+          "protocol": "TCP"
+        },
+        {
+          "name": "tcp-upd-port",
+          "port": 8778,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.137"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cassandra0-0",
+            "namespace": "cassandra",
+            "uid": "ab52b6aa-4c2b-4ce4-ad5a-e60df496bf51"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T07:36:29Z"
+        },
+        "generateName": "cassandra-dc-dc1-",
+        "labels": {
+          "app": "cassandra-cluster",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "cassandra",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "cassandra-operator",
+          "app.kubernetes.io/name": "cassandra",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "cassandra-dc-dc1",
+          "microservice": "cassandra-dc-dc1",
+          "name": "cassandra",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "cassandra-dc-dc1-dl9sn",
+        "namespace": "cassandra",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "cassandra-dc-dc1",
+            "uid": "198d4cd2-9ab9-4c87-9ec2-e29fd8644b72"
+          }
+        ],
+        "uid": "8a2e572d-5559-46a3-a01f-8e908b84a367"
+      },
+      "ports": [
+        {
+          "name": "cql-port",
+          "port": 9042,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.137"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cassandra0-0",
+            "namespace": "cassandra",
+            "uid": "ab52b6aa-4c2b-4ce4-ad5a-e60df496bf51"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T07:36:29Z"
+        },
+        "generateName": "cassandra-lb-",
+        "labels": {
+          "app": "cassandra-cluster",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "cassandra",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "cassandra-operator",
+          "app.kubernetes.io/name": "cassandra",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "cassandra-lb",
+          "microservice": "cassandra-lb",
+          "name": "cassandra"
+        },
+        "name": "cassandra-lb-h7vl8",
+        "namespace": "cassandra",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "cassandra-lb",
+            "uid": "0d9fef3f-57e6-41e5-9b26-f5e7451cd92c"
+          }
+        ],
+        "uid": "b503cb17-2e71-4a1f-9d2d-af7fceb6bf15"
+      },
+      "ports": [
+        {
+          "name": "reaper",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "cql-port",
+          "port": 9042,
+          "protocol": "TCP"
+        },
+        {
+          "name": "tcp-upd-port",
+          "port": 8778,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.137"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cassandra0-0",
+            "namespace": "cassandra",
+            "uid": "ab52b6aa-4c2b-4ce4-ad5a-e60df496bf51"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T07:36:29Z"
+        },
+        "generateName": "cassandra-metrics-",
+        "labels": {
+          "app": "cassandra-cluster",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "cassandra",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "cassandra-operator",
+          "app.kubernetes.io/name": "cassandra",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "cassandra-metrics",
+          "microservice": "cassandra-metrics",
+          "name": "cassandra"
+        },
+        "name": "cassandra-metrics-zlt5l",
+        "namespace": "cassandra",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "cassandra-metrics",
+            "uid": "2f1dc044-87a7-4a0d-81a0-74e9295bbb7d"
+          }
+        ],
+        "uid": "200596cf-25ca-4b4b-86d1-f2aa80097809"
+      },
+      "ports": [
+        {
+          "name": "metrics",
+          "port": 9500,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.131"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cassandra-services-8475976b86-tvwqg",
+            "namespace": "cassandra",
+            "uid": "2dc36f18-4071-4bf5-946d-e6bb1e143b18"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:20:55Z"
+        },
+        "generateName": "cassandra-operator-",
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/managed-by-operator": "cassandra-services-operator",
+          "app.kubernetes.io/name": "operator-service",
+          "app.kubernetes.io/part-of": "cassandra",
+          "app.kubernetes.io/version": "2.16.17",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "cassandra-operator",
+          "microservice": "cassandra-operator",
+          "name": "operator-service"
+        },
+        "name": "cassandra-operator-n4gv4",
+        "namespace": "cassandra",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "cassandra-operator",
+            "uid": "39b1c602-44ca-43d5-86e3-e1cb213189d8"
+          }
+        ],
+        "uid": "560a3c4f-32d0-491b-9606-7d53842e135a"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8069,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.120"
+          ],
+          "conditions": {
+            "ready": false,
+            "serving": false,
+            "terminating": false
+          },
+          "hostname": "chi-cluster-replicated-0-0-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "chi-cluster-replicated-0-0-0",
+            "namespace": "clickhouse",
+            "uid": "a4e20c7e-a6f4-4f91-942f-fe2e60e54000"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T09:15:06Z"
+        },
+        "generateName": "chi-cluster-replicated-0-0-",
+        "labels": {
+          "app.kubernetes.io/component": "operator",
+          "app.kubernetes.io/instance": "clickhouse",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "clickhouse",
+          "app.kubernetes.io/part-of": "clickhouse",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "0.17.0",
+          "clickhouse.altinity.com/Service": "host",
+          "clickhouse.altinity.com/app": "chop",
+          "clickhouse.altinity.com/chi": "cluster",
+          "clickhouse.altinity.com/cluster": "replicated",
+          "clickhouse.altinity.com/namespace": "clickhouse",
+          "clickhouse.altinity.com/object-version": "425eb1742c4259b2aa6687dd6e0a0d7a6d4e297f",
+          "clickhouse.altinity.com/replica": "0",
+          "clickhouse.altinity.com/shard": "0",
+          "deployer.cleanup/allow": "false",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "chi-cluster-replicated-0-0",
+          "name": "cluster",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "chi-cluster-replicated-0-0-vsd2l",
+        "namespace": "clickhouse",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "chi-cluster-replicated-0-0",
+            "uid": "0427cc57-06f0-40d1-a36e-95fed62ebb5d"
+          }
+        ],
+        "uid": "620cd631-00dc-434a-9163-3f69a8e01ca0"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8123,
+          "protocol": "TCP"
+        },
+        {
+          "name": "backup",
+          "port": 7171,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "tcp",
+          "port": 9000,
+          "protocol": "TCP"
+        },
+        {
+          "name": "interserver",
+          "port": 9009,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.120"
+          ],
+          "conditions": {
+            "ready": false,
+            "serving": false,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "chi-cluster-replicated-0-0-0",
+            "namespace": "clickhouse",
+            "uid": "a4e20c7e-a6f4-4f91-942f-fe2e60e54000"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T09:15:06Z"
+        },
+        "generateName": "clickhouse-cluster-",
+        "labels": {
+          "app.kubernetes.io/component": "operator",
+          "app.kubernetes.io/instance": "clickhouse",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "clickhouse",
+          "app.kubernetes.io/part-of": "clickhouse",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "0.17.0",
+          "clickhouse.altinity.com/Service": "chi",
+          "clickhouse.altinity.com/app": "chop",
+          "clickhouse.altinity.com/chi": "cluster",
+          "clickhouse.altinity.com/namespace": "clickhouse",
+          "clickhouse.altinity.com/object-version": "dd0b0850ff441b912fe75f07e4c3ac06a67a56ba",
+          "deployer.cleanup/allow": "false",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "clickhouse-cluster",
+          "name": "cluster"
+        },
+        "name": "clickhouse-cluster-f79zp",
+        "namespace": "clickhouse",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "clickhouse-cluster",
+            "uid": "80e3c813-35ad-41f6-829d-33064ac77865"
+          }
+        ],
+        "uid": "92854012-85ab-4ae9-ad5c-4a524f027277"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8123,
+          "protocol": "TCP"
+        },
+        {
+          "name": "tcp",
+          "port": 9000,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.116"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "clickhouse-66857b454f-2mkzf",
+            "namespace": "clickhouse",
+            "uid": "515d39f1-6e65-4ddf-8359-5b11189c35a3"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:15:10Z"
+        },
+        "generateName": "clickhouse-metrics-",
+        "labels": {
+          "app": "clickhouse",
+          "app.kubernetes.io/component": "operator",
+          "app.kubernetes.io/instance": "clickhouse",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "clickhouse",
+          "app.kubernetes.io/part-of": "clickhouse",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "0.17.0",
+          "clickhouse.altinity.com/app": "chop",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "clickhouse-metrics",
+          "name": "clickhouse-metrics"
+        },
+        "name": "clickhouse-metrics-k298x",
+        "namespace": "clickhouse",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "clickhouse-metrics",
+            "uid": "122716fd-164c-4086-8055-d85fadf1f8c5"
+          }
+        ],
+        "uid": "77713997-c705-4582-b675-91837289208d"
+      },
+      "ports": [
+        {
+          "name": "metrics",
+          "port": 8888,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.95"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "consul-server-0",
+            "namespace": "consul",
+            "uid": "2856d9cc-c133-47a9-ab1e-17e62278ff4e"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:05:38Z"
+        },
+        "generateName": "consul-dns-",
+        "labels": {
+          "app": "consul",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "consul-dns",
+          "app.kubernetes.io/part-of": "consul-service",
+          "app.kubernetes.io/version": "",
+          "chart": "consul-helm",
+          "component": "dns",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "heritage": "Helm",
+          "kubernetes.io/service-name": "consul-dns",
+          "name": "consul-dns",
+          "release": "consul"
+        },
+        "name": "consul-dns-rvsb8",
+        "namespace": "consul",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "consul-dns",
+            "uid": "c68eb104-ed81-45d5-814b-f18366f857d2"
+          }
+        ],
+        "uid": "7bc2afdb-e7e0-4a03-8460-248f3b1e6c95"
+      },
+      "ports": [
+        {
+          "name": "dns-udp",
+          "port": 8600,
+          "protocol": "UDP"
+        },
+        {
+          "name": "dns-tcp",
+          "port": 8600,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.95"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "consul-server-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "consul-server-0",
+            "namespace": "consul",
+            "uid": "2856d9cc-c133-47a9-ab1e-17e62278ff4e"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:05:38Z"
+        },
+        "generateName": "consul-server-internal-",
+        "labels": {
+          "app": "consul",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "consul-server",
+          "app.kubernetes.io/part-of": "consul-service",
+          "app.kubernetes.io/version": "",
+          "chart": "consul-helm",
+          "component": "server",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "heritage": "Helm",
+          "kubernetes.io/service-name": "consul-server-internal",
+          "name": "consul-server-internal",
+          "release": "consul",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "consul-server-internal-ls27p",
+        "namespace": "consul",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "consul-server-internal",
+            "uid": "674d2f82-ff99-49d8-bcaa-d5180156f5bd"
+          }
+        ],
+        "uid": "766d0cdb-a458-461a-aeb6-ff06f0526d19"
+      },
+      "ports": [
+        {
+          "name": "serfwan-udp",
+          "port": 8302,
+          "protocol": "UDP"
+        },
+        {
+          "name": "serflan-tcp",
+          "port": 8301,
+          "protocol": "TCP"
+        },
+        {
+          "name": "server",
+          "port": 8300,
+          "protocol": "TCP"
+        },
+        {
+          "name": "serfwan-tcp",
+          "port": 8302,
+          "protocol": "TCP"
+        },
+        {
+          "name": "serflan-udp",
+          "port": 8301,
+          "protocol": "UDP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.95"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "consul-server-0",
+            "namespace": "consul",
+            "uid": "2856d9cc-c133-47a9-ab1e-17e62278ff4e"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:05:38Z"
+        },
+        "generateName": "consul-server-",
+        "labels": {
+          "app": "consul",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "consul-server",
+          "app.kubernetes.io/part-of": "consul-service",
+          "app.kubernetes.io/version": "",
+          "chart": "consul-helm",
+          "component": "server",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "heritage": "Helm",
+          "kubernetes.io/service-name": "consul-server",
+          "name": "consul-server",
+          "release": "consul"
+        },
+        "name": "consul-server-pxccl",
+        "namespace": "consul",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "consul-server",
+            "uid": "5f4e1379-175b-4b55-9850-3434862f8cd4"
+          }
+        ],
+        "uid": "496cc90e-614d-4803-8c0b-41da0c89a63c"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8500,
+          "protocol": "TCP"
+        },
+        {
+          "name": "serfwan-udp",
+          "port": 8302,
+          "protocol": "UDP"
+        },
+        {
+          "name": "dns-udp",
+          "port": 8600,
+          "protocol": "UDP"
+        },
+        {
+          "name": "grpc",
+          "port": 8502,
+          "protocol": "TCP"
+        },
+        {
+          "name": "serflan-tcp",
+          "port": 8301,
+          "protocol": "TCP"
+        },
+        {
+          "name": "server",
+          "port": 8300,
+          "protocol": "TCP"
+        },
+        {
+          "name": "prometheus-cli",
+          "port": 8096,
+          "protocol": "TCP"
+        },
+        {
+          "name": "serfwan-tcp",
+          "port": 8302,
+          "protocol": "TCP"
+        },
+        {
+          "name": "dns-tcp",
+          "port": 8600,
+          "protocol": "TCP"
+        },
+        {
+          "name": "serflan-udp",
+          "port": 8301,
+          "protocol": "UDP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "172.18.0.3"
+          ],
+          "conditions": {
+            "ready": true
+          }
+        }
+      ],
+      "metadata": {
+        "labels": {
+          "kubernetes.io/service-name": "kubernetes"
+        },
+        "name": "kubernetes",
+        "namespace": "default",
+        "uid": "9f481012-a0c5-405f-837c-21db0252a54b"
+      },
+      "ports": [
+        {
+          "name": "https",
+          "port": 6443,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.54"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "nc-diagnostic-agent-596554fb6-zcvb2",
+            "namespace": "fm-sample",
+            "uid": "2c885f80-20a5-4f8b-b6f9-125a2c26f8d9"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:44:44Z"
+        },
+        "generateName": "nc-diagnostic-agent-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "nc-diagnostic-agent",
+          "app.kubernetes.io/part-of": "esc",
+          "app.kubernetes.io/version": "",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "nc-diagnostic-agent"
+        },
+        "name": "nc-diagnostic-agent-8c9nv",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "nc-diagnostic-agent",
+            "uid": "9b2b0116-cf6b-47a2-9bc2-85a6410a696c"
+          }
+        ],
+        "uid": "c36e0a93-9fee-44d4-bb24-712a49579b54"
+      },
+      "ports": [
+        {
+          "name": "agent-probes",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "cdt-tcp",
+          "port": 1715,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zipkin",
+          "port": 9411,
+          "protocol": "TCP"
+        },
+        {
+          "name": "jaeger-grpc",
+          "port": 14250,
+          "protocol": "TCP"
+        },
+        {
+          "name": "cdt-http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otel-grpc",
+          "port": 4317,
+          "protocol": "TCP"
+        },
+        {
+          "name": "jaeger-thrift",
+          "port": 14268,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otel-http",
+          "port": 4318,
+          "protocol": "TCP"
+        },
+        {
+          "name": "jgrtrftagent",
+          "port": 14267,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.37"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "sample-diag-845b456c7d-bsjps",
+            "namespace": "fm-sample",
+            "uid": "d60deab0-4889-4246-bb3e-19503b24b142"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:57Z"
+        },
+        "generateName": "sample-diag-",
+        "labels": {
+          "app": "sample-diag",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "sample-diag"
+        },
+        "name": "sample-diag-6q5lt",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "sample-diag",
+            "uid": "1d0a20a5-1f74-44c9-9746-c67cad6bd216"
+          }
+        ],
+        "uid": "391b19a5-c317-449f-ae6b-1c8aae5637b8"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.38"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "sample-otel-fb9f4449f-c4s6c",
+            "namespace": "fm-sample",
+            "uid": "fb339fa2-cdee-4556-a465-125b8135261d"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:58Z"
+        },
+        "generateName": "sample-otel-",
+        "labels": {
+          "app": "sample-otel",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "sample-otel"
+        },
+        "name": "sample-otel-l85v7",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "sample-otel",
+            "uid": "9f3380e6-1332-47e3-b7ef-28e2e6fa3e81"
+          }
+        ],
+        "uid": "37b7519a-4443-43d4-b246-73f582a61488"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.25"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "traefik-65dbff9979-5t7rc",
+            "namespace": "ingress-system",
+            "uid": "d9f6696f-b9dd-4252-b364-d165c8fb5ab8"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:39:47Z"
+        },
+        "generateName": "traefik-",
+        "labels": {
+          "app.kubernetes.io/instance": "traefik-ingress-system",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "traefik",
+          "app.kubernetes.io/version": "v3.8.2",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "helm.sh/chart": "traefik-43.3.0",
+          "kubernetes.io/service-name": "traefik"
+        },
+        "name": "traefik-99jkv",
+        "namespace": "ingress-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "traefik",
+            "uid": "84cf9be0-cb6b-4145-91f2-cee41f37498d"
+          }
+        ],
+        "uid": "d4f25263-0520-4900-94b8-9875b4924f1a"
+      },
+      "ports": [
+        {
+          "name": "websecure",
+          "port": 8443,
+          "protocol": "TCP"
+        },
+        {
+          "name": "web",
+          "port": 8000,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.30"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "cassandra-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cassandra-0",
+            "namespace": "jaeger",
+            "uid": "b91f8dc8-6f5c-4930-9b12-bb0304d169f4"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:25Z"
+        },
+        "generateName": "cassandra-",
+        "labels": {
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "cassandra",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "cassandra-fpxnn",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "cassandra",
+            "uid": "7da34c28-d7d2-4b53-9032-a832bb176cc3"
+          }
+        ],
+        "uid": "434435ba-2a9f-4694-a25f-e1842535d968"
+      },
+      "ports": [
+        {
+          "name": "cql",
+          "port": 9042,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.46"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "jaeger-collector-6c8d55d669-f6fcr",
+            "namespace": "jaeger",
+            "uid": "eb82b7a5-0d6b-4cb5-bd8a-7789590e9b46"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:42:28Z"
+        },
+        "generateName": "jaeger-collector-",
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector",
+          "app.kubernetes.io/part-of": "jaeger",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "jaeger-collector",
+          "name": "jaeger-collector"
+        },
+        "name": "jaeger-collector-8x8sn",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "jaeger-collector",
+            "uid": "8b4924bc-15d3-482e-b5b2-85479a398a3a"
+          }
+        ],
+        "uid": "ae07bf65-e294-4dc5-8762-b0df51ba1232"
+      },
+      "ports": [
+        {
+          "name": "thrift-grpc",
+          "port": 14250,
+          "protocol": "TCP"
+        },
+        {
+          "name": "thrift-http",
+          "port": 14268,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp-http",
+          "port": 4318,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "appProtocol": "grpc",
+          "name": "otlp-grpc",
+          "port": 4317,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zipkin",
+          "port": 9411,
+          "protocol": "TCP"
+        },
+        {
+          "name": "sampling-http",
+          "port": 5778,
+          "protocol": "TCP"
+        },
+        {
+          "name": "healthcheck",
+          "port": 13133,
+          "protocol": "TCP"
+        },
+        {
+          "name": "sampling-grpc",
+          "port": 5779,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.46"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "jaeger-collector-6c8d55d669-f6fcr",
+            "namespace": "jaeger",
+            "uid": "eb82b7a5-0d6b-4cb5-bd8a-7789590e9b46"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:42:28Z"
+        },
+        "generateName": "jaeger-collector-headless-",
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector-headless",
+          "app.kubernetes.io/part-of": "jaeger",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "jaeger-collector-headless",
+          "name": "jaeger-collector-headless",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "jaeger-collector-headless-2b82n",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "jaeger-collector-headless",
+            "uid": "d27b23b5-af9d-4196-9dd3-4dc36dafd484"
+          }
+        ],
+        "uid": "8a9a20ec-43c0-466d-b118-920eb8922d9d"
+      },
+      "ports": [
+        {
+          "name": "thrift-grpc",
+          "port": 14250,
+          "protocol": "TCP"
+        },
+        {
+          "name": "thrift-http",
+          "port": 14268,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp-http",
+          "port": 4318,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zipkin",
+          "port": 9411,
+          "protocol": "TCP"
+        },
+        {
+          "name": "sampling-http",
+          "port": 5778,
+          "protocol": "TCP"
+        },
+        {
+          "name": "healthcheck",
+          "port": 13133,
+          "protocol": "TCP"
+        },
+        {
+          "name": "sampling-grpc",
+          "port": 5779,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp-grpc",
+          "port": 4317,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.45"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "jaeger-query-6cfc84748c-ns74c",
+            "namespace": "jaeger",
+            "uid": "4c0da8cd-0504-45ce-a939-74fcfd9d4335"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:42:29Z"
+        },
+        "generateName": "jaeger-query-",
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-query",
+          "app.kubernetes.io/part-of": "jaeger",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "jaeger-query",
+          "name": "jaeger-query"
+        },
+        "name": "jaeger-query-78q7h",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "jaeger-query",
+            "uid": "1b85d6c0-0c58-407e-b9eb-c7612256ec02"
+          }
+        ],
+        "uid": "14c83415-f968-4cae-aae7-a97f8fc61eaf"
+      },
+      "ports": [
+        {
+          "name": "metrics",
+          "port": 8888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "healthcheck",
+          "port": 13133,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http-query",
+          "port": 16686,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.66"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "kafka-1-564d69576c-wth9j",
+            "namespace": "kafka",
+            "uid": "cd17fa24-af8a-4192-b235-a58f09c63dc7"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:38:39Z"
+        },
+        "generateName": "kafka-1-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "kafka-1",
+          "name": "kafka-1"
+        },
+        "name": "kafka-1-qwcgx",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kafka-1",
+            "uid": "bc5f10b9-f5dd-4049-b4ff-c52129cadd55"
+          }
+        ],
+        "uid": "f0a46e8b-461a-46b6-a59a-e60979cec379"
+      },
+      "ports": [
+        {
+          "name": "jolokia-http",
+          "port": 9087,
+          "protocol": "TCP"
+        },
+        {
+          "name": "prometheus-http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "external-kafka-client",
+          "port": 9094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-client",
+          "port": 9092,
+          "protocol": "TCP"
+        },
+        {
+          "name": "nonencrypted-kafka-client",
+          "port": 9095,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.66"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "kafka-1",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "kafka-1-564d69576c-wth9j",
+            "namespace": "kafka",
+            "uid": "cd17fa24-af8a-4192-b235-a58f09c63dc7"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:38:39Z"
+        },
+        "generateName": "kafka-broker-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "kafka-broker",
+          "name": "kafka",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "kafka-broker-tmlww",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kafka-broker",
+            "uid": "a985b1ce-ae66-4d8a-a2b7-cf3896859b14"
+          }
+        ],
+        "uid": "b5cebf94-ef9c-45d8-8316-52fc1ebcb446"
+      },
+      "ports": [
+        {
+          "name": "jolokia-http",
+          "port": 9087,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-controller",
+          "port": 9096,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-inter-broker",
+          "port": 9093,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.72"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "kafka-monitoring-6c8b65c4bd-4bd28",
+            "namespace": "kafka",
+            "uid": "b5f718bb-0ace-48b0-90fa-2ffdfc98c998"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:40:23Z"
+        },
+        "generateName": "kafka-monitoring-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-service-operator",
+          "app.kubernetes.io/name": "kafka-monitoring",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": "",
+          "component": "kafka-monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "kafka-monitoring",
+          "name": "kafka-monitoring"
+        },
+        "name": "kafka-monitoring-6ffrs",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kafka-monitoring",
+            "uid": "fc72e4d8-fb04-441c-91c5-c72bc318070f"
+          }
+        ],
+        "uid": "32d51a5e-c1a5-4295-8bc7-010c8e66ae90"
+      },
+      "ports": [
+        {
+          "name": "kafka-monitoring-statsd",
+          "port": 8125,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-monitoring-udp",
+          "port": 8092,
+          "protocol": "UDP"
+        },
+        {
+          "name": "http",
+          "port": 8000,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-monitoring-tcp",
+          "port": 8094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "prometheus-cli",
+          "port": 8096,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.66"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "kafka-1-564d69576c-wth9j",
+            "namespace": "kafka",
+            "uid": "cd17fa24-af8a-4192-b235-a58f09c63dc7"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:38:39Z"
+        },
+        "generateName": "kafka-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "kafka",
+          "name": "kafka"
+        },
+        "name": "kafka-mxkwm",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kafka",
+            "uid": "b8dd79c4-7e73-4b39-8400-220d4213362d"
+          }
+        ],
+        "uid": "be8e9113-8388-47dd-8234-13c58a60a1b5"
+      },
+      "ports": [
+        {
+          "name": "jolokia-http",
+          "port": 9087,
+          "protocol": "TCP"
+        },
+        {
+          "name": "external-kafka-client",
+          "port": 9094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "kafka-client",
+          "port": 9092,
+          "protocol": "TCP"
+        },
+        {
+          "name": "nonencrypted-kafka-client",
+          "port": 9095,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "172.18.0.3"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "etcd-fleet-manager-lab-control-plane",
+            "namespace": "kube-system",
+            "uid": "7ad3f1bc-4538-4ebb-bdf7-c7c4f09087b6"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:31Z"
+        },
+        "generateName": "etcd-",
+        "labels": {
+          "app.kubernetes.io/component": "etcd",
+          "app.kubernetes.io/instance": "etcd-kube-system",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "etcd",
+          "app.kubernetes.io/part-of": "monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "k8s-app": "etcd",
+          "kubernetes.io/service-name": "etcd",
+          "name": "etcd",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "etcd-k2c4c",
+        "namespace": "kube-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "etcd",
+            "uid": "29ef43cc-5637-4a1b-b6af-ebb1960d7abc"
+          }
+        ],
+        "uid": "65058c52-7c8b-4895-a4dd-2d70c5b005fa"
+      },
+      "ports": [
+        {
+          "name": "metrics",
+          "port": 2379,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.3"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "coredns-7d764666f9-pfmsf",
+            "namespace": "kube-system",
+            "uid": "c4ff8396-193c-40a8-b4de-4abaafc2c745"
+          }
+        },
+        {
+          "addresses": [
+            "10.244.0.2"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "coredns-7d764666f9-844c5",
+            "namespace": "kube-system",
+            "uid": "2dfe6802-5e39-48a2-b5c1-b90dcffe5800"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:37:15Z"
+        },
+        "generateName": "kube-dns-",
+        "labels": {
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "k8s-app": "kube-dns",
+          "kubernetes.io/cluster-service": "true",
+          "kubernetes.io/name": "CoreDNS",
+          "kubernetes.io/service-name": "kube-dns"
+        },
+        "name": "kube-dns-bvhr8",
+        "namespace": "kube-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kube-dns",
+            "uid": "6459900d-e5c6-47c4-b452-ba6fa8bdd24f"
+          }
+        ],
+        "uid": "5b0330d6-3114-4443-affa-712aa7b2947f"
+      },
+      "ports": [
+        {
+          "name": "dns",
+          "port": 53,
+          "protocol": "UDP"
+        },
+        {
+          "name": "dns-tcp",
+          "port": 53,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 9153,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.44"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "metrics-server-5db8b86858-9sc6k",
+            "namespace": "kube-system",
+            "uid": "32ca9d09-4796-4b35-abdf-92023dc059ed"
+          }
+        }
+      ],
+      "metadata": {
+        "generateName": "metrics-server-",
+        "labels": {
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "k8s-app": "metrics-server",
+          "kubernetes.io/service-name": "metrics-server"
+        },
+        "name": "metrics-server-57bmv",
+        "namespace": "kube-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "metrics-server",
+            "uid": "956960c4-7258-414f-9b41-0de6e334b7e2"
+          }
+        ],
+        "uid": "bca4cb4a-1553-4d86-8188-a1d95a3f4c47"
+      },
+      "ports": [
+        {
+          "appProtocol": "https",
+          "name": "https",
+          "port": 10250,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.36"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "events-reader-74bf9df7bd-g254b",
+            "namespace": "logging",
+            "uid": "da1defd7-847d-4268-a735-dd1cb961c514"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:42:24Z"
+        },
+        "generateName": "events-reader-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "events-reader",
+          "app.kubernetes.io/part-of": "logging-service",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "events-reader",
+          "name": "events-reader"
+        },
+        "name": "events-reader-68ghr",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "events-reader",
+            "uid": "4e02d0ca-2425-4153-8cdd-d3c9ca0c2682"
+          }
+        ],
+        "uid": "43e92309-28be-4d0a-8b5d-0d87a9373216"
+      },
+      "ports": [
+        {
+          "name": "events-reader",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.35"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "logging-fluentbit-4pzkp",
+            "namespace": "logging",
+            "uid": "99b54d47-0da2-4304-a148-2db0051fd221"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:43:30Z"
+        },
+        "generateName": "logging-fluentbit-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-fluentbit",
+          "app.kubernetes.io/part-of": "logging-service",
+          "component": "logging-fluentbit",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "logging-fluentbit",
+          "name": "logging-fluentbit",
+          "provider": "kubernetes"
+        },
+        "name": "logging-fluentbit-b9v7n",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "logging-fluentbit",
+            "uid": "6b991597-158e-4962-8e9e-5549d4a91ef1"
+          }
+        ],
+        "uid": "2893a9c3-1cd2-4b5e-823a-00dc076d2640"
+      },
+      "ports": [
+        {
+          "name": "log-to-metrics",
+          "port": 2021,
+          "protocol": "TCP"
+        },
+        {
+          "name": "logging-fluentbit",
+          "port": 2020,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.34"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "logging-fluentd-b6t25",
+            "namespace": "logging",
+            "uid": "8c705d57-e3af-4674-a897-8682768328d0"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:43:22Z"
+        },
+        "generateName": "logging-fluentd-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-fluentd",
+          "app.kubernetes.io/part-of": "logging-service",
+          "component": "logging-fluentd",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "logging-fluentd",
+          "name": "logging-fluentd",
+          "provider": "kubernetes"
+        },
+        "name": "logging-fluentd-th8nd",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "logging-fluentd",
+            "uid": "a39a76a9-4065-4b19-b897-f36e2d832128"
+          }
+        ],
+        "uid": "9cc6ed7b-d907-499f-a038-c793a3367cab"
+      },
+      "ports": [
+        {
+          "name": "logging-fluentd",
+          "port": 24220,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.26"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "logging-operator-8f4c99447-pxfl9",
+            "namespace": "logging",
+            "uid": "6570cea5-9a33-407b-a519-2f114902aa09"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:40:09Z"
+        },
+        "generateName": "logging-operator-",
+        "labels": {
+          "app.kubernetes.io/component": "operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "logging-operator",
+          "app.kubernetes.io/part-of": "logging-service",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "logging-operator",
+          "name": "logging-operator"
+        },
+        "name": "logging-operator-4jpfz",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "logging-operator",
+            "uid": "89f43a05-f5ae-45f8-a38b-e89c45ee7bd8"
+          }
+        ],
+        "uid": "1afbb627-04c5-4984-86d4-5797e2044632"
+      },
+      "ports": [
+        {
+          "name": "pprof",
+          "port": 9180,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.27"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "victorialogs-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "victorialogs-0",
+            "namespace": "logging",
+            "uid": "47d2d4a8-996f-4a9e-86be-b19affef700e"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:40:08Z"
+        },
+        "generateName": "victorialogs-headless-",
+        "labels": {
+          "app.kubernetes.io/component": "victorialogs",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "victorialogs",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/service-role": "headless",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "helm.sh/chart": "qubership-victorialogs-0.1.0",
+          "kubernetes.io/service-name": "victorialogs-headless",
+          "name": "victorialogs",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "victorialogs-headless-xw9w7",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "victorialogs-headless",
+            "uid": "99431567-22ee-4175-8ddc-6552146fd6bb"
+          }
+        ],
+        "uid": "ca2af74f-38f4-468a-b6fe-9f2848027a3b"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 9428,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.27"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "victorialogs-0",
+            "namespace": "logging",
+            "uid": "47d2d4a8-996f-4a9e-86be-b19affef700e"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:40:08Z"
+        },
+        "generateName": "victorialogs-",
+        "labels": {
+          "app.kubernetes.io/component": "victorialogs",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "victorialogs",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/service-role": "client",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "helm.sh/chart": "qubership-victorialogs-0.1.0",
+          "kubernetes.io/service-name": "victorialogs",
+          "name": "victorialogs"
+        },
+        "name": "victorialogs-wh5j5",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "victorialogs",
+            "uid": "84059512-2a00-407f-93e6-bdbc94bf5c9f"
+          }
+        ],
+        "uid": "2fa584ec-1ed5-4b56-8c70-5f6512590d62"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 9428,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.104"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "mongodb-operator-5b6b87954f-djhhz",
+            "namespace": "mongodb",
+            "uid": "3a9cef13-7d67-4057-b1a6-6e70cf232dcd"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:09:00Z"
+        },
+        "generateName": "mongodb-operator-",
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/managed-by-operator": "mongodb-operator",
+          "app.kubernetes.io/name": "mongodb-operator",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "mongodb-operator",
+          "name": "mongodb-operator"
+        },
+        "name": "mongodb-operator-l64l9",
+        "namespace": "mongodb",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "mongodb-operator",
+            "uid": "6eafe276-d4c1-464a-99bc-33eac0533cb5"
+          }
+        ],
+        "uid": "9d5d9e18-92b1-4cc0-9ce4-4e640b763fd6"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8069,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.121"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "mongodb-prometheus-exporter-5d8796dbdb-q5sd2",
+            "namespace": "mongodb",
+            "uid": "2a2fe679-0519-41d5-ba87-a86a84664e49"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:16:53Z"
+        },
+        "generateName": "mongodb-prometheus-exporter-",
+        "labels": {
+          "app": "mongo-cluster",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "mongodb-services-operator",
+          "app.kubernetes.io/name": "mongodb-prometheus-exporter",
+          "app.kubernetes.io/part-of": "mongodb-services",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "mongodb-prometheus-exporter",
+          "microservice": "mongodb-prometheus-exporter",
+          "name": "mongodb-prometheus-exporter"
+        },
+        "name": "mongodb-prometheus-exporter-m96pb",
+        "namespace": "mongodb",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "mongodb-prometheus-exporter",
+            "uid": "fb9639c1-0da4-4dcc-a7b9-8c50109b7add"
+          }
+        ],
+        "uid": "b7a89a42-a3d9-4943-a207-74ef4ae3bfb8"
+      },
+      "ports": [
+        {
+          "name": "mongos",
+          "port": 9216,
+          "protocol": "TCP"
+        },
+        {
+          "name": "datars1",
+          "port": 9218,
+          "protocol": "TCP"
+        },
+        {
+          "name": "datars2",
+          "port": 9219,
+          "protocol": "TCP"
+        },
+        {
+          "name": "datars3",
+          "port": 9220,
+          "protocol": "TCP"
+        },
+        {
+          "name": "cnfrs",
+          "port": 9217,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.108"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "mongodb-services-operator-6d9787bb86-l8mnz",
+            "namespace": "mongodb",
+            "uid": "612b4cc6-1595-4a5e-bf76-1c8cde37809c"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:09:24Z"
+        },
+        "generateName": "mongodb-services-operator-",
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/managed-by-operator": "mongodb-services-operator",
+          "app.kubernetes.io/name": "mongodb-services-operator",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "mongodb-services-operator",
+          "name": "mongodb-services-operator"
+        },
+        "name": "mongodb-services-operator-vmhjr",
+        "namespace": "mongodb",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "mongodb-services-operator",
+            "uid": "20b96592-aac0-489b-a47d-ac8309dc731b"
+          }
+        ],
+        "uid": "3c3ca7df-ca5e-4e4b-b923-d4417ae808a3"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8069,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.109"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "mongos-sbnjl",
+            "namespace": "mongodb",
+            "uid": "4ec08c20-fb86-4ef1-bdae-b471890252ee"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:11:45Z"
+        },
+        "generateName": "mongos-",
+        "labels": {
+          "app": "mongos",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "mongos"
+        },
+        "name": "mongos-gpkpd",
+        "namespace": "mongodb",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "mongos",
+            "uid": "13b485bc-1b41-4378-a997-aca8d5046d70"
+          }
+        ],
+        "uid": "8d1a0e9c-0937-407a-8f9e-8455cb4b324e"
+      },
+      "ports": [
+        {
+          "name": "mongo",
+          "port": 27017,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.7"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "blackbox-exporter-7f99676596-8d86k",
+            "namespace": "monitoring",
+            "uid": "a4fa9ad3-4b04-4e39-bffc-d8c4264857ff"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:47Z"
+        },
+        "generateName": "blackbox-exporter-",
+        "labels": {
+          "app.kubernetes.io/component": "blackboxExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "blackbox-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "blackbox-exporter",
+          "name": "blackbox-exporter"
+        },
+        "name": "blackbox-exporter-l7cj4",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "blackbox-exporter",
+            "uid": "e817a76d-fde0-4ff2-ae26-d24e5048dc64"
+          }
+        ],
+        "uid": "29c8d984-52f4-441b-94c6-d7b6e4b3a87d"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 9115,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.9"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cert-exporter-c6578c84d-7rgb7",
+            "namespace": "monitoring",
+            "uid": "f68541f6-4a77-464c-94f6-fcea04b5374f"
+          }
+        },
+        {
+          "addresses": [
+            "10.244.0.6"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cert-exporter-mnk2g",
+            "namespace": "monitoring",
+            "uid": "ae8442b6-86f2-4254-97df-8453c31750f3"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:49Z"
+        },
+        "generateName": "cert-exporter-",
+        "labels": {
+          "app.kubernetes.io/component": "certExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cert-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "cert-exporter",
+          "name": "cert-exporter"
+        },
+        "name": "cert-exporter-9gchp",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "cert-exporter",
+            "uid": "3ef980c1-9b49-4175-813f-e6e32443de96"
+          }
+        ],
+        "uid": "fcd0d152-1a0a-4c22-9e1b-d617f6bf6877"
+      },
+      "ports": [
+        {
+          "name": "metrics",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.13"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "cloud-events-exporter-68489cd994-7brqb",
+            "namespace": "monitoring",
+            "uid": "56327f4f-d542-4390-8d6e-9ff61538bd58"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:51Z"
+        },
+        "generateName": "cloud-events-exporter-",
+        "labels": {
+          "app.kubernetes.io/component": "cloudEventsExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "monitoring-cloud-events-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "cloud-events-exporter",
+          "name": "monitoring-cloud-events-exporter"
+        },
+        "name": "cloud-events-exporter-hxrzr",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "cloud-events-exporter",
+            "uid": "358358bb-cf65-47ff-80b2-6c22e751b357"
+          }
+        ],
+        "uid": "b0f54355-8403-4b26-8263-46074a3a906a"
+      },
+      "ports": [
+        {
+          "name": "health",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 9999,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.12"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "goldpinger-exporter-fgnk7",
+            "namespace": "monitoring",
+            "uid": "2d2ce202-447a-404b-b0ed-beccb8073808"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:23Z"
+        },
+        "generateName": "goldpinger-exporter-",
+        "labels": {
+          "app.kubernetes.io/component": "goldpingerExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "goldpinger-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "goldpinger-exporter",
+          "name": "goldpinger-exporter"
+        },
+        "name": "goldpinger-exporter-cz977",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "goldpinger-exporter",
+            "uid": "55dae3f8-5cc8-4048-9784-22e41a3530f6"
+          }
+        ],
+        "uid": "2e4d6653-5f3d-469d-8394-2027839d749e"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.123"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "grafana-deployment-cd4fd956-cmtzk",
+            "namespace": "monitoring",
+            "uid": "239a5117-43a5-4bc4-98d8-53d702d80a0f"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:17:17Z"
+        },
+        "generateName": "grafana-alert-",
+        "labels": {
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "grafana-alert",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "grafana-alert-fspjq",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "grafana-alert",
+            "uid": "288dba7f-faff-40ce-b288-5f251ced24b0"
+          }
+        ],
+        "uid": "f0dfbc09-6552-4e98-ad16-61df20125dc7"
+      },
+      "ports": [
+        {
+          "name": "grafana-alert",
+          "port": 9094,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.123"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "grafana-deployment-cd4fd956-cmtzk",
+            "namespace": "monitoring",
+            "uid": "239a5117-43a5-4bc4-98d8-53d702d80a0f"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:17:17Z"
+        },
+        "generateName": "grafana-service-",
+        "labels": {
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "grafana-service"
+        },
+        "name": "grafana-service-rq9zp",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "grafana-service",
+            "uid": "5d5056e1-3303-4340-9ed5-755c19d0796f"
+          }
+        ],
+        "uid": "dcc47ec5-e6a5-4ad3-a196-2ab6678f61a8"
+      },
+      "ports": [
+        {
+          "name": "grafana",
+          "port": 3000,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.10"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "json-exporter-557c764857-dw6dc",
+            "namespace": "monitoring",
+            "uid": "00636dc6-ee70-445c-b1d8-04ccbeb2f6b4"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:33Z"
+        },
+        "generateName": "json-exporter-",
+        "labels": {
+          "app.kubernetes.io/component": "jsonExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "json-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "json-exporter",
+          "name": "json-exporter"
+        },
+        "name": "json-exporter-959qr",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "json-exporter",
+            "uid": "30e028ea-cc19-4ffd-8a0e-9dc0db5458fb"
+          }
+        ],
+        "uid": "14d72c81-2d9e-457f-afd5-f718d5e1d8fb"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 7979,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.15"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "kube-state-metrics-8559669f7-pkv5c",
+            "namespace": "monitoring",
+            "uid": "3d5bcf0f-9c6e-486b-b445-e7c471bb7f78"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:39:07Z"
+        },
+        "generateName": "kube-state-metrics-",
+        "labels": {
+          "app.kubernetes.io/component": "kube-state-metrics",
+          "app.kubernetes.io/instance": "kube-state-metrics-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "kube-state-metrics",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v2.17.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "kube-state-metrics",
+          "name": "kube-state-metrics",
+          "platform.monitoring.app": "kube-state-metrics"
+        },
+        "name": "kube-state-metrics-jq5g7",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "kube-state-metrics",
+            "uid": "26d48a64-a67c-4592-acb9-00da5ea3584b"
+          }
+        ],
+        "uid": "54c67f60-4f9b-41b3-8481-c45fe2db2422"
+      },
+      "ports": [
+        {
+          "name": "http-metrics",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "telemetry",
+          "port": 8081,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "172.18.0.3"
+          ],
+          "conditions": {
+            "ready": true
+          },
+          "targetRef": {
+            "kind": "Node",
+            "name": "fleet-manager-lab-control-plane",
+            "uid": "9a4d4d17-eb72-4f4e-abb2-dab57affd2b5"
+          }
+        }
+      ],
+      "metadata": {
+        "generateName": "kubelet-",
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics",
+          "app.kubernetes.io/instance": "kubelet-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "kubelet",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.68.4",
+          "endpointslice.kubernetes.io/managed-by": "endpointslicemirroring-controller.k8s.io",
+          "k8s-app": "kubelet",
+          "kubernetes.io/service-name": "kubelet",
+          "name": "kubelet"
+        },
+        "name": "kubelet-rxxsm",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Endpoints",
+            "name": "kubelet",
+            "uid": "2724440f-60e7-4e3b-abab-2153985e5bdd"
+          }
+        ],
+        "uid": "abd03d5b-bd61-4f59-b6af-e7b2f233d49f"
+      },
+      "ports": [
+        {
+          "name": "https-metrics",
+          "port": 10250,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http-metrics",
+          "port": 10255,
+          "protocol": "TCP"
+        },
+        {
+          "name": "cadvisor",
+          "port": 4194,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.5"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "network-latency-exporter-j826n",
+            "namespace": "monitoring",
+            "uid": "6f5035b4-cd70-4df2-94a7-c4c084029731"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:06Z"
+        },
+        "generateName": "network-latency-exporter-",
+        "labels": {
+          "app.kubernetes.io/component": "networkLatencyExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "network-latency-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "network-latency-exporter",
+          "name": "network-latency-exporter"
+        },
+        "name": "network-latency-exporter-44lwh",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "network-latency-exporter",
+            "uid": "aedca82c-d1ef-4679-8471-9de484dc7334"
+          }
+        ],
+        "uid": "f48caf9b-c48b-459e-8eaf-d5deab9fdd5e"
+      },
+      "ports": [
+        {
+          "name": "telegraf-statsd",
+          "port": 8125,
+          "protocol": "TCP"
+        },
+        {
+          "name": "telegraf-udp",
+          "port": 8092,
+          "protocol": "UDP"
+        },
+        {
+          "name": "metrics",
+          "port": 9273,
+          "protocol": "TCP"
+        },
+        {
+          "name": "telegraf-tcp",
+          "port": 8094,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "172.18.0.3"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "node-exporter-jshcf",
+            "namespace": "monitoring",
+            "uid": "627565c1-7f58-463d-ad9e-08ce9eb57d30"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:59Z"
+        },
+        "generateName": "node-exporter-",
+        "labels": {
+          "app.kubernetes.io/component": "node-exporter",
+          "app.kubernetes.io/instance": "node-exporter-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "node-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v1.11.1",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "node-exporter",
+          "name": "node-exporter",
+          "platform.monitoring.app": "node-exporter",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "node-exporter-58mrl",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "node-exporter",
+            "uid": "104c708d-6951-4c4a-8964-809ae5081c92"
+          }
+        ],
+        "uid": "de274922-fede-4009-b36b-f4f8ea8d4166"
+      },
+      "ports": [
+        {
+          "name": "metrics",
+          "port": 9900,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": null,
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:37:58Z"
+        },
+        "generateName": "qubership-monitoring-operator-",
+        "labels": {
+          "app.kubernetes.io/component": "qubership-monitoring-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-monitoring-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "qubership-monitoring-operator",
+          "name": "qubership-monitoring-operator"
+        },
+        "name": "qubership-monitoring-operator-mkmx2",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "qubership-monitoring-operator",
+            "uid": "9ad9c72b-ea9d-49a9-b0c3-72bb5faae253"
+          }
+        ],
+        "uid": "1b614b5f-c797-43cf-950b-865e941ebe3b"
+      },
+      "ports": null
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.11"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "version-exporter-5b7b6bbd75-p2jl8",
+            "namespace": "monitoring",
+            "uid": "b42cca02-27f4-41ca-9b45-a5065001ccba"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:42Z"
+        },
+        "generateName": "version-exporter-",
+        "labels": {
+          "app.kubernetes.io/component": "versionExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "version-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "version-exporter",
+          "name": "version-exporter"
+        },
+        "name": "version-exporter-lx779",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "version-exporter",
+            "uid": "d03a91e9-1ece-4932-819c-404147ab3937"
+          }
+        ],
+        "uid": "310b2d94-dbcb-4265-97e1-a8ae072b4d71"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 9100,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.14"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "victoriametrics-operator-f579b5fbd-6dw6q",
+            "namespace": "monitoring",
+            "uid": "2352eb7d-6a1d-4bcf-b05b-e58bbe419dbf"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:38:53Z"
+        },
+        "generateName": "victoriametrics-operator-",
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics-operator",
+          "app.kubernetes.io/instance": "victoriametrics-operator-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "victoriametrics-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.68.4",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "victoriametrics-operator",
+          "name": "victoriametrics-operator",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "victoriametrics-operator-rkzgg",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "victoriametrics-operator",
+            "uid": "ff358b4a-c6d4-4623-b039-5a24e9c47e59"
+          }
+        ],
+        "uid": "095fa766-68d1-44aa-9a1b-b123dd352dd5"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "webhook",
+          "port": 9443,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.18"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "vmagent-k8s-65444bd868-qrttx",
+            "namespace": "monitoring",
+            "uid": "701667ee-314a-4dd0-972d-1fa30c7c5a7c"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:43Z"
+        },
+        "generateName": "vmagent-k8s-",
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmagent",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "vmagent-k8s",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmagent-k8s-k9ln8",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "vmagent-k8s",
+            "uid": "ca3ca042-a68b-4853-be74-2fe79ab2b536"
+          }
+        ],
+        "uid": "0685f49f-1054-478f-a198-f1f929c2e11f"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8429,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.20"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "vmalert-k8s-849b5c78bf-mv22d",
+            "namespace": "monitoring",
+            "uid": "a88a57d0-5007-4464-a660-0274a08544de"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:39:31Z"
+        },
+        "generateName": "vmalert-k8s-",
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmalert",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "vmalert-k8s",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmalert-k8s-4wzv9",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "vmalert-k8s",
+            "uid": "ed436265-c9c1-4453-a254-88aba3b11dc0"
+          }
+        ],
+        "uid": "6321ede4-2c38-4615-a954-7e4d135644cc"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.17"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "vmalertmanager-k8s-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "vmalertmanager-k8s-0",
+            "namespace": "monitoring",
+            "uid": "db307426-a21f-4a92-9255-bfc046e022b6"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:49Z"
+        },
+        "generateName": "vmalertmanager-k8s-",
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmalertmanager",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "vmalertmanager-k8s",
+          "managed-by": "vm-operator",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "vmalertmanager-k8s-22q5h",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "vmalertmanager-k8s",
+            "uid": "f861142b-7fb6-4965-bafb-811a8193b7a7"
+          }
+        ],
+        "uid": "0c7cb7b2-4c40-43ec-994d-437c3930be6f"
+      },
+      "ports": [
+        {
+          "name": "tcp-mesh",
+          "port": 9094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "udp-mesh",
+          "port": 9094,
+          "protocol": "UDP"
+        },
+        {
+          "name": "http",
+          "port": 9093,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.21"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "vmauth-k8s-6bd84f675-cq5f2",
+            "namespace": "monitoring",
+            "uid": "a60d6284-211e-450a-8af9-689b008509ed"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:53Z"
+        },
+        "generateName": "vmauth-k8s-",
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmauth",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "vmauth-k8s",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmauth-k8s-9lxkd",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "vmauth-k8s",
+            "uid": "1f148c91-1d12-4d7a-8a57-46e933245b7b"
+          }
+        ],
+        "uid": "f994b4cf-124c-4676-98c1-e92646800c13"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8427,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.28"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "vmsingle-k8s-5df486f44d-ndscn",
+            "namespace": "monitoring",
+            "uid": "f7e4eb09-2bd2-4bc8-83d0-2af349ce9f08"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:40:06Z"
+        },
+        "generateName": "vmsingle-k8s-",
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "k8s",
+          "app.kubernetes.io/name": "vmsingle",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "vmsingle-k8s",
+          "managed-by": "vm-operator"
+        },
+        "name": "vmsingle-k8s-ds56x",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "vmsingle-k8s",
+            "uid": "f3f9fb0a-f356-4f9f-8e7b-5f731b03040d"
+          }
+        ],
+        "uid": "87429cc8-b5f0-4c49-944e-e2966072a783"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8429,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http-alias",
+          "port": 8429,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.127"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "opensearch-0",
+            "namespace": "opensearch",
+            "uid": "1ed6c963-bf49-4e04-b158-cbf1eef072ec"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:19:22Z"
+        },
+        "generateName": "opensearch-data-svc-",
+        "labels": {
+          "app": "opensearch",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opensearch-data-svc",
+          "app.kubernetes.io/part-of": "opensearch-service",
+          "app.kubernetes.io/version": "2.7.4",
+          "chart": "opensearch-2.7.4",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "heritage": "Helm",
+          "kubernetes.io/service-name": "opensearch-data-svc",
+          "name": "opensearch-data-svc",
+          "release": "opensearch",
+          "role": "data",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "opensearch-data-svc-shfns",
+        "namespace": "opensearch",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "opensearch-data-svc",
+            "uid": "b8fe4eae-66a0-4c6a-8457-7c08dae8a7a3"
+          }
+        ],
+        "uid": "39a2d6e1-7a17-4aca-8078-74b3ca2a2b0d"
+      },
+      "ports": [
+        {
+          "name": "transport",
+          "port": 9300,
+          "protocol": "TCP"
+        },
+        {
+          "name": "rca",
+          "port": 9650,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http",
+          "port": 9200,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 9600,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.127"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "opensearch-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "opensearch-0",
+            "namespace": "opensearch",
+            "uid": "1ed6c963-bf49-4e04-b158-cbf1eef072ec"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:19:22Z"
+        },
+        "generateName": "opensearch-discovery-",
+        "labels": {
+          "app": "opensearch",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opensearch-discovery",
+          "app.kubernetes.io/part-of": "opensearch-service",
+          "app.kubernetes.io/version": "2.7.4",
+          "chart": "opensearch-2.7.4",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "heritage": "Helm",
+          "kubernetes.io/service-name": "opensearch-discovery",
+          "name": "opensearch-discovery",
+          "release": "opensearch",
+          "role": "master",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "opensearch-discovery-d5nn7",
+        "namespace": "opensearch",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "opensearch-discovery",
+            "uid": "8c2bc653-5c9b-47ce-88d9-ccfe1c8f4763"
+          }
+        ],
+        "uid": "ce3cabb1-456f-422d-8a7f-21f68ed4b696"
+      },
+      "ports": [
+        {
+          "name": "",
+          "port": 9300,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.127"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "opensearch-0",
+            "namespace": "opensearch",
+            "uid": "1ed6c963-bf49-4e04-b158-cbf1eef072ec"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:19:22Z"
+        },
+        "generateName": "opensearch-internal-",
+        "labels": {
+          "app": "opensearch",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opensearch-internal",
+          "app.kubernetes.io/part-of": "opensearch-service",
+          "app.kubernetes.io/version": "2.7.4",
+          "chart": "opensearch-2.7.4",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "heritage": "Helm",
+          "kubernetes.io/service-name": "opensearch-internal",
+          "name": "opensearch-internal",
+          "release": "opensearch",
+          "role": "client"
+        },
+        "name": "opensearch-internal-9rzz4",
+        "namespace": "opensearch",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "opensearch-internal",
+            "uid": "1b74e653-279f-4703-9361-57780a62d417"
+          }
+        ],
+        "uid": "63ed8554-4aee-45ae-b858-2ae98f2839aa"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 9200,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.124"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "opensearch-monitoring-54f56f8656-7qppn",
+            "namespace": "opensearch",
+            "uid": "c62681a0-900b-4452-8e79-44064964bd7d"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:17:58Z"
+        },
+        "generateName": "opensearch-monitoring-",
+        "labels": {
+          "app": "opensearch",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opensearch-monitoring",
+          "app.kubernetes.io/part-of": "opensearch-service",
+          "app.kubernetes.io/version": "2.7.4",
+          "chart": "opensearch-2.7.4",
+          "component": "opensearch-monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "heritage": "Helm",
+          "kubernetes.io/service-name": "opensearch-monitoring",
+          "name": "opensearch-monitoring",
+          "release": "opensearch"
+        },
+        "name": "opensearch-monitoring-sk8g7",
+        "namespace": "opensearch",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "opensearch-monitoring",
+            "uid": "7635af0e-f0e9-420a-bd0c-a6028e33a43e"
+          }
+        ],
+        "uid": "d738c81b-97be-4ed6-8b30-070c9b83e65d"
+      },
+      "ports": [
+        {
+          "name": "opensearch-monitoring-tcp",
+          "port": 8094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "opensearch-monitoring-statsd",
+          "port": 8125,
+          "protocol": "TCP"
+        },
+        {
+          "name": "opensearch-monitoring-udp",
+          "port": 8092,
+          "protocol": "UDP"
+        },
+        {
+          "name": "prometheus-cli",
+          "port": 8096,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.127"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "opensearch-0",
+            "namespace": "opensearch",
+            "uid": "1ed6c963-bf49-4e04-b158-cbf1eef072ec"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:19:22Z"
+        },
+        "generateName": "opensearch-",
+        "labels": {
+          "app": "opensearch",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opensearch",
+          "app.kubernetes.io/part-of": "opensearch-service",
+          "app.kubernetes.io/version": "2.7.4",
+          "chart": "opensearch-2.7.4",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "heritage": "Helm",
+          "kubernetes.io/service-name": "opensearch",
+          "name": "opensearch",
+          "release": "opensearch",
+          "role": "client"
+        },
+        "name": "opensearch-n7s2s",
+        "namespace": "opensearch",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "opensearch",
+            "uid": "61887ac2-a9b3-4365-8586-c8af387d029e"
+          }
+        ],
+        "uid": "4bebf6ff-849b-4d9d-8f00-1b6ba3e31d8c"
+      },
+      "ports": [
+        {
+          "name": "transport",
+          "port": 9300,
+          "protocol": "TCP"
+        },
+        {
+          "name": "rca",
+          "port": 9650,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http",
+          "port": 9200,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 9600,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.57"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "qubership-open-telemetry-collector-85dfddbc4c-ncj5n",
+            "namespace": "otel",
+            "uid": "028f7b54-aa1f-46c3-ad8b-ea6098a1eacf"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:47:12Z"
+        },
+        "generateName": "qubership-open-telemetry-collector-",
+        "labels": {
+          "app": "open-telemetry-collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-open-telemetry-collector",
+          "app.kubernetes.io/part-of": "open-telemetry-collector",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "qubership-open-telemetry-collector",
+          "name": "qubership-open-telemetry-collector"
+        },
+        "name": "qubership-open-telemetry-collector-5jgs8",
+        "namespace": "otel",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "qubership-open-telemetry-collector",
+            "uid": "d3d9ed22-ecd0-4b5a-a63b-cd517bef3cc0"
+          }
+        ],
+        "uid": "f9bb7e54-7a8b-459c-928b-ae37aeb29c7a"
+      },
+      "ports": [
+        {
+          "name": "exporter-prom",
+          "port": 8889,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp-http",
+          "port": 4318,
+          "protocol": "TCP"
+        },
+        {
+          "name": "grpc",
+          "port": 14250,
+          "protocol": "TCP"
+        },
+        {
+          "name": "c-tchan-trft",
+          "port": 14267,
+          "protocol": "TCP"
+        },
+        {
+          "name": "jaeger-compact",
+          "port": 6831,
+          "protocol": "UDP"
+        },
+        {
+          "name": "sentry-receiver",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "pprof",
+          "port": 1777,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http-zipkin",
+          "port": 9411,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http-c-binary-trft",
+          "port": 14268,
+          "protocol": "TCP"
+        },
+        {
+          "name": "otlp",
+          "port": 4317,
+          "protocol": "TCP"
+        },
+        {
+          "name": "self-telemetry",
+          "port": 8888,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.78"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pgbackrest-exporter-6bf4f7b846-czk62",
+            "namespace": "postgres",
+            "uid": "89ef2958-af87-4ad9-87e1-438c2c469da6"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:43:13Z"
+        },
+        "generateName": "backrest-exporter-",
+        "labels": {
+          "app": "pgbackrest-exporter",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "backrest-exporter",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "postgres-operator",
+          "app.kubernetes.io/name": "backrest-exporter",
+          "app.kubernetes.io/part-of": "postgres-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "backrest-exporter",
+          "name": "backrest-exporter"
+        },
+        "name": "backrest-exporter-8w8fw",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "backrest-exporter",
+            "uid": "dd1ac55c-8458-4d10-a399-880c9b1aa5e0"
+          }
+        ],
+        "uid": "683f3989-191d-42ea-acd8-5442870cff7f"
+      },
+      "ports": [
+        {
+          "name": "brexporter",
+          "port": 9854,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.76"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "pg-patroni-node1-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pg-patroni-node1-0",
+            "namespace": "postgres",
+            "uid": "ff67cccd-c573-4824-9065-30fbafe7b9be"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:34Z"
+        },
+        "generateName": "backrest-headless-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "backrest-headless",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "backrest-headless",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "backrest-headless",
+          "name": "backrest-headless",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "backrest-headless-5t2nf",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "backrest-headless",
+            "uid": "e3985c37-ea67-4fda-951f-21e5b1034212"
+          }
+        ],
+        "uid": "42baa9ea-6cbd-48e2-8562-5bf195423a48"
+      },
+      "ports": [
+        {
+          "name": "backrest",
+          "port": 3000,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.76"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pg-patroni-node1-0",
+            "namespace": "postgres",
+            "uid": "ff67cccd-c573-4824-9065-30fbafe7b9be"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:34Z"
+        },
+        "generateName": "backrest-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "backrest",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "backrest",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "backrest",
+          "name": "backrest"
+        },
+        "name": "backrest-rlvfj",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "backrest",
+            "uid": "7837ef86-838d-4cbc-9a26-e74c9a628680"
+          }
+        ],
+        "uid": "aef756d2-5936-4de1-98b2-cca31389bd37"
+      },
+      "ports": [
+        {
+          "name": "backrest",
+          "port": 3000,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.71"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "monitoring-collector-8cdfdcf6b-2b5mc",
+            "namespace": "postgres",
+            "uid": "99b4449c-dab3-4222-b5cb-0378f7882777"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:39:46Z"
+        },
+        "generateName": "monitoring-collector-",
+        "labels": {
+          "app": "monitoring-collector",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "monitoring-collector",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "postgres-operator",
+          "app.kubernetes.io/name": "monitoring-collector",
+          "app.kubernetes.io/part-of": "postgres-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "monitoring-collector",
+          "name": "monitoring-collector"
+        },
+        "name": "monitoring-collector-nlm9p",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "monitoring-collector",
+            "uid": "377efe4e-4695-4d0f-8b43-b9200569ad3c"
+          }
+        ],
+        "uid": "26027621-ae73-4daa-aadd-2831a502a856"
+      },
+      "ports": [
+        {
+          "name": "port",
+          "port": 8000,
+          "protocol": "TCP"
+        },
+        {
+          "name": "prometheus-port",
+          "port": 9273,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.76"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pg-patroni-node1-0",
+            "namespace": "postgres",
+            "uid": "ff67cccd-c573-4824-9065-30fbafe7b9be"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:34Z"
+        },
+        "generateName": "pg-patroni-api-",
+        "labels": {
+          "app": "patroni",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "pg-patroni-api",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "pg-patroni-api",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "pg-patroni-api",
+          "name": "pg-patroni-api",
+          "pgcluster": "patroni"
+        },
+        "name": "pg-patroni-api-f8xcp",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "pg-patroni-api",
+            "uid": "ef871ee0-34fe-4953-aade-05808b560c1f"
+          }
+        ],
+        "uid": "c441ef14-4e0f-4656-b396-c0a5143ccac7"
+      },
+      "ports": [
+        {
+          "name": "patroni-ssh",
+          "port": 3022,
+          "protocol": "TCP"
+        },
+        {
+          "name": "patroni-api",
+          "port": 8008,
+          "protocol": "TCP"
+        },
+        {
+          "name": "pg-patroni",
+          "port": 5432,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": null,
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:25Z"
+        },
+        "generateName": "pg-patroni-ro-",
+        "labels": {
+          "app": "patroni",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "pg-patroni-ro",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "pg-patroni-ro",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "pg-patroni-ro",
+          "name": "pg-patroni-ro",
+          "pgcluster": "patroni"
+        },
+        "name": "pg-patroni-ro-p62zx",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "pg-patroni-ro",
+            "uid": "f27b65ac-b3a5-4099-9ef4-ea85d74c6cc6"
+          }
+        ],
+        "uid": "dbfd4466-8957-49ce-8bb0-dd86f1c93e0c"
+      },
+      "ports": null
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.76"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "pg-patroni-node1-0",
+            "namespace": "postgres",
+            "uid": "ff67cccd-c573-4824-9065-30fbafe7b9be"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:42:34Z"
+        },
+        "generateName": "pg-patroni-",
+        "labels": {
+          "app": "patroni",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "pg-patroni",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "patroni-core-operator",
+          "app.kubernetes.io/name": "pg-patroni",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "pg-patroni",
+          "name": "pg-patroni",
+          "pgcluster": "patroni"
+        },
+        "name": "pg-patroni-zxdr7",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "pg-patroni",
+            "uid": "2487c2d9-6dc3-4522-aa8e-428b4db6c48d"
+          }
+        ],
+        "uid": "79b1b87b-fc40-4d47-b013-2c6d2043d2d4"
+      },
+      "ports": [
+        {
+          "name": "patroni-ssh",
+          "port": 3022,
+          "protocol": "TCP"
+        },
+        {
+          "name": "patroni-api",
+          "port": 8008,
+          "protocol": "TCP"
+        },
+        {
+          "name": "pg-patroni",
+          "port": 5432,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.77"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "query-exporter-8f74c6855-zdvs7",
+            "namespace": "postgres",
+            "uid": "e1182c1d-73b3-443f-afa7-8280c3e257aa"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T17:43:48Z"
+        },
+        "generateName": "query-exporter-",
+        "labels": {
+          "app": "query-exporter",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "query-exporter",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "postgres-operator",
+          "app.kubernetes.io/name": "query-exporter",
+          "app.kubernetes.io/part-of": "postgres-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "query-exporter",
+          "name": "query-exporter"
+        },
+        "name": "query-exporter-xvsgx",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "query-exporter",
+            "uid": "d7c2ac17-3e3b-4304-8a3c-f4e81a3c0ecc"
+          }
+        ],
+        "uid": "133b4625-5287-4887-ac75-b37ea2a8178f"
+      },
+      "ports": [
+        {
+          "name": "web",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.53"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "profiler-backend-collector-0",
+            "namespace": "profiler",
+            "uid": "3a3de0ca-00d4-49c7-82e4-454ef0c38bb6"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:43:33Z"
+        },
+        "generateName": "profiler-backend-collector-agent-",
+        "labels": {
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/instance": "profiler-backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "profiler-backend",
+          "app.kubernetes.io/version": "1.0.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "helm.sh/chart": "profiler-backend-0.1.0",
+          "kubernetes.io/service-name": "profiler-backend-collector-agent"
+        },
+        "name": "profiler-backend-collector-agent-dpcb9",
+        "namespace": "profiler",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "profiler-backend-collector-agent",
+            "uid": "7092a3e1-9460-4a54-acfa-3365ec405ffe"
+          }
+        ],
+        "uid": "641880d5-bcc7-46d0-9c41-ce5bb713acd8"
+      },
+      "ports": [
+        {
+          "name": "agent",
+          "port": 1715,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.53"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "profiler-backend-collector-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "profiler-backend-collector-0",
+            "namespace": "profiler",
+            "uid": "3a3de0ca-00d4-49c7-82e4-454ef0c38bb6"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:43:33Z"
+        },
+        "generateName": "profiler-backend-collector-headless-",
+        "labels": {
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/instance": "profiler-backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "profiler-backend",
+          "app.kubernetes.io/version": "1.0.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "helm.sh/chart": "profiler-backend-0.1.0",
+          "kubernetes.io/service-name": "profiler-backend-collector-headless",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "profiler-backend-collector-headless-4bk9j",
+        "namespace": "profiler",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "profiler-backend-collector-headless",
+            "uid": "39890b63-64a4-460b-8f3c-a7674a290b49"
+          }
+        ],
+        "uid": "b5b0f409-2248-4c92-8697-30be49113c14"
+      },
+      "ports": [
+        {
+          "name": "internal",
+          "port": 8081,
+          "protocol": "TCP"
+        },
+        {
+          "name": "agent",
+          "port": 1715,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.52"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "profiler-backend-query-85d6c58786-2txtv",
+            "namespace": "profiler",
+            "uid": "3f866f72-9df9-4453-bdda-db3b86eb7055"
+          }
+        }
+      ],
+      "metadata": {
+        "generateName": "profiler-backend-query-",
+        "labels": {
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/instance": "profiler-backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "profiler-backend",
+          "app.kubernetes.io/version": "1.0.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "helm.sh/chart": "profiler-backend-0.1.0",
+          "kubernetes.io/service-name": "profiler-backend-query"
+        },
+        "name": "profiler-backend-query-jbj5w",
+        "namespace": "profiler",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "profiler-backend-query",
+            "uid": "89980bee-b56b-45a6-b127-d930641d658b"
+          }
+        ],
+        "uid": "78e06ef0-62ea-492c-8e31-a5e65948de12"
+      },
+      "ports": [
+        {
+          "name": "external",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.47"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "profiler-backend-seaweedfs-all-in-one-7dd8589b76-5m88p",
+            "namespace": "profiler",
+            "uid": "7358128b-c657-4924-b3f6-c11a963eeb47"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:42:50Z"
+        },
+        "generateName": "profiler-backend-seaweedfs-all-in-one-",
+        "labels": {
+          "app.kubernetes.io/component": "seaweedfs-all-in-one",
+          "app.kubernetes.io/instance": "profiler-backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "seaweedfs",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "helm.sh/chart": "seaweedfs-4.57.0",
+          "kubernetes.io/service-name": "profiler-backend-seaweedfs-all-in-one"
+        },
+        "name": "profiler-backend-seaweedfs-all-in-one-zxl47",
+        "namespace": "profiler",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "profiler-backend-seaweedfs-all-in-one",
+            "uid": "0ee2e78a-4f29-4ddc-b5ff-e74c4fe0925b"
+          }
+        ],
+        "uid": "716f2c5c-a82d-49d7-8f6e-e8895f8dbbfe"
+      },
+      "ports": [
+        {
+          "name": "swfs-volume-grpc",
+          "port": 18080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "swfs-filer-grpc",
+          "port": 18888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "server-metrics",
+          "port": 9324,
+          "protocol": "TCP"
+        },
+        {
+          "name": "swfs-master-grpc",
+          "port": 19333,
+          "protocol": "TCP"
+        },
+        {
+          "name": "swfs-master",
+          "port": 9333,
+          "protocol": "TCP"
+        },
+        {
+          "name": "swfs-s3",
+          "port": 8333,
+          "protocol": "TCP"
+        },
+        {
+          "name": "swfs-volume",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "swfs-filer",
+          "port": 8888,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.24"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "alloy-588947dd5b-gx2m9",
+            "namespace": "profiling",
+            "uid": "743606c4-4725-4db3-9b12-8131129a05ec"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-17T13:41:44Z"
+        },
+        "generateName": "alloy-",
+        "labels": {
+          "app.kubernetes.io/component": "networking",
+          "app.kubernetes.io/instance": "alloy",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "alloy",
+          "app.kubernetes.io/part-of": "alloy",
+          "app.kubernetes.io/version": "v1.22.0",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "helm.sh/chart": "alloy-1.16.0",
+          "kubernetes.io/service-name": "alloy"
+        },
+        "name": "alloy-smj7h",
+        "namespace": "profiling",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "alloy",
+            "uid": "4b30879b-5e72-4885-b032-7a2f2cd55bbf"
+          }
+        ],
+        "uid": "3eaafbca-e9da-41c2-bcfd-ab139d99d079"
+      },
+      "ports": [
+        {
+          "name": "http-metrics",
+          "port": 12345,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.100"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "rmqlocal-0",
+            "namespace": "rabbitmq",
+            "uid": "bb468bae-0ce0-4779-8420-d1e557b3fcc4"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:07:14Z"
+        },
+        "generateName": "rabbitmq-",
+        "labels": {
+          "app": "rmqlocal",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "rabbitmq-operator",
+          "app.kubernetes.io/name": "rabbitmq",
+          "app.kubernetes.io/part-of": "rabbitmq",
+          "app.kubernetes.io/technology": "python",
+          "app.kubernetes.io/version": "",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "rabbitmq",
+          "name": "rabbitmq"
+        },
+        "name": "rabbitmq-579jv",
+        "namespace": "rabbitmq",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "rabbitmq",
+            "uid": "ae85cb7d-ecb9-4dee-96e2-c41d95858860"
+          }
+        ],
+        "uid": "dd4b28d1-cf7b-47a6-b0be-51064efa9077"
+      },
+      "ports": [
+        {
+          "name": "15692-tcp",
+          "port": 15692,
+          "protocol": "TCP"
+        },
+        {
+          "name": "15672-tcp",
+          "port": 15672,
+          "protocol": "TCP"
+        },
+        {
+          "name": "5672-tcp",
+          "port": 5672,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.100"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "rmqlocal-0",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "rmqlocal-0",
+            "namespace": "rabbitmq",
+            "uid": "bb468bae-0ce0-4779-8420-d1e557b3fcc4"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:07:14Z"
+        },
+        "generateName": "rmqlocal-",
+        "labels": {
+          "app": "rmqlocal",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "rabbitmq-operator",
+          "app.kubernetes.io/name": "rabbitmq",
+          "app.kubernetes.io/part-of": "rabbitmq",
+          "app.kubernetes.io/technology": "python",
+          "app.kubernetes.io/version": "",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "rmqlocal",
+          "name": "rabbitmq",
+          "rabbitmq-app": "rmqlocal",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "rmqlocal-fjdtm",
+        "namespace": "rabbitmq",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "rmqlocal",
+            "uid": "63ccd960-e4a4-4f08-88a4-b0bf1eb3c2ff"
+          }
+        ],
+        "uid": "a8690b18-554d-48e7-8b8a-5ad4ce0af783"
+      },
+      "ports": [
+        {
+          "name": "15671-tcp-local",
+          "port": 15671,
+          "protocol": "TCP"
+        },
+        {
+          "name": "25672-tcp-local",
+          "port": 25672,
+          "protocol": "TCP"
+        },
+        {
+          "name": "5671-tcp-local",
+          "port": 5671,
+          "protocol": "TCP"
+        },
+        {
+          "name": "15672-tcp-local",
+          "port": 15672,
+          "protocol": "TCP"
+        },
+        {
+          "name": "4369-tcp-local",
+          "port": 4369,
+          "protocol": "TCP"
+        },
+        {
+          "name": "5672-tcp-local",
+          "port": 5672,
+          "protocol": "TCP"
+        },
+        {
+          "name": "15692-tcp-local",
+          "port": 15692,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.91"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "redis-5b98ff6647-4klmf",
+            "namespace": "redis",
+            "uid": "c5d023ae-afb5-45ec-971d-29f0ce41ebe4"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:04:24Z"
+        },
+        "generateName": "redis-",
+        "labels": {
+          "app": "redis",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/name": "redis",
+          "app.kubernetes.io/part-of": "dbaas-redis",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "redis",
+          "name": "redis"
+        },
+        "name": "redis-kg5zs",
+        "namespace": "redis",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "redis",
+            "uid": "44f55dfb-a450-4c86-85f1-c3458b0dd7a0"
+          }
+        ],
+        "uid": "104d52fe-427f-446f-ae39-ada0020277f6"
+      },
+      "ports": [
+        {
+          "name": "web",
+          "port": 6379,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.92"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "redis-monitoring-agent-8d87cbc9b-zxwmr",
+            "namespace": "redis",
+            "uid": "6aa1e2a9-ab7c-478e-aa99-8e18a15cca2a"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:05:01Z"
+        },
+        "generateName": "redis-monitoring-agent-",
+        "labels": {
+          "app": "redis-monitoring-agent",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/name": "redis-monitoring-agent",
+          "app.kubernetes.io/part-of": "dbaas-redis",
+          "deployment.netcracker.com/sessionId": "default-session-id",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "redis-monitoring-agent",
+          "name": "redis-monitoring-agent"
+        },
+        "name": "redis-monitoring-agent-6dm5v",
+        "namespace": "redis",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "redis-monitoring-agent",
+            "uid": "16f33bdb-9fca-44d0-8956-e2fd4251204d"
+          }
+        ],
+        "uid": "e157cd44-a032-4f77-9810-de25d46c4dc6"
+      },
+      "ports": [
+        {
+          "name": "telegraf-statsd",
+          "port": 8125,
+          "protocol": "TCP"
+        },
+        {
+          "name": "telegraf-udp",
+          "port": 8092,
+          "protocol": "UDP"
+        },
+        {
+          "name": "telegraf-tcp",
+          "port": 8094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "http",
+          "port": 9273,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.88"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "zookeeper-1-8556db9b44-tbdnp",
+            "namespace": "zookeeper",
+            "uid": "4cc4dc00-3c9a-4057-8d7f-b779f0f43726"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:03:44Z"
+        },
+        "generateName": "zookeeper-1-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "zookeeper-operator",
+          "app.kubernetes.io/name": "zookeeper",
+          "app.kubernetes.io/part-of": "zookeeper-service",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "zookeeper",
+          "component": "zookeeper",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "zookeeper-1",
+          "name": "zookeeper-1"
+        },
+        "name": "zookeeper-1-mdv9c",
+        "namespace": "zookeeper",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "zookeeper-1",
+            "uid": "3ef960f7-70cf-44df-956a-a5de131494c9"
+          }
+        ],
+        "uid": "945fc8d1-c65a-4dd0-b8f5-9c05eafb1f37"
+      },
+      "ports": [
+        {
+          "name": "prometheus-http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "nonencrypted-zookeeper-client",
+          "port": 2182,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-election",
+          "port": 3888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-jolokia",
+          "port": 9087,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-backup",
+          "port": 8081,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-followers",
+          "port": 2888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-client",
+          "port": 2181,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.88"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "zookeeper-1-8556db9b44-tbdnp",
+            "namespace": "zookeeper",
+            "uid": "4cc4dc00-3c9a-4057-8d7f-b779f0f43726"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:03:44Z"
+        },
+        "generateName": "zookeeper-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "zookeeper-operator",
+          "app.kubernetes.io/name": "zookeeper",
+          "app.kubernetes.io/part-of": "zookeeper-service",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "zookeeper",
+          "component": "zookeeper",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "zookeeper",
+          "name": "zookeeper"
+        },
+        "name": "zookeeper-6njvw",
+        "namespace": "zookeeper",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "zookeeper",
+            "uid": "f7351252-8126-4fb4-bec4-1f63c9f9cf9f"
+          }
+        ],
+        "uid": "3c4469d9-7cc3-4e48-887b-aa40ab94289b"
+      },
+      "ports": [
+        {
+          "name": "nonencrypted-zookeeper-client",
+          "port": 2182,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-client",
+          "port": 2181,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.89"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "zookeeper-monitoring-847b48458d-h9555",
+            "namespace": "zookeeper",
+            "uid": "e5a22c04-71f4-4749-b96d-d25ee4fec24f"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:03:55Z"
+        },
+        "generateName": "zookeeper-monitoring-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "zookeeper-operator",
+          "app.kubernetes.io/name": "zookeeper-monitoring",
+          "app.kubernetes.io/part-of": "zookeeper-service",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "component": "zookeeper-monitoring",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "zookeeper-monitoring",
+          "name": "zookeeper-monitoring"
+        },
+        "name": "zookeeper-monitoring-xgj7n",
+        "namespace": "zookeeper",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "zookeeper-monitoring",
+            "uid": "be92f69b-73f6-4c99-8164-05a11081c50a"
+          }
+        ],
+        "uid": "2343945a-8191-43dc-b0e0-c26f05181a6e"
+      },
+      "ports": [
+        {
+          "name": "zookeeper-monitoring-statsd",
+          "port": 8125,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-monitoring-udp",
+          "port": 8092,
+          "protocol": "UDP"
+        },
+        {
+          "name": "zookeeper-monitoring-tcp",
+          "port": 8094,
+          "protocol": "TCP"
+        },
+        {
+          "name": "prometheus-cli",
+          "port": 8096,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.0.88"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "hostname": "zookeeper-1",
+          "nodeName": "fleet-manager-lab-control-plane",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "zookeeper-1-8556db9b44-tbdnp",
+            "namespace": "zookeeper",
+            "uid": "4cc4dc00-3c9a-4057-8d7f-b779f0f43726"
+          }
+        }
+      ],
+      "metadata": {
+        "annotations": {
+          "endpoints.kubernetes.io/last-change-trigger-time": "2026-12-18T00:03:44Z"
+        },
+        "generateName": "zookeeper-server-",
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "zookeper-zookeeper",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "zookeeper-operator",
+          "app.kubernetes.io/name": "zookeeper",
+          "app.kubernetes.io/part-of": "zookeeper-service",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "zookeeper",
+          "component": "zookeeper",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "zookeeper-server",
+          "name": "zookeeper",
+          "service.kubernetes.io/headless": ""
+        },
+        "name": "zookeeper-server-b58q9",
+        "namespace": "zookeeper",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "zookeeper-server",
+            "uid": "5b7b66be-adbf-4ea0-9283-9ce14d610717"
+          }
+        ],
+        "uid": "635ba807-23df-47e8-b0ca-3413fd3a79b6"
+      },
+      "ports": [
+        {
+          "name": "nonencrypted-zookeeper-client",
+          "port": 2182,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-election",
+          "port": 3888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-backup",
+          "port": 8081,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-followers",
+          "port": 2888,
+          "protocol": "TCP"
+        },
+        {
+          "name": "zookeeper-client",
+          "port": 2181,
+          "protocol": "TCP"
+        }
+      ]
+    }
+  ],
+  "kind": "List"
+}

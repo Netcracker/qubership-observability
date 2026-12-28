@@ -13,9 +13,10 @@ import (
 
 func newVersionCommand(build buildversion.Info) *cobra.Command {
 	return &cobra.Command{
-		Use:   "version",
-		Short: "Print the build, schema, and catalog versions",
-		Args:  cobra.NoArgs,
+		Use:     "version",
+		Short:   "Print the build, schema, and catalog versions",
+		Example: "  fleet-manager version",
+		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			var output strings.Builder
 			fmt.Fprintln(&output, build.Version)

@@ -1,0 +1,63 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices",
+  "workloads": [
+    {
+      "namespace": "cert-manager",
+      "kind": "Deployment",
+      "name": "cert-manager",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "namespace": "cert-manager",
+      "kind": "Deployment",
+      "name": "cert-manager-cainjector",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "namespace": "cert-manager",
+      "kind": "Deployment",
+      "name": "cert-manager-webhook",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "namespace": "demo-app",
+      "kind": "Deployment",
+      "name": "demo",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "namespace": "istio-system",
+      "kind": "Deployment",
+      "name": "gateway-istio",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "namespace": "istio-system",
+      "kind": "Deployment",
+      "name": "istiod",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+    },
+    {
+      "namespace": "opentelemetry-operator-system",
+      "kind": "Deployment",
+      "name": "opentelemetry-operator",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing logging.netcracker.com/v1/loggingservices"
+    }
+  ]
+}

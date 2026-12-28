@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 )
@@ -45,6 +46,28 @@ func TestSnapshotJSONRoundTrip(t *testing.T) {
 	}
 	if got := marshalSnapshot(t, decoded); !equalJSON(t, got, want) {
 		t.Errorf("marshal decoded snapshot = %s, want %s", got, want)
+	}
+}
+
+func TestSnapshotJSONRoundTripsObservationTimeAndDerivedFacts(t *testing.T) {
+	const body = `{
+		"snapshotVersion":1,"cluster":"fixture","kubernetes":{},
+		"observedAt":"2026-12-07T08:30:04.25Z",
+		"derived":{
+			"jobs":{"outcome":"ok","items":[{"number":9007199254740993}]},
+			"targets":{"outcome":"forbidden","items":[],"error":"HTTP 403"}
+		}
+	}`
+	var decoded snapshot.Snapshot
+	if err := json.Unmarshal([]byte(body), &decoded); err != nil {
+		t.Fatalf("unmarshal snapshot: %v", err)
+	}
+	wantTime := time.Date(2026, 12, 7, 8, 30, 4, 250000000, time.UTC)
+	if got := decoded.ObservedAt; got == nil || !got.Equal(wantTime) {
+		t.Errorf("decoded observedAt = %v, want %s", got, wantTime)
+	}
+	if got := marshalSnapshot(t, decoded); !equalJSON(t, got, body) {
+		t.Errorf("marshal decoded snapshot = %s, want %s", got, body)
 	}
 }
 

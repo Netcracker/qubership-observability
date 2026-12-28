@@ -1,0 +1,16 @@
+change: Set the VictoriaMetrics operator configuration for reconciliation paused.
+why: The PlatformMonitoring CRD exposes this setting to control operator reconciliation.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/victoriametrics/vmOperator/paused
+        value: true
+expect:
+  MON-011:
+    status: disabled
+    value: paused
+    reasonContains: 'operator reconciliation is paused'

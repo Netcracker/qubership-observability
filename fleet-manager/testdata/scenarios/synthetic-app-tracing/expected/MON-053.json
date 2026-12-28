@@ -1,0 +1,67 @@
+{
+  "status": "recorded",
+  "value": "monitoring not enabled",
+  "reason": "Monitoring agent: the custom resource does not request this metrics endpoint",
+  "evidence": [
+    {
+      "resource": "netcracker.com/v7/kafkaservices",
+      "namespace": "kafka",
+      "name": "kafka",
+      "field": "spec.monitoring.dockerImage",
+      "value": "not set"
+    }
+  ],
+  "services": [
+    {
+      "namespace": "kafka",
+      "name": "kafka",
+      "monitor": "kafka/kafka-service-monitor",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "Monitoring agent: the custom resource does not request this metrics endpoint",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v7/kafkaservices",
+          "namespace": "kafka",
+          "name": "kafka",
+          "field": "spec.monitoring.dockerImage",
+          "value": "not set"
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka",
+      "monitor": "kafka/kafka-service-monitor-jmx-exporter",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "Broker JMX metrics: the custom resource does not request this metrics endpoint",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v7/kafkaservices",
+          "namespace": "kafka",
+          "name": "kafka",
+          "field": "spec.monitoring.dockerImage",
+          "value": "not set"
+        }
+      ]
+    },
+    {
+      "namespace": "kafka",
+      "name": "kafka",
+      "monitor": "kafka/kafka-lag-exporter-service-monitor",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "Consumer lag exporter: the custom resource does not request this metrics endpoint",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v7/kafkaservices",
+          "namespace": "kafka",
+          "name": "kafka",
+          "field": "spec.monitoring.lagExporter.dockerImage",
+          "value": "not set"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+change: The monitoring workload is absent.
+why: After deployment or manual deletion the operator or chart workload can be absent while the monitor remains.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: clickhouse
+      name: clickhouse
+    delete: true
+expect:
+  MON-063:
+    status: problem
+    value: workload missing
+    services:
+      - namespace: clickhouse
+        name: cluster
+        monitor: clickhouse/clickhouse-service-monitor
+        status: problem
+        value: workload missing

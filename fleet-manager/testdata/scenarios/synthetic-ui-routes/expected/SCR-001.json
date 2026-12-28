@@ -1,0 +1,5 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "The cluster does not serve monitoring.netcracker.com/v1/platformmonitorings"
+}

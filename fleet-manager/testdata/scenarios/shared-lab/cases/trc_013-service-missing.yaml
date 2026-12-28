@@ -1,0 +1,32 @@
+change: Delete the Jaeger collector Service.
+why: An operator can delete the collector Service while the Deployment and headless Service remain.
+edits:
+  - object:
+      resource: v1/services
+      namespace: jaeger
+      name: jaeger-collector
+    delete: true
+expect:
+  TRC-004:
+    status: problem
+    value: destination not found
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: problem
+        value: destination not found
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: problem
+        value: destination not found
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: problem
+        value: destination not found
+  TRC-013:
+    status: problem
+    value: service misconfigured
+    reasonContains: collector Service is missing

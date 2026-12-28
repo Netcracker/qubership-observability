@@ -1,0 +1,50 @@
+change: Replace the operator's etcd ServiceMonitor with the chart's, with the etcd monitor still requested.
+why: Older charts set kubernetesMonitors.etcdServiceMonitor.install to true and render the monitor themselves as etcd.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-etcd-service-monitor
+    delete: true
+  - object:
+      resource: operator.victoriametrics.com/v1beta1/vmservicescrapes
+      namespace: monitoring
+      name: monitoring-etcd-service-monitor
+    delete: true
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+    add:
+      apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata:
+        name: etcd
+        namespace: monitoring
+        labels:
+          app.kubernetes.io/managed-by: Helm
+          app.kubernetes.io/component: etcd-certs-to-secret
+      spec:
+        namespaceSelector:
+          matchNames: [kube-system]
+        selector:
+          matchLabels:
+            k8s-app: etcd
+        endpoints:
+          - port: metrics
+expect:
+  MON-033:
+    status: problem
+    value: not wired
+    reasonContains: 'etcd: not wired'
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/etcd
+        status: problem
+        value: monitor unselected
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        removed: true

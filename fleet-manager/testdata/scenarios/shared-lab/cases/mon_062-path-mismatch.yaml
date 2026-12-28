@@ -1,0 +1,22 @@
+change: A Consul monitor's existing job uses the health endpoint instead of the metrics endpoint.
+why: A monitor customization can change the HTTP path without changing the generated job identity.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: consul
+      name: consul-server-service-monitor
+    patch:
+      - op: replace
+        path: /spec/endpoints/0/path
+        value: /health
+expect:
+  MON-062:
+    status: problem
+    value: monitor not wired
+    reasonContains: /v1/agent/metrics
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: problem
+        value: monitor not wired

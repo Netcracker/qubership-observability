@@ -4,6 +4,14 @@
 #     - resource: monitoring.netcracker.com/v1/platformmonitorings
 #     - resource: apps/v1/deployments
 #       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings
+#       projection:
+#         fields:
+#           - metadata.labels
+#           - spec.selector
+#           - spec.template.metadata.labels
+#           - spec.template.spec.containers.name
+#           - spec.template.spec.containers.image
+#           - spec.template.spec.containers.ports
 #     - resource: monitoring.coreos.com/v1/podmonitors
 #       namespaces: anchor:monitoring.netcracker.com/v1/platformmonitorings
 package checks.mon_010
@@ -21,62 +29,50 @@ podmonitors := "monitoring.coreos.com/v1/podmonitors"
 
 default result := {"status": "limitation", "value": "unknown", "reason": "rule reached no conclusion"}
 
-result := k8s.limitation_for(pms) if not k8s.readable(pms)
-
-result := {
+result := k8s.limitation_for(pms) if {
+	not k8s.readable(pms)
+} else := {
 	"status": "not_applicable",
 	"value": "not applicable",
 	"reason": "no PlatformMonitoring object in the cluster",
 	"reads": [pms],
 } if {
-	k8s.readable(pms)
 	count(k8s.items(pms)) == 0
-}
-
-result := {
+} else := {
 	"status": "limitation",
 	"value": "unknown",
 	"reason": sprintf("%d PlatformMonitoring objects; MON-010 reports one installation", [count(k8s.items(pms))]),
 } if {
-	k8s.readable(pms)
 	count(k8s.items(pms)) > 1
+} else := object.union(installation_verdict, {"evidence": evidence}) if {
+	pm := mon.the_installation
+	evidence := array.concat(
+		[k8s.evidence(pms, pm, "metadata.name", pm.metadata.name)],
+		array.concat(deployment_evidence, object.get(installation_verdict, "evidence", [])),
+	)
 }
 
-result := k8s.limitation_for(deployments) if {
-	mon.the_installation
+installation_verdict := k8s.limitation_for(deployments) if {
 	not k8s.readable(deployments)
-}
-
-result := k8s.limitation_for(podmonitors) if {
-	mon.the_installation
-	k8s.readable(deployments)
+} else := k8s.limitation_for(podmonitors) if {
 	not k8s.readable(podmonitors)
-}
-
-result := {
+} else := {
 	"status": "limitation",
 	"value": "unknown",
 	"reason": sprintf("no monitoring operator Deployment in namespace %s", [mon.namespace]),
 } if {
-	k8s.readable(deployments)
-	k8s.readable(podmonitors)
 	count(operator_deployments) == 0
-}
-
-result := {
+} else := {
 	"status": "limitation",
 	"value": "unknown",
 	"reason": sprintf("%d monitoring operator Deployments in namespace %s", [count(operator_deployments), mon.namespace]),
 } if {
-	k8s.readable(podmonitors)
 	count(operator_deployments) > 1
-}
+} else := podmonitor_verdict(operator_deployments[0])
 
-result := from_podmonitor(d) if {
-	k8s.readable(podmonitors)
-	count(operator_deployments) == 1
+deployment_evidence := [k8s.evidence(deployments, d, "metadata.name", d.metadata.name) |
 	some d in operator_deployments
-}
+]
 
 # The operator's Deployment, found by the component label the chart sets; its name
 # follows monitoringOperator.name and may differ between installations.
@@ -85,19 +81,15 @@ operator_deployments := [d |
 	k8s.labels(d)["app.kubernetes.io/component"] == "qubership-monitoring-operator"
 ]
 
-# The chart names the PodMonitor after the operator.
-self_monitors(d) := [pm | some pm in k8s.items_in(podmonitors, mon.namespace); pm.metadata.name == d.metadata.name]
-
-# The objects this check reads do not carry the Helm release's PodMonitor install flag.
-from_podmonitor(d) := {
+# The chart names the PodMonitor after the operator. The objects this check reads do not
+# carry the Helm release's PodMonitor install flag.
+podmonitor_verdict(d) := judge(d, pm) if {
+	some pm in k8s.items_in(podmonitors, mon.namespace)
+	pm.metadata.name == d.metadata.name
+} else := {
 	"status": "problem",
 	"value": "missing",
 	"reason": sprintf("no PodMonitor %s in namespace %s", [d.metadata.name, mon.namespace]),
-} if count(self_monitors(d)) == 0
-
-from_podmonitor(d) := r if {
-	some pm in self_monitors(d)
-	r := judge(d, pm)
 }
 
 # The steps in order; the first that fails decides.
@@ -107,7 +99,7 @@ judge(d, pm) := {
 	"reason": sprintf("spec.namespaceSelector does not select namespace %s", [mon.namespace]),
 	"evidence": [k8s.evidence(podmonitors, pm, "spec.namespaceSelector", pm.spec.namespaceSelector)],
 } if {
-	not scrape.target_namespace(pm, d.metadata.namespace)
+	not scrape.target_namespace(pm, mon.namespace)
 } else := {
 	"status": "limitation",
 	"value": "unknown",
@@ -145,12 +137,14 @@ judge(d, pm) := {
 	],
 }
 
-endpoint_ports(pm) := {e.port | some e in scrape.endpoints(pm, "podMetricsEndpoints"); e.mode != "unnamed"}
+# An endpoint that sets no port scrapes every port, so it adds none here.
+endpoint_ports(pm) := {e.port | some e in scrape.endpoints(pm, "podMetricsEndpoints")}
 
 # Named ports match by name, numbers by containerPort.
-container_ports(d) := {p.name | some c in d.spec.template.spec.containers; some p in c.ports; p.name} | {p.containerPort |
+container_ports(d) := {p[key] |
 	some c in d.spec.template.spec.containers
 	some p in c.ports
+	some key in ["name", "containerPort"]
 }
 
 missing_ports(d, pm) := endpoint_ports(pm) - container_ports(d)

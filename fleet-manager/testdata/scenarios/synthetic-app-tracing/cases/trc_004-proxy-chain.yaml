@@ -1,0 +1,22 @@
+change: Forward the diag proxy to the OpenTelemetry Collector.
+why: An installation can centralize trace export through a Collector shared across namespaces.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: nc-diagnostic-agent
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "JAEGER_COLLECTOR_HOST", "value": "qubership-open-telemetry-collector.otel.svc" }]
+expect:
+  TRC-004:
+    status: ok
+    value: diag proxy to OpenTelemetry Collector to Jaeger
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: ok
+        value: diag proxy to OpenTelemetry Collector to Jaeger
+        reasonContains: "otel/qubership-open-telemetry-collector → jaeger/jaeger-collector"

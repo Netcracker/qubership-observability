@@ -1,0 +1,18 @@
+change: The expected metrics workload is missing.
+why: The component operator may not have reconciled its Deployment yet after the custom resource was installed.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: kafka
+      name: kafka-1
+    delete: true
+expect:
+  MON-053:
+    status: problem
+    value: workload missing
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: problem
+        value: workload missing

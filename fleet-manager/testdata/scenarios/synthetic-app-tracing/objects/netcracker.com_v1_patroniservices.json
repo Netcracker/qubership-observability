@@ -1,0 +1,14 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "netcracker.com/v1",
+      "kind": "PatroniServices",
+      "metadata": {
+        "name": "patroni-services",
+        "namespace": "postgres"
+      }
+    }
+  ],
+  "kind": "List"
+}

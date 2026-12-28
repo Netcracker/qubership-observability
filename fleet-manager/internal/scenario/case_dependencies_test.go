@@ -16,19 +16,26 @@ func TestRuleCaseReadDependencies(t *testing.T) {
 		nodes   = "v1/nodes"
 		pm      = "monitoring.netcracker.com/v1/platformmonitorings"
 		vmagent = "operator.victoriametrics.com/v1beta1/vmagents"
-		storage = "operator.victoriametrics.com/v1beta1/vmsingles"
-		prom    = "monitoring.coreos.com/v1/prometheuses"
 		monitor = "monitoring.coreos.com/v1/servicemonitors"
 		service = "v1/services"
 		slice   = "discovery.k8s.io/v1/endpointslices"
-		ns      = "v1/namespaces"
 	)
-	vmWithoutNamespaceSelector := []string{monitor, service, pm, vmagent, prom, "apps/v1/deployments", "operator.victoriametrics.com/v1beta1/vmservicescrapes"}
-	vmTargets := append(slices.Clone(vmWithoutNamespaceSelector), ns)
+	vmTargets := []string{monitor, service, snapshot.ScrapeJobs, "operator.victoriametrics.com/v1beta1/vmservicescrapes"}
 	vmEndpoints := append(slices.Clone(vmTargets), slice)
-	promTargets := []string{monitor, service, pm, vmagent, prom, ns}
-	promEndpoints := append(slices.Clone(promTargets), slice)
 	runner := caseEvaluator(t)
+
+	t.Run("MON-050 declared reads", func(t *testing.T) {
+		var got []string
+		for _, need := range runner.Needs()["MON-050"] {
+			got = append(got, need.Resource)
+		}
+		slices.Sort(got)
+		want := append(slices.Clone(vmEndpoints), pm, vmagent, "v1/namespaces")
+		slices.Sort(want)
+		if !slices.Equal(got, want) {
+			t.Errorf("MON-050 declares reads %v, want %v", got, want)
+		}
+	})
 
 	for _, test := range []struct {
 		scenario string
@@ -44,16 +51,16 @@ func TestRuleCaseReadDependencies(t *testing.T) {
 		{"vm-backend", "log_002-fluentbit-disabled.yaml", "LOG-002", []string{logging}, nil},
 		{"vm-backend", "log_002-partly-configured.yaml", "LOG-002", []string{logging}, nil},
 		{"vm-backend", "log_001-neither-collector.yaml", "LOG-002", []string{logging}, nil},
-		{"vm-backend", "", "MON-020", []string{pm, vmagent, storage}, nil},
-		{"vm-backend", "mon_020-vmagent-missing.yaml", "MON-020", []string{pm, vmagent}, nil},
-		{"vm-backend", "mon_020-vmsingle-missing.yaml", "MON-020", []string{pm, vmagent, storage}, nil},
-		{"prometheus-backend", "", "MON-020", []string{pm, prom}, nil},
-		{"prometheus-backend", "mon_020-prometheus-missing.yaml", "MON-020", []string{pm, prom}, nil},
-		{"vm-backend", "mon_020-no-installation.yaml", "MON-020", []string{pm}, nil},
 		{"vm-backend", "", "MON-050", vmEndpoints, vmTargets},
-		{"vm-backend", "mon_050-vmagent-selects-none.yaml", "MON-050", vmWithoutNamespaceSelector, vmWithoutNamespaceSelector},
-		{"prometheus-backend", "mon_050-prometheus-only.yaml", "MON-050", promEndpoints, promTargets},
+		{"vm-backend", "mon_050-vmagent-selects-none.yaml", "MON-050", vmEndpoints, vmTargets},
 		{"vm-backend", "mon_050-no-monitors.yaml", "MON-050", []string{monitor, service}, nil},
+		{"vm-backend", "", "MON-030",
+			append(slices.Clone(vmTargets), pm, "apps/v1/deployments", "v1/pods"), nil},
+		{"vm-backend", "mon_030-monitor-disabled.yaml", "MON-030", []string{pm, "apps/v1/deployments", "v1/pods"}, nil},
+		{"vm-backend", "mon_050-services-denied.yaml", "MON-030", []string{pm, monitor, "apps/v1/deployments"}, nil},
+		{"vm-backend", "mon_050-conversion-missing.yaml", "MON-032",
+			append(slices.Clone(vmTargets), pm, "apps/v1/daemonsets"), nil},
+		{"shared-lab", "mon_051-pods-denied.yaml", "MON-030", []string{pm, "apps/v1/deployments"}, nil},
 	} {
 		source := test.file
 		if source == "" {
@@ -62,7 +69,7 @@ func TestRuleCaseReadDependencies(t *testing.T) {
 		t.Run(test.check+"/"+test.scenario+"/"+source, func(t *testing.T) {
 			result := evaluateRecordedCase(t, runner, test.scenario, test.file)[test.check]
 			got, want := result.Reads(), slices.Clone(test.cluster)
-			if test.check == "MON-050" {
+			if test.check != "LOG-002" {
 				slices.Sort(got)
 				slices.Sort(want)
 			}
@@ -85,14 +92,6 @@ func TestRuleCaseReadDependencies(t *testing.T) {
 	}
 }
 
-func TestMON050BackendLimitationWithNoService(t *testing.T) {
-	runner := caseEvaluator(t)
-	result := evaluateRecordedCase(t, runner, "vm-backend", "mon_050-denied-backend-without-service.yaml")["MON-050"]
-	if result.Reason != "" {
-		t.Errorf("MON-050 summary reason with a denied backend read = %q, want an empty reason", result.Reason)
-	}
-}
-
 func TestLOG001AggregatorEvidence(t *testing.T) {
 	runner := caseEvaluator(t)
 	result := evaluateRecordedCase(t, runner, "vm-backend", "log_001-fluentbit-ha-only.yaml")["LOG-001"]
@@ -111,7 +110,6 @@ func TestLOG002ReportsTheObservedContainerLoggingFlag(t *testing.T) {
 		name, file string
 		want       any
 	}{
-		{"enabled", "", true},
 		{"enabled with denied nodes", "log_002-nodes-denied.yaml", true},
 		{"disabled", "log_002-fluentbit-disabled.yaml", false},
 		{"omitted", "log_002-fluentbit-flag-omitted.yaml", "not set"},
@@ -131,6 +129,16 @@ func TestLOG002ReportsTheObservedContainerLoggingFlag(t *testing.T) {
 
 func evaluateRecordedCase(t *testing.T, runner *evaluate.Evaluator, scenario, file string) map[string]evaluate.Result {
 	t.Helper()
+	snap := snapshotForRecordedCase(t, runner, scenario, file)
+	results, defects := runner.Run(t.Context(), snap)
+	if len(defects) != 0 {
+		t.Fatalf("evaluator defects = %+v, want none", defects)
+	}
+	return results
+}
+
+func snapshotForRecordedCase(t *testing.T, runner *evaluate.Evaluator, scenario, file string) snapshot.Snapshot {
+	t.Helper()
 	dir := filepath.Join(scenarioRoot, scenario)
 	data, err := readReplay(dir, "")
 	if err != nil {
@@ -143,14 +151,31 @@ func evaluateRecordedCase(t *testing.T, runner *evaluate.Evaluator, scenario, fi
 			t.Fatal(err)
 		}
 	}
-	plan := snapshot.MergeNeeds(slices.Collect(maps.Values(runner.Needs()))...)
-	snap, err := buildCaseSnapshot(scenario, data, c, plan)
+	needs := runner.Needs()
+	plan := snapshot.MergeNeeds(slices.Collect(maps.Values(needs))...)
+	snap, err := buildCaseSnapshot(scenario, data, c, plan, needs["PRF-EBPF-001"]...)
 	if err != nil {
 		t.Fatal(err)
 	}
-	results, defects := runner.Run(t.Context(), snap)
-	if len(defects) != 0 {
-		t.Fatalf("evaluator defects = %+v, want none", defects)
+	return snap
+}
+
+func TestMON010DeploymentEvidenceWithMissingPodMonitor(t *testing.T) {
+	runner := caseEvaluator(t)
+	result := evaluateRecordedCase(t, runner, "vm-backend", "mon_010-no-podmonitor.yaml")["MON-010"]
+	want := []evaluate.Evidence{
+		{
+			Resource: "monitoring.netcracker.com/v1/platformmonitorings", Namespace: "monitoring",
+			Name: "platformmonitoring", Field: "metadata.name", Value: "platformmonitoring",
+		},
+		{
+			Resource: "apps/v1/deployments", Namespace: "monitoring",
+			Name: "monitoring-operator", Field: "metadata.name", Value: "monitoring-operator",
+		},
 	}
-	return results
+	for _, entry := range want {
+		if !slices.Contains(result.Evidence, entry) {
+			t.Errorf("MON-010 evidence with a missing PodMonitor = %+v, want it to include %+v", result.Evidence, entry)
+		}
+	}
 }

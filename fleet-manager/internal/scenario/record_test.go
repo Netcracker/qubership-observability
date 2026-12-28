@@ -1,6 +1,7 @@
 package scenario
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -328,4 +329,95 @@ func assertJSON(t *testing.T, path, want string) {
 func asJSON(value any) []byte {
 	body, _ := json.Marshal(value)
 	return body
+}
+
+func TestRegenerateProjectsConfigMapsAndKeepsAnchorLabels(t *testing.T) {
+	root := t.TempDir()
+	dir := installManifest(t, root, "selected", testManifest)
+	rules := testRules()
+	rules["TEST-001"][0].Projection = &snapshot.Projection{Fields: []string{"metadata.name"}}
+	rules["TEST-001"][1].Projection = &snapshot.Projection{Keys: []string{"key"}}
+	if _, err := Regenerate(root, "testdata", "", rules); err != nil {
+		t.Fatalf("Regenerate(selected) = %v, want success", err)
+	}
+	assertList(t, dir, configmaps, `{"apiVersion":"v1","kind":"List","items":[
+		{"apiVersion":"v1","kind":"ConfigMap","metadata":{"name":"a","namespace":"alpha"}},
+		{"apiVersion":"v1","kind":"ConfigMap","metadata":{"name":"z","namespace":"alpha"},"data":{"key":"value"}}
+	]}`)
+	assertList(t, dir, services, `{"apiVersion":"v1","kind":"List","items":[
+		{"apiVersion":"v1","kind":"Service","metadata":{"labels":{"track":"active"},"name":"anchor","namespace":"alpha"}},
+		{"apiVersion":"v1","kind":"Service","metadata":{"labels":{"track":"excluded"},"name":"other","namespace":"beta"}}
+	]}`)
+}
+
+func TestRegenerateKeepsOnlySecretMetadata(t *testing.T) {
+	root := t.TempDir()
+	dir := installManifest(t, root, "selected", testManifest)
+	captureRoot := t.TempDir()
+	captureDir := filepath.Join(captureRoot, "capture")
+	if err := os.CopyFS(captureDir, os.DirFS(captureFixture)); err != nil {
+		t.Fatal(err)
+	}
+	discoveryPath := filepath.Join(captureDir, "api__v1.json")
+	discovery, err := os.ReadFile(discoveryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withSecrets := bytes.Replace(discovery, []byte(`"resources": [`), []byte(`"resources": [
+		{"name":"secrets","kind":"Secret","namespaced":true,"verbs":["list"]},`), 1)
+	if err := os.WriteFile(discoveryPath, withSecrets, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	const imported = `{"kind":"SecretList","items":[
+		{"apiVersion":"v1","kind":"Secret","metadata":{"name":"imported","namespace":"alpha"},"data":{"canary":"YQ=="}}
+	]}`
+	if err := os.WriteFile(filepath.Join(captureDir, "api__v1__secrets.json"), []byte(imported), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	const secrets = "v1/secrets"
+	rules := testRules()
+	rules["TEST-002"] = []snapshot.Need{{Resource: secrets}}
+	if _, err := Regenerate(root, captureRoot, "", rules); err != nil {
+		t.Fatalf("Regenerate(selected) = %v, want success with metadata only", err)
+	}
+	assertList(t, dir, secrets, `{"apiVersion":"v1","kind":"List","items":[
+		{"apiVersion":"meta.k8s.io/v1","kind":"PartialObjectMetadata","metadata":{"name":"imported","namespace":"alpha"}}
+	]}`)
+}
+
+func TestRegenerateAcceptsMissingListsForEmptyAnchorSelection(t *testing.T) {
+	root := t.TempDir()
+	captureRoot := t.TempDir()
+	captureDir := filepath.Join(captureRoot, "capture")
+	if err := os.CopyFS(captureDir, os.DirFS(captureFixture)); err != nil {
+		t.Fatal(err)
+	}
+	paths, err := filepath.Glob(filepath.Join(captureDir, "api__v1__namespaces__*__configmaps.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range paths {
+		if err := os.Remove(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dir := installManifest(t, root, "empty-anchor", testManifest)
+	needs := testRules()
+	needs["TEST-001"][1].Scope.LabelSelector = "track=missing"
+	_, err = Regenerate(root, captureRoot, "", needs)
+	if err != nil {
+		t.Fatalf("Regenerate(empty-anchor) = %v, want success with no selected namespaces", err)
+	}
+
+	index, err := LoadNeeds(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	want := []NeedRecord{{Scope: "anchor:v1/services?labelSelector=track=missing", CRD: "built-in",
+		CaptureScope: snapshot.Namespaces, ObjectCount: &count}}
+	if got := index[configmaps]; !reflect.DeepEqual(got, want) {
+		t.Errorf("needs.json[%q] = %s, want %s", configmaps, asJSON(got), asJSON(want))
+	}
+	assertList(t, dir, configmaps, `{"apiVersion":"v1","kind":"List","items":[]}`)
 }

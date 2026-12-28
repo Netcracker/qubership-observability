@@ -1,0 +1,38 @@
+change: Use an unrelated application Service as the legacy dump host.
+why: A copied application Service override may point to a workload with no profiler.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: prod
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: REMOTE_DUMP_HOST
+      value: sample-otel.fm-sample
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+  PRF-QUB-004:
+    status: problem
+    value: broken path
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: problem
+      value: broken path
+      reasonContains: Service selects no profiler

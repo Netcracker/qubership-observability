@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "value": "enabled",
+  "workloads": [
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-diag",
+      "status": "ok",
+      "value": "enabled",
+      "reason": "http: enabled (TRACING_ENABLED is true)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-invalid",
+      "status": "ok",
+      "value": "enabled",
+      "reason": "http: enabled (TRACING_ENABLED is true)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-otel",
+      "status": "ok",
+      "value": "enabled",
+      "reason": "http: enabled (TRACING_ENABLED is true)"
+    }
+  ]
+}

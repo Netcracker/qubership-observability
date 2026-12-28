@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/buildversion"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/collect"
+	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 )
 
 // Run executes args with the given output streams. It returns 0 on success,
@@ -28,7 +30,11 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 
 	logger, _ := logs.logger(stderr)
-	logger.ErrorContext(ctx, err.Error(), "command", cmd.CommandPath())
+	help := cmd.CommandPath() + " --help"
+	if cmd.Name() == "help" {
+		help = root.CommandPath() + " --help"
+	}
+	logger.ErrorContext(ctx, err.Error(), "command", cmd.CommandPath(), "help", help)
 	if errors.Is(err, collect.ErrDiscoveryUnavailable) {
 		return 2
 	}
@@ -40,6 +46,7 @@ func newRootCommand(logs *logOptions) *cobra.Command {
 	root := &cobra.Command{
 		Use:           "fleet-manager",
 		Short:         "Check Kubernetes observability installations and build reports",
+		Example:       "  fleet-manager collect -o cluster.json\n  fleet-manager render cluster.json",
 		Version:       build.Version,
 		SilenceErrors: true,
 		SilenceUsage:  true,
@@ -55,7 +62,17 @@ func newRootCommand(logs *logOptions) *cobra.Command {
 	flags := root.PersistentFlags()
 	flags.StringVar(&logs.level, "log-level", "info", "Minimum log level (debug, info, warn, error)")
 	flags.StringVar(&logs.format, "log-format", "text", "Log format (text, json)")
-	root.AddCommand(newCollectCommand(logs, build.Version), newRenderCommand(build.Version), newVersionCommand(build))
+	root.AddCommand(newChecksCommand())
+	root.AddCommand(newCollectCommand(logs, build.Version), newRenderCommand(logs, build.Version), newVersionCommand(build), newRBACCommand(rules.Embedded()))
+	// Keep Cobra's help output, but reject unknown topics before it prints usage and returns success.
+	root.InitDefaultHelpCmd()
+	help, _, _ := root.Find([]string{"help"})
+	help.Args = func(_ *cobra.Command, args []string) error {
+		if _, rest, err := root.Find(args); err != nil || len(rest) != 0 {
+			return fmt.Errorf("unknown help topic %q", strings.Join(args, " "))
+		}
+		return nil
+	}
 	return root
 }
 

@@ -10,6 +10,41 @@
       "value": "selected and structurally wired",
       "evidence": [
         {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "demo-app-other",
+          "name": "demo-by-expression",
+          "field": "metadata.name",
+          "value": "demo-by-expression"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "demo-app-other",
+          "name": "demo-by-expression",
+          "field": "metadata.name",
+          "value": "demo-by-expression"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/demo-app-other/demo-by-expression/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "demo-app-other",
           "name": "demo-by-expression",
@@ -52,6 +87,41 @@
       "status": "ok",
       "value": "selected and structurally wired",
       "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "demo-app",
+          "name": "demo",
+          "field": "metadata.name",
+          "value": "demo"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "demo-app",
+          "name": "demo",
+          "field": "metadata.name",
+          "value": "demo"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/demo-app/demo/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
         {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "demo-app",
@@ -97,6 +167,41 @@
       "reason": "ports {\"does-not-exist\"} are not named ports of the Service",
       "evidence": [
         {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "demo-app",
+          "name": "demo-missing-port",
+          "field": "metadata.name",
+          "value": "demo-missing-port"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "demo-app",
+          "name": "demo-missing-port",
+          "field": "metadata.name",
+          "value": "demo-missing-port"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/demo-app/demo-missing-port/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "demo-app",
           "name": "demo-missing-port",
@@ -121,6 +226,41 @@
       "status": "ok",
       "value": "selected and structurally wired",
       "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/kafka/kafka-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
         {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "kafka",
@@ -170,6 +310,41 @@
       "status": "ok",
       "value": "selected and structurally wired",
       "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor-jmx-exporter",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor-jmx-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "kafka",
+          "name": "kafka-service-monitor-jmx-exporter",
+          "field": "metadata.name",
+          "value": "kafka-service-monitor-jmx-exporter"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/kafka/kafka-service-monitor-jmx-exporter/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
         {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "kafka",
@@ -222,6 +397,41 @@
       "value": "selected and structurally wired",
       "evidence": [
         {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "logging",
+          "name": "victorialogs",
+          "field": "metadata.name",
+          "value": "victorialogs"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "logging",
+          "name": "victorialogs",
+          "field": "metadata.name",
+          "value": "victorialogs"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/logging/victorialogs/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "logging",
           "name": "victorialogs",
@@ -264,6 +474,41 @@
       "status": "ok",
       "value": "selected and structurally wired",
       "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "cert-exporter",
+          "field": "metadata.name",
+          "value": "cert-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "cert-exporter",
+          "field": "metadata.name",
+          "value": "cert-exporter"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/cert-exporter/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
         {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
@@ -310,6 +555,41 @@
       "status": "ok",
       "value": "selected and structurally wired",
       "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-core-dns-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-core-dns-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-core-dns-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-core-dns-service-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-core-dns-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
         {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
@@ -359,6 +639,41 @@
       "value": "selected and structurally wired",
       "evidence": [
         {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-etcd-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-etcd-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-etcd-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-etcd-service-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-etcd-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-etcd-service-monitor",
@@ -402,6 +717,41 @@
       "value": "selected and structurally wired",
       "evidence": [
         {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-apiserver-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-kube-apiserver-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-apiserver-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-kube-apiserver-service-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-kube-apiserver-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-kube-apiserver-service-monitor",
@@ -444,6 +794,83 @@
       "status": "ok",
       "value": "selected and structurally wired",
       "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-state-metrics",
+          "field": "metadata.name",
+          "value": "monitoring-kube-state-metrics"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kube-state-metrics",
+          "field": "metadata.name",
+          "value": "monitoring-kube-state-metrics"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-kube-state-metrics/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-kube-state-metrics/1"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-kube-state-metrics/2"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
         {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
@@ -503,6 +930,83 @@
       "status": "ok",
       "value": "selected and structurally wired",
       "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-kubelet-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-kubelet-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-kubelet-service-monitor",
+          "field": "metadata.name",
+          "value": "monitoring-kubelet-service-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-kubelet-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-kubelet-service-monitor/1"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-kubelet-service-monitor/2"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
         {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
@@ -567,6 +1071,41 @@
       "value": "selected and structurally wired",
       "evidence": [
         {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-node-exporter",
+          "field": "metadata.name",
+          "value": "monitoring-node-exporter"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-node-exporter",
+          "field": "metadata.name",
+          "value": "monitoring-node-exporter"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-node-exporter/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-node-exporter",
@@ -612,6 +1151,41 @@
       "value": "selected and structurally wired",
       "evidence": [
         {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-victoriametrics-operator",
+          "field": "metadata.name",
+          "value": "monitoring-victoriametrics-operator"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "monitoring",
+          "name": "monitoring-victoriametrics-operator",
+          "field": "metadata.name",
+          "value": "monitoring-victoriametrics-operator"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/monitoring/monitoring-victoriametrics-operator/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "monitoring",
           "name": "monitoring-victoriametrics-operator",
@@ -656,6 +1230,62 @@
       "status": "ok",
       "value": "selected and structurally wired",
       "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/servicemonitors",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "metadata.name",
+          "value": "qubership-open-telemetry-collector-service-monitor"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
+          "namespace": "otel",
+          "name": "qubership-open-telemetry-collector-service-monitor",
+          "field": "metadata.name",
+          "value": "qubership-open-telemetry-collector-service-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/otel/qubership-open-telemetry-collector-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/otel/qubership-open-telemetry-collector-service-monitor/1"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        },
         {
           "resource": "operator.victoriametrics.com/v1beta1/vmservicescrapes",
           "namespace": "otel",

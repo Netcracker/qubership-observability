@@ -7,3 +7,33 @@ expect:
     status: limitation
     value: unknown
     reasonContains: HTTP 403
+  LOG-009:
+    status: limitation
+    value: unknown
+  MON-051:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: jaeger
+        name: ""
+        monitor: jaeger/jaeger-collector
+        removed: true
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentbit-all-pods
+        removed: true
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentd-pod-monitor
+        removed: true
+      - namespace: logging
+        name: ""
+        monitor: logging/logging-operator-metrics
+        removed: true
+      - namespace: monitoring
+        name: ""
+        monitor: monitoring/monitoring-operator
+        removed: true
+  MON-001:
+    status: limitation
+    value: unknown

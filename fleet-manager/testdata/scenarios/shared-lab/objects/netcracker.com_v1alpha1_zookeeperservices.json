@@ -1,0 +1,19 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "netcracker.com/v1alpha1",
+      "kind": "ZooKeeperService",
+      "metadata": {
+        "name": "zookeeper",
+        "namespace": "zookeeper"
+      },
+      "spec": {
+        "monitoring": {
+          "dockerImage": "ghcr.io/netcracker/qubership-zookeeper-monitoring:0.15.0"
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

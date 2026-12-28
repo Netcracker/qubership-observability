@@ -1,0 +1,43 @@
+change: Use the default diag proxy with no collector Service.
+why: The proxy chart can be installed before the profiler backend.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: prod
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: nc-diagnostic-agent
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: ESC_COLLECTOR_NS
+      value: profiler
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+  PRF-QUB-004:
+    status: problem
+    value: broken path
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: problem
+      value: broken path
+      reasonContains: "Profiler collector upstream esc-collector-service.profiler.svc: Service not found"

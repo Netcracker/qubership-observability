@@ -30,9 +30,13 @@ expect:
 - `edits`: changes to objects, applied in order.
 - `deny`: resource keys whose reads become `forbidden`.
 - `omitCRDs`: CRD names, `<plural>.<group>`, whose resources become `unsupported` with no objects.
+- `scrapeSecret`: replace the simulated VMAgent scrape configuration read with `absent`, `forbidden`, `malformed`, or
+  `empty`.
+- `addScrapeJobs`: map VMAgent `namespace/name` to distinct synthetic job names. The case harness appends these names
+  after extraction to an existing readable VMAgent fact.
 - `expect`, required: the result of every check the case changes.
 
-A case has at least one of `edits`, `deny`, and `omitCRDs`.
+A case has at least one of `edits`, `deny`, `omitCRDs`, `scrapeSecret`, and `addScrapeJobs`.
 
 ## Edits
 
@@ -57,8 +61,37 @@ rules. The evaluator checks that the admitted objects produce the same results a
 
 An entry of `expect` gives the `status` and `value` of the check's cluster result, and optionally `reasonContains`, a
 text the `reason` must contain. For a service-scoped check, list under `services` every service entry the case adds,
-changes, or removes, identified by `namespace`, `name`, and `monitor`. An added or changed
-entry gives `status` and `value`, optionally `reasonContains`; a removed entry gives `removed: true`.
+changes, or removes, identified by `namespace`, `name`, and `monitor`. For a workload-scoped check, list them under
+`workloads`, identified by `namespace`, `kind`, and `name`. An added or changed entry gives `status` and `value`,
+optionally `reasonContains`; a removed entry gives `removed: true`.
+
+The HLT-001 part of `shared-lab/cases/hlt_001-attribute-health-fixtures.yaml` lists all three changed workloads.
+
+```yaml
+expect:
+  HLT-001:
+    status: problem
+    value: unhealthy
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: problem
+        value: unhealthy
+        reasonContains: CrashLoopBackOff
+      - namespace: fm-health
+        kind: Pod
+        name: never-ready
+        status: problem
+        value: unhealthy
+        reasonContains: pod never-ready is not ready
+      - namespace: fm-health
+        kind: Pod
+        name: unschedulable
+        status: problem
+        value: unhealthy
+        reasonContains: didn't match Pod's node affinity/selector
+```
 
 A check is changed by a case when its whole result, `reason` and `evidence` included, differs from the scenario's
 `expected/<CHECK-ID>.json`. The test fails when:
@@ -82,10 +115,10 @@ case needs the owner's approval for that case; without it, the line goes.
 ## New scenarios
 
 A scenario is a recorded kind cluster in `testdata/scenarios/<name>/`: `versions.yaml` with the capture source, the
-Kubernetes version, and the component versions, then `needs.json`, `objects/`, and `expected/`, which the tools
-write. Record a new one only when a situation needs a resource, a namespace, an API version, or a component version
-no scenario has; a case covers everything else. All scenarios replay on one envtest API server, and the test requires
-each scenario's `kubernetes` version to match it, so a second Kubernetes version needs replay and CI support first.
+Kubernetes and component versions, and `observedAt` for replay. The tools write `needs.json`, `objects/`, and
+`expected/`. Record a new one only when a situation needs a resource, a namespace, an API version, or a component
+version no scenario has. A case covers everything else. All scenarios replay on one envtest API server, and their
+`kubernetes` versions must match it. Supporting a second version requires changes to replay and CI.
 
 `go run ./tools/scenario ... -all` rebuilds scenarios from the raw captures it is given. When the error says a list is
 missing or too narrow in a capture, capture the cluster again. `capture.sh` lists each custom resource only in the
@@ -95,7 +128,8 @@ CRD's storage version, so a non-storage version needs the script extended first.
    does not exist yet. `KCTX` selects the Kubernetes context.
 2. Keep the raw captures outside Git, archive them, and write the new scenario's `versions.yaml` from an existing
    one: `source.capture` is the capture directory within the archive, `source.archiveSHA256` the archive's SHA-256,
-   and `source.crds` the shared CRD directory when the scenario takes its CRDs from there. The top-level `crds` names
+   and `source.crds` the shared CRD directory when the scenario takes its CRDs from there. Set `observedAt` to the
+   recorded observation time in RFC 3339 format. The top-level `crds` names
    the shared CRD set under `testdata/scenarios/`. Scenarios in one set must have identical CRDs; give a scenario
    whose CRDs differ a set of its own.
 3. With `FLEET_MANAGER_CAPTURES` pointing to the parent directory of the extracted captures, run

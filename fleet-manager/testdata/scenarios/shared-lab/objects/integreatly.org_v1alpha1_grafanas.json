@@ -1,0 +1,33 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "integreatly.org/v1alpha1",
+      "kind": "Grafana",
+      "metadata": {
+        "name": "grafana",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "7b2fae33-78df-413c-91db-9db4020a3d76"
+      },
+      "spec": {
+        "config": {
+          "log": {
+            "level": "warn",
+            "mode": "console"
+          }
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

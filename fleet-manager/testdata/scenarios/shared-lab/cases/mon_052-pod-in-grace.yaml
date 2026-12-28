@@ -1,0 +1,26 @@
+change: The collector pod has stayed unready for 10 minutes outside a rollout.
+why: A failing readiness probe can keep the monitoring collector unready with its container still running.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: postgres
+      name: monitoring-collector-8cdfdcf6b-2b5mc
+    patch:
+      - op: replace
+        path: /status/conditions
+        value:
+          - type: Ready
+            status: 'False'
+            reason: ContainersNotReady
+            lastTransitionTime: '2026-12-18T09:05:23Z'
+expect:
+  MON-052:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: 'is not ready (Running)'

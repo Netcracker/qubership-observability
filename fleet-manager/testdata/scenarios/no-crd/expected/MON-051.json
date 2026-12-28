@@ -1,0 +1,91 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "services": [
+    {
+      "namespace": "jaeger",
+      "name": "",
+      "monitor": "jaeger/jaeger-collector",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "jaeger",
+          "name": "jaeger-collector",
+          "field": "metadata.name",
+          "value": "jaeger-collector"
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/fluentbit-all-pods",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "fluentbit-all-pods",
+          "field": "metadata.name",
+          "value": "fluentbit-all-pods"
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/fluentd-pod-monitor",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "fluentd-pod-monitor",
+          "field": "metadata.name",
+          "value": "fluentd-pod-monitor"
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/logging-operator-metrics",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "logging-operator-metrics",
+          "field": "metadata.name",
+          "value": "logging-operator-metrics"
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "",
+      "monitor": "monitoring/monitoring-operator",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-operator",
+          "field": "metadata.name",
+          "value": "monitoring-operator"
+        }
+      ]
+    }
+  ]
+}

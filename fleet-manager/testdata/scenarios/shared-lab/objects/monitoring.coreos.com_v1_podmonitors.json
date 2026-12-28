@@ -1,0 +1,352 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "name": "sample-otel",
+        "namespace": "fm-sample",
+        "uid": "f0c8d61d-98af-4918-8120-3dc0850d3ceb"
+      },
+      "spec": {
+        "podMetricsEndpoints": [
+          {
+            "path": "/metrics",
+            "port": "http"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app": "sample-otel"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "jaeger",
+          "meta.helm.sh/release-namespace": "jaeger"
+        },
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector",
+          "app.kubernetes.io/part-of": "jaeger",
+          "name": "jaeger-collector"
+        },
+        "name": "jaeger-collector",
+        "namespace": "jaeger",
+        "uid": "428d6ab1-5dc3-4bc6-9582-90f39aa862d3"
+      },
+      "spec": {
+        "jobLabel": "k8s",
+        "podMetricsEndpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "metrics",
+            "scheme": "http"
+          }
+        ],
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/component",
+              "operator": "In",
+              "values": [
+                "collector",
+                "query"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "logging",
+          "meta.helm.sh/release-namespace": "logging"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "fluentbit-all-pods",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/processed-by-operator": "prometheus-operator",
+          "name": "fluentbit-all-pods"
+        },
+        "name": "fluentbit-all-pods",
+        "namespace": "logging",
+        "uid": "a6023e4b-84ca-4667-b02b-18c98a5739c0"
+      },
+      "spec": {
+        "jobLabel": "fluentbit",
+        "podMetricsEndpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "log-to-metrics"
+          },
+          {
+            "interval": "30s",
+            "path": "/api/v2/metrics/prometheus",
+            "port": "http"
+          },
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "reload-metrics"
+          }
+        ],
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "logging-fluentbit",
+                "logging-fluentbit-forwarder",
+                "logging-fluentbit-aggregator"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "logging",
+          "meta.helm.sh/release-namespace": "logging"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "fluentd-pod-monitor",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/processed-by-operator": "prometheus-operator",
+          "name": "fluentd-pod-monitor"
+        },
+        "name": "fluentd-pod-monitor",
+        "namespace": "logging",
+        "uid": "bccc6c71-8903-453b-99c3-3faaeb66561d"
+      },
+      "spec": {
+        "jobLabel": "k8s-app",
+        "podMetricsEndpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "metrics",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "logging-fluentd"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "logging-operator-metrics-logging",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-operator-metrics",
+          "app.kubernetes.io/part-of": "logging-service",
+          "name": "logging-operator-metrics"
+        },
+        "name": "logging-operator-metrics",
+        "namespace": "logging",
+        "uid": "2674d6f0-c9c6-4d4a-8a86-15dd3d634920"
+      },
+      "spec": {
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "interval": "30s",
+            "port": "http-metrics",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "name": "logging-operator"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-grafana-operator-pod-monitor-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-grafana-operator-pod-monitor",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v4.10.1",
+          "name": "monitoring-grafana-operator-pod-monitor"
+        },
+        "name": "monitoring-grafana-operator-pod-monitor",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "c0dc2f8e-2c08-4a7b-9e08-715127643e52"
+      },
+      "spec": {
+        "jobLabel": "grafana-operator-pod-monitor",
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "bearerTokenSecret": {
+              "key": "",
+              "name": ""
+            },
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "controller_runtime_reconcile_time_seconds_bucket;(0.005|0.01|0.025|0.05|0.15|0.2|0.25|0.3|0.35|0.4|0.45|0.6|0.7|0.8|0.9|1.25|1.5|1.75|2.5|3|3.5|4|4.5|6|7|8|9|15|20|25|40|50)",
+                "sourceLabels": [
+                  "__name__",
+                  "le"
+                ]
+              }
+            ],
+            "port": "metrics",
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "name": "grafana-operator"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-grafana-pod-monitor-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-grafana-pod-monitor",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "12.4.3",
+          "k8s-app": "grafana-pod-monitor",
+          "name": "monitoring-grafana-pod-monitor"
+        },
+        "name": "monitoring-grafana-pod-monitor",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "031a4422-65d3-4a6f-99e0-84f5ad333ecb"
+      },
+      "spec": {
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {},
+        "podMetricsEndpoints": [
+          {
+            "bearerTokenSecret": {
+              "key": "",
+              "name": ""
+            },
+            "interval": "30s",
+            "port": "grafana-http",
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app": "grafana"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "PodMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "qubership-monitoring-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "monitoring-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+          "name": "monitoring-operator"
+        },
+        "name": "monitoring-operator",
+        "namespace": "monitoring",
+        "uid": "f59e396f-1057-442b-b117-a723766d28fa"
+      },
+      "spec": {
+        "jobLabel": "k8s-app",
+        "podMetricsEndpoints": [
+          {
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "controller_runtime_reconcile_time_seconds_bucket;(0.005|0.01|0.025|0.05|0.15|0.2|0.25|0.3|0.35|0.4|0.45|0.6|0.7|0.8|0.9|1.25|1.5|1.75|2.5|3|3.5|4|4.5|6|7|8|9|15|20|25|40|50)",
+                "sourceLabels": [
+                  "__name__",
+                  "le"
+                ]
+              }
+            ],
+            "port": "http",
+            "relabelings": [],
+            "scheme": "http"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "monitoring-operator"
+          }
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

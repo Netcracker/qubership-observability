@@ -1,0 +1,19 @@
+change: The Jaeger collector Deployment uses the latest image tag.
+why: A chart image tag override can point to the moving latest tag.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: jaeger
+      name: jaeger-collector
+    patch:
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: jaegertracing/jaeger:latest
+      - op: add
+        path: /status/observedGeneration
+        value: 100
+expect:
+  TRC-013:
+    status: limitation
+    value: unknown
+    reasonContains: no collector image version

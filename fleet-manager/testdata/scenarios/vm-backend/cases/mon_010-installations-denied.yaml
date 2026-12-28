@@ -1,0 +1,309 @@
+change: The collector cannot list PlatformMonitoring.
+why: An incomplete ClusterRole can allow backend reads but omit the installation CRD.
+deny:
+  - monitoring.netcracker.com/v1/platformmonitorings
+expect:
+  MON-010:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing monitoring.netcracker.com/v1/platformmonitorings
+  MON-050:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: default
+        name: kubernetes
+        monitor: monitoring/monitoring-kube-apiserver-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app-other/demo-by-expression
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: demo-app
+        name: demo
+        monitor: demo-app/demo-missing-port
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: kafka
+        name: kafka-1
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: kafka
+        name: kafka-monitoring
+        monitor: kafka/kafka-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: kube-system
+        name: etcd
+        monitor: monitoring/monitoring-etcd-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: kube-system
+        name: kube-dns
+        monitor: monitoring/monitoring-core-dns-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: logging
+        name: victorialogs
+        monitor: logging/victorialogs
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: monitoring
+        name: kube-state-metrics
+        monitor: monitoring/monitoring-kube-state-metrics
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: monitoring
+        name: kubelet
+        monitor: monitoring/monitoring-kubelet-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: monitoring
+        name: node-exporter
+        monitor: monitoring/monitoring-node-exporter
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: monitoring
+        name: victoriametrics-operator
+        monitor: monitoring/monitoring-victoriametrics-operator
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+      - namespace: otel
+        name: qubership-open-telemetry-collector
+        monitor: otel/qubership-open-telemetry-collector-service-monitor
+        status: limitation
+        value: unknown
+        reasonContains: Cannot establish VMAgent ownership from monitoring.netcracker.com/v1/platformmonitorings
+  SCR-001:
+    status: limitation
+    value: unknown
+  HLT-005:
+    status: limitation
+    value: unknown
+    reasonContains: 'access denied (HTTP 403) when listing monitoring.netcracker.com/v1/platformmonitorings'
+  LOG-009:
+    status: limitation
+    value: unknown
+  MON-011:
+    status: limitation
+    value: unknown
+  MON-033:
+    status: limitation
+    value: unknown
+  MON-051:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: jaeger
+        name: ""
+        monitor: jaeger/jaeger-collector
+        status: limitation
+        value: unknown
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentbit-all-pods
+        status: limitation
+        value: unknown
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentd-pod-monitor
+        status: limitation
+        value: unknown
+      - namespace: logging
+        name: ""
+        monitor: logging/logging-operator-metrics
+        status: limitation
+        value: unknown
+      - namespace: monitoring
+        name: ""
+        monitor: monitoring/monitoring-operator
+        status: limitation
+        value: unknown
+  HLT-001:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: monitoring
+        kind: Deployment
+        name: vmagent-k8s
+        removed: true
+      - namespace: monitoring
+        kind: Deployment
+        name: vmalert-k8s
+        removed: true
+      - namespace: monitoring
+        kind: Deployment
+        name: vmauth-k8s
+        removed: true
+      - namespace: monitoring
+        kind: Deployment
+        name: vmsingle-k8s
+        removed: true
+      - namespace: monitoring
+        kind: StatefulSet
+        name: vmalertmanager-k8s
+        removed: true
+  MON-032:
+    status: limitation
+    value: unknown
+  MON-030:
+    status: limitation
+    value: unknown
+  MON-040:
+    status: limitation
+    value: unknown
+  MON-041:
+    status: limitation
+    value: unknown
+  MON-042:
+    status: limitation
+    value: unknown
+  MON-043:
+    status: limitation
+    value: unknown
+  MON-044:
+    status: limitation
+    value: unknown
+  MON-045:
+    status: limitation
+    value: unknown
+  MON-047:
+    status: limitation
+    value: unknown
+  MON-046:
+    status: limitation
+    value: unknown
+  MON-001:
+    status: limitation
+    value: unknown
+  TRC-001:
+    status: limitation
+    value: unknown
+    workloads: &trc-001-rows
+      - namespace: cert-manager
+        kind: Deployment
+        name: cert-manager
+        status: limitation
+        value: unknown
+      - namespace: cert-manager
+        kind: Deployment
+        name: cert-manager-cainjector
+        status: limitation
+        value: unknown
+      - namespace: cert-manager
+        kind: Deployment
+        name: cert-manager-webhook
+        status: limitation
+        value: unknown
+      - namespace: demo-app
+        kind: Deployment
+        name: demo
+        status: limitation
+        value: unknown
+      - namespace: istio-system
+        kind: Deployment
+        name: gateway-istio
+        status: limitation
+        value: unknown
+      - namespace: istio-system
+        kind: Deployment
+        name: istiod
+        status: limitation
+        value: unknown
+      - namespace: opentelemetry-operator-system
+        kind: Deployment
+        name: opentelemetry-operator
+        status: limitation
+        value: unknown
+  TRC-004:
+    status: limitation
+    value: unknown
+    workloads: *trc-001-rows
+  TRC-005:
+    status: limitation
+    value: unknown
+    workloads: *trc-001-rows
+  MON-053:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown
+  PRF-QUB-002:
+    status: limitation
+    value: unknown
+    workloads: &profiling-workloads
+      - kind: Deployment
+        name: cert-manager
+        namespace: cert-manager
+        status: limitation
+        value: unknown
+      - kind: Deployment
+        name: cert-manager-cainjector
+        namespace: cert-manager
+        status: limitation
+        value: unknown
+      - kind: Deployment
+        name: cert-manager-webhook
+        namespace: cert-manager
+        status: limitation
+        value: unknown
+      - kind: Deployment
+        name: demo
+        namespace: demo-app
+        status: limitation
+        value: unknown
+      - kind: Deployment
+        name: gateway-istio
+        namespace: istio-system
+        status: limitation
+        value: unknown
+      - kind: Deployment
+        name: istiod
+        namespace: istio-system
+        status: limitation
+        value: unknown
+      - kind: Deployment
+        name: opentelemetry-operator
+        namespace: opentelemetry-operator-system
+        status: limitation
+        value: unknown
+  PRF-QUB-004:
+    status: limitation
+    value: unknown
+    workloads: *profiling-workloads

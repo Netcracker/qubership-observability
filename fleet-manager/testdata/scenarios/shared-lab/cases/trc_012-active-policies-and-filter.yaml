@@ -1,0 +1,64 @@
+change: Enable a tail sampler, a probabilistic sampler, and a filter in the trace pipeline.
+why: >-
+  The OpenTelemetry Collector chart supplies a composite policy with a 10 percent probabilistic subpolicy,
+  and its Sentry configuration uses a filter processor to drop session spans. A probabilistic sampler can
+  apply a fractional sample rate before traces reach storage.
+edits:
+  - object:
+      resource: v1/configmaps
+      namespace: otel
+      name: opentelemetry-collector-config
+    patch:
+      - op: replace
+        path: /data/otel.yaml
+        value: |
+          processors:
+            tail_sampling/main:
+              policies:
+                - name: composite-policy
+                  type: composite
+                  composite:
+                    max_total_spans_per_second: 1000
+                    policy_order: [probabilistic]
+                    composite_sub_policy:
+                      - name: probabilistic
+                        type: probabilistic
+                        probabilistic:
+                          sampling_percentage: 10
+                    rate_allocation:
+                      - policy: probabilistic
+                        percent: 100
+            tail_sampling/unused:
+              policies:
+                - name: allow-all
+                  type: always_sample
+            probabilistic_sampler/baseline:
+              sampling_percentage: 0.5
+            filter/removesessiontraces:
+              traces:
+                span:
+                  - attributes["sentry.envelop.type"] == "session"
+          service:
+            pipelines:
+              traces/export:
+                receivers: [otlp]
+                processors: [tail_sampling/main, probabilistic_sampler/baseline, filter/removesessiontraces]
+                exporters: [otlp]
+expect:
+  TRC-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+  TRC-012:
+    status: recorded
+    value: policies and filters recorded

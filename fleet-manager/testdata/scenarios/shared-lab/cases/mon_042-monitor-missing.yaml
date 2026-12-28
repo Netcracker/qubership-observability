@@ -1,0 +1,20 @@
+change: Remove the network-latency-exporter ServiceMonitor.
+why: The workload may be admitted before the monitor during chart installation.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: network-latency-exporter
+    delete: true
+expect:
+  MON-042:
+    status: problem
+    value: monitor missing
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: monitoring
+        name: network-latency-exporter
+        monitor: monitoring/network-latency-exporter
+        removed: true

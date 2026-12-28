@@ -1,0 +1,35 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "cannot determine configured signals for apps/v1/daemonsets/profiling/beyla, apps/v1/deployments/profiling/alloy",
+  "evidence": [
+    {
+      "resource": "apps/v1/deployments",
+      "namespace": "profiling",
+      "name": "alloy",
+      "field": "spec.template.spec.containers[].image",
+      "value": {
+        "image": "docker.io/grafana/alloy:v1.22.0",
+        "scale": {
+          "replicas": 1
+        },
+        "signals": "unknown",
+        "tool": "alloy"
+      }
+    },
+    {
+      "resource": "apps/v1/daemonsets",
+      "namespace": "profiling",
+      "name": "beyla",
+      "field": "spec.template.spec.containers[].image",
+      "value": {
+        "image": "docker.io/grafana/beyla:3.46.0",
+        "scale": {
+          "desired nodes": 1
+        },
+        "signals": "unknown",
+        "tool": "beyla"
+      }
+    }
+  ]
+}

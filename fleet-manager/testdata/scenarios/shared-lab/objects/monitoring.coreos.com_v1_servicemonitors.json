@@ -1,0 +1,2666 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "cassandra-services",
+          "meta.helm.sh/release-namespace": "cassandra"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/managed-by-operator": "cassandra-services-operator",
+          "app.kubernetes.io/name": "cassandra-exporter-service-monitor",
+          "app.kubernetes.io/part-of": "cassandra",
+          "app.kubernetes.io/version": "2.16.17",
+          "k8s-app": "cassandra-exporter-service-monitor"
+        },
+        "name": "cassandra-exporter-service-monitor",
+        "namespace": "cassandra",
+        "uid": "92d0f6a9-225e-461d-b656-bccd1a3ca8df"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "20s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "cassandra_table_bloom_filter_false_ratio",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_dropped_mutations_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_tombstones_scanned.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_client_request_view_replica_writes_successful_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_coordinator_latency_seconds_.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_client_request_cas_unfinished_commits_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_partition_size_minimum_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_node_operation_latency_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_cache_capacity_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_sstables_per_read_.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_jvm_threads_started_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_jvm_memory_pool_committed_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_jvm_memory_pool_initial_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_bloom_filter_disk_space_used_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_bloom_filter_false_positives_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_node_column_update_time_delta_seconds",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_row_cache_hits",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_memory_used_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_cache_entries",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_row_cache_misses",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_live_rows_scanned_.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_client_request_view_write_latency_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_keyspace_live_rows_scanned.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_storage_filesystem_usable_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_storage_filesystem_bytes_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_keyspace_effective_ownership_ratio",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_token_ownership_ratio",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_keyspace_column_update_time_delta_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_commit_log_size_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_dropped_messages_cross_node_latency_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_jvm_nio_buffer_pool_estimated_used_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_jvm_nio_buffer_pool_estimated_capacity_bytes_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_jvm_nio_buffer_pool_estimated_buffers",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_endpoint_phi",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_flushed_bytes_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_jvm_gc_estimated_collection_duration_seconds_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_memtable_switches",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_view_read_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_os_recent_cpu_load_ratio",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_os_free_swap_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_os_swap_bytes_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_os_free_memory_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_os_memory_bytes_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_process_cpu_seconds_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_process_vm_committed_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_process_open_file_descriptors",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_process_maximum_file_descriptors",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_os_1m_load_average",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_memtable_columns",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_buffer_pool_misses_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_estimated_partition_size_bytes.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_thread_pool_maximum_tasks",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_client_request_view_replica_writes_attempted_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_column_update_time_delta_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_dropped_messages_internal_latency_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_cache_hits_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_keyspace_sstables_per_read.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_pending_flushes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_buffer_pool_size_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_dropped_messages_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_client_request_cas_contentions.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_view_lock_acquisition_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_free_memtable_latency_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_keyspace_operation_latency_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_commit_log_segment_allocation_latency_seconds.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_estimated_columns.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_partition_size_mean_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_node_live_rows_scanned",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_estimated_partitions",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_node_tombstones_scanned",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_compression_ratio",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_cache_requests_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_repaired_ratio",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_table_compression_metadata_offheap_bytes",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_endpoint_generation",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_endpoint_downtime_seconds_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cassandra_compaction_completed_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "0\\.999|0\\.98|0\\.75",
+                "sourceLabels": [
+                  "quantile"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "cas_commit|cas_prepare|cas_propose|range_read",
+                "sourceLabels": [
+                  "operation"
+                ]
+              }
+            ],
+            "port": "metrics"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "cassandra"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "microservice": "cassandra-metrics"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "cassandra-services",
+          "meta.helm.sh/release-namespace": "cassandra"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cassandra-operator-exporter-service-monitor",
+          "k8s-app": "cassandra-operator-exporter-service-monitor"
+        },
+        "name": "cassandra-operator-exporter-service-monitor",
+        "namespace": "cassandra",
+        "uid": "e29ee5ab-6dc2-421d-8937-b48332b91b72"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "20s",
+            "port": "http"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "cassandra"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "microservice": "cassandra-services"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "clickhouse",
+          "meta.helm.sh/release-namespace": "clickhouse"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "clickhouse-backup-daemon-service-monitor"
+        },
+        "name": "clickhouse-backup-daemon-service-monitor",
+        "namespace": "clickhouse",
+        "uid": "9e5ec9bc-33bf-4333-a7d8-62bdc2d77ded"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "path": "/health/prometheus",
+            "port": "web"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "selector": {
+          "matchLabels": {
+            "app": "clickhouse-backup-orchestrator"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "clickhouse",
+          "meta.helm.sh/release-namespace": "clickhouse"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "clickhouse",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "clickhouse-service-monitor",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "0.17.0",
+          "k8s-app": "clickhouse-service-monitor",
+          "name": "clickhouse-service-monitor"
+        },
+        "name": "clickhouse-service-monitor",
+        "namespace": "clickhouse",
+        "uid": "6ad8e6c6-e9ab-4fd9-8459-106c05fc547d"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "port": "metrics",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "selector": {
+          "matchLabels": {
+            "clickhouse.altinity.com/app": "chop"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "consul",
+          "meta.helm.sh/release-namespace": "consul"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "consul-server-service-monitor",
+          "app.kubernetes.io/part-of": "consul-service",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "consul-server-service-monitor",
+        "namespace": "consul",
+        "uid": "5e55ec62-fe74-4e63-8051-4f12a73d3e6a"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "params": {
+              "format": [
+                "prometheus"
+              ]
+            },
+            "path": "/v1/agent/metrics",
+            "port": "http",
+            "relabelings": [
+              {
+                "action": "replace",
+                "replacement": "Server",
+                "targetLabel": "role"
+              },
+              {
+                "action": "replace",
+                "replacement": "dc1",
+                "targetLabel": "datacenter"
+              }
+            ],
+            "scheme": "http"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "consul"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "server",
+            "name": "consul-server"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "name": "sample-diag",
+        "namespace": "fm-sample",
+        "uid": "8b5a7533-9874-4991-be89-67bdf5de957d"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "path": "/metrics",
+            "port": "http"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app": "sample-diag"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "kafka-service",
+          "meta.helm.sh/release-namespace": "kafka"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-lag-exporter-service-monitor",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "kafka-lag-exporter-service-monitor",
+        "namespace": "kafka",
+        "uid": "0d2bed02-f101-49f5-9342-2330ee9d19a7"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "path": "/metrics",
+            "port": "http",
+            "scrapeTimeout": "50s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kafka"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "kafka-monitoring",
+            "name": "kafka-monitoring"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "kafka-service",
+          "meta.helm.sh/release-namespace": "kafka"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-service-monitor",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "kafka-service-monitor",
+        "namespace": "kafka",
+        "uid": "734108a3-389e-46ff-a5c1-168cd57489c8"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "prometheus-cli",
+            "scheme": "http",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kafka"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "kafka-monitoring",
+            "name": "kafka-monitoring"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "kafka-service",
+          "meta.helm.sh/release-namespace": "kafka"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-service-monitor-jmx-exporter",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "kafka-service-monitor-jmx-exporter",
+        "namespace": "kafka",
+        "uid": "6919d36f-515f-49bc-8ee6-b7a68501c3e1"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "prometheus-http",
+            "scheme": "http",
+            "scrapeTimeout": "50s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kafka"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "clusterName": "kafka",
+            "component": "kafka"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "mongodb-services",
+          "meta.helm.sh/release-namespace": "mongodb"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "mongodb-prometheus-exporter-service-monitor",
+          "k8s-app": "mongodb-prometheus-exporter-service-monitor"
+        },
+        "name": "mongodb-prometheus-exporter-service-monitor",
+        "namespace": "mongodb",
+        "uid": "7077b3cb-a153-474e-a802-d06e8f574347"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "basicAuth": {
+              "password": {
+                "key": "password",
+                "name": "mongodb-prom-exporter-credentials.v1"
+              },
+              "username": {
+                "key": "username",
+                "name": "mongodb-prom-exporter-credentials.v1"
+              }
+            },
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "namespace"
+                ],
+                "targetLabel": "mongo_cluster_namespace"
+              },
+              {
+                "action": "replace",
+                "regex": "(.*:9216)",
+                "replacement": "mongos",
+                "sourceLabels": [
+                  "instance"
+                ],
+                "targetLabel": "instance"
+              },
+              {
+                "action": "replace",
+                "regex": "(.*:9217)",
+                "replacement": "cnfrs",
+                "sourceLabels": [
+                  "instance"
+                ],
+                "targetLabel": "instance"
+              },
+              {
+                "action": "replace",
+                "regex": "(.*:9218)",
+                "replacement": "datars1",
+                "sourceLabels": [
+                  "instance"
+                ],
+                "targetLabel": "instance"
+              },
+              {
+                "action": "replace",
+                "regex": "(.*:9219)",
+                "replacement": "datars2",
+                "sourceLabels": [
+                  "instance"
+                ],
+                "targetLabel": "instance"
+              },
+              {
+                "action": "replace",
+                "regex": "(.*:9220)",
+                "replacement": "datars3",
+                "sourceLabels": [
+                  "instance"
+                ],
+                "targetLabel": "instance"
+              }
+            ],
+            "port": "mongos",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "mongodb"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "microservice": "mongodb-prometheus-exporter"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "blackboxExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "blackbox-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+          "name": "blackbox-exporter"
+        },
+        "name": "blackbox-exporter",
+        "namespace": "monitoring",
+        "uid": "d45af926-c9b3-495d-9246-75fe3ee32912"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "http",
+            "scheme": "http",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "blackbox-exporter-self",
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "blackbox-exporter"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cert-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+          "name": "cert-exporter"
+        },
+        "name": "cert-exporter",
+        "namespace": "monitoring",
+        "uid": "52e02857-fb47-433b-a8ea-65c36c1dbc6d"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "2m",
+            "path": "/metrics",
+            "port": "metrics",
+            "scheme": "http",
+            "scrapeTimeout": "1m"
+          }
+        ],
+        "jobLabel": "cert-exporter",
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "cert-exporter"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "cloudEventsExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cloud-events-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+          "name": "cloud-events-exporter"
+        },
+        "name": "cloud-events-exporter",
+        "namespace": "monitoring",
+        "uid": "4da01946-7b16-4c87-b06b-8148b6a5c3f1"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "port": "metrics",
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "jobLabel": "cloud-events-exporter",
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "monitoring-cloud-events-exporter"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "goldpingerExporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "goldpinger-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+          "name": "goldpinger-exporter",
+          "prometheus": "kube-prometheus"
+        },
+        "name": "goldpinger-exporter",
+        "namespace": "monitoring",
+        "uid": "d9a41592-3b0b-4117-a7a5-f3b13a1c4d71"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "port": "http"
+          }
+        ],
+        "jobLabel": "goldpinger-exporter",
+        "namespaceSelector": {
+          "matchNames": [
+            "monitoring"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "goldpinger-exporter"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "json-exporter-self",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+          "name": "json-exporter-self"
+        },
+        "name": "json-exporter-self",
+        "namespace": "monitoring",
+        "uid": "f3b4e72e-a4bb-4f73-afaa-5be05db37676"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "http",
+            "scheme": "http",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "json-exporter-self",
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "json-exporter"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-core-dns-service-monitor-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-core-dns-service-monitor",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "monitoring-operator",
+          "k8s-app": "core-dns-service-monitor",
+          "name": "monitoring-core-dns-service-monitor"
+        },
+        "name": "monitoring-core-dns-service-monitor",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "a57194b7-a281-491b-a0d1-f5e5662882f9"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "metrics",
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(.*)",
+                "replacement": "$1",
+                "sourceLabels": [
+                  "__meta_kubernetes_pod_node_name"
+                ],
+                "targetLabel": "node"
+              }
+            ],
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kube-system"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "kubernetes.io/name": "CoreDNS"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-etcd-service-monitor-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-etcd-service-monitor",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "monitoring-operator",
+          "k8s-app": "etcd-service-monitor",
+          "name": "monitoring-etcd-service-monitor"
+        },
+        "name": "monitoring-etcd-service-monitor",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "47bceb5e-2b52-4f48-a48d-a22019bfef63"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "port": "metrics",
+            "scheme": "https",
+            "scrapeTimeout": "10s",
+            "tlsConfig": {
+              "ca": {
+                "secret": {
+                  "key": "etcd-client-ca.crt",
+                  "name": "kube-etcd-client-certs"
+                }
+              },
+              "cert": {
+                "secret": {
+                  "key": "etcd-client.crt",
+                  "name": "kube-etcd-client-certs"
+                }
+              },
+              "keySecret": {
+                "key": "etcd-client.key",
+                "name": "kube-etcd-client-certs"
+              },
+              "serverName": ""
+            }
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kube-system"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "k8s-app": "etcd"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-kube-apiserver-service-monitor-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-kube-apiserver-service-monitor",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "monitoring-operator",
+          "k8s-app": "apiserver-service-monitor",
+          "name": "monitoring-kube-apiserver-service-monitor"
+        },
+        "name": "monitoring-kube-apiserver-service-monitor",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "18a48d43-05c6-42c2-b2f2-9a72a68dfc92"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "bearerTokenFile": "/var/run/secrets/kubernetes.io/serviceaccount/token",
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "keep",
+                "regex": "apiserver_request_(.*)|apiserver_storage_(.*)|workqueue_(.*)|etcd_(.*)|process_(.*)|go_(.*)",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "apiserver_request_duration_seconds_bucket;(0.005|0.05|0.8|1.25|3|4|5|6|8|15|20|45)",
+                "sourceLabels": [
+                  "__name__",
+                  "le"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "etcd_request_duration_seconds_bucket;(0.005|0.8|1.25|1.5|3|4|5|6|8|15|20|45)",
+                "sourceLabels": [
+                  "__name__",
+                  "le"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "apiserver_request_(slo|sli)_duration_seconds_.*",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              }
+            ],
+            "port": "https",
+            "relabelings": [
+              {
+                "action": "replace",
+                "replacement": "kube-apiserver",
+                "sourceLabels": [
+                  "job"
+                ],
+                "targetLabel": "job"
+              }
+            ],
+            "scheme": "https",
+            "scrapeTimeout": "10s",
+            "tlsConfig": {
+              "ca": {},
+              "caFile": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt",
+              "cert": {},
+              "serverName": "kubernetes"
+            }
+          }
+        ],
+        "jobLabel": "component",
+        "namespaceSelector": {
+          "matchNames": [
+            "default"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "apiserver",
+            "provider": "kubernetes"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-kube-state-metrics-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-kube-state-metrics",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v2.17.0",
+          "name": "monitoring-kube-state-metrics"
+        },
+        "name": "monitoring-kube-state-metrics",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "79c6eca0-1dee-45d8-b214-9103eedbae10"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "keep",
+                "regex": "kube_pod_container_resource_requests|kube_pod_container_resource_limits",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "container"
+                ],
+                "targetLabel": "kube_container"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "exported_container"
+                ],
+                "targetLabel": "container"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "namespace"
+                ],
+                "targetLabel": "kube_namespace"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "exported_namespace"
+                ],
+                "targetLabel": "namespace"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "pod"
+                ],
+                "targetLabel": "kube_pod"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "exported_pod"
+                ],
+                "targetLabel": "pod"
+              }
+            ],
+            "port": "http-metrics",
+            "scrapeTimeout": "10s"
+          },
+          {
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "replace",
+                "regex": "kube_pod_container_resource_requests;cpu",
+                "replacement": "kube_pod_container_resource_requests_cpu_cores",
+                "sourceLabels": [
+                  "__name__",
+                  "resource"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "replace",
+                "regex": "kube_pod_container_resource_requests;memory",
+                "replacement": "kube_pod_container_resource_requests_memory_bytes",
+                "sourceLabels": [
+                  "__name__",
+                  "resource"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "replace",
+                "regex": "kube_pod_container_resource_limits;cpu",
+                "replacement": "kube_pod_container_resource_limits_cpu_cores",
+                "sourceLabels": [
+                  "__name__",
+                  "resource"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "replace",
+                "regex": "kube_pod_container_resource_limits;memory",
+                "replacement": "kube_pod_container_resource_limits_memory_bytes",
+                "sourceLabels": [
+                  "__name__",
+                  "resource"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "container"
+                ],
+                "targetLabel": "kube_container"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "exported_container"
+                ],
+                "targetLabel": "container"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "namespace"
+                ],
+                "targetLabel": "kube_namespace"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "exported_namespace"
+                ],
+                "targetLabel": "namespace"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "pod"
+                ],
+                "targetLabel": "kube_pod"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "exported_pod"
+                ],
+                "targetLabel": "pod"
+              }
+            ],
+            "port": "http-metrics",
+            "scrapeTimeout": "10s"
+          },
+          {
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "container"
+                ],
+                "targetLabel": "kube_container"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "exported_container"
+                ],
+                "targetLabel": "container"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "namespace"
+                ],
+                "targetLabel": "kube_namespace"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "exported_namespace"
+                ],
+                "targetLabel": "namespace"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "pod"
+                ],
+                "targetLabel": "kube_pod"
+              },
+              {
+                "action": "replace",
+                "sourceLabels": [
+                  "exported_pod"
+                ],
+                "targetLabel": "pod"
+              }
+            ],
+            "port": "telemetry",
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "monitoring"
+          ]
+        },
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "platform.monitoring.app",
+              "operator": "In",
+              "values": [
+                "kube-state-metrics"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-kubelet-service-monitor-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-kubelet-service-monitor",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "monitoring-operator",
+          "k8s-app": "kubelet-service-monitor",
+          "name": "monitoring-kubelet-service-monitor"
+        },
+        "name": "monitoring-kubelet-service-monitor",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "1dcfff2a-2d1c-4c1e-9091-6a1302a08f4e"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "bearerTokenFile": "/var/run/secrets/kubernetes.io/serviceaccount/token",
+            "honorLabels": true,
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "container_start_time_seconds;\\/metrics\\/resource",
+                "separator": ";",
+                "sourceLabels": [
+                  "__name__",
+                  "metrics_path"
+                ]
+              },
+              {
+                "action": "labeldrop",
+                "regex": "metrics_path"
+              },
+              {
+                "action": "replace",
+                "regex": "(.+)",
+                "sourceLabels": [
+                  "pod_name"
+                ],
+                "targetLabel": "pod"
+              },
+              {
+                "action": "replace",
+                "regex": "(.+)",
+                "sourceLabels": [
+                  "container_name"
+                ],
+                "targetLabel": "container"
+              },
+              {
+                "action": "labeldrop",
+                "regex": "pod_name"
+              },
+              {
+                "action": "labeldrop",
+                "regex": "container_name"
+              },
+              {
+                "action": "replace",
+                "regex": "kubelet_running_pods",
+                "replacement": "kubelet_running_pod_count",
+                "sourceLabels": [
+                  "__name__"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "replace",
+                "regex": "kubelet_running_containers",
+                "replacement": "kubelet_running_container_count",
+                "sourceLabels": [
+                  "__name__"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "drop",
+                "regex": "container_tasks_state",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "container_blkio_device_usage_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "container_memory_failures_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "labeldrop",
+                "regex": "id"
+              }
+            ],
+            "port": "https-metrics",
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(\\/metrics\\/resource)",
+                "replacement": "$1",
+                "sourceLabels": [
+                  "__metrics_path__"
+                ],
+                "targetLabel": "metrics_path"
+              }
+            ],
+            "scheme": "https",
+            "scrapeTimeout": "10s",
+            "tlsConfig": {
+              "ca": {},
+              "caFile": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt",
+              "cert": {},
+              "insecureSkipVerify": true
+            }
+          },
+          {
+            "bearerTokenFile": "/var/run/secrets/kubernetes.io/serviceaccount/token",
+            "honorLabels": true,
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "container_start_time_seconds;\\/metrics\\/resource",
+                "separator": ";",
+                "sourceLabels": [
+                  "__name__",
+                  "metrics_path"
+                ]
+              },
+              {
+                "action": "labeldrop",
+                "regex": "metrics_path"
+              },
+              {
+                "action": "replace",
+                "regex": "(.+)",
+                "sourceLabels": [
+                  "pod_name"
+                ],
+                "targetLabel": "pod"
+              },
+              {
+                "action": "replace",
+                "regex": "(.+)",
+                "sourceLabels": [
+                  "container_name"
+                ],
+                "targetLabel": "container"
+              },
+              {
+                "action": "labeldrop",
+                "regex": "pod_name"
+              },
+              {
+                "action": "labeldrop",
+                "regex": "container_name"
+              },
+              {
+                "action": "replace",
+                "regex": "kubelet_running_pods",
+                "replacement": "kubelet_running_pod_count",
+                "sourceLabels": [
+                  "__name__"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "replace",
+                "regex": "kubelet_running_containers",
+                "replacement": "kubelet_running_container_count",
+                "sourceLabels": [
+                  "__name__"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "drop",
+                "regex": "container_tasks_state",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "container_blkio_device_usage_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "container_memory_failures_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "labeldrop",
+                "regex": "id"
+              }
+            ],
+            "path": "/metrics/cadvisor",
+            "port": "https-metrics",
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(\\/metrics\\/resource)",
+                "replacement": "$1",
+                "sourceLabels": [
+                  "__metrics_path__"
+                ],
+                "targetLabel": "metrics_path"
+              }
+            ],
+            "scheme": "https",
+            "scrapeTimeout": "10s",
+            "tlsConfig": {
+              "ca": {},
+              "caFile": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt",
+              "cert": {},
+              "insecureSkipVerify": true
+            }
+          },
+          {
+            "bearerTokenFile": "/var/run/secrets/kubernetes.io/serviceaccount/token",
+            "honorLabels": true,
+            "interval": "30s",
+            "metricRelabelings": [
+              {
+                "action": "drop",
+                "regex": "container_start_time_seconds;\\/metrics\\/resource",
+                "separator": ";",
+                "sourceLabels": [
+                  "__name__",
+                  "metrics_path"
+                ]
+              },
+              {
+                "action": "labeldrop",
+                "regex": "metrics_path"
+              },
+              {
+                "action": "replace",
+                "regex": "(.+)",
+                "sourceLabels": [
+                  "pod_name"
+                ],
+                "targetLabel": "pod"
+              },
+              {
+                "action": "replace",
+                "regex": "(.+)",
+                "sourceLabels": [
+                  "container_name"
+                ],
+                "targetLabel": "container"
+              },
+              {
+                "action": "labeldrop",
+                "regex": "pod_name"
+              },
+              {
+                "action": "labeldrop",
+                "regex": "container_name"
+              },
+              {
+                "action": "replace",
+                "regex": "kubelet_running_pods",
+                "replacement": "kubelet_running_pod_count",
+                "sourceLabels": [
+                  "__name__"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "replace",
+                "regex": "kubelet_running_containers",
+                "replacement": "kubelet_running_container_count",
+                "sourceLabels": [
+                  "__name__"
+                ],
+                "targetLabel": "__name__"
+              },
+              {
+                "action": "drop",
+                "regex": "container_tasks_state",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "container_blkio_device_usage_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "drop",
+                "regex": "container_memory_failures_total",
+                "sourceLabels": [
+                  "__name__"
+                ]
+              },
+              {
+                "action": "labeldrop",
+                "regex": "id"
+              }
+            ],
+            "path": "/metrics/resource",
+            "port": "https-metrics",
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(\\/metrics\\/resource)",
+                "replacement": "$1",
+                "sourceLabels": [
+                  "__metrics_path__"
+                ],
+                "targetLabel": "metrics_path"
+              }
+            ],
+            "scheme": "https",
+            "scrapeTimeout": "10s",
+            "tlsConfig": {
+              "ca": {},
+              "caFile": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt",
+              "cert": {},
+              "insecureSkipVerify": true
+            }
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "monitoring"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "k8s-app": "kubelet"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/instance": "monitoring-node-exporter-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-node-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v1.11.1",
+          "name": "monitoring-node-exporter"
+        },
+        "name": "monitoring-node-exporter",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "b893b837-6b62-48ab-9193-f0ae07c1db12"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "port": "metrics",
+            "relabelings": [
+              {
+                "action": "replace",
+                "regex": "(.*)",
+                "replacement": "$1",
+                "sourceLabels": [
+                  "__meta_kubernetes_pod_node_name"
+                ],
+                "targetLabel": "node"
+              }
+            ],
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "jobLabel": "node-exporter",
+        "namespaceSelector": {
+          "matchNames": [
+            "monitoring"
+          ]
+        },
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "platform.monitoring.app",
+              "operator": "In",
+              "values": [
+                "node-exporter"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics-operator",
+          "app.kubernetes.io/instance": "monitoring-victoriametrics-operator-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-victoriametrics-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.68.4",
+          "name": "monitoring-victoriametrics-operator"
+        },
+        "name": "monitoring-victoriametrics-operator",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "2426a03c-0ae4-4425-b845-ece0336a69e4"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "http",
+            "scheme": "http",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "vmoperator",
+        "namespaceSelector": {
+          "matchNames": [
+            "monitoring"
+          ]
+        },
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "victoriametrics-operator"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "network-latency-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+          "name": "network-latency-exporter"
+        },
+        "name": "network-latency-exporter",
+        "namespace": "monitoring",
+        "uid": "d77ef04c-e656-486c-a8e8-e8608ead9325"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "metrics",
+            "scheme": "http",
+            "scrapeTimeout": "20s"
+          }
+        ],
+        "jobLabel": "network-latency-exporter",
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "network-latency-exporter"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "monitoring-operator",
+          "meta.helm.sh/release-namespace": "monitoring"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "version-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/processed-by-operator": "victoriametrics-operator",
+          "name": "version-exporter"
+        },
+        "name": "version-exporter",
+        "namespace": "monitoring",
+        "uid": "56e7a450-aa29-4db5-a06a-36fdb1b3381f"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "5m",
+            "path": "/metrics",
+            "port": "http",
+            "scheme": "http",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "version-exporter",
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "version-exporter"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "opensearch",
+          "meta.helm.sh/release-namespace": "opensearch"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opensearch-service-monitor",
+          "app.kubernetes.io/part-of": "opensearch-service",
+          "app.kubernetes.io/version": "2.7.4"
+        },
+        "name": "opensearch-service-monitor",
+        "namespace": "opensearch",
+        "uid": "b663c4fe-38aa-46c1-a978-07d2a8ef905c"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "prometheus-cli",
+            "scheme": "http",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "opensearch"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "opensearch-monitoring",
+            "name": "opensearch-monitoring"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "otel",
+          "meta.helm.sh/release-namespace": "otel"
+        },
+        "labels": {
+          "app": "open-telemetry-collector",
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-open-telemetry-collector"
+        },
+        "name": "qubership-open-telemetry-collector-service-monitor",
+        "namespace": "otel",
+        "uid": "cf063176-3406-49a9-acab-6eb4ffc41f7e"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "exporter-prom",
+            "scheme": "http"
+          },
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "self-telemetry",
+            "scheme": "http"
+          }
+        ],
+        "selector": {
+          "matchLabels": {
+            "app": "open-telemetry-collector"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "patroni-services",
+          "meta.helm.sh/release-namespace": "postgres"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "backrest-exporter-monitor",
+          "app.kubernetes.io/part-of": "platform-monitoring",
+          "k8s-app": "backrest-exporter-monitor",
+          "name": "backrest-exporter-monitor"
+        },
+        "name": "backrest-exporter-monitor",
+        "namespace": "postgres",
+        "uid": "3f4aaf62-fc5d-491c-b180-7e4df6fdacd1"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "brexporter",
+            "scheme": "http",
+            "scrapeTimeout": "20s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "postgres"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "pgbackrest-exporter"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "patroni-services",
+          "meta.helm.sh/release-namespace": "postgres"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "postgres-service-monitor",
+          "app.kubernetes.io/part-of": "platform-monitoring",
+          "k8s-app": "postgres-service-monitor",
+          "name": "postgres-service-monitor"
+        },
+        "name": "postgres-service-monitor",
+        "namespace": "postgres",
+        "uid": "2e010b43-19f4-4cea-a26e-474ba30d65b1"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "prometheus-port",
+            "scheme": "http",
+            "scrapeTimeout": "20s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "postgres"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "monitoring-collector"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "patroni-services",
+          "meta.helm.sh/release-namespace": "postgres"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "query-exporter-service-monitor",
+          "app.kubernetes.io/part-of": "platform-monitoring",
+          "k8s-app": "query-exporter-service-monitor",
+          "name": "query-exporter-service-monitor"
+        },
+        "name": "query-exporter-service-monitor",
+        "namespace": "postgres",
+        "uid": "c0e52174-9529-4b66-8d2f-738ae6196325"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "web",
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "postgres"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "query-exporter"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "rabbitmq",
+          "meta.helm.sh/release-namespace": "rabbitmq"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/part-of": "rabbitmq",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "rabbitmq-service-monitor",
+        "namespace": "rabbitmq",
+        "uid": "0de53e3a-a575-4b92-b254-74f054a9f653"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "15692-tcp",
+            "scheme": "http"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "rabbitmq"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "rmqlocal"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "redis",
+          "meta.helm.sh/release-namespace": "redis"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "redis-prometheus-exporter-service-monitor",
+          "k8s-app": "redis-prometheus-exporter-service-monitor"
+        },
+        "name": "redis-prometheus-exporter-service-monitor",
+        "namespace": "redis",
+        "uid": "95b3374a-9068-4e60-a50f-15fd2ad75f6c"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "20s",
+            "metricRelabelings": [
+              {
+                "action": "labeldrop",
+                "regex": "errorstat_.*"
+              }
+            ],
+            "port": "http"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "redis"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "redis-monitoring-agent"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "zookeeper",
+          "meta.helm.sh/release-namespace": "zookeeper"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "zookeeper-service-monitor",
+          "app.kubernetes.io/part-of": "zookeeper-service",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "zookeeper-service-monitor",
+        "namespace": "zookeeper",
+        "uid": "0ffc4464-6cb5-4a89-8c0d-78731bce0950"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "prometheus-cli",
+            "scheme": "http"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "zookeeper"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "zookeeper-monitoring",
+            "name": "zookeeper-monitoring"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "monitoring.coreos.com/v1",
+      "kind": "ServiceMonitor",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "zookeeper",
+          "meta.helm.sh/release-namespace": "zookeeper"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "zookeeper-service-monitor-jmx-exporter",
+          "app.kubernetes.io/part-of": "zookeeper-service",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "zookeeper-service-monitor-jmx-exporter",
+        "namespace": "zookeeper",
+        "uid": "003bdb50-cd9e-49c7-bdf5-35f83d87640c"
+      },
+      "spec": {
+        "endpoints": [
+          {
+            "interval": "60s",
+            "port": "prometheus-http",
+            "scheme": "http"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "zookeeper"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "clusterName": "zookeeper",
+            "component": "zookeeper"
+          }
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

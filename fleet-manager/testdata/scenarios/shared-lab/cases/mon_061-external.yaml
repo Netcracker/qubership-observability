@@ -1,0 +1,37 @@
+change: The external-mode metrics Service is present, and the in-cluster broker is gone.
+why: A migration to external RabbitMQ can leave an obsolete ServiceMonitor behind during cleanup.
+edits:
+  - object:
+      resource: apps/v1/statefulsets
+      namespace: rabbitmq
+      name: rmqlocal
+    delete: true
+  - object:
+      resource: v1/services
+    add:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        namespace: rabbitmq
+        name: rabbitmq-monitoring-service-external
+        labels:
+          app.kubernetes.io/name: rabbit-monitoring-external
+      spec:
+        selector:
+          name: rabbit-monitoring-external
+        ports:
+          - name: prometheus-cli
+            port: 8096
+expect:
+  MON-061:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-service-monitor
+        removed: true
+      - namespace: rabbitmq
+        name: rabbitmq-service
+        monitor: rabbitmq/rabbitmq-per-object-service-monitor
+        removed: true

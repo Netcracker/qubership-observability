@@ -1,0 +1,42 @@
+change: Point the diag proxy Service selector at missing labels.
+why: Changing SERVICE_NAME without updating the Pod template labels can disconnect the chart Service.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: prod
+- object:
+    resource: v1/services
+    namespace: fm-sample
+    name: nc-diagnostic-agent
+  patch:
+  - op: add
+    path: /spec/selector
+    value:
+      name: renamed-diag-proxy
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+  PRF-QUB-004:
+    status: problem
+    value: broken path
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: problem
+      value: broken path
+      reasonContains: Service must select one identifiable diag proxy container

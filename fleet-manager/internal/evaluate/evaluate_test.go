@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"reflect"
 	"slices"
 	"strings"
@@ -32,6 +33,7 @@ const (
 	peerRuleFile = "checks/mon_049/rule.rego"
 	wired        = `"status": "ok", "value": "selected and structurally wired"`
 	service      = `"namespace": "apps", "name": "demo", "monitor": "apps/metrics"`
+	workload     = `"namespace": "apps", "kind": "Deployment", "name": "demo"`
 	wiredVerdict = "{" + wired + "}"
 	unready      = `"status": "problem", "value": "no ready endpoint"`
 )
@@ -100,28 +102,55 @@ func TestLoadRejectsNondeterministicBuiltins(t *testing.T) {
 func TestRunRejectsRuleDefects(t *testing.T) {
 	tests := []struct {
 		name   string
+		scope  string
 		body   string
 		reason string
 	}{
-		{"undefined result", "result := input.missing", "did not return one defined result"},
-		{"builtin error", `default result := ` + wiredVerdict + "\n" +
+		{"undefined result", "", "result := input.missing", "did not return one defined result"},
+		{"builtin error", "", `default result := ` + wiredVerdict + "\n" +
 			`result := ` + wiredVerdict + ` if to_number(input.cluster) > 0`, "eval_builtin_error"},
-		{"non-object result", `result := ["ok", "selected and structurally wired"]`, "must be an object"},
-		{"missing status", `result := {"value": "selected and structurally wired"}`, "string status and value"},
-		{"unknown value", `result := {"status": "ok", "value": "synthetic"}`, "value absent from the catalog"},
-		{"wrong status", `result := {"status": "problem", "value": "selected and structurally wired"}`, "status that does not match"},
-		{"undeclared read", `result := {` + wired + `, "reads": ["v1/secrets"]}`, "key outside its declared needs"},
-		{"reads is not an array", `result := {` + wired + `, "reads": "v1/services"}`, "reads must be an array"},
-		{"bad service shape", `result := {` + wired + `, "services": [{"name": "demo", ` + wired + `}]}`, "result schema"},
-		{"unknown service value", `result := {` + wired + `, "services": [{` + service +
+		{"non-object result", "", `result := ["ok", "selected and structurally wired"]`, "must be an object"},
+		{"missing status", "", `result := {"value": "selected and structurally wired"}`, "string status and value"},
+		{"unknown value", "", `result := {"status": "ok", "value": "synthetic"}`, "value absent from the catalog"},
+		{"wrong status", "", `result := {"status": "problem", "value": "selected and structurally wired"}`, "status that does not match"},
+		{"undeclared read", "", `result := {` + wired + `, "reads": ["v1/secrets"]}`, "key outside its declared needs"},
+		{"reads is not an array", "", `result := {` + wired + `, "reads": "v1/services"}`, "reads must be an array"},
+		{"bad service shape", "", `result := {` + wired + `, "services": [{"name": "demo", ` + wired + `}]}`, "result schema"},
+		{"unknown service value", "", `result := {` + wired + `, "services": [{` + service +
 			`, "status": "ok", "value": "synthetic"}]}`, "services[0] returned a value absent from the catalog"},
-		{"wrong service status", `result := {` + wired + `, "services": [{` + service +
+		{"wrong service status", "", `result := {` + wired + `, "services": [{` + service +
 			`, "status": "problem", "value": "selected and structurally wired"}]}`, "services[0] used a status that does not match"},
+		{"workloads of a service-scoped check", "", `result := {` + wired + `, "workloads": [{` + workload + `, ` + wired + `}]}`,
+			"Rule result has workloads, which a check with scope service does not return"},
+		{"services of a workload-scoped check", "workload", `result := {` + wired + `, "services": [{` + service + `, ` + wired + `}]}`,
+			"Rule result has services, which a check with scope workload does not return"},
+		{"services of a cluster-scoped check", "cluster", `result := {` + wired + `, "services": []}`,
+			"Rule result has services, which a check with scope cluster does not return"},
+		{"workloads of a cluster-scoped check", "cluster", `result := {` + wired + `, "workloads": [{` + workload + `, ` + wired + `}]}`,
+			"Rule result has workloads, which a check with scope cluster does not return"},
+		{"workloads is not an array", "workload", `result := {` + wired + `, "workloads": {}}`, "Rule result workloads must be an array"},
+		{"bad workload shape", "workload", `result := {` + wired + `, "workloads": [{"namespace": "apps", "name": "demo", ` + wired + `}]}`,
+			"result schema"},
+		{"unknown workload value", "workload", `result := {` + wired + `, "workloads": [{` + workload +
+			`, "status": "ok", "value": "synthetic"}]}`, "workloads[0] returned a value absent from the catalog"},
+		{"wrong workload status", "workload", `result := {` + wired + `, "workloads": [{` + workload +
+			`, "status": "problem", "value": "selected and structurally wired"}]}`, "workloads[0] used a status that does not match"},
+		{"undeclared workload read", "workload", `result := {` + wired + `, "workloads": [{` + workload + `, ` + wired +
+			`, "reads": ["v1/secrets"]}]}`, "workloads[0] reads contains a key outside its declared needs"},
+		{"repeated workload", "workload", `result := {` + unready + `, "workloads": [
+			{` + workload + `, ` + unready + `},
+			{"namespace": "apps", "kind": "StatefulSet", "name": "demo", ` + wired + `},
+			{` + workload + `, ` + wired + `}
+		]}`, "rule workloads[2] repeats Deployment apps/demo of workloads[0]"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			var log bytes.Buffer
-			runner := loadSynthetic(t, syntheticPack(t, test.body), slog.New(slog.NewJSONHandler(&log, nil)))
+			files := syntheticPack(t, test.body)
+			if test.scope != "" {
+				setScope(files, test.scope)
+			}
+			runner := loadSynthetic(t, files, slog.New(slog.NewJSONHandler(&log, nil)))
 			results, defects := runner.Run(t.Context(), syntheticSnapshot(snapshot.OK))
 			got := validResult(t, results, checkID)
 			if got.Status != "limitation" || got.Value != "unknown" || !strings.Contains(got.Reason, test.reason) {
@@ -144,6 +173,97 @@ func TestRunRejectsRuleDefects(t *testing.T) {
 	}
 }
 
+func TestRunExposesObservationTimeAndDerivedFacts(t *testing.T) {
+	runner := loadSynthetic(t, syntheticPack(t, `result := `+wiredVerdict+` if {
+		input.observedAt == "2026-12-07T00:00:00.000000123Z"
+		input.derived.jobs == {"outcome": "ok", "items": [{"name": "example", "number": 9007199254740993}]}
+		input.derived.targets == {"outcome": "forbidden", "items": [], "error": "HTTP 403"}
+		not input.derived.profilingConfigs
+		not input.derived.consulMonitorSecrets
+	}`), nil)
+	snap := syntheticSnapshot(snapshot.OK)
+	observedAt := time.Date(2026, 12, 7, 0, 0, 0, 123, time.UTC)
+	snap.ObservedAt = &observedAt
+	snap.Derived = map[string]snapshot.Read{
+		"jobs": {Outcome: snapshot.OK, Items: []any{map[string]any{
+			"name": "example", "number": json.Number("9007199254740993"),
+		}}},
+		"targets":                     {Outcome: snapshot.Forbidden, Error: "HTTP 403"},
+		snapshot.ProfilingConfigs:     {Outcome: snapshot.OK, Items: []any{}},
+		snapshot.ConsulMonitorSecrets: {Outcome: snapshot.OK, Items: []any{}},
+	}
+	_, defects := runner.Run(t.Context(), snap)
+	if len(defects) != 0 {
+		t.Errorf("Run() defects = %+v, want none when the Rego input matches the snapshot", defects)
+	}
+}
+
+func TestRunOmitsEmptyDerivedFactsAndMissingObservationTime(t *testing.T) {
+	runner := loadSynthetic(t, syntheticPack(t, `result := `+wiredVerdict+` if {
+		not input.observedAt
+		not input.derived
+	}`), nil)
+	for _, test := range []struct {
+		name    string
+		derived map[string]snapshot.Read
+	}{
+		{name: "missing derived section"},
+		{name: "empty derived section", derived: map[string]snapshot.Read{}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			snap := syntheticSnapshot(snapshot.OK)
+			snap.Derived = test.derived
+			_, defects := runner.Run(t.Context(), snap)
+			if len(defects) != 0 {
+				t.Errorf("Run() defects = %+v, want none with undefined derived and observedAt", defects)
+			}
+		})
+	}
+}
+
+func TestRunForDerivedReadChangeMatchesFullEvaluation(t *testing.T) {
+	const legacyKey = "jobs"
+	files := syntheticPack(t, `result := `+wiredVerdict+` if {
+		input.kubernetes.loggingConfig.outcome == "ok"
+		input.derived.jobs.outcome == "ok"
+	} else := {"status": "limitation", "value": "unknown", "reason": "unavailable input"}`)
+	files[ruleFile].Data = bytes.Replace(files[ruleFile].Data, []byte("#     - resource: v1/nodes"),
+		[]byte("#     - derived: loggingConfig"), 1)
+	files["checks/mon_049/check.md"] = files["checks/mon_050/check.md"]
+	files[peerRuleFile] = &fstest.MapFile{Data: []byte(strings.ReplaceAll(syntheticSource(`result := `+wiredVerdict+` if {
+		input.derived.jobs.outcome == "ok"
+	} else := {"status": "limitation", "value": "unknown", "reason": "unavailable input"}`), "mon_050", "mon_049"))}
+	runner := loadSynthetic(t, files, nil)
+	snap := syntheticSnapshot(snapshot.OK)
+	snap.Derived = map[string]snapshot.Read{
+		legacyKey:              {Outcome: snapshot.OK, Items: []any{}},
+		snapshot.LoggingConfig: {Outcome: snapshot.OK, Items: []any{}},
+	}
+	baseline, defects, changes := runner.RunWithReadChanges(t.Context(), snap)
+	if len(defects) != 0 || validResult(t, baseline, checkID).Status != "ok" ||
+		validResult(t, baseline, peerCheckID).Status != "ok" {
+		t.Fatalf("baseline results = %+v, defects = %+v, want both checks ok", baseline, defects)
+	}
+	for _, key := range []string{snapshot.LoggingConfig, legacyKey} {
+		t.Run(key, func(t *testing.T) {
+			denied := snap
+			denied.Derived = maps.Clone(snap.Derived)
+			denied.Derived[key] = snapshot.Read{Outcome: snapshot.Forbidden}
+			want, fullDefects := runner.Run(t.Context(), denied)
+			if key == snapshot.LoggingConfig {
+				if !reflect.DeepEqual(want[peerCheckID], baseline[peerCheckID]) {
+					t.Errorf("undeclared derived denial changed peer: got %+v, baseline %+v", want[peerCheckID], baseline[peerCheckID])
+				}
+				delete(want, peerCheckID)
+			}
+			got, gotDefects := changes.RunForDerivedReadChange(t.Context(), denied, key)
+			if !reflect.DeepEqual(got, want) || !slices.Equal(gotDefects, fullDefects) {
+				t.Errorf("results = %+v, defects = %+v, want %+v and %+v", got, gotDefects, want, fullDefects)
+			}
+		})
+	}
+}
+
 func TestRunChecksReadOutcomes(t *testing.T) {
 	for _, test := range []struct {
 		name    string
@@ -158,12 +278,15 @@ func TestRunChecksReadOutcomes(t *testing.T) {
 		{"failed read", `, "reads": ["v1/nodes"]`, snapshot.Failed, "the request for v1/nodes failed"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			body := "result := {" + wired + test.suffix + "}"
+			body := "result := {" + wired + `, "installed": true` + test.suffix + "}"
 			runner := loadSynthetic(t, syntheticPack(t, body), nil)
 			results, defects := runner.Run(t.Context(), syntheticSnapshot(test.outcome))
 			got := validResult(t, results, checkID)
 			if got.Status != "limitation" || got.Value != "unknown" || got.Reason != test.reason {
 				t.Errorf("Run(%s, nodes %s) = %+v, want limitation/unknown with reason %q", body, test.outcome, got, test.reason)
+			}
+			if got.Installed != nil {
+				t.Errorf("installed = %t after read enforcement, want omitted", *got.Installed)
 			}
 			want := []Defect{{CheckID: checkID, Rule: ruleFile, Reason: test.reason}}
 			if !slices.Equal(defects, want) {
@@ -181,11 +304,17 @@ func TestRunEnforcesReadsInTheRuleScope(t *testing.T) {
 	source := strings.Replace(syntheticSource(body), "#     - resource: v1/nodes", `#     - resource: apps/v1/deployments
 #       namespaces: anchor:v1/services`, 1)
 	files[ruleFile].Data = []byte(source)
+	files["checks/mon_049/check.md"] = files["checks/mon_050/check.md"]
+	peerSource := strings.ReplaceAll(syntheticSource("result := "+wiredVerdict), "mon_050", "mon_049")
+	files[peerRuleFile] = &fstest.MapFile{
+		Data: []byte(strings.Replace(peerSource, "#     - resource: v1/services\n", "", 1)),
+	}
 	runner := loadSynthetic(t, files, nil)
 
 	denied := snapshot.Read{Outcome: snapshot.Forbidden, Items: []any{}}
 	object := map[string]any{"metadata": map[string]any{"namespace": "apps", "name": "demo"}}
 	snap := snapshot.Snapshot{Cluster: "fixture", Kubernetes: map[string]snapshot.Entry{
+		"v1/nodes":    {Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.OK, Items: []any{}}},
 		"v1/services": {Scope: snapshot.Cluster, Cluster: snapshot.Read{Outcome: snapshot.OK, Items: []any{object}}},
 		"apps/v1/deployments": {
 			Scope: snapshot.Namespaces,
@@ -195,14 +324,19 @@ func TestRunEnforcesReadsInTheRuleScope(t *testing.T) {
 			},
 		},
 	}}
-	results, defects := runner.Run(t.Context(), snap)
+	results, defects, changes := runner.RunWithReadChanges(t.Context(), snap)
 	got := validResult(t, results, checkID)
 	if got.Status != "ok" || got.Value != "selected and structurally wired" || len(defects) != 0 {
 		t.Errorf("Run(deployments forbidden outside apps) = %+v, defects = %v, want wired and no defects", got, defects)
 	}
 
-	snap.Kubernetes["apps/v1/deployments"].Namespaces["apps"] = denied
-	results, defects = runner.Run(t.Context(), snap)
+	degraded := snap
+	degraded.Kubernetes = maps.Clone(snap.Kubernetes)
+	deployments := snap.Kubernetes["apps/v1/deployments"]
+	deployments.Namespaces = maps.Clone(deployments.Namespaces)
+	deployments.Namespaces["apps"] = denied
+	degraded.Kubernetes["apps/v1/deployments"] = deployments
+	results, defects = runner.Run(t.Context(), degraded)
 	got = validResult(t, results, checkID)
 	reason := "access denied (HTTP 403) when listing apps/v1/deployments"
 	want := []Defect{{checkID, ruleFile, reason}}
@@ -210,6 +344,37 @@ func TestRunEnforcesReadsInTheRuleScope(t *testing.T) {
 		t.Errorf("Run(deployments forbidden in apps) = %+v, defects = %+v, want limitation/unknown with defects %+v",
 			got, defects, want)
 	}
+
+	t.Run("a declared read selects the check", func(t *testing.T) {
+		selected, selectedDefects := changes.RunForKubernetesReadChange(t.Context(), degraded, "apps/v1/deployments")
+		wantResults := map[string]Result{checkID: got}
+		if !reflect.DeepEqual(selected, wantResults) || !slices.Equal(selectedDefects, defects) {
+			t.Errorf("selected results = %+v, defects = %+v, want results %+v and defects %+v",
+				selected, selectedDefects, wantResults, defects)
+		}
+	})
+	t.Run("an anchor selects the check", func(t *testing.T) {
+		changed := snap
+		changed.Kubernetes = maps.Clone(snap.Kubernetes)
+		changed.Kubernetes["v1/services"] = snapshot.Entry{Scope: snapshot.Cluster, Cluster: denied}
+		full, fullDefects := runner.Run(t.Context(), changed)
+		selected, selectedDefects := changes.RunForKubernetesReadChange(t.Context(), changed, "v1/services")
+		wantResult := validResult(t, full, checkID)
+		if wantResult.Status != "limitation" {
+			t.Errorf("full evaluation after anchor denial = %+v, want a limitation", wantResult)
+		}
+		wantResults := map[string]Result{checkID: wantResult}
+		if !reflect.DeepEqual(selected, wantResults) || !slices.Equal(selectedDefects, fullDefects) {
+			t.Errorf("selected results = %+v, defects = %+v, want results %+v and defects %+v",
+				selected, selectedDefects, wantResults, fullDefects)
+		}
+	})
+	t.Run("an unrelated read selects no check", func(t *testing.T) {
+		selected, selectedDefects := changes.RunForKubernetesReadChange(t.Context(), snap, "v1/configmaps")
+		if len(selected) != 0 || len(selectedDefects) != 0 {
+			t.Errorf("selected results = %+v, defects = %+v, want both empty", selected, selectedDefects)
+		}
+	})
 }
 
 func TestRunUsesIndependentServiceReads(t *testing.T) {
@@ -273,6 +438,65 @@ func TestRunInheritsClusterReadsWhenServiceOmitsReads(t *testing.T) {
 	if got.Status != "limitation" || got.Value != "unknown" || got.Reason != reason ||
 		!reflect.DeepEqual(got.Services, want) {
 		t.Errorf("Run(%s, nodes forbidden) = %+v, want limitation/unknown with reason %q and services %+v", body, got, reason, want)
+	}
+}
+
+func TestRunUsesIndependentWorkloadReads(t *testing.T) {
+	const (
+		reason       = "access denied (HTTP 403) when listing v1/nodes"
+		problemValue = "no ready endpoint"
+		wiredValue   = "selected and structurally wired"
+	)
+	for _, test := range []struct {
+		name, cluster, readable, denied string
+		wantStatus, wantValue, reason   string
+		entryStatus, entryValue         string
+	}{
+		{"healthy and limited entries", wired, wired, wired, "limitation", "unknown", reason, "ok", wiredValue},
+		{"problem and limited entries", unready, unready, wired, "problem", problemValue, "", "problem", problemValue},
+		{"only problem depends on denied read", unready, wired, unready, "limitation", "unknown", reason, "ok", wiredValue},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			body := fmt.Sprintf(`result := {%s,
+				"reads": ["v1/services"],
+				"workloads": [
+					{%s, %s},
+					{"namespace": "apps", "kind": "DaemonSet", "name": "agent", %s, "reads": ["v1/nodes"]}
+				]
+			}`, test.cluster, workload, test.readable, test.denied)
+			files := syntheticPack(t, body)
+			setScope(files, "workload")
+			runner := loadSynthetic(t, files, nil)
+			results, defects := runner.Run(t.Context(), syntheticSnapshot(snapshot.Forbidden))
+			got := validResult(t, results, checkID)
+			want := Result{Status: test.wantStatus, Value: test.wantValue, Reason: test.reason,
+				reads: []string{"v1/services"}, Workloads: []WorkloadResult{
+					{Namespace: "apps", Kind: "Deployment", Name: "demo", Status: test.entryStatus, Value: test.entryValue, reads: []string{"v1/services"}},
+					{Namespace: "apps", Kind: "DaemonSet", Name: "agent", Status: "limitation", Value: "unknown", Reason: reason, reads: []string{"v1/nodes"}},
+				}}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("Run(%s, nodes forbidden) = %+v, want %+v", test.name, got, want)
+			}
+			wantDefects := []Defect{{checkID, ruleFile, "Rule workloads[1]: " + reason}}
+			if !slices.Equal(defects, wantDefects) {
+				t.Errorf("Run(%s, nodes forbidden) defects = %+v, want %+v", test.name, defects, wantDefects)
+			}
+		})
+	}
+}
+
+func TestRunKeepsWorkloadsOfOneNameAndDifferentKinds(t *testing.T) {
+	body := `result := {` + wired + `, "workloads": [
+		{` + workload + `, ` + wired + `},
+		{"namespace": "apps", "kind": "StatefulSet", "name": "demo", ` + wired + `},
+		{"namespace": "other", "kind": "Deployment", "name": "demo", ` + wired + `}
+	]}`
+	files := syntheticPack(t, body)
+	setScope(files, "workload")
+	results, defects := loadSynthetic(t, files, nil).Run(t.Context(), syntheticSnapshot(snapshot.OK))
+	got := validResult(t, results, checkID)
+	if got.Status != "ok" || len(got.Workloads) != 3 || len(defects) != 0 {
+		t.Errorf("Run(%s) = %+v, defects = %+v, want ok with three workloads and no defects", body, got, defects)
 	}
 }
 
@@ -463,7 +687,7 @@ package checks.mon_050
 ` + body
 }
 
-func syntheticPack(t *testing.T, body string) fstest.MapFS {
+func syntheticPack(t testing.TB, body string) fstest.MapFS {
 	t.Helper()
 	files := fstest.MapFS{ruleFile: {Data: []byte(syntheticSource(body))}}
 	for _, file := range []string{"nodes.yaml", "checks/mon_050/check.md"} {
@@ -474,6 +698,12 @@ func syntheticPack(t *testing.T, body string) fstest.MapFS {
 		files[file] = &fstest.MapFile{Data: data}
 	}
 	return files
+}
+
+// setScope gives the synthetic check, whose description is MON-050's, another scope.
+func setScope(files fstest.MapFS, scope string) {
+	description := files["checks/mon_050/check.md"]
+	description.Data = bytes.Replace(description.Data, []byte("\nscope: service\n"), []byte("\nscope: "+scope+"\n"), 1)
 }
 
 func syntheticSnapshot(nodes snapshot.Outcome) snapshot.Snapshot {

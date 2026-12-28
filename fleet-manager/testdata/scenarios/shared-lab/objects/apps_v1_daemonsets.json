@@ -1,0 +1,886 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "kindnet",
+          "k8s-app": "kindnet",
+          "tier": "node"
+        },
+        "name": "kindnet",
+        "namespace": "kube-system",
+        "uid": "ab63c182-e157-4bc3-9713-dbc5dd77fec0"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app": "kindnet"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "kindnet",
+              "k8s-app": "kindnet",
+              "tier": "node"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/kindest/kindnetd:v20251212-v0.29.0-alpha-105-g20ccfc88",
+                "name": "kindnet-cni",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/cni/net.d",
+                    "name": "cni-cfg"
+                  },
+                  {
+                    "mountPath": "/run/xtables.lock",
+                    "name": "xtables-lock"
+                  },
+                  {
+                    "mountPath": "/lib/modules",
+                    "name": "lib-modules",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/var/run/nri",
+                    "name": "nri-plugin"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "hostPath": {
+                  "path": "/etc/cni/net.d",
+                  "type": ""
+                },
+                "name": "cni-cfg"
+              },
+              {
+                "hostPath": {
+                  "path": "/run/xtables.lock",
+                  "type": "FileOrCreate"
+                },
+                "name": "xtables-lock"
+              },
+              {
+                "hostPath": {
+                  "path": "/lib/modules",
+                  "type": ""
+                },
+                "name": "lib-modules"
+              },
+              {
+                "hostPath": {
+                  "path": "/var/run/nri",
+                  "type": ""
+                },
+                "name": "nri-plugin"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 1,
+        "desiredNumberScheduled": 1,
+        "numberAvailable": 1,
+        "numberMisscheduled": 0,
+        "numberReady": 1,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "k8s-app": "kube-proxy"
+        },
+        "name": "kube-proxy",
+        "namespace": "kube-system",
+        "uid": "8443c8c4-c0b0-4155-8aeb-17b21dab2f31"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "k8s-app": "kube-proxy"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "k8s-app": "kube-proxy"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "registry.k8s.io/kube-proxy:v1.35.0",
+                "name": "kube-proxy",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/var/lib/kube-proxy",
+                    "name": "kube-proxy"
+                  },
+                  {
+                    "mountPath": "/run/xtables.lock",
+                    "name": "xtables-lock"
+                  },
+                  {
+                    "mountPath": "/lib/modules",
+                    "name": "lib-modules",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "kube-proxy"
+                },
+                "name": "kube-proxy"
+              },
+              {
+                "hostPath": {
+                  "path": "/run/xtables.lock",
+                  "type": "FileOrCreate"
+                },
+                "name": "xtables-lock"
+              },
+              {
+                "hostPath": {
+                  "path": "/lib/modules",
+                  "type": ""
+                },
+                "name": "lib-modules"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 1,
+        "desiredNumberScheduled": 1,
+        "numberAvailable": 1,
+        "numberMisscheduled": 0,
+        "numberReady": 1,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "logging-fluentbit-logging",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-fluentbit",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/technology": "c",
+          "app.kubernetes.io/version": "5.1.5",
+          "component": "logging-fluentbit",
+          "kubernetes.io/cluster-service": "true",
+          "name": "logging-fluentbit",
+          "provider": "kubernetes"
+        },
+        "name": "logging-fluentbit",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "logging.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "LoggingService",
+            "name": "logging",
+            "uid": "74f3fc00-f2b2-4b0b-af9b-7a7a694c3cd7"
+          }
+        ],
+        "uid": "023e1677-8416-45b9-b055-8bd5a594d9d3"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "component": "logging-fluentbit",
+            "provider": "kubernetes"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "logging-fluentbit-logging",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "logging-operator",
+              "app.kubernetes.io/name": "logging-fluentbit",
+              "app.kubernetes.io/part-of": "logging-service",
+              "app.kubernetes.io/technology": "c",
+              "app.kubernetes.io/version": "5.1.5",
+              "component": "logging-fluentbit",
+              "kubernetes.io/cluster-service": "true",
+              "name": "logging-fluentbit",
+              "provider": "kubernetes"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/jimmidyson/configmap-reload:v0.15.0",
+                "name": "configmap-reload",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/fluent-bit/etc",
+                    "name": "config",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  }
+                ]
+              },
+              {
+                "image": "docker.io/fluent/fluent-bit:5.1.5",
+                "name": "logging-fluentbit",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/var/log",
+                    "name": "varlog",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/fluent-bit/state",
+                    "name": "fluentbit-state"
+                  },
+                  {
+                    "mountPath": "/fluent-bit/etc",
+                    "name": "config",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "hostPath": {
+                  "path": "/var/log",
+                  "type": ""
+                },
+                "name": "varlog"
+              },
+              {
+                "emptyDir": {
+                  "medium": "Memory",
+                  "sizeLimit": "32Mi"
+                },
+                "name": "fluentbit-state"
+              },
+              {
+                "name": "config",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "logging-fluentbit"
+                }
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 1,
+        "desiredNumberScheduled": 1,
+        "numberAvailable": 1,
+        "numberMisscheduled": 0,
+        "numberReady": 1,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "logging-fluentd-logging",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "logging-fluentd",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/technology": "ruby",
+          "app.kubernetes.io/version": "1.19.3-2",
+          "component": "logging-fluentd",
+          "name": "logging-fluentd",
+          "provider": "kubernetes"
+        },
+        "name": "logging-fluentd",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "logging.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "LoggingService",
+            "name": "logging",
+            "uid": "74f3fc00-f2b2-4b0b-af9b-7a7a694c3cd7"
+          }
+        ],
+        "uid": "d2b55d34-57e5-441a-8662-5d6e8edce96d"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "component": "logging-fluentd",
+            "provider": "kubernetes"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "logging-fluentd-logging",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "logging-operator",
+              "app.kubernetes.io/name": "logging-fluentd",
+              "app.kubernetes.io/part-of": "logging-service",
+              "app.kubernetes.io/technology": "ruby",
+              "app.kubernetes.io/version": "1.19.3-2",
+              "component": "logging-fluentd",
+              "name": "logging-fluentd",
+              "provider": "kubernetes"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/jimmidyson/configmap-reload:v0.15.0",
+                "name": "configmap-reload",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/fluentd/etc",
+                    "name": "config",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  }
+                ]
+              },
+              {
+                "image": "ghcr.io/netcracker/qubership-fluentd:1.19.3-2",
+                "name": "logging-fluentd",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/var/log",
+                    "name": "varlog"
+                  },
+                  {
+                    "mountPath": "/fluentd/etc",
+                    "name": "config",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/tmp",
+                    "name": "tmp"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "hostPath": {
+                  "path": "/var/log",
+                  "type": ""
+                },
+                "name": "varlog"
+              },
+              {
+                "name": "config",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "logging-fluentd"
+                }
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 1,
+        "desiredNumberScheduled": 1,
+        "numberAvailable": 1,
+        "numberMisscheduled": 0,
+        "numberReady": 1,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "certExporter",
+          "app.kubernetes.io/instance": "monitoring-cert-exporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cert-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "v2.14.0",
+          "name": "cert-exporter"
+        },
+        "name": "cert-exporter",
+        "namespace": "monitoring",
+        "uid": "9833ef12-483c-43ad-9b21-8b4769d3a569"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app": "cert-exporter"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "cert-exporter",
+              "app.kubernetes.io/component": "certExporter",
+              "app.kubernetes.io/instance": "monitoring-cert-exporter",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "cert-exporter",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "v2.14.0",
+              "name": "cert-exporter"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/joeelliott/cert-exporter:v2.14.0",
+                "name": "cert-exporter",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/kubernetes",
+                    "name": "kube",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/var/lib/kubelet/pki",
+                    "name": "kubelet-pki",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "hostPath": {
+                  "path": "/etc/kubernetes",
+                  "type": ""
+                },
+                "name": "kube"
+              },
+              {
+                "hostPath": {
+                  "path": "/var/lib/kubelet/pki",
+                  "type": ""
+                },
+                "name": "kubelet-pki"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 1,
+        "desiredNumberScheduled": 1,
+        "numberAvailable": 1,
+        "numberMisscheduled": 0,
+        "numberReady": 1,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "goldpingerExporter",
+          "app.kubernetes.io/instance": "monitoring-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "goldpinger-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "3.10.2",
+          "name": "goldpinger-exporter"
+        },
+        "name": "goldpinger-exporter",
+        "namespace": "monitoring",
+        "uid": "539ffa81-142d-4826-ace1-155aef5a2cf3"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "goldpinger-exporter"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "goldpingerExporter",
+              "app.kubernetes.io/instance": "monitoring-operator",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "goldpinger-exporter",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "3.10.2",
+              "name": "goldpinger-exporter"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "bloomberg/goldpinger:3.10.2",
+                "name": "goldpinger-daemon",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/config",
+                    "name": "zap"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "goldpinger-exporter"
+                },
+                "name": "zap"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 1,
+        "desiredNumberScheduled": 1,
+        "numberAvailable": 1,
+        "numberMisscheduled": 0,
+        "numberReady": 1,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "networkLatencyExporter",
+          "app.kubernetes.io/instance": "monitoring-network-latency-exporter",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "network-latency-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "2.10.0",
+          "name": "network-latency-exporter"
+        },
+        "name": "network-latency-exporter",
+        "namespace": "monitoring",
+        "uid": "ff2a6ea2-6efc-49f7-9d2f-fcb3635ab2ac"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "network-latency-exporter"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "networkLatencyExporter",
+              "app.kubernetes.io/instance": "monitoring-network-latency-exporter",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "network-latency-exporter",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "2.10.0",
+              "name": "network-latency-exporter"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-network-latency-exporter:2.10.0",
+                "name": "network-latency-exporter"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 1,
+        "desiredNumberScheduled": 1,
+        "numberAvailable": 1,
+        "numberMisscheduled": 0,
+        "numberReady": 1,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "node-exporter",
+          "app.kubernetes.io/instance": "node-exporter-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "node-exporter",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v1.11.1",
+          "name": "node-exporter",
+          "platform.monitoring.app": "node-exporter"
+        },
+        "name": "node-exporter",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ],
+        "uid": "1d1caf92-b233-4168-b78b-4c56d211c094"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "platform.monitoring.app": "node-exporter"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "node-exporter",
+              "app.kubernetes.io/instance": "node-exporter-monitoring",
+              "app.kubernetes.io/managed-by": "monitoring-operator",
+              "app.kubernetes.io/name": "node-exporter",
+              "app.kubernetes.io/part-of": "monitoring",
+              "app.kubernetes.io/version": "v1.11.1",
+              "name": "node-exporter",
+              "platform.monitoring.app": "node-exporter"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/prom/node-exporter:v1.11.1",
+                "name": "node-exporter",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/host",
+                    "mountPropagation": "HostToContainer",
+                    "name": "root",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/host/proc",
+                    "name": "proc",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/host/sys",
+                    "name": "sys",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/host/run",
+                    "name": "run",
+                    "readOnly": true
+                  },
+                  {
+                    "mountPath": "/var/spool/monitoring",
+                    "name": "node-exporter-textfile",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "hostPath": {
+                  "path": "/proc",
+                  "type": ""
+                },
+                "name": "proc"
+              },
+              {
+                "hostPath": {
+                  "path": "/sys",
+                  "type": ""
+                },
+                "name": "sys"
+              },
+              {
+                "hostPath": {
+                  "path": "/",
+                  "type": ""
+                },
+                "name": "root"
+              },
+              {
+                "hostPath": {
+                  "path": "/run",
+                  "type": ""
+                },
+                "name": "run"
+              },
+              {
+                "hostPath": {
+                  "path": "/var/spool/monitoring",
+                  "type": "DirectoryOrCreate"
+                },
+                "name": "node-exporter-textfile"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 1,
+        "desiredNumberScheduled": 1,
+        "numberAvailable": 1,
+        "numberMisscheduled": 0,
+        "numberReady": 1,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "workload",
+          "app.kubernetes.io/instance": "beyla",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "beyla",
+          "app.kubernetes.io/part-of": "beyla",
+          "app.kubernetes.io/version": "3.46.0",
+          "helm.sh/chart": "beyla-1.16.22"
+        },
+        "name": "beyla",
+        "namespace": "profiling",
+        "uid": "4b1ca886-175c-4dec-8b5d-55f548400e48"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/instance": "beyla",
+            "app.kubernetes.io/name": "beyla"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "workload",
+              "app.kubernetes.io/instance": "beyla",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "beyla",
+              "app.kubernetes.io/part-of": "beyla",
+              "app.kubernetes.io/version": "3.46.0",
+              "helm.sh/chart": "beyla-1.16.22"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "env": [
+                  {
+                    "name": "BEYLA_CONFIG_PATH",
+                    "value": "/etc/beyla/config/beyla-config.yml"
+                  }
+                ],
+                "image": "docker.io/grafana/beyla:3.46.0",
+                "name": "beyla",
+                "volumeMounts": [
+                  {
+                    "mountPath": "/etc/beyla/config",
+                    "name": "beyla-config"
+                  },
+                  {
+                    "mountPath": "/sys/fs/cgroup",
+                    "name": "cgroup"
+                  },
+                  {
+                    "mountPath": "/sys/kernel/tracing",
+                    "name": "tracefs"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "beyla"
+                },
+                "name": "beyla-config"
+              },
+              {
+                "hostPath": {
+                  "path": "/sys/fs/cgroup",
+                  "type": ""
+                },
+                "name": "cgroup"
+              },
+              {
+                "hostPath": {
+                  "path": "/sys/kernel/tracing",
+                  "type": ""
+                },
+                "name": "tracefs"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 1,
+        "desiredNumberScheduled": 1,
+        "numberAvailable": 1,
+        "numberMisscheduled": 0,
+        "numberReady": 1,
+        "observedGeneration": 1,
+        "updatedNumberScheduled": 1
+      }
+    }
+  ],
+  "kind": "List"
+}

@@ -1,0 +1,30 @@
+{
+  "status": "problem",
+  "value": "invalid fraction",
+  "workloads": [
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-diag",
+      "status": "recorded",
+      "value": "fraction recorded",
+      "reason": "http: fraction recorded (Sampling fraction: 0.1)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-invalid",
+      "status": "problem",
+      "value": "invalid fraction",
+      "reason": "http: invalid fraction (Sampling fraction must be a number from 0.01 to 1)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-otel",
+      "status": "recorded",
+      "value": "fraction recorded",
+      "reason": "http: fraction recorded (Sampling fraction: 0.1)"
+    }
+  ]
+}

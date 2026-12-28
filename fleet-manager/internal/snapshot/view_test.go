@@ -33,7 +33,7 @@ func TestMergeNeeds(t *testing.T) {
 				{{Resource: deployments}, {Resource: pods, Scope: deploymentScope}},
 				{{Resource: pods}},
 			},
-			want: map[string]snapshot.PlannedRead{deployments: {}, pods: {}},
+			want: map[string]snapshot.PlannedRead{deployments: {}, pods: {FallbackAnchors: []snapshot.Scope{deploymentScope}}},
 		},
 		{
 			name: "cluster-wide need before an anchored need",
@@ -41,7 +41,7 @@ func TestMergeNeeds(t *testing.T) {
 				{{Resource: pods}},
 				{{Resource: deployments}, {Resource: pods, Scope: deploymentScope}},
 			},
-			want: map[string]snapshot.PlannedRead{deployments: {}, pods: {}},
+			want: map[string]snapshot.PlannedRead{deployments: {}, pods: {FallbackAnchors: []snapshot.Scope{deploymentScope}}},
 		},
 		{
 			name: "distinct anchor scopes each contribute once",

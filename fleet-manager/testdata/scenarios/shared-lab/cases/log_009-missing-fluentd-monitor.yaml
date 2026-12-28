@@ -1,0 +1,21 @@
+change: Remove the FluentD PodMonitor.
+why: The FluentD DaemonSet can keep running after its PodMonitor is deleted.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: logging
+      name: fluentd-pod-monitor
+    delete: true
+expect:
+  LOG-009:
+    status: problem
+    value: missing
+    reasonContains: 'FluentD: missing'
+  MON-051:
+    status: problem
+    value: named port missing
+    services:
+      - namespace: logging
+        name: ""
+        monitor: logging/fluentd-pod-monitor
+        removed: true

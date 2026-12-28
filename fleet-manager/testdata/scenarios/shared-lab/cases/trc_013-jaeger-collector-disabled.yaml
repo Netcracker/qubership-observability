@@ -1,0 +1,54 @@
+change: Remove the Jaeger collector Deployment and Services.
+why: Setting collector.install to false leaves other Jaeger components installed without a collector.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: jaeger
+      name: jaeger-collector
+    delete: true
+  - object:
+      resource: v1/services
+      namespace: jaeger
+      name: jaeger-collector
+    delete: true
+  - object:
+      resource: v1/services
+      namespace: jaeger
+      name: jaeger-collector-headless
+    delete: true
+expect:
+  HLT-003:
+    status: ok
+    value: healthy
+    workloads:
+      - namespace: jaeger
+        kind: Deployment
+        name: jaeger-collector
+        removed: true
+      - namespace: jaeger
+        kind: Pod
+        name: jaeger-collector-6c8d55d669-f6fcr
+        status: ok
+        value: healthy
+  TRC-004:
+    status: problem
+    value: destination not found
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: problem
+        value: destination not found
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: problem
+        value: destination not found
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: problem
+        value: destination not found
+  TRC-013:
+    status: not_applicable
+    value: not installed

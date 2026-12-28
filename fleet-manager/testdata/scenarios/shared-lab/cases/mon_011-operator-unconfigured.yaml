@@ -1,0 +1,15 @@
+change: Leave the VictoriaMetrics operator image empty while install remains true.
+why: The monitoring operator requires a nonempty image in addition to the installation flag.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/victoriametrics/vmOperator/image
+        value: ""
+expect:
+  MON-011:
+    status: not_applicable
+    value: not applicable

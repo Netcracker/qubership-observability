@@ -5,11 +5,12 @@ import (
 	"testing"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/scenario"
+	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 )
 
 func TestScenarioNeedsCoverage(t *testing.T) {
-	needs, err := scenario.RuleNeeds(rules.Embedded())
+	needs, err := snapshot.RuleNeeds(rules.Embedded())
 	if err != nil {
 		t.Fatal(err)
 	}

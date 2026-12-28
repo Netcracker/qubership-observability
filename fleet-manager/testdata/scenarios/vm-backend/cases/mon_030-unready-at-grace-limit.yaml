@@ -1,0 +1,19 @@
+change: The kube-state-metrics pod has been unready for 600 seconds.
+why: A pod whose readiness probe keeps failing can stay Running with its Ready condition false.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: kube-state-metrics-8559669f7-8ljnz
+    patch:
+      - op: add
+        path: /status/conditions
+        value:
+          - type: Ready
+            status: 'False'
+            lastTransitionTime: '2026-11-30T12:55:49Z'
+expect:
+  MON-030:
+    status: recorded
+    value: workload starting or rolling out
+    reasonContains: is not ready

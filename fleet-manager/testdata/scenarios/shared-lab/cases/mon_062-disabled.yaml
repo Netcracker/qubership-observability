@@ -1,0 +1,26 @@
+change: The chart ServiceMonitor is absent.
+why: The chart can omit the monitor when metrics scraping is disabled.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: consul
+      name: consul-server-service-monitor
+    delete: true
+expect:
+  MON-062:
+    status: recorded
+    value: monitoring not enabled
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: recorded
+        value: monitoring not enabled
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: consul
+        name: consul-server
+        monitor: consul/consul-server-service-monitor
+        removed: true

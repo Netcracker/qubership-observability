@@ -20,8 +20,9 @@ expect:
     services:
       - namespace: demo-app
         name: demo
-        monitor: demo-app/demo-missing-port
-        removed: true
+        monitor: demo-app-other/demo-by-expression
+        status: ok
+        value: selected and structurally wired
       - namespace: demo-app
         name: demo
         monitor: demo-app/demo
@@ -29,6 +30,5 @@ expect:
         value: selected and structurally wired
       - namespace: demo-app
         name: demo
-        monitor: demo-app-other/demo-by-expression
-        status: ok
-        value: selected and structurally wired
+        monitor: demo-app/demo-missing-port
+        removed: true

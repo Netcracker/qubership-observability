@@ -1,0 +1,15 @@
+{
+  "installed": true,
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "monitoring: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "cert-exporter",
+      "field": "metadata.name",
+      "value": "cert-exporter"
+    }
+  ]
+}

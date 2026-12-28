@@ -7,6 +7,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -23,10 +24,13 @@ import (
 )
 
 type replayData struct {
-	versions Versions
-	index    Needs
-	objects  snapshot.Snapshot
-	crds     map[string]string
+	versions     Versions
+	index        Needs
+	objects      snapshot.Snapshot
+	crds         map[string]string
+	storage      map[string]string
+	scrapeSecret *unstructured.Unstructured
+	mongoAuth    []mongoAuthFixture
 }
 
 func readReplay(dir, serverVersion string) (replayData, error) {
@@ -42,6 +46,9 @@ func readReplay(dir, serverVersion string) (replayData, error) {
 	if serverVersion != "" && data.versions.Kubernetes != strings.TrimPrefix(serverVersion, "v") {
 		return data, fmt.Errorf("%s records Kubernetes %s in versions.yaml, but envtest runs %s. Set KUBEBUILDER_ASSETS for Kubernetes %s",
 			dir, data.versions.Kubernetes, serverVersion, data.versions.Kubernetes)
+	}
+	if data.versions.ObservedAt == nil {
+		return data, fmt.Errorf("%s: versions.yaml must set observedAt for replay", dir)
 	}
 	data.index, err = LoadNeeds(dir)
 	if err != nil {
@@ -62,6 +69,29 @@ func readReplay(dir, serverVersion string) (replayData, error) {
 			}
 		}
 	}
+	data.storage = make(map[string]string)
+	for name, file := range data.crds {
+		body, err := os.ReadFile(file)
+		if err != nil {
+			return data, err
+		}
+		var crd struct {
+			Spec struct {
+				Versions []struct {
+					Name    string
+					Storage bool
+				}
+			}
+		}
+		if err := json.Unmarshal(body, &crd); err != nil {
+			return data, fmt.Errorf("decode storage version for %s: %w", name, err)
+		}
+		for _, version := range crd.Spec.Versions {
+			if version.Storage {
+				data.storage[name] = version.Name
+			}
+		}
+	}
 	for _, key := range slices.Sorted(maps.Keys(keys)) {
 		list, err := readObjectList(dir, key)
 		if err != nil {
@@ -69,12 +99,38 @@ func readReplay(dir, serverVersion string) (replayData, error) {
 		}
 		data.objects.Kubernetes[key] = list
 	}
+	body, err := os.ReadFile(filepath.Join(dir, "scrape-secret.json"))
+	if err == nil {
+		data.scrapeSecret = new(unstructured.Unstructured)
+		err = json.Unmarshal(body, data.scrapeSecret)
+	}
+	if err != nil && !os.IsNotExist(err) {
+		return data, fmt.Errorf("read sanitized scrape Secret fixture: %w", err)
+	}
+	body, err = os.ReadFile(filepath.Join(dir, "mongodb-monitor-auth.json"))
+	if err == nil {
+		err = json.Unmarshal(body, &data.mongoAuth)
+	}
+	if err != nil && !os.IsNotExist(err) {
+		return data, fmt.Errorf("read MongoDB Secret key fixture: %w", err)
+	}
 	return data, nil
+}
+
+type mongoAuthFixture struct {
+	Namespace string
+	Name      string
+	Keys      []string
 }
 
 type replayCluster struct {
 	admin     dynamic.Interface
-	installed map[string]string
+	installed map[string]installedReplayCRD
+}
+
+type installedReplayCRD struct {
+	file     string
+	revision string
 }
 
 func resourceGVR(key string) schema.GroupVersionResource {
@@ -92,9 +148,12 @@ func (c *replayCluster) reconcileCRDs(ctx context.Context, want map[string]strin
 	if err != nil {
 		return fmt.Errorf("list CRDs for reset: %w", err)
 	}
+	ready := make(map[string]bool, len(want))
 	for _, object := range current.Items {
 		name := object.GetName()
-		if want[name] != "" && c.installed[name] == want[name] {
+		if file := want[name]; file != "" && object.GetDeletionTimestamp() == nil &&
+			c.installed[name] == (installedReplayCRD{file, object.GetResourceVersion()}) {
+			ready[name] = true
 			continue
 		}
 		if err := crds.Delete(ctx, name, metav1.DeleteOptions{}); err != nil {
@@ -108,11 +167,10 @@ func (c *replayCluster) reconcileCRDs(ctx context.Context, want map[string]strin
 			return fmt.Errorf("wait for removal of CRD %s: %w", name, err)
 		}
 	}
-	for _, name := range slices.Sorted(maps.Keys(want)) {
-		path := want[name]
-		if c.installed[name] != path || !slices.ContainsFunc(current.Items, func(item unstructured.Unstructured) bool {
-			return item.GetName() == name
-		}) {
+	names := slices.Sorted(maps.Keys(want))
+	for _, name := range names {
+		if !ready[name] {
+			path := want[name]
 			body, err := os.ReadFile(path)
 			if err != nil {
 				return err
@@ -131,10 +189,12 @@ func (c *replayCluster) reconcileCRDs(ctx context.Context, want map[string]strin
 			if _, err := crds.Create(ctx, &obj, metav1.CreateOptions{}); err != nil {
 				return fmt.Errorf("install CRD %s: %w", name, err)
 			}
-			c.installed[name] = path
 		}
 	}
-	for _, name := range slices.Sorted(maps.Keys(want)) {
+	for _, name := range names {
+		if ready[name] {
+			continue
+		}
 		if err := pollReplay(ctx, func(ctx context.Context) (bool, error) {
 			obj, err := crds.Get(ctx, name, metav1.GetOptions{})
 			if err != nil {
@@ -148,6 +208,7 @@ func (c *replayCluster) reconcileCRDs(ctx context.Context, want map[string]strin
 			for _, condition := range conditions {
 				fields, _ := condition.(map[string]any)
 				if fields["type"] == "Established" && fields["status"] == "True" {
+					c.installed[name] = installedReplayCRD{want[name], obj.GetResourceVersion()}
 					return true, nil
 				}
 			}
@@ -174,18 +235,22 @@ func (c *replayCluster) reset(ctx context.Context, data replayData, needs map[st
 	if err := c.reconcileCRDs(ctx, data.crds); err != nil {
 		return nil, err
 	}
-	api, err := discoverReplayAPIs(ctx, data, needs)
+	api, err := discoverReplayAPIs(ctx, replayConfig, data, needs)
 	if err != nil {
 		return nil, err
 	}
+	return api, c.resetObjectLists(ctx, data, api)
+}
+
+func (c *replayCluster) resetObjectLists(ctx context.Context, data replayData, api replayAPIs) error {
 	for _, key := range slices.Sorted(maps.Keys(api)) {
 		if key != namespaceResource {
 			if err := c.resetObjects(ctx, key); err != nil {
-				return nil, err
+				return err
 			}
 		}
 	}
-	return api, c.resetReplayNamespaces(ctx, data.objects.Kubernetes[namespaceResource].Cluster.Items)
+	return c.resetReplayNamespaces(ctx, data.objects.Kubernetes[namespaceResource].Cluster.Items)
 }
 
 func (c *replayCluster) resetObjects(ctx context.Context, key string) error {
@@ -195,6 +260,7 @@ func (c *replayCluster) resetObjects(ctx context.Context, key string) error {
 		return fmt.Errorf("list %s for reset: %w", key, err)
 	}
 	propagation := metav1.DeletePropagationBackground
+	deleted := false
 	for _, obj := range list.Items {
 		if apiServerObject(key, &obj) {
 			continue
@@ -209,6 +275,10 @@ func (c *replayCluster) resetObjects(ctx context.Context, key string) error {
 		if err := ignoreNotFound(err); err != nil {
 			return fmt.Errorf("delete %s %s/%s during reset: %w", key, obj.GetNamespace(), obj.GetName(), err)
 		}
+		deleted = true
+	}
+	if !deleted {
+		return nil
 	}
 	if err := pollReplay(ctx, func(ctx context.Context) (bool, error) {
 		list, err := resource.List(ctx, metav1.ListOptions{})
@@ -306,6 +376,18 @@ func (c *replayCluster) load(ctx context.Context, data replayData, api replayAPI
 			keys = append(keys, key)
 		}
 	}
+	// The API server stores an object only once even when the recorder lists several served versions.
+	// Prefer the recorded storage version so other versions are produced by API conversion.
+	slices.SortStableFunc(keys[1:], func(a, b string) int {
+		if replayStorageVersion(data, a) == replayStorageVersion(data, b) {
+			return 0
+		}
+		if replayStorageVersion(data, a) {
+			return -1
+		}
+		return 1
+	})
+	crs := make(map[[3]string]replayObject)
 	var pending []replayObject
 	recorded := make(map[types.UID]bool)
 	for _, key := range keys {
@@ -316,6 +398,16 @@ func (c *replayCluster) load(ctx context.Context, data replayData, api replayAPI
 			}
 			if apiServerObject(key, obj) {
 				continue
+			}
+			if crd := crdName(key); crd != "" {
+				identity := [3]string{crd, obj.GetNamespace(), obj.GetName()}
+				if prior, exists := crs[identity]; exists && prior.key != key {
+					if uid := obj.GetUID(); uid != "" && prior.obj.GetUID() != "" && uid != prior.obj.GetUID() {
+						return nil, fmt.Errorf("recorded versions of %s %s/%s have different UIDs", crd, identity[1], identity[2])
+					}
+					continue
+				}
+				crs[identity] = replayObject{key: key, obj: obj}
 			}
 			if uid := obj.GetUID(); uid != "" {
 				if recorded[uid] {
@@ -349,7 +441,34 @@ func (c *replayCluster) load(ctx context.Context, data replayData, api replayAPI
 		}
 		pending = deferred
 	}
+	if data.scrapeSecret != nil {
+		secrets := c.admin.Resource(resourceGVR("v1/secrets")).Namespace(data.scrapeSecret.GetNamespace())
+		if _, err := secrets.Create(ctx, data.scrapeSecret.DeepCopy(), metav1.CreateOptions{}); err != nil {
+			return nil, fmt.Errorf("seed sanitized scrape Secret fixture: %w", err)
+		}
+	}
+	for _, fixture := range data.mongoAuth {
+		fields := make(map[string]any, len(fixture.Keys))
+		for _, key := range fixture.Keys {
+			fields[key] = ""
+		}
+		secret := &unstructured.Unstructured{Object: map[string]any{
+			"apiVersion": "v1", "kind": "Secret",
+			"metadata": map[string]any{"name": fixture.Name, "namespace": fixture.Namespace},
+			"data":     fields,
+		}}
+		secrets := c.admin.Resource(resourceGVR("v1/secrets")).Namespace(fixture.Namespace)
+		if _, err := secrets.Create(ctx, secret, metav1.CreateOptions{}); err != nil {
+			return nil, fmt.Errorf("seed MongoDB Secret key fixture: %w", err)
+		}
+	}
 	return uids, nil
+}
+
+func replayStorageVersion(data replayData, key string) bool {
+	gv, _ := splitResource(key)
+	_, version, grouped := strings.Cut(gv, "/")
+	return grouped && data.storage[crdName(key)] == version
 }
 
 func replayItem(item any) (*unstructured.Unstructured, error) {
@@ -366,6 +485,7 @@ func replayItem(item any) (*unstructured.Unstructured, error) {
 
 func (c *replayCluster) createObject(ctx context.Context, item replayObject, api replayAPI, uids map[types.UID]types.UID) (types.UID, error) {
 	key, obj := item.key, item.obj.DeepCopy()
+	restoreUnobservedGeneration(key, obj)
 	cleanReplayObject(obj)
 	remapOwners(obj, uids)
 	gvr := resourceGVR(key)
@@ -388,20 +508,32 @@ func (c *replayCluster) createObject(ctx context.Context, item replayObject, api
 	}
 	resource := c.admin.Resource(gvr).Namespace(obj.GetNamespace())
 	ref := fmt.Sprintf("%s %s/%s", key, obj.GetNamespace(), obj.GetName())
-	created, err := resource.Create(ctx, obj, metav1.CreateOptions{})
-	if apierrors.IsAlreadyExists(err) && key == namespaceResource {
+	var created *unstructured.Unstructured
+	var err error
+	existingNamespace := false
+	if key == namespaceResource {
 		created, err = resource.Get(ctx, obj.GetName(), metav1.GetOptions{})
-		if err == nil {
-			created.SetLabels(obj.GetLabels())
-			created.SetAnnotations(obj.GetAnnotations())
-			created.SetFinalizers(obj.GetFinalizers())
-			created, err = resource.Update(ctx, created, metav1.UpdateOptions{})
+		existingNamespace = err == nil
+	}
+	if key != namespaceResource || apierrors.IsNotFound(err) {
+		created, err = resource.Create(ctx, obj, metav1.CreateOptions{})
+		if apierrors.IsAlreadyExists(err) && key == namespaceResource {
+			created, err = resource.Get(ctx, obj.GetName(), metav1.GetOptions{})
+			existingNamespace = err == nil
 		}
+	}
+	if existingNamespace && (!maps.Equal(created.GetLabels(), obj.GetLabels()) ||
+		!maps.Equal(created.GetAnnotations(), obj.GetAnnotations()) ||
+		!slices.Equal(created.GetFinalizers(), obj.GetFinalizers())) {
+		created.SetLabels(obj.GetLabels())
+		created.SetAnnotations(obj.GetAnnotations())
+		created.SetFinalizers(obj.GetFinalizers())
+		created, err = resource.Update(ctx, created, metav1.UpdateOptions{})
 	}
 	if err != nil {
 		return "", fmt.Errorf("create or relabel %s: %w", ref, err)
 	}
-	if hasStatus && api.status {
+	if hasStatus && api.status && (!existingNamespace || !reflect.DeepEqual(created.Object["status"], status)) {
 		created.Object["status"] = status
 		if _, err := resource.UpdateStatus(ctx, created, metav1.UpdateOptions{}); err != nil {
 			return "", fmt.Errorf("restore status of %s: %w", ref, err)
@@ -410,7 +542,24 @@ func (c *replayCluster) createObject(ctx context.Context, item replayObject, api
 	return created.GetUID(), nil
 }
 
+// A newly created controller starts at generation one. Zero preserves the
+// observation lag of a recording whose controller had yet to see its generation.
+func restoreUnobservedGeneration(resource string, obj *unstructured.Unstructured) {
+	if !controllerGeneration(resource) {
+		return
+	}
+	observed, found, _ := unstructured.NestedInt64(obj.Object, "status", "observedGeneration")
+	if found && observed < obj.GetGeneration() {
+		_ = unstructured.SetNestedField(obj.Object, int64(0), "status", "observedGeneration")
+	}
+}
+
 func apiServerObject(key string, obj *unstructured.Unstructured) bool {
+	if key == "v1/configmaps" {
+		return obj.GetNamespace() == "kube-system" &&
+			(obj.GetName() == "extension-apiserver-authentication" ||
+				obj.GetName() == "kube-apiserver-legacy-service-account-token-tracking")
+	}
 	if obj.GetNamespace() != "default" {
 		return false
 	}
@@ -418,7 +567,7 @@ func apiServerObject(key string, obj *unstructured.Unstructured) bool {
 	case "v1/services":
 		return obj.GetName() == "kubernetes"
 	case "discovery.k8s.io/v1/endpointslices":
-		return obj.GetLabels()["kubernetes.io/service-name"] == "kubernetes"
+		return obj.GetName() == "kubernetes" || obj.GetLabels()["kubernetes.io/service-name"] == "kubernetes"
 	default:
 		return false
 	}

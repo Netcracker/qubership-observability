@@ -1,0 +1,18 @@
+change: Change the Jaeger collector Service selector to select the query Pods.
+why: A manual Service selector edit can use the labels of the query component instead of the collector.
+edits:
+  - object:
+      resource: v1/services
+      namespace: jaeger
+      name: jaeger-collector
+    patch:
+      - op: replace
+        path: /spec/selector
+        value:
+          app.kubernetes.io/component: query
+          app.kubernetes.io/name: jaeger-query
+expect:
+  TRC-013:
+    status: problem
+    value: service misconfigured
+    reasonContains: Service does not select the collector Pod template

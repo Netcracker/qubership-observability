@@ -1,0 +1,22 @@
+change: Point the diag proxy at the sample HTTP Service.
+why: An upstream host can accidentally refer to the application Service.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: nc-diagnostic-agent
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "JAEGER_COLLECTOR_HOST", "value": "sample-diag" }]
+expect:
+  TRC-004:
+    status: problem
+    value: destination is not Jaeger
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: problem
+        value: destination is not Jaeger
+        reasonContains: "fm-sample/sample-diag"

@@ -1,0 +1,19 @@
+global:
+  installDashboard: false
+operator:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 250m, memory: 384Mi }
+kafka:
+  replicas: 1
+monitoring:
+  install: true
+  serviceMonitorEnabled: true
+  monitoringCoreosGroup: true
+  kafkaTotalBrokerCount: 1
+  lagExporter:
+    enabled: true
+akhq:
+  install: false
+groupMigration:
+  enabled: false

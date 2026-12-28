@@ -1,0 +1,42 @@
+{
+  "status": "ok",
+  "value": "present",
+  "reason": "monitoring/platformmonitoring: present",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-victoriametrics-operator",
+      "field": "metadata.name",
+      "value": "monitoring-victoriametrics-operator"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/monitoring/monitoring-victoriametrics-operator/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "v1/pods",
+      "namespace": "monitoring",
+      "name": "victoriametrics-operator-f579b5fbd-6dw6q",
+      "field": "metadata.name",
+      "value": "victoriametrics-operator-f579b5fbd-6dw6q"
+    }
+  ]
+}

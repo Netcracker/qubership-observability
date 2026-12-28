@@ -1,0 +1,60 @@
+change: The monitoring installation custom resources are absent.
+why: During uninstall the installation resource can be removed before its workloads are garbage collected.
+edits:
+  - object:
+      resource: netcracker.com/v1alpha1/zookeeperservices
+      namespace: zookeeper
+      name: zookeeper
+    delete: true
+  - object:
+      resource: netcracker.com/v2/dbaasredisadapters
+      namespace: redis
+      name: dbaas-redis-service
+    delete: true
+  - object:
+      resource: netcracker.com/v1alpha1/mongodbsupplservices
+      namespace: mongodb
+      name: mongodb-services-operator
+    delete: true
+  - object:
+      resource: netcracker.com/v1alpha1/cassandrasupplservices
+      namespace: cassandra
+      name: cassandra-services
+    delete: true
+expect:
+  MON-054:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        removed: true
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor-jmx-exporter
+        removed: true
+  MON-055:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        removed: true
+  MON-056:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        removed: true
+  MON-057:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        removed: true

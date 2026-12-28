@@ -24,6 +24,11 @@
         "name": "Logging"
       },
       {
+        "id": "applications",
+        "parent": null,
+        "name": "Applications"
+      },
+      {
         "id": "monitoring.operators",
         "parent": "monitoring",
         "name": "Operators and exporters"
@@ -44,11 +49,6 @@
         "name": "Metrics backend"
       },
       {
-        "id": "monitoring.operators.application-scrape",
-        "parent": "monitoring.operators",
-        "name": "Application scrape wiring"
-      },
-      {
         "id": "logging.logging.collectors",
         "parent": "logging.logging",
         "name": "Collectors"
@@ -57,6 +57,16 @@
         "id": "logging.logging.inputs",
         "parent": "logging.logging",
         "name": "Inputs"
+      },
+      {
+        "id": "applications.metrics",
+        "parent": "applications",
+        "name": "Metrics"
+      },
+      {
+        "id": "applications.metrics.scrape-wiring",
+        "parent": "applications.metrics",
+        "name": "Scrape wiring"
       }
     ],
     "checks": [
@@ -1435,7 +1445,7 @@
       },
       {
         "id": "MON-050",
-        "node": "monitoring.operators.application-scrape",
+        "node": "applications.metrics.scrape-wiring",
         "title": "ServiceMonitor wiring",
         "scope": "service",
         "summary": [
@@ -2997,23 +3007,7 @@
             }
           },
           "resumedFrom": "dev-03-a",
-          "keptObservedAt": "2026-12-07T06:01:00Z",
-          "workloads": [
-            {
-              "namespace": "monitoring",
-              "kind": "Deployment",
-              "name": "monitoring-operator",
-              "ready": 1,
-              "desired": 1
-            },
-            {
-              "namespace": "logging",
-              "kind": "DaemonSet",
-              "name": "logging-fluentbit",
-              "ready": 2,
-              "desired": 3
-            }
-          ]
+          "keptObservedAt": "2026-12-07T06:01:00Z"
         },
         {
           "id": "dev-03-c",

@@ -1,0 +1,42 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "monitoring/platformmonitoring Kubernetes API server: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents); monitoring/platformmonitoring Kubelet and cAdvisor: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents); monitoring/platformmonitoring CoreDNS: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents); monitoring/platformmonitoring NGINX Ingress: excluded by the platform (monitor installation is off); monitoring/platformmonitoring etcd: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-kube-apiserver-service-monitor",
+      "field": "metadata.name",
+      "value": "monitoring-kube-apiserver-service-monitor"
+    },
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-kubelet-service-monitor",
+      "field": "metadata.name",
+      "value": "monitoring-kubelet-service-monitor"
+    },
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-core-dns-service-monitor",
+      "field": "metadata.name",
+      "value": "monitoring-core-dns-service-monitor"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "spec.kubernetesMonitors.nginxIngressPodMonitor.install",
+      "value": false
+    },
+    {
+      "resource": "monitoring.coreos.com/v1/servicemonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-etcd-service-monitor",
+      "field": "metadata.name",
+      "value": "monitoring-etcd-service-monitor"
+    }
+  ]
+}

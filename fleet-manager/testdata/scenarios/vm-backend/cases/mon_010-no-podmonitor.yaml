@@ -10,3 +10,12 @@ expect:
   MON-010:
     status: problem
     value: missing
+    reasonContains: no PodMonitor monitoring-operator in namespace monitoring
+  MON-051:
+    status: problem
+    value: monitor unselected
+    services:
+      - namespace: monitoring
+        name: ""
+        monitor: monitoring/monitoring-operator
+        removed: true

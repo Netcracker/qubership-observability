@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sample-server
+  namespace: fm-sample
+data:
+  server.py: |
+    import json, os, random, secrets, time
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.request import Request, urlopen
+
+    class App(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == '/metrics':
+                payload = b'fleet_manager_lab_up 1\n'
+            else:
+                payload = b'Fleet Manager lab\n'
+                ratio = float(os.environ['TRACING_SAMPLER_PROBABILISTIC'])
+                if self.path == '/' and os.environ['TRACING_ENABLED'] == 'true' and random.random() < ratio:
+                    self.emit_trace()
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def emit_trace(self):
+            host = os.getenv('TRACING_HOST', 'nc-diagnostic-agent')
+            service = os.environ['HOSTNAME'].split('-')[1]
+            now = time.time_ns()
+            span = {'traceId': secrets.token_hex(16), 'spanId': secrets.token_hex(8),
+                    'name': 'lab-request', 'kind': 2, 'startTimeUnixNano': str(now),
+                    'endTimeUnixNano': str(now + 1000)}
+            body = {'resourceSpans': [{'resource': {'attributes': [
+                {'key': 'service.name', 'value': {'stringValue': 'fm-sample-' + service}}]},
+                'scopeSpans': [{'spans': [span]}]}]}
+            request = Request(f'http://{host}:4318/v1/traces', json.dumps(body).encode(),
+                              {'Content-Type': 'application/json'})
+            try:
+                with urlopen(request, timeout=2):
+                    pass
+            except OSError as error:
+                self.log_error('OTLP export failed: %s', error)
+
+    ThreadingHTTPServer(('0.0.0.0', 8080), App).serve_forever()

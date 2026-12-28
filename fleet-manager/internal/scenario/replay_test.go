@@ -18,7 +18,6 @@ import (
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/collect"
-	"github.com/Netcracker/qubership-observability/fleet-manager/internal/evaluate"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/jsondiff"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/result"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
@@ -35,6 +34,7 @@ const envtestVersion = "1.35.0"
 var updateExpected = flag.Bool("update", false, "rewrite scenario result.json and expected/ after successful replays")
 var replayConfig *rest.Config
 var replayServerVersion string
+var replayInstalledCRDs = make(map[string]installedReplayCRD)
 
 func TestMain(m *testing.M) {
 	flag.Parse()
@@ -98,10 +98,8 @@ func TestScenarios(t *testing.T) {
 	if testing.Short() {
 		t.Skip("scenario replay requires envtest and is skipped in short mode")
 	}
-	runner, err := evaluate.Load(t.Context(), rules.Embedded(), scenarioCatalogIdentity, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	parallelWithReplay(t)
+	runner := caseEvaluator(t)
 	needs := runner.Needs()
 	for _, err := range CoverageErrors(scenarioRoot, needs) {
 		t.Error(err)
@@ -141,10 +139,10 @@ func TestScenarios(t *testing.T) {
 			t.Errorf("%s: %s", file, difference)
 		}
 	}
-	replayedAt := time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC)
+	reportFixtureTime := time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC)
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {
-			ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+			ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
 			defer cancel()
 			dir := filepath.Join(scenarioRoot, name)
 			data, err := readReplay(dir, replayServerVersion)
@@ -161,7 +159,7 @@ func TestScenarios(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			config := cluster.collectorConfig(t, ctx, name, needs, data.versions.Identity.Deny)
+			config := cluster.collectorConfig(t, ctx, name, needs, data.versions.Identity.Deny, data.mongoAuth...)
 			loadAt := time.Now()
 			config, continued := traceReplayPages(config)
 			snap, err := collect.Run(ctx, config, name, needs, replayPageSize, nil)
@@ -174,6 +172,7 @@ func TestScenarios(t *testing.T) {
 			if t.Failed() {
 				t.FailNow()
 			}
+			snap.ObservedAt = data.versions.ObservedAt
 			evaluateAt := time.Now()
 			results, defects := runner.Run(ctx, snap)
 			t.Logf("reset %s, load %s, collect %s, fidelity %s, evaluate %s",
@@ -190,7 +189,7 @@ func TestScenarios(t *testing.T) {
 				Results:  results,
 				Run: result.RunInfo{
 					ID: name, CollectorVersion: "v0.0.0-scenario", Outcome: "completed",
-					Started: replayedAt, Observed: replayedAt,
+					Started: reportFixtureTime, Observed: reportFixtureTime,
 				},
 			})
 			if err != nil {
@@ -224,17 +223,12 @@ func TestScenarios(t *testing.T) {
 			if len(unexpected) != 0 {
 				t.Errorf("Evaluator.Run(%s) returned results outside the catalog: %v", name, slices.Sorted(maps.Keys(unexpected)))
 			}
-			if result := results["MON-020"]; !*updateExpected && (name == "vm-backend" || name == "prometheus-backend") {
-				t.Run("namespaced backend access", func(t *testing.T) {
-					verifyBackendAccess(t, ctx, config, runner, name, result.Value)
-				})
-			}
 			if name == "vm-backend" && !*updateExpected {
 				t.Run("collect command", func(t *testing.T) {
 					verifyCollectCommand(t, ctx, dir, config)
 				})
 			}
-			cluster.replayCases(t, dir, name, data, runner)
+			cluster.replayCases(t, dir, name, data, runner, api, uids)
 
 		})
 	}
@@ -364,31 +358,6 @@ type replayTransportFunc func(*http.Request) (*http.Response, error)
 
 func (f replayTransportFunc) RoundTrip(req *http.Request) (*http.Response, error) {
 	return f(req)
-}
-
-func verifyBackendAccess(t *testing.T, ctx context.Context, config *rest.Config, runner *evaluate.Evaluator, name, want string) {
-	t.Helper()
-	restricted := rest.CopyConfig(config)
-	restricted.Wrap(func(next http.RoundTripper) http.RoundTripper {
-		return replayTransportFunc(func(req *http.Request) (*http.Response, error) {
-			switch req.URL.Path {
-			case "/apis/monitoring.coreos.com/v1/prometheuses", "/apis/operator.victoriametrics.com/v1beta1/vmagents":
-				return &http.Response{StatusCode: http.StatusForbidden, Body: http.NoBody}, nil
-			default:
-				return next.RoundTrip(req)
-			}
-		})
-	})
-	snap, err := collect.Run(ctx, restricted, name, runner.Needs(), replayPageSize, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	results, defects := runner.Run(ctx, snap)
-	got := results["MON-020"]
-	if got.Status != "ok" || got.Value != want || len(defects) != 0 {
-		t.Errorf("MON-020 with namespace-only backend access = %q/%q (%s), defects %v; want ok/%q without defects",
-			got.Status, got.Value, got.Reason, defects, want)
-	}
 }
 
 func traceReplayPages(config *rest.Config) (*rest.Config, map[string]bool) {

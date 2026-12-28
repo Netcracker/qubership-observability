@@ -1,0 +1,278 @@
+change: Deny the logging collector workload list.
+why: A credential can list LoggingServices while lacking permission to discover configuration mounts on DaemonSets.
+deny:
+  - apps/v1/daemonsets
+expect:
+  HLT-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  HLT-002:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        removed: true
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        removed: true
+  HLT-003:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  HLT-004:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+    workloads:
+      - namespace: profiling
+        kind: DaemonSet
+        name: beyla
+        removed: true
+  LOG-003:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+  LOG-005:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+  LOG-006:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+        reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: limitation
+        value: unknown
+        reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  LOG-007:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: limitation
+        value: unknown
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+  MON-032:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  MON-040:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  MON-042:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  MON-045:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  MON-046:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  MON-047:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  PRF-EBPF-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+  PRF-QUB-002:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  PRF-QUB-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  TRC-001:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  TRC-004:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  TRC-005:
+    status: limitation
+    value: unknown
+    reasonContains: access denied (HTTP 403) when listing apps/v1/daemonsets
+    workloads:
+      - namespace: fm-health
+        kind: Deployment
+        name: crashing
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+      - namespace: ingress-system
+        kind: Deployment
+        name: traefik
+        status: limitation
+        value: unknown
+  MON-062:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-client-service-monitor
+        status: limitation
+        value: unknown

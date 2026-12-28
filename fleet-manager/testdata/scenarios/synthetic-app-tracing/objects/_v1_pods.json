@@ -1,0 +1,2849 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/name": "nc-diagnostic-agent",
+          "app.kubernetes.io/part-of": "esc",
+          "app.kubernetes.io/version": "",
+          "pod-template-hash": "596554fb6"
+        },
+        "name": "nc-diagnostic-agent-596554fb6-zcvb2",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "nc-diagnostic-agent-596554fb6",
+            "uid": "7255a4ac-35f2-4d95-ae70-2042e156998a"
+          }
+        ],
+        "uid": "2c885f80-20a5-4f8b-b6f9-125a2c26f8d9"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/diag-proxy:1.5.0",
+            "name": "nc-diagnostic-agent",
+            "ports": [
+              {
+                "containerPort": 1715,
+                "name": "cdt-tcp",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 8080,
+                "name": "cdt-http",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 9411,
+                "name": "zipkin",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 4317,
+                "name": "otel-grpc",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 4318,
+                "name": "otel-http",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 14250,
+                "name": "jaeger-grpc",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 14267,
+                "name": "jgrtrftagent",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 14268,
+                "name": "jaeger-thrift",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 8888,
+                "name": "probes",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:44:44Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:44:43Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:44:44Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:44:44Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:44:43Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "memory": "20Mi"
+            },
+            "containerID": "containerd://55081bd5765b5bd55bd598ac8c2c9c6c6f07eb03ac808d0c25a61460e6ae0a70",
+            "image": "ghcr.io/netcracker/diag-proxy:1.5.0",
+            "imageID": "sha256:d8131408f8412b85731d6c5a3fda1749a850717c576a3d1521d037936e3e5481",
+            "lastState": {},
+            "name": "nc-diagnostic-agent",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "500m",
+                "memory": "500Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "20Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T13:44:43Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 10001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/etc/nginx/conf.d",
+                "name": "config"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-k22bt",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T13:44:43Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "sample-diag",
+          "app.kubernetes.io/technology": "python",
+          "pod-template-hash": "845b456c7d"
+        },
+        "name": "sample-diag-845b456c7d-bsjps",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "sample-diag-845b456c7d",
+            "uid": "5653e11d-17d3-4ba0-b128-6e14f4af1990"
+          }
+        ],
+        "uid": "d60deab0-4889-4246-bb3e-19503b24b142"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "python:3.13.5-alpine",
+            "name": "http",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:57Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:57Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:57Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "containerID": "containerd://dae678a603479202111e8c153cd09213bbc039176f6fe1fcaf758d60001ddb74",
+            "image": "docker.io/library/python:3.13.5-alpine",
+            "imageID": "docker.io/library/python@sha256:37b14db89f587f9eaa890e4a442a3fe55db452b69cca1403cc730bd0fbdc8aaf",
+            "lastState": {},
+            "name": "http",
+            "ready": true,
+            "resources": {},
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T13:41:56Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  6,
+                  10,
+                  11,
+                  20,
+                  26,
+                  27
+                ],
+                "uid": 0
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/app",
+                "name": "server",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-kxd6j",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T13:40:41Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "sample-invalid",
+          "app.kubernetes.io/technology": "python",
+          "pod-template-hash": "7776fd984d"
+        },
+        "name": "sample-invalid-7776fd984d-drkmh",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "sample-invalid-7776fd984d",
+            "uid": "bd991b27-f0f3-4fdb-9ec2-d3d8a14bc5f7"
+          }
+        ],
+        "uid": "89ea33e4-507a-4581-952d-453584458e25"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "python:3.13.5-alpine",
+            "name": "http",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:58Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:58Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:58Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "containerID": "containerd://5d0a2c1acbdc44674f0d2c86154f8909a5b4271cabfaef266336657597022e82",
+            "image": "docker.io/library/python:3.13.5-alpine",
+            "imageID": "docker.io/library/python@sha256:37b14db89f587f9eaa890e4a442a3fe55db452b69cca1403cc730bd0fbdc8aaf",
+            "lastState": {},
+            "name": "http",
+            "ready": true,
+            "resources": {},
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T13:41:58Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  6,
+                  10,
+                  11,
+                  20,
+                  26,
+                  27
+                ],
+                "uid": 0
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/app",
+                "name": "server",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-575g9",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T13:40:41Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "sample-otel",
+          "app.kubernetes.io/technology": "python",
+          "pod-template-hash": "fb9f4449f"
+        },
+        "name": "sample-otel-fb9f4449f-c4s6c",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "sample-otel-fb9f4449f",
+            "uid": "e46eeb11-3a25-40e6-9cb8-d8b77033da69"
+          }
+        ],
+        "uid": "fb339fa2-cdee-4556-a465-125b8135261d"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "python:3.13.5-alpine",
+            "name": "http",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:58Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:58Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:58Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "containerID": "containerd://d885dd6e2fc1d4a43d31d3bee2ec97b48e5bc461b141b0a08c21b98c7923aed7",
+            "image": "docker.io/library/python:3.13.5-alpine",
+            "imageID": "docker.io/library/python@sha256:37b14db89f587f9eaa890e4a442a3fe55db452b69cca1403cc730bd0fbdc8aaf",
+            "lastState": {},
+            "name": "http",
+            "ready": true,
+            "resources": {},
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T13:41:57Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  6,
+                  10,
+                  11,
+                  20,
+                  26,
+                  27
+                ],
+                "uid": 0
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/app",
+                "name": "server",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-djsqf",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T13:40:41Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "jaeger-cassandra",
+          "apps.kubernetes.io/pod-index": "0",
+          "controller-revision-hash": "cassandra-7f8db5bb9b",
+          "statefulset.kubernetes.io/pod-name": "cassandra-0"
+        },
+        "name": "cassandra-0",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "StatefulSet",
+            "name": "cassandra",
+            "uid": "16dc8456-afe7-4f93-b167-e822b2ab1eca"
+          }
+        ],
+        "uid": "b91f8dc8-6f5c-4930-9b12-bb0304d169f4"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "cassandra:4.1.8",
+            "name": "cassandra"
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:40:24Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:39:12Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:25Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:25Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:39:12Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "containerID": "containerd://2de8653e1c6c65b64574e6ede710bb5c5636c5b585007d9a321b30fb35883426",
+            "image": "docker.io/library/cassandra:4.1.8",
+            "imageID": "docker.io/library/cassandra@sha256:8b774810a1a6cf1c5974c4a719b84b3f9096d5d12e923c56e3f8031a942e8bf9",
+            "lastState": {},
+            "name": "cassandra",
+            "ready": true,
+            "resources": {},
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T13:40:23Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 0
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/var/lib/cassandra",
+                "name": "data"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-k26sb",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T13:39:12Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/instance": "jaeger-collector-jaeger",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector",
+          "app.kubernetes.io/part-of": "jaeger",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "2.13.0",
+          "name": "jaeger-collector",
+          "pod-template-hash": "6c8d55d669"
+        },
+        "name": "jaeger-collector-6c8d55d669-f6fcr",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "jaeger-collector-6c8d55d669",
+            "uid": "8a4f50e6-4d2c-4b4f-a481-7f253a55bb8e"
+          }
+        ],
+        "uid": "eb82b7a5-0d6b-4cb5-bd8a-7789590e9b46"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "jaegertracing/jaeger:2.13.0",
+            "name": "collector",
+            "ports": [
+              {
+                "containerPort": 9411,
+                "name": "zipkin",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 13133,
+                "name": "healthcheck",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 14250,
+                "name": "thrift-grpc",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 14268,
+                "name": "thrift-http",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 4317,
+                "name": "otlp-grpc",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 4318,
+                "name": "otlp-http",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 5778,
+                "name": "sampling-http",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 5779,
+                "name": "sampling-grpc",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 8888,
+                "name": "metrics",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:42:12Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:28Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:42:28Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:42:28Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:28Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "memory": "100Mi"
+            },
+            "containerID": "containerd://c270c6fac9bfb0bd9c93bed6a044a3c37e854f0c79877dc2cad5068257d9840f",
+            "image": "docker.io/jaegertracing/jaeger:2.13.0",
+            "imageID": "docker.io/jaegertracing/jaeger@sha256:d5e5fe1c2b2f663b07c28c6f7cc5a6e61aef076752dab8df8eeb6b0f5494c94b",
+            "lastState": {},
+            "name": "collector",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "100Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T13:42:12Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 1000,
+                "supplementalGroups": [
+                  1000
+                ],
+                "uid": 1000
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/etc/jaeger/sampling",
+                "name": "sampling-config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/conf",
+                "name": "collector-runtime-config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-ltbz8",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T13:41:28Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/instance": "jaeger-query-jaeger",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-query",
+          "app.kubernetes.io/part-of": "jaeger",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "2.13.0",
+          "name": "jaeger-query",
+          "pod-template-hash": "6cfc84748c"
+        },
+        "name": "jaeger-query-6cfc84748c-ns74c",
+        "namespace": "jaeger",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "jaeger-query-6cfc84748c",
+            "uid": "4e93da2c-233a-4637-882b-6f4636d815e8"
+          }
+        ],
+        "uid": "4c0da8cd-0504-45ce-a939-74fcfd9d4335"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "jaegertracing/jaeger:2.13.0",
+            "name": "query",
+            "ports": [
+              {
+                "containerPort": 8888,
+                "name": "metrics",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 13133,
+                "name": "healthcheck",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 16685,
+                "name": "query-grpc",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 16686,
+                "name": "query-http",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:42:12Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:28Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:42:29Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:42:29Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:41:28Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://4f32263a06af6d74d85803486933b013808855c0d21add0762853f3e2e254056",
+            "image": "docker.io/jaegertracing/jaeger:2.13.0",
+            "imageID": "docker.io/jaegertracing/jaeger@sha256:d5e5fe1c2b2f663b07c28c6f7cc5a6e61aef076752dab8df8eeb6b0f5494c94b",
+            "lastState": {},
+            "name": "query",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "200m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T13:42:11Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 1000,
+                "supplementalGroups": [
+                  1000
+                ],
+                "uid": 1000
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/etc/config",
+                "name": "ui-config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/conf",
+                "name": "query-runtime-config",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-fgcsl",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T13:41:28Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-1-kafka",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "name": "kafka-1",
+          "pod-template-hash": "564d69576c",
+          "velero.io/exclude-from-backup": "true"
+        },
+        "name": "kafka-1-564d69576c-wth9j",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "kafka-1-564d69576c",
+            "uid": "b14e2c94-464d-42d3-8e3e-9c37286057c7"
+          }
+        ],
+        "uid": "cd17fa24-af8a-4192-b235-a58f09c63dc7"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/qubership-docker-kafka-4:2.8.8",
+            "name": "kafka",
+            "ports": [
+              {
+                "containerPort": 9092,
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 9093,
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 9094,
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 9095,
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 9087,
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 8080,
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 9096,
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:38Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:07Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:38:39Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:38:39Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:07Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://4ae7cbaaa3415f6e64e08eb5e46bc14ce53754b14f74a80b27b319370b776881",
+            "image": "ghcr.io/netcracker/qubership-docker-kafka-4:2.8.8",
+            "imageID": "ghcr.io/netcracker/qubership-docker-kafka-4@sha256:4e27db6dd6490297028ef540b383a633fc59ae37c0cef65b4e969cad77a04b2c",
+            "lastState": {},
+            "name": "kafka",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "500m",
+                "memory": "800Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:37:38Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 1000,
+                "supplementalGroups": [
+                  0,
+                  1000
+                ],
+                "uid": 1000
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/var/opt/kafka/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/opt/kafka/logs",
+                "name": "log"
+              },
+              {
+                "mountPath": "/opt/kafka/trustcerts",
+                "name": "trusted-certs"
+              },
+              {
+                "mountPath": "/opt/kafka/public-certs",
+                "name": "public-certs"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/etc/secrets/kafka-pod-secrets",
+                "name": "kafka-secrets",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-77bbm",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:37:07Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-monitoring-kafka",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-service-operator",
+          "app.kubernetes.io/name": "kafka-monitoring",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/technology": "python",
+          "app.kubernetes.io/version": "",
+          "component": "kafka-monitoring",
+          "name": "kafka-monitoring",
+          "pod-template-hash": "6c8b65c4bd"
+        },
+        "name": "kafka-monitoring-6c8b65c4bd-4bd28",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "kafka-monitoring-6c8b65c4bd",
+            "uid": "44e0ecbf-1a69-48c2-86cb-eb1afd8b4254"
+          }
+        ],
+        "uid": "b5f718bb-0ace-48b0-90fa-2ffdfc98c998"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8",
+            "name": "kafka-monitoring",
+            "ports": [
+              {
+                "containerPort": 8125,
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 8094,
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 8092,
+                "protocol": "UDP"
+              },
+              {
+                "containerPort": 8096,
+                "name": "prometheus-cli",
+                "protocol": "TCP"
+              }
+            ]
+          },
+          {
+            "image": "ghcr.io/netcracker/qubership-docker-kafka-lag-exporter:2.8.8",
+            "name": "kafka-lag-exporter",
+            "ports": [
+              {
+                "containerPort": 8000,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:39:52Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:39:10Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:40:23Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:40:23Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:39:10Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://d3a8d1583c625573b64b71441e3f1d7a73e32515effca517f5883d98edacea2d",
+            "image": "ghcr.io/netcracker/qubership-docker-kafka-lag-exporter:2.8.8",
+            "imageID": "ghcr.io/netcracker/qubership-docker-kafka-lag-exporter@sha256:e3a32d4f9bb7a243c6baf96f8c63304e5365b94920a12ee1c8159e49b060d378",
+            "lastState": {},
+            "name": "kafka-lag-exporter",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "200m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:39:52Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 1001,
+                "supplementalGroups": [
+                  1001
+                ],
+                "uid": 1001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/opt/docker/src/",
+                "name": "config-volume"
+              },
+              {
+                "mountPath": "/etc/secrets/monitoring-pod-secrets",
+                "name": "monitoring-pod-secrets",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-hv92f",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          },
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://187083fed11d19c732440b66c1dc62a8eab9464891f680e3ecb2ade262630307",
+            "image": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8",
+            "imageID": "ghcr.io/netcracker/qubership-kafka-monitoring@sha256:91a4557d1237d76e6100373c7d76d03fca8959cf8388918c72e94622906d5c0e",
+            "lastState": {},
+            "name": "kafka-monitoring",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "200m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:39:46Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 1000
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/etc/telegraf",
+                "name": "config"
+              },
+              {
+                "mountPath": "/etc/secrets/monitoring-pod-secrets",
+                "name": "monitoring-pod-secrets",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-hv92f",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:39:10Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-operator",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "kafka-operator",
+          "pod-template-hash": "67b9c8c646"
+        },
+        "name": "kafka-operator-67b9c8c646-ffxp4",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "kafka-operator-67b9c8c646",
+            "uid": "3bf36d33-a014-43e3-9028-c013ea01d364"
+          }
+        ],
+        "uid": "f80116d2-ad02-465b-aee6-1fa641063d68"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/qubership-kafka-operator:2.8.8",
+            "name": "kafka-operator"
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:03Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:36:56Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:36:56Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://8e2bd18b1ba257df25f054e2e5a7f1cb85385b3ef1b9b819807817c74ef17663",
+            "image": "ghcr.io/netcracker/qubership-kafka-operator:2.8.8",
+            "imageID": "ghcr.io/netcracker/qubership-kafka-operator@sha256:85c42579a91e0f762a55056ffe2aec6a4c3eb9be34146084f14dd269b0bd2859",
+            "lastState": {},
+            "name": "kafka-operator",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "384Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:37:02Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 1000,
+                "supplementalGroups": [
+                  1000
+                ],
+                "uid": 1001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-cht7h",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:36:56Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-service-operator",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "kafka-service-operator",
+          "pod-template-hash": "8f5447cc7"
+        },
+        "name": "kafka-service-operator-8f5447cc7-cx546",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "kafka-service-operator-8f5447cc7",
+            "uid": "3587fc22-f33d-479e-adaa-ead486344940"
+          }
+        ],
+        "uid": "74383399-416f-4b5d-afc3-783d46ae2c42"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/qubership-kafka-service-operator:2.8.8",
+            "name": "kafka-service-operator"
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:39:10Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:40Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:39:57Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:39:57Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:40Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://37f3b54248cd883bd95b63657f28d6eab24d8eb05d2ec41b1e25366b8bb475a4",
+            "image": "ghcr.io/netcracker/qubership-kafka-service-operator:2.8.8",
+            "imageID": "ghcr.io/netcracker/qubership-kafka-service-operator@sha256:7c20cc73472ab0355d75a3c8b01c53e24ceefbb80288505ac747f493ed1daa70",
+            "lastState": {},
+            "name": "kafka-service-operator",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "384Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:39:09Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 1000,
+                "supplementalGroups": [
+                  1000
+                ],
+                "uid": 1001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-nfjnk",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:37:40Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "open-telemetry-collector",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "qubership-open-telemetry-collector",
+          "app.kubernetes.io/managed-by": "saasDeployer",
+          "app.kubernetes.io/name": "qubership-open-telemetry-collector",
+          "app.kubernetes.io/part-of": "open-telemetry-collector",
+          "app.kubernetes.io/version": "",
+          "name": "qubership-open-telemetry-collector",
+          "pod-template-hash": "85dfddbc4c"
+        },
+        "name": "qubership-open-telemetry-collector-85dfddbc4c-ncj5n",
+        "namespace": "otel",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "qubership-open-telemetry-collector-85dfddbc4c",
+            "uid": "2398abce-11a3-4abe-8a96-d247a7b061ec"
+          }
+        ],
+        "uid": "028f7b54-aa1f-46c3-ad8b-ea6098a1eacf"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/qubership-open-telemetry-collector:v1.4.0",
+            "name": "opentelemetry-collector",
+            "ports": [
+              {
+                "containerPort": 6831,
+                "name": "jaeger-compact",
+                "protocol": "UDP"
+              },
+              {
+                "containerPort": 14250,
+                "name": "jaeger-grpc",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 14267,
+                "name": "c-tchan-trft",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 14268,
+                "name": "jaeger-thrift",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 4317,
+                "name": "otlp",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 4318,
+                "name": "otlp-http",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 9411,
+                "name": "zipkin",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 8889,
+                "name": "exporter-prom",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 8080,
+                "name": "sentry-receiver",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 1777,
+                "name": "pprof",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 8888,
+                "name": "self-telemetry",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:47:00Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:46:59Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:47:12Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:47:12Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T13:46:59Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "memory": "100Mi"
+            },
+            "containerID": "containerd://72da211e50bae2697d34c13e1bb425b426a8ec9230d05cb65f624e4e5a8fa79a",
+            "image": "ghcr.io/netcracker/qubership-open-telemetry-collector:v1.4.0",
+            "imageID": "ghcr.io/netcracker/qubership-open-telemetry-collector@sha256:ca34cf2460364b00ddea770f159d60050fa0991692be6c2459e6bcd06631fc41",
+            "lastState": {},
+            "name": "opentelemetry-collector",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "2",
+                "memory": "2000Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "100Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T13:47:00Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 10001,
+                "supplementalGroups": [
+                  10001
+                ],
+                "uid": 10001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/conf/",
+                "name": "opentelemetry-collector-vol"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-gb2d9",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T13:46:59Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "monitoring-collector",
+          "pod-template-hash": "8cdfdcf6b"
+        },
+        "name": "monitoring-collector-8cdfdcf6b-2b5mc",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "monitoring-collector-8cdfdcf6b",
+            "uid": "4305c62c-7b4a-405b-b974-359d7a313924"
+          }
+        ],
+        "uid": "99b4449c-dab3-4222-b5cb-0378f7882777"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/pgskipper-docker-monitoring-agent:1.55.6",
+            "name": "monitoring-collector"
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:39:15Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:46Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:39:46Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:39:46Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:46Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://a4062b3cd125f4ef60cdb25c2c270bf6f600bf1e1362e924bc3d6564e589e5b9",
+            "image": "ghcr.io/netcracker/pgskipper-docker-monitoring-agent:1.55.6",
+            "imageID": "ghcr.io/netcracker/pgskipper-docker-monitoring-agent@sha256:5c56ac5a7165d984f59df41a63c30fc9adc031ccad746af1d111920147b3327b",
+            "lastState": {},
+            "name": "monitoring-collector",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "384Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:39:15Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 1001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/etc/telegraf/telegraf_temp.conf",
+                "name": "telegraf-config-volume"
+              },
+              {
+                "mountPath": "/var/run/secrets/postgresql/monitoring-user-credentials",
+                "name": "monitoring-user-credentials",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/postgresql/influx-db-admin-credentials",
+                "name": "influx-db-admin-credentials",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/postgresql/postgres-credentials",
+                "name": "postgres-credentials",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-4cpmc",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:37:46Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "operator",
+          "app.kubernetes.io/instance": "patroni-core",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "patroni-core",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "patroni-core-operator",
+          "pod-template-hash": "7cf6d475f9"
+        },
+        "name": "patroni-core-operator-7cf6d475f9-9mfzz",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "patroni-core-operator-7cf6d475f9",
+            "uid": "58a741e7-5ca5-4e3a-9a60-ff5f94995b70"
+          }
+        ],
+        "uid": "e71b19d5-e652-463f-9cc3-47e096bc11f5"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/pgskipper-operator:1.55.6",
+            "name": "patroni-core-operator"
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:41:51Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:41:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:42:03Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:42:03Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:41:49Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://179f1849ff96a780f8a4aa7406941927ae947d57f9625ec110ecdfc9807dca19",
+            "image": "ghcr.io/netcracker/pgskipper-operator:1.55.6",
+            "imageID": "ghcr.io/netcracker/pgskipper-operator@sha256:68e88cf1b442296d0f8c5ea2a386e6267d5ebe559f819ebb9626b0a7b101496a",
+            "lastState": {},
+            "name": "patroni-core-operator",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "384Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:41:50Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 1001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/var/run/secrets/postgresql/postgres-credentials",
+                "name": "postgres-credentials",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/postgresql/replicator-credentials",
+                "name": "replicator-credentials",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/postgresql/patroni-rest-api-credentials",
+                "name": "patroni-rest-api-credentials",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-89xph",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:41:49Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "patroni",
+          "app.kubernetes.io/name": "pg-patroni-node",
+          "apps.kubernetes.io/pod-index": "0",
+          "controller-revision-hash": "pg-patroni-node1-6d9f8f5dcb",
+          "pgcluster": "patroni",
+          "pgtype": "primary",
+          "statefulset.kubernetes.io/pod-name": "pg-patroni-node1-0"
+        },
+        "name": "pg-patroni-node1-0",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "StatefulSet",
+            "name": "pg-patroni-node1",
+            "uid": "f8122ae5-eb36-458b-acbf-92eb1f3cab39"
+          }
+        ],
+        "uid": "ff67cccd-c573-4824-9065-30fbafe7b9be"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/pgskipper-docker-patroni-16:1.55.6",
+            "name": "pg-patroni-node1",
+            "ports": [
+              {
+                "containerPort": 8008,
+                "name": "patroni",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 5432,
+                "name": "postgresql",
+                "protocol": "TCP"
+              }
+            ]
+          },
+          {
+            "image": "ghcr.io/netcracker/pgskipper-docker-pgbackrest-sidecar:1.55.6",
+            "name": "pgbackrest-sidecar",
+            "ports": [
+              {
+                "containerPort": 3000,
+                "name": "backrest",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:42:34Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:42:32Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:42:34Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:42:34Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:42:32Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "125m",
+              "memory": "250Mi"
+            },
+            "containerID": "containerd://a395b46c999137d2df7dd74d121761a5522d2699f8d9d98eabeb7091b2f5ca11",
+            "image": "ghcr.io/netcracker/pgskipper-docker-patroni-16:1.55.6",
+            "imageID": "ghcr.io/netcracker/pgskipper-docker-patroni-16@sha256:8d8f56656a1db4ce824ff9edbc8cce2c4f2ee68100fc8b6b560887cd2d189338",
+            "lastState": {},
+            "name": "pg-patroni-node1",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "500Mi"
+              },
+              "requests": {
+                "cpu": "125m",
+                "memory": "250Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:42:33Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0,
+                  101
+                ],
+                "uid": 26
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/patroni-properties",
+                "name": "patroni-config"
+              },
+              {
+                "mountPath": "/var/lib/pgsql/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/properties",
+                "name": "postgresql-config"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/patroni",
+                "name": "patroni-runtime"
+              },
+              {
+                "mountPath": "/dev/shm",
+                "name": "dshm"
+              },
+              {
+                "mountPath": "/etc/pgbackrest",
+                "name": "pgbackrest-conf"
+              },
+              {
+                "mountPath": "/var/lib/pgbackrest",
+                "name": "pgbackrest"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-crztw",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          },
+          {
+            "allocatedResources": {
+              "cpu": "25m",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://68f5c06ad7654d45d62c8f9b235a63e7d1aa39eb0a17f01b39af0169d9cd3d1c",
+            "image": "ghcr.io/netcracker/pgskipper-docker-pgbackrest-sidecar:1.55.6",
+            "imageID": "ghcr.io/netcracker/pgskipper-docker-pgbackrest-sidecar@sha256:8a70310297a675f67c0990dd0b656891f74826b48864fde25ba6acc487b3bcd6",
+            "lastState": {},
+            "name": "pgbackrest-sidecar",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "25m",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:42:34Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 26
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/patroni-properties",
+                "name": "patroni-config"
+              },
+              {
+                "mountPath": "/var/lib/pgsql/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/etc/pgbackrest",
+                "name": "pgbackrest-conf"
+              },
+              {
+                "mountPath": "/var/lib/pgbackrest",
+                "name": "pgbackrest"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-crztw",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:42:32Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "pgbackrest-exporter",
+          "name": "pgbackrest-exporter",
+          "pod-template-hash": "6bf4f7b846"
+        },
+        "name": "pgbackrest-exporter-6bf4f7b846-czk62",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "pgbackrest-exporter-6bf4f7b846",
+            "uid": "de5e2953-cc57-4e8f-aa90-2904aca455c5"
+          }
+        ],
+        "uid": "89ef2958-af87-4ad9-87e1-438c2c469da6"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/woblerr/pgbackrest_exporter:v0.25.0-alpine@sha256:aee70583e30ad3091d857537aa1eb4873d78ef9087dd945fcf768b587c2c663c",
+            "name": "pgbackrest-exporter",
+            "ports": [
+              {
+                "containerPort": 9854,
+                "name": "brexporter",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:13Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:13Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:13Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "25m",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://b4021fd296c57bed301dadc9467eb36c5cf6c877985a9427f3f744f9c9ad77af",
+            "image": "sha256:18892993ed496d4096e8ebd8a19048d38a1724cc7a9fa5bbcbc97b457ef1bc4e",
+            "imageID": "ghcr.io/woblerr/pgbackrest_exporter@sha256:aee70583e30ad3091d857537aa1eb4873d78ef9087dd945fcf768b587c2c663c",
+            "lastState": {},
+            "name": "pgbackrest-exporter",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "150m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "25m",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:43:12Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 2001,
+                "supplementalGroups": [
+                  2001
+                ],
+                "uid": 2001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/etc/pgbackrest/pgbackrest.conf",
+                "name": "pgbackrest-conf"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-pgz4z",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:43:06Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "postgres-operator",
+          "app.kubernetes.io/instance": "patroni-services",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "patroni-services",
+          "app.kubernetes.io/part-of": "postgres-operator",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "name": "postgres-operator",
+          "pod-template-hash": "56bfbf6b4f"
+        },
+        "name": "postgres-operator-56bfbf6b4f-9cspc",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "postgres-operator-56bfbf6b4f",
+            "uid": "38c667ab-36a9-4db9-9412-265ba16e7b58"
+          }
+        ],
+        "uid": "59c779a9-df9e-4b4f-a9db-b1d87f257b56"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/pgskipper-operator:1.55.6",
+            "name": "patroni-services"
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:44Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:42Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:55Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:55Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:37:42Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://3b3342e8bbe142721a96c8e6e53b07e43c0331a7aad74f6ff28fa929c3fc1a27",
+            "image": "ghcr.io/netcracker/pgskipper-operator:1.55.6",
+            "imageID": "ghcr.io/netcracker/pgskipper-operator@sha256:68e88cf1b442296d0f8c5ea2a386e6267d5ebe559f819ebb9626b0a7b101496a",
+            "lastState": {},
+            "name": "patroni-services",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "384Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:37:43Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 1001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/postgresql/postgres-credentials",
+                "name": "postgres-credentials",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/postgresql/replicator-credentials",
+                "name": "replicator-credentials",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/postgresql/patroni-rest-api-credentials",
+                "name": "patroni-rest-api-credentials",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-kwvq4",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:37:42Z"
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app": "query-exporter",
+          "name": "query-exporter",
+          "pod-template-hash": "8f74c6855"
+        },
+        "name": "query-exporter-8f74c6855-zdvs7",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "query-exporter-8f74c6855",
+            "uid": "3ef256fb-a6ab-4e08-ad8a-a615bd9ace70"
+          }
+        ],
+        "uid": "e1182c1d-73b3-443f-afa7-8280c3e257aa"
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "ghcr.io/netcracker/qubership-docker-query-exporter:1.55.6",
+            "name": "query-exporter",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "web",
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "nodeName": "fleet-manager-lab-control-plane"
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-17T17:43:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "25m",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://ab876955f9c4da9bb997624345a51ed20b5785e8741fdbdb59d390e015087ccb",
+            "image": "ghcr.io/netcracker/qubership-docker-query-exporter:1.55.6",
+            "imageID": "ghcr.io/netcracker/qubership-docker-query-exporter@sha256:076b9951e18cfa2e27787d5f86edf74de2baf86629128ee39af55597aee9f5da",
+            "lastState": {},
+            "name": "query-exporter",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "150m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "25m",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-17T17:43:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0
+                ],
+                "uid": 1001
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/config",
+                "name": "config-volume"
+              },
+              {
+                "mountPath": "/var/run/secrets/postgresql/postgres-credentials/",
+                "name": "postgres-credentials"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              },
+              {
+                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                "name": "kube-api-access-n7vs6",
+                "readOnly": true,
+                "recursiveReadOnly": "Disabled"
+              }
+            ]
+          }
+        ],
+        "phase": "Running",
+        "startTime": "2026-12-17T17:43:06Z"
+      }
+    }
+  ],
+  "kind": "List"
+}

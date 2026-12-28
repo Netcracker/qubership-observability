@@ -1,0 +1,22 @@
+change: Use the public-cloud exclusions and switch off the remaining component monitors.
+why: The monitoring operator excludes CoreDNS and etcd on AWS even when the explicit flags request them.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: add
+        path: /spec/publicCloudName
+        value: aws
+      - op: replace
+        path: /spec/kubernetesMonitors/apiserverServiceMonitor/install
+        value: false
+      - op: replace
+        path: /spec/kubernetesMonitors/kubeletServiceMonitor/install
+        value: false
+expect:
+  MON-033:
+    status: recorded
+    value: excluded by the platform
+    reasonContains: 'etcd: excluded by the platform (excluded on aws)'

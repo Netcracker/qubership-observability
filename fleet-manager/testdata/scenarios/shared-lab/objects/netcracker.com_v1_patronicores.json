@@ -1,0 +1,14 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "netcracker.com/v1",
+      "kind": "PatroniCore",
+      "metadata": {
+        "name": "patroni-core",
+        "namespace": "postgres"
+      }
+    }
+  ],
+  "kind": "List"
+}

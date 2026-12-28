@@ -1,0 +1,22 @@
+change: Set an OpenTelemetry ratio above one.
+why: A Helm value can express one hundred percent as 100 instead of 1.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: sample-diag
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "TRACING_ENABLED", "value": "true" }, { "name": "OTEL_TRACES_SAMPLER", "value": "parentbased_traceidratio" }, { "name": "OTEL_TRACES_SAMPLER_ARG", "value": "100" }]
+expect:
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: problem
+        value: invalid fraction
+        reasonContains: "Sampling fraction must be a number from 0.01 to 1"

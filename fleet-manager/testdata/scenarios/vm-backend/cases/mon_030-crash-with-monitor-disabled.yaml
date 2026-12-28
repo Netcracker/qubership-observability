@@ -1,0 +1,24 @@
+change: A kube-state-metrics container repeatedly crashes while its monitor is disabled.
+why: Kubernetes reports CrashLoopBackOff after repeated exporter process exits.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: kube-state-metrics-8559669f7-8ljnz
+    patch:
+      - op: add
+        path: /status/containerStatuses
+        value: [{ "name": "kube-state-metrics", "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0", "imageID": "", "ready": false, "restartCount": 5, "state": { "waiting": { "reason": "CrashLoopBackOff" } } }]
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/kubeStateMetrics/serviceMonitor/install
+        value: false
+expect:
+  MON-030:
+    status: problem
+    value: pods not ready
+    reasonContains: CrashLoopBackOff

@@ -1,0 +1,35 @@
+change: Use HTTPS with the default trust store.
+why: A monitor can omit the CA reference.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: consul
+      name: consul-server-service-monitor
+    patch:
+      - op: replace
+        path: /spec/endpoints/0/scheme
+        value: https
+      - op: replace
+        path: /spec/endpoints/0/port
+        value: https
+  - object:
+      resource: v1/services
+      namespace: consul
+      name: consul-server
+    patch:
+      - op: add
+        path: /spec/ports/-
+        value:
+          name: https
+          port: 8501
+          targetPort: 8501
+expect:
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: consul
+        name: consul-server
+        monitor: consul/consul-server-service-monitor
+        status: ok
+        value: selected and structurally wired

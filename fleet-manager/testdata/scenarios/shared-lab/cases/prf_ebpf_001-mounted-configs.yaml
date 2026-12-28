@@ -1,0 +1,105 @@
+change: Fill in the mounted Alloy and Beyla configurations and add a second Alloy Deployment in the same namespace.
+why: >-
+  Alloy allows a mounted file alias and Beyla enables traces through an OTLP exporter in its mounted YAML. The Grafana
+  k8s-monitoring chart 2.0 installs several Alloy workloads in one namespace, each with a container named alloy.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: profiling
+    name: alloy
+  patch:
+  - op: replace
+    path: /spec/template/spec/containers/0/image
+    value: registry.example.com/agents/renamed-alloy:v1.22.0
+  - op: replace
+    path: /spec/template/spec/containers/0/args/1
+    value: /etc/alloy/mounted.alloy
+  - op: add
+    path: /spec/template/spec/volumes/0/configMap/items
+    value:
+    - key: custom.alloy
+      path: mounted.alloy
+  - op: add
+    path: /status/observedGeneration
+    value: 100
+- object:
+    resource: apps/v1/deployments
+  add:
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      namespace: profiling
+      name: alloy-profiles
+      labels:
+        app.kubernetes.io/name: alloy
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app.kubernetes.io/instance: alloy-profiles
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: alloy
+            app.kubernetes.io/instance: alloy-profiles
+        spec:
+          containers:
+          - name: alloy
+            image: docker.io/grafana/alloy:v1.22.0
+            args: [run, /etc/alloy/config.alloy]
+            volumeMounts:
+            - name: config
+              mountPath: /etc/alloy
+          volumes:
+          - name: config
+            configMap:
+              name: alloy
+    status:
+      observedGeneration: 1
+      replicas: 2
+      readyReplicas: 2
+- object:
+    resource: v1/configmaps
+    namespace: profiling
+    name: alloy
+  patch:
+  - op: add
+    path: /data
+    value:
+      config.alloy: |
+        pyroscope.ebpf "profiles" {
+          targets    = []
+          forward_to = []
+        }
+      custom.alloy: |
+        // pyroscope.ebpf "commented" {}
+        prometheus.scrape "metrics" {
+          targets = []
+          forward_to = []
+        }
+- object:
+    resource: v1/configmaps
+    namespace: profiling
+    name: beyla
+  patch:
+  - op: add
+    path: /data
+    value:
+      beyla-config.yml: |
+        prometheus_export:
+          port: 9090
+        otel_traces_export:
+          endpoint: http://otel-collector:4318
+expect:
+  PRF-EBPF-001:
+    status: recorded
+    value: inventory recorded
+  HLT-004:
+    status: ok
+    value: healthy
+    workloads:
+    - namespace: profiling
+      kind: Deployment
+      name: alloy-profiles
+      status: ok
+      value: healthy

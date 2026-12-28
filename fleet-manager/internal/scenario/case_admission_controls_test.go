@@ -3,13 +3,20 @@ package scenario
 import (
 	"context"
 	"errors"
+	"net/http"
 	"path/filepath"
+	"reflect"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	jsonpatch "github.com/evanphx/json-patch/v5"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/client-go/dynamic"
+	"k8s.io/client-go/rest"
+	"k8s.io/client-go/util/flowcontrol"
 )
 
 func TestCaseAdmissionChecksKubernetesOperationsInOrder(t *testing.T) {
@@ -111,9 +118,111 @@ func TestCaseAdmissionUsesKubernetesDefaultingAndStatus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if !t.Run("reset replaces an edited recorded CRD", func(t *testing.T) {
+		const name, marker = "podmonitors.monitoring.coreos.com", "example.invalid/replay-probe"
+		crds := cluster.admin.Resource(resourceGVR(crdResource))
+		before, err := crds.Get(ctx, name, metav1.GetOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		changed := before.DeepCopy()
+		if err := unstructured.SetNestedField(changed.Object, "edited", "metadata", "annotations", marker); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := crds.Update(ctx, changed, metav1.UpdateOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		api, err = cluster.reset(ctx, base, runner.Needs())
+		if err != nil {
+			t.Fatal(err)
+		}
+		restored, err := crds.Get(ctx, name, metav1.GetOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if restored.GetUID() == before.GetUID() || restored.GetAnnotations()[marker] != "" {
+			t.Errorf("restored CRD UID = %q, marker = %q, want a new UID and no marker",
+				restored.GetUID(), restored.GetAnnotations()[marker])
+		}
+	}) {
+		return
+	}
 	uids, err := cluster.load(ctx, base, api)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !t.Run("seeding restores only drifted Namespace state", func(t *testing.T) {
+		const name, marker = "demo-app", "example.invalid/replay-probe"
+		var writes atomic.Int32
+		config := rest.CopyConfig(replayConfig)
+		config.Wrap(func(next http.RoundTripper) http.RoundTripper {
+			return replayTransportFunc(func(req *http.Request) (*http.Response, error) {
+				if req.Method != http.MethodGet {
+					writes.Add(1)
+				}
+				return next.RoundTrip(req)
+			})
+		})
+		admin, err := dynamic.NewForConfig(config)
+		if err != nil {
+			t.Fatal(err)
+		}
+		probe := cluster
+		probe.admin = admin
+		namespaces := cluster.admin.Resource(resourceGVR(namespaceResource))
+		before, err := namespaces.Get(ctx, name, metav1.GetOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		seed := replayObject{key: namespaceResource, obj: before}
+		if _, err := probe.createObject(ctx, seed, api[namespaceResource], uids); err != nil {
+			t.Fatal(err)
+		}
+		if got := writes.Load(); got != 0 {
+			t.Errorf("seeding a matching Namespace sent %d writes, want 0", got)
+		}
+		unchanged, err := namespaces.Get(ctx, name, metav1.GetOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if unchanged.GetResourceVersion() != before.GetResourceVersion() {
+			t.Errorf("matching Namespace resource version = %q, want %q",
+				unchanged.GetResourceVersion(), before.GetResourceVersion())
+		}
+		if err := unstructured.SetNestedField(unchanged.Object, "edited", "metadata", "annotations", marker); err != nil {
+			t.Fatal(err)
+		}
+		changed, err := namespaces.Update(ctx, unchanged, metav1.UpdateOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		conditions := []any{map[string]any{
+			"type": "NamespaceDeletionDiscoveryFailure", "status": "False", "reason": "ReplayProbe",
+		}}
+		if err := unstructured.SetNestedSlice(changed.Object, conditions, "status", "conditions"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := namespaces.UpdateStatus(ctx, changed, metav1.UpdateOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := probe.createObject(ctx, seed, api[namespaceResource], uids); err != nil {
+			t.Fatal(err)
+		}
+		if got := writes.Load(); got != 2 {
+			t.Errorf("restoring drifted Namespace metadata and status sent %d writes, want 2", got)
+		}
+		restored, err := namespaces.Get(ctx, name, metav1.GetOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if restored.GetUID() != before.GetUID() || restored.GetAnnotations()[marker] != "" ||
+			!reflect.DeepEqual(restored.Object["status"], before.Object["status"]) {
+			t.Errorf("restored Namespace UID = %q, marker = %q, status = %+v, want UID %q, no marker and status %+v",
+				restored.GetUID(), restored.GetAnnotations()[marker], restored.Object["status"],
+				before.GetUID(), before.Object["status"])
+		}
+	}) {
+		return
 	}
 	patch := func(t *testing.T, ref ObjectRef, body string) (*unstructured.Unstructured, error) {
 		t.Helper()
@@ -121,7 +230,9 @@ func TestCaseAdmissionUsesKubernetesDefaultingAndStatus(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return cluster.admitOperation(ctx, editedObject{ref: ref, item: true, patch: ops}, api[ref.Resource], uids)
+		patchCtx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+		defer cancel()
+		return cluster.admitOperation(patchCtx, editedObject{ref: ref, item: true, patch: ops}, api[ref.Resource], uids)
 	}
 	t.Run("unknown backend install field", func(t *testing.T) {
 		ref := ObjectRef{Resource: "monitoring.netcracker.com/v1/platformmonitorings", Namespace: "monitoring", Name: "platformmonitoring"}
@@ -222,23 +333,34 @@ func TestCaseAdmissionUsesKubernetesDefaultingAndStatus(t *testing.T) {
 		t.Errorf("admitted Namespaces do not include recreated %v", ref)
 	})
 	t.Run("reset restores a recorded Namespace held in termination", func(t *testing.T) {
-		if _, err := cluster.load(ctx, base, api); err != nil {
+		restoreCtx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+		defer cancel()
+		if _, err := cluster.load(restoreCtx, base, api); err != nil {
 			t.Fatal(err)
 		}
 		ref := ObjectRef{Resource: namespaceResource, Name: "demo-app"}
 		if _, err := patch(t, ref, `[{"op":"add","path":"/metadata/finalizers","value":["example.com/hold"]}]`); err != nil {
 			t.Fatal(err)
 		}
-		deleteCtx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
-		defer cancel()
-		if _, err := cluster.admitOperation(deleteCtx, editedObject{ref: ref}, api[ref.Resource], uids); !errors.Is(err, context.DeadlineExceeded) {
-			t.Fatalf("delete Namespace with a custom finalizer = %v, want the operation deadline", err)
-		}
-		restoredAPI, err := cluster.reset(ctx, base, runner.Needs())
+		// Client throttling can reject a poll before the operation deadline.
+		config := rest.CopyConfig(replayConfig)
+		config.RateLimiter = flowcontrol.NewFakeAlwaysRateLimiter()
+		admin, err := dynamic.NewForConfig(config)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := cluster.load(ctx, base, restoredAPI); err != nil {
+		probe := cluster
+		probe.admin = admin
+		deleteCtx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+		defer cancel()
+		if _, err := probe.admitOperation(deleteCtx, editedObject{ref: ref}, api[ref.Resource], uids); !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("delete Namespace with a custom finalizer = %v, want the operation deadline", err)
+		}
+		restoredAPI, err := cluster.reset(restoreCtx, base, runner.Needs())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := cluster.load(restoreCtx, base, restoredAPI); err != nil {
 			t.Errorf("reload after a recorded Namespace started terminating = %v, want a usable baseline", err)
 		}
 	})

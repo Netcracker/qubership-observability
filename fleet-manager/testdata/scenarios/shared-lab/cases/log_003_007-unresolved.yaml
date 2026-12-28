@@ -1,0 +1,134 @@
+change: Mount an invalid exclusion list and an unresolved output endpoint.
+why: A custom collector configuration can contain an invalid list or a reference without a resolved endpoint.
+edits:
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentd
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentd
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluentd/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentbit
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentbit
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluent-bit/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentd }
+      stringData:
+        fluent.conf: |-
+          <source>
+           @type tail
+           path /var/log/pods/*/*/*.log
+           exclude_path [
+          </source>
+          <match **>
+           @type http
+           endpoint ${OUTPUT_ENDPOINT}
+          </match>
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentbit }
+      stringData:
+        fluent-bit.conf: |-
+          [INPUT]
+           Name tail
+           Path /var/log/pods/*/*/*.log
+expect:
+  LOG-003:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no exclusions
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+        reasonContains: Mounted tail exclusion patterns could not be parsed
+  LOG-005:
+    status: recorded
+    value: sources not collected
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: sources not collected
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: sources not collected
+  LOG-007:
+    status: problem
+    value: no destination
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: limitation
+        value: unknown
+        reasonContains: "could not be determined"
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: problem
+        value: no destination
+  LOG-006:
+    status: ok
+    value: no custom parts
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: ok
+        value: no custom parts
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: no custom parts

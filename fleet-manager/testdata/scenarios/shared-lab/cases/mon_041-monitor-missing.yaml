@@ -1,0 +1,20 @@
+change: Remove the json-exporter ServiceMonitor.
+why: The workload may be admitted before the monitor during chart installation.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: json-exporter-self
+    delete: true
+expect:
+  MON-041:
+    status: problem
+    value: monitor missing
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: monitoring
+        name: json-exporter
+        monitor: monitoring/json-exporter-self
+        removed: true

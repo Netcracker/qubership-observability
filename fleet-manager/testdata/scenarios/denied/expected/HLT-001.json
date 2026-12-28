@@ -1,0 +1,63 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "access denied (HTTP 403) when listing v1/pods",
+  "workloads": [
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "monitoring-operator",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "victoriametrics-operator",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "vmagent-k8s",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "vmalert-k8s",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "vmauth-k8s",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "Deployment",
+      "name": "vmsingle-k8s",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    },
+    {
+      "namespace": "monitoring",
+      "kind": "StatefulSet",
+      "name": "vmalertmanager-k8s",
+      "status": "limitation",
+      "value": "unknown",
+      "reason": "access denied (HTTP 403) when listing v1/pods"
+    }
+  ]
+}

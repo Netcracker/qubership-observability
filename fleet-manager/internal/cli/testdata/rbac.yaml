@@ -1,0 +1,230 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: fleet-manager-reader
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    verbs:
+      - list
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    verbs:
+      - get
+  - apiGroups:
+      - ""
+    resources:
+      - namespaces
+    verbs:
+      - list
+  - apiGroups:
+      - ""
+    resources:
+      - nodes
+    verbs:
+      - list
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - list
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    verbs:
+      - get
+    resourceNames:
+      - consul-bootstrap-acl-token
+      - consul-ca-cert
+      - consul-outer-ca-cert
+      - logging-fluentbit
+      - logging-fluentbit-aggregator
+      - logging-fluentd
+      - vmagent
+      - vmagent-k8s
+  - apiGroups:
+      - ""
+    resources:
+      - services
+    verbs:
+      - list
+  - apiGroups:
+      - apps
+    resources:
+      - daemonsets
+    verbs:
+      - list
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+    verbs:
+      - list
+  - apiGroups:
+      - apps
+    resources:
+      - statefulsets
+    verbs:
+      - list
+  - apiGroups:
+      - clickhouse.altinity.com
+    resources:
+      - clickhouseinstallations
+    verbs:
+      - list
+  - apiGroups:
+      - discovery.k8s.io
+    resources:
+      - endpointslices
+    verbs:
+      - list
+  - apiGroups:
+      - gateway.networking.k8s.io
+    resources:
+      - httproutes
+    verbs:
+      - list
+  - apiGroups:
+      - integreatly.org
+    resources:
+      - grafanas
+    verbs:
+      - list
+  - apiGroups:
+      - logging.netcracker.com
+    resources:
+      - loggingservices
+    verbs:
+      - list
+  - apiGroups:
+      - monitoring.coreos.com
+    resources:
+      - podmonitors
+    verbs:
+      - list
+  - apiGroups:
+      - monitoring.coreos.com
+    resources:
+      - servicemonitors
+    verbs:
+      - list
+  - apiGroups:
+      - monitoring.netcracker.com
+    resources:
+      - platformmonitorings
+    verbs:
+      - list
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - cassandrasupplservices
+    verbs:
+      - list
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - dbaasredisadapters
+    verbs:
+      - list
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - kafkaservices
+    verbs:
+      - list
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - mongodbsupplservices
+    verbs:
+      - list
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - opensearchservices
+    verbs:
+      - list
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - patronicores
+    verbs:
+      - list
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - patroniservices
+    verbs:
+      - list
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - rabbitmqservices
+    verbs:
+      - list
+  - apiGroups:
+      - netcracker.com
+    resources:
+      - zookeeperservices
+    verbs:
+      - list
+  - apiGroups:
+      - networking.k8s.io
+    resources:
+      - ingresses
+    verbs:
+      - list
+  - apiGroups:
+      - operator.victoriametrics.com
+    resources:
+      - vmagents
+    verbs:
+      - list
+  - apiGroups:
+      - operator.victoriametrics.com
+    resources:
+      - vmalertmanagers
+    verbs:
+      - list
+  - apiGroups:
+      - operator.victoriametrics.com
+    resources:
+      - vmalerts
+    verbs:
+      - list
+  - apiGroups:
+      - operator.victoriametrics.com
+    resources:
+      - vmauths
+    verbs:
+      - list
+  - apiGroups:
+      - operator.victoriametrics.com
+    resources:
+      - vmpodscrapes
+    verbs:
+      - list
+  - apiGroups:
+      - operator.victoriametrics.com
+    resources:
+      - vmservicescrapes
+    verbs:
+      - list
+  - apiGroups:
+      - operator.victoriametrics.com
+    resources:
+      - vmsingles
+    verbs:
+      - list
+  - apiGroups:
+      - route.openshift.io
+    resources:
+      - routes
+    verbs:
+      - list

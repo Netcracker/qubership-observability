@@ -91,3 +91,6 @@ expect:
         status: limitation
         value: unknown
         reasonContains: access denied (HTTP 403) when listing discovery.k8s.io/v1/endpointslices
+  MON-033:
+    status: limitation
+    value: unknown

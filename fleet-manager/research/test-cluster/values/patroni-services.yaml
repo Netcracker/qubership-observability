@@ -1,0 +1,26 @@
+operator:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 250m, memory: 384Mi }
+metricCollector:
+  install: true
+  prometheusMonitoring: true
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 250m, memory: 384Mi }
+backupDaemon:
+  install: false
+pgBackRestExporter:
+  install: true
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { cpu: 150m, memory: 256Mi }
+queryExporter:
+  install: true
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { cpu: 150m, memory: 256Mi }
+tests:
+  install: false
+postgresExporter:
+  install: false

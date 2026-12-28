@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -35,6 +36,7 @@ type Evaluator struct {
 type check struct {
 	id       string
 	file     string
+	scope    string
 	needs    []snapshot.Need
 	statuses map[string]string
 	query    rego.PreparedEvalQuery
@@ -97,7 +99,7 @@ func Load(ctx context.Context, files fs.FS, identity catalog.Identity, logger *s
 		if err != nil {
 			return nil, fmt.Errorf("prepare check %s: %w", spec.ID, err)
 		}
-		e.checks = append(e.checks, check{spec.ID, spec.Rule.File, needs, statuses, query})
+		e.checks = append(e.checks, check{spec.ID, spec.Rule.File, spec.Scope, needs, statuses, query})
 	}
 	return e, nil
 }
@@ -152,26 +154,80 @@ func (e *Evaluator) Run(ctx context.Context, snap snapshot.Snapshot) (map[string
 	return e.run(ctx, snap, evaluationTimeout, checkTimeout, snapshot.View)
 }
 
+// ReadChanges reuses the converted inputs of a baseline evaluation for successive read changes.
+// The baseline snapshot and any values shared with it must be treated as read-only.
+type ReadChanges struct {
+	evaluator *Evaluator
+	inputs    evaluationInputs
+}
+
+// RunWithReadChanges evaluates the baseline and prepares its inputs for read-change evaluations.
+func (e *Evaluator) RunWithReadChanges(ctx context.Context, snap snapshot.Snapshot) (map[string]Result, []Defect, ReadChanges) {
+	changes := ReadChanges{evaluator: e, inputs: newEvaluationInputs()}
+	results, defects := e.runChecks(ctx, snap, e.checks, evaluationTimeout, checkTimeout, snapshot.View, &changes.inputs)
+	maps.DeleteFunc(changes.inputs.reads, func(_ readKey, read *inputRead) bool { return read.raw != nil })
+	return results, defects, changes
+}
+
+// RunForKubernetesReadChange evaluates the checks that declare resource. Only that Kubernetes
+// entry may differ from the baseline. A changed anchor also invalidates its dependent reads.
+func (c ReadChanges) RunForKubernetesReadChange(ctx context.Context, snap snapshot.Snapshot, resource string) (map[string]Result, []Defect) {
+	affected := slices.DeleteFunc(slices.Clone(c.evaluator.checks), func(c check) bool {
+		return !slices.ContainsFunc(c.needs, func(need snapshot.Need) bool {
+			return need.Derived == nil && need.Resource == resource
+		})
+	})
+	inputs := c.inputs
+	inputs.reads = maps.Clone(inputs.reads)
+	maps.DeleteFunc(inputs.reads, func(key readKey, _ *inputRead) bool {
+		return key.resource == resource || key.scope.Anchor == resource
+	})
+	return c.evaluator.runChecks(ctx, snap, affected, evaluationTimeout, checkTimeout, snapshot.View, &inputs)
+}
+
+// RunForDerivedReadChange evaluates checks that can see the change to an existing derived read.
+// Only the value of the given derived entry may differ from the baseline.
+func (c ReadChanges) RunForDerivedReadChange(ctx context.Context, snap snapshot.Snapshot, resource string) (map[string]Result, []Defect) {
+	checks := c.evaluator.checks
+	inputs := c.inputs
+	inputs.reads = maps.Clone(inputs.reads)
+	delete(inputs.reads, readKey{resource: resource})
+	if legacyDerivedRead(resource) {
+		inputs.derived = inputRead{}
+	} else {
+		checks = slices.DeleteFunc(slices.Clone(checks), func(c check) bool {
+			return !slices.ContainsFunc(c.needs, func(need snapshot.Need) bool {
+				return need.Derived != nil && need.Resource == resource
+			})
+		})
+	}
+	return c.evaluator.runChecks(ctx, snap, checks, evaluationTimeout, checkTimeout, snapshot.View, &inputs)
+}
+
 // RunTraced evaluates the checks with the same limits as Run and traces their Rego queries.
 func (e *Evaluator) RunTraced(ctx context.Context, snap snapshot.Snapshot, tracer topdown.QueryTracer) (map[string]Result, []Defect) {
 	return e.run(ctx, snap, evaluationTimeout, checkTimeout, snapshot.View, rego.EvalQueryTracer(tracer))
 }
 
 func (e *Evaluator) run(ctx context.Context, snap snapshot.Snapshot, total, perCheck time.Duration, view snapshotView, options ...rego.EvalOption) (map[string]Result, []Defect) {
+	inputs := newEvaluationInputs()
+	return e.runChecks(ctx, snap, e.checks, total, perCheck, view, &inputs, options...)
+}
+
+func (e *Evaluator) runChecks(ctx context.Context, snap snapshot.Snapshot, checks []check, total, perCheck time.Duration, view snapshotView, inputs *evaluationInputs, options ...rego.EvalOption) (map[string]Result, []Defect) {
 	deadline, cancel := context.WithTimeout(ctx, total)
 	defer cancel()
 
-	results := make(map[string]Result, len(e.checks))
-	cache := make(map[snapshot.Need]*inputRead)
+	results := make(map[string]Result, len(checks))
 	var defects []Defect
-	for _, check := range e.checks {
+	for _, check := range checks {
 		var result Result
 		var reason string
 		if err := deadline.Err(); err != nil {
 			result, reason = limitation(contextReason(err))
 		} else {
 			checkCtx, cancelCheck := context.WithTimeout(deadline, perCheck)
-			result, reason = check.evaluate(checkCtx, snap, cache, view, options...)
+			result, reason = check.evaluate(checkCtx, snap, inputs.reads, &inputs.derived, view, options...)
 			cancelCheck()
 		}
 		results[check.id] = result
@@ -186,6 +242,20 @@ func (e *Evaluator) run(ctx context.Context, snap snapshot.Snapshot, total, perC
 	return results, defects
 }
 
+type evaluationInputs struct {
+	reads   map[readKey]*inputRead
+	derived inputRead
+}
+
+func newEvaluationInputs() evaluationInputs {
+	return evaluationInputs{reads: make(map[readKey]*inputRead)}
+}
+
+type readKey struct {
+	resource string
+	scope    snapshot.Scope
+}
+
 type inputRead struct {
 	raw     map[string]any
 	value   *ast.Term
@@ -193,9 +263,18 @@ type inputRead struct {
 	err     error
 }
 
+func legacyDerivedRead(key string) bool {
+	switch key {
+	case snapshot.ScrapeJobs, snapshot.LoggingConfig, snapshot.LoggingForwarderConfig, snapshot.ProfilingConfigs, snapshot.ConsulMonitorSecrets:
+		return false
+	default:
+		return true
+	}
+}
+
 type snapshotView func([]snapshot.Need, snapshot.Snapshot) map[string]any
 
-func (c check) evaluate(ctx context.Context, snap snapshot.Snapshot, cache map[snapshot.Need]*inputRead, view snapshotView, options ...rego.EvalOption) (Result, string) {
+func (c check) evaluate(ctx context.Context, snap snapshot.Snapshot, cache map[readKey]*inputRead, derived *inputRead, view snapshotView, options ...rego.EvalOption) (Result, string) {
 	if err := ctx.Err(); err != nil {
 		return limitation(contextReason(err))
 	}
@@ -205,11 +284,12 @@ func (c check) evaluate(ctx context.Context, snap snapshot.Snapshot, cache map[s
 		if err := ctx.Err(); err != nil {
 			return limitation(contextReason(err))
 		}
-		read, found := cache[need]
+		key := readKey{resource: need.Resource, scope: need.Scope}
+		read, found := cache[key]
 		if !found {
 			raw := view([]snapshot.Need{need}, snap)[need.Resource].(map[string]any)
 			read = &inputRead{raw: raw, outcome: snapshot.Outcome(raw["outcome"].(string))}
-			cache[need] = read
+			cache[key] = read
 			if err := ctx.Err(); err != nil {
 				return limitation(contextReason(err))
 			}
@@ -234,6 +314,24 @@ func (c check) evaluate(ctx context.Context, snap snapshot.Snapshot, cache map[s
 		[2]*ast.Term{ast.StringTerm("cluster"), ast.StringTerm(snap.Cluster)},
 		[2]*ast.Term{ast.StringTerm("kubernetes"), ast.NewTerm(input)},
 	)
+	if snap.ObservedAt != nil {
+		parsedInput.Insert(ast.StringTerm("observedAt"), ast.StringTerm(snap.ObservedAt.Format(time.RFC3339Nano)))
+	}
+	if len(snap.Derived) > 0 {
+		if derived.value == nil && derived.err == nil {
+			legacy := maps.Clone(snap.Derived)
+			maps.DeleteFunc(legacy, func(key string, _ snapshot.Read) bool { return !legacyDerivedRead(key) })
+			value, err := ast.InterfaceToValue(legacy)
+			derived.err = err
+			if err == nil {
+				derived.value = ast.NewTerm(value)
+			}
+		}
+		if derived.err != nil {
+			return limitation("Cannot convert derived facts to Rego input")
+		}
+		parsedInput.Insert(ast.StringTerm("derived"), derived.value)
+	}
 	if err := ctx.Err(); err != nil {
 		return limitation(contextReason(err))
 	}

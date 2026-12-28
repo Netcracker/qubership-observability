@@ -1,0 +1,5 @@
+{
+  "status": "recorded",
+  "value": "exposure unconfirmed",
+  "reason": "Jaeger query (jaeger/jaeger-query): no route found; the Helm exposure setting is unavailable"
+}

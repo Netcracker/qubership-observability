@@ -1,0 +1,13 @@
+change: The PodMonitor selector no longer matches the operator pods.
+why: A label change in the operator Deployment can leave the generated monitor pointing at old labels.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: logging
+      name: logging-operator-metrics
+    patch:
+      - { op: replace, path: /spec/selector/matchLabels/name, value: old-logging-operator }
+expect:
+  MON-001:
+    status: problem
+    value: no operator pod selected

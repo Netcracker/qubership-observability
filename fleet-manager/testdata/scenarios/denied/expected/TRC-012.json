@@ -1,0 +1,78 @@
+{
+  "status": "recorded",
+  "value": "policies and filters recorded",
+  "evidence": [
+    {
+      "resource": "v1/configmaps",
+      "namespace": "otel",
+      "name": "opentelemetry-collector-config",
+      "field": "data.otel.yaml",
+      "value": {
+        "tail_sampling": {
+          "decision_cache": {
+            "non_sampled_cache_size": 22500,
+            "sampled_cache_size": 75000
+          },
+          "decision_wait": "31s",
+          "expected_new_traces_per_sec": 200,
+          "num_traces": 7500,
+          "policies": [
+            {
+              "composite": {
+                "composite_sub_policy": [
+                  {
+                    "name": "string_attribute",
+                    "string_attribute": {
+                      "enabled_regex_matching": true,
+                      "key": "key"
+                    },
+                    "type": "string_attribute"
+                  },
+                  {
+                    "name": "probabilistic",
+                    "probabilistic": {
+                      "sampling_percentage": 10
+                    },
+                    "type": "probabilistic"
+                  },
+                  {
+                    "name": "status_code",
+                    "status_code": {
+                      "status_codes": [
+                        "OK"
+                      ]
+                    },
+                    "type": "status_code"
+                  }
+                ],
+                "max_total_spans_per_second": 2000000,
+                "policy_order": [
+                  "string_attribute",
+                  "probabilistic",
+                  "status_code",
+                  "always_sample"
+                ],
+                "rate_allocation": [
+                  {
+                    "percent": 45,
+                    "policy": "string_attribute"
+                  },
+                  {
+                    "percent": 10,
+                    "policy": "probabilistic"
+                  },
+                  {
+                    "percent": 45,
+                    "policy": "status_code"
+                  }
+                ]
+              },
+              "name": "composite-policy",
+              "type": "composite"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

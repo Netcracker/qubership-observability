@@ -1,0 +1,22 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "netcracker.com/v7",
+      "kind": "KafkaService",
+      "metadata": {
+        "name": "kafka",
+        "namespace": "kafka"
+      },
+      "spec": {
+        "monitoring": {
+          "dockerImage": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8",
+          "kafkaTotalBrokerCount": 3,
+          "monitoringType": "prometheus",
+          "secretName": "kafka-monitoring-secret"
+        }
+      }
+    }
+  ],
+  "kind": "List"
+}

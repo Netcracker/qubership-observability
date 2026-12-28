@@ -1,0 +1,196 @@
+{
+  "status": "problem",
+  "value": "monitor unselected",
+  "services": [
+    {
+      "namespace": "jaeger",
+      "name": "",
+      "monitor": "jaeger/jaeger-collector",
+      "status": "problem",
+      "value": "monitor unselected",
+      "reason": "No configured job matches podScrape/jaeger/jaeger-collector/\u003cindex\u003e",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "jaeger",
+          "name": "jaeger-collector",
+          "field": "metadata.name",
+          "value": "jaeger-collector"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "25 jobs"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/fluentbit-all-pods",
+      "status": "problem",
+      "value": "monitor unselected",
+      "reason": "No configured job matches podScrape/logging/fluentbit-all-pods/\u003cindex\u003e",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "fluentbit-all-pods",
+          "field": "metadata.name",
+          "value": "fluentbit-all-pods"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "25 jobs"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/fluentd-pod-monitor",
+      "status": "problem",
+      "value": "monitor unselected",
+      "reason": "No configured job matches podScrape/logging/fluentd-pod-monitor/\u003cindex\u003e",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "fluentd-pod-monitor",
+          "field": "metadata.name",
+          "value": "fluentd-pod-monitor"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "25 jobs"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "logging",
+      "name": "",
+      "monitor": "logging/logging-operator-metrics",
+      "status": "problem",
+      "value": "monitor unselected",
+      "reason": "No configured job matches podScrape/logging/logging-operator-metrics/\u003cindex\u003e",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "logging",
+          "name": "logging-operator-metrics",
+          "field": "metadata.name",
+          "value": "logging-operator-metrics"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "25 jobs"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "",
+      "monitor": "monitoring/monitoring-operator",
+      "status": "problem",
+      "value": "monitor unselected",
+      "reason": "No configured job matches podScrape/monitoring/monitoring-operator/\u003cindex\u003e",
+      "evidence": [
+        {
+          "resource": "monitoring.coreos.com/v1/podmonitors",
+          "namespace": "monitoring",
+          "name": "monitoring-operator",
+          "field": "metadata.name",
+          "value": "monitoring-operator"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "25 jobs"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    }
+  ]
+}

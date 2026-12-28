@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "value": "diag proxy to Jaeger",
+  "workloads": [
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-diag",
+      "status": "ok",
+      "value": "diag proxy to Jaeger",
+      "reason": "http: diag proxy to Jaeger (Default nc-diagnostic-agent; fm-sample/nc-diagnostic-agent → jaeger/jaeger-collector)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-invalid",
+      "status": "ok",
+      "value": "OpenTelemetry Collector to Jaeger",
+      "reason": "http: OpenTelemetry Collector to Jaeger (otel/qubership-open-telemetry-collector → jaeger/jaeger-collector)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-otel",
+      "status": "ok",
+      "value": "OpenTelemetry Collector to Jaeger",
+      "reason": "http: OpenTelemetry Collector to Jaeger (otel/qubership-open-telemetry-collector → jaeger/jaeger-collector)"
+    }
+  ]
+}

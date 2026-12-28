@@ -1,0 +1,15 @@
+change: A cloud-events-exporter container repeatedly crashes.
+why: Kubernetes reports CrashLoopBackOff after repeated exporter process exits.
+edits:
+  - object:
+      resource: v1/pods
+      namespace: monitoring
+      name: cloud-events-exporter-68489cd994-7brqb
+    patch:
+      - op: add
+        path: /status/containerStatuses
+        value: [{ "name": "cloud-events-exporter", "image": "ghcr.io/netcracker/qubership-kube-events-reader:2.8.0", "imageID": "", "ready": false, "restartCount": 5, "state": { "waiting": { "reason": "CrashLoopBackOff" } } }]
+expect:
+  MON-044:
+    status: problem
+    value: pods not ready

@@ -1,0 +1,30 @@
+{
+  "status": "recorded",
+  "value": "not set",
+  "workloads": [
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-diag",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "http: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-invalid",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "http: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-otel",
+      "status": "recorded",
+      "value": "not set",
+      "reason": "http: not set (NC_DIAGNOSTIC_MODE is not set, depends on the image)"
+    }
+  ]
+}

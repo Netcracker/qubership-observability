@@ -1,0 +1,20 @@
+change: The expected PodMonitor was removed.
+why: The startup helper creates the monitor once, so deleting it leaves no PodMonitor until the operator restarts.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/podmonitors
+      namespace: logging
+      name: logging-operator-metrics
+    delete: true
+expect:
+  MON-001:
+    status: problem
+    value: monitor missing
+  MON-051:
+    status: ok
+    value: selected and structurally wired
+    services:
+      - namespace: logging
+        name: ""
+        monitor: logging/logging-operator-metrics
+        removed: true

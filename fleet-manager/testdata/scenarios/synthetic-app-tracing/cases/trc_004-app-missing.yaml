@@ -1,0 +1,22 @@
+change: Point the application at a retired proxy Service.
+why: A chart override can retain a proxy name after a release is renamed.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: sample-diag
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "TRACING_ENABLED", "value": "true" }, { "name": "TRACING_SAMPLER_PROBABILISTIC", "value": "0.1" }, { "name": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "value": "http://old-proxy.fm-sample.svc" }]
+expect:
+  TRC-004:
+    status: problem
+    value: destination not found
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: problem
+        value: destination not found
+        reasonContains: "old-proxy.fm-sample.svc"

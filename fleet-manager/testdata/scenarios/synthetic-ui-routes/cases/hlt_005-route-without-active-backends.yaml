@@ -1,0 +1,16 @@
+change: Set the OpenShift Route backend weight to zero.
+why: An OpenShift Route can suspend traffic by setting the backend weight to zero.
+edits:
+  - object:
+      resource: route.openshift.io/v1/routes
+      namespace: jaeger
+      name: jaeger-query
+    patch:
+      - op: add
+        path: /spec/to/weight
+        value: 0
+expect:
+  HLT-005:
+    status: problem
+    value: route broken
+    reasonContains: 'route has no Service backend'

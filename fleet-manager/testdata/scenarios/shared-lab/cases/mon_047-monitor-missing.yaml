@@ -1,0 +1,20 @@
+change: Remove the cert-exporter ServiceMonitor.
+why: The workload may be admitted before the monitor during chart installation.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: cert-exporter
+    delete: true
+expect:
+  MON-047:
+    status: problem
+    value: monitor missing
+  MON-050:
+    status: problem
+    value: no selected service
+    services:
+      - namespace: monitoring
+        name: cert-exporter
+        monitor: monitoring/cert-exporter
+        removed: true

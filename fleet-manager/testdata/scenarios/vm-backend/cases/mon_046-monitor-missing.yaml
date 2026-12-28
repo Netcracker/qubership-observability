@@ -1,0 +1,48 @@
+change: Install the SSL exporter without its self-monitor.
+why: The chart can omit the monitor when serviceMonitor.enabled is false.
+edits:
+- object:
+    resource: apps/v1/daemonsets
+  add:
+    apiVersion: apps/v1
+    kind: DaemonSet
+    metadata: &id002
+      name: ssl-exporter
+      namespace: monitoring
+      labels: &id001
+        app.kubernetes.io/name: ssl-exporter
+    spec:
+      selector:
+        matchLabels: *id001
+      template:
+        metadata:
+          labels: *id001
+        spec:
+          containers:
+          - name: ssl-exporter
+            image: ssl-exporter:fixture
+            ports:
+            - name: http
+              containerPort: 9219
+    status:
+      observedGeneration: 1
+      desiredNumberScheduled: 1
+      currentNumberScheduled: 1
+      numberReady: 1
+      numberMisscheduled: 0
+- object:
+    resource: v1/services
+  add:
+    apiVersion: v1
+    kind: Service
+    metadata: *id002
+    spec:
+      selector: *id001
+      ports:
+      - name: http
+        port: 9219
+        targetPort: http
+expect:
+  MON-046:
+    status: problem
+    value: monitor missing

@@ -1,0 +1,53 @@
+change: Disable only agent attachment.
+why: The properties and environment expose a separate agent switch.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env
+    value:
+    - name: NC_DIAGNOSTIC_MODE
+      value: prod
+    - name: NC_DIAGNOSTIC_ESC_ENABLED
+      value: 'false'
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: disabled
+      value: disabled
+      reasonContains: NC_DIAGNOSTIC_ESC_ENABLED is exactly false
+  TRC-001:
+    status: recorded
+    value: not set
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: recorded
+      value: not set
+  TRC-004:
+    status: ok
+    value: OpenTelemetry Collector to Jaeger
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: not_applicable
+      value: not applicable
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+    - namespace: fm-sample
+      kind: Deployment
+      name: sample-diag
+      status: not_applicable
+      value: not applicable

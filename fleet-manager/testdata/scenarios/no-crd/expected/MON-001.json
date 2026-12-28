@@ -1,0 +1,14 @@
+{
+  "status": "limitation",
+  "value": "unknown",
+  "reason": "logging/logging-operator: unknown (The cluster does not serve operator.victoriametrics.com/v1beta1/vmagents)",
+  "evidence": [
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "logging",
+      "name": "logging-operator-metrics",
+      "field": "metadata.name",
+      "value": "logging-operator-metrics"
+    }
+  ]
+}

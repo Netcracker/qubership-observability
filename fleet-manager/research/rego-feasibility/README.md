@@ -42,7 +42,7 @@ An `ok` read carries `items` as an array. The Kubernetes rule library treated an
 | --- | --- | --- | --- | --- |
 | LOG-001 Installed collectors | 49 | 13 | 10 | [LOG-001](../../rules/checks/log_001/) |
 | LOG-002 Standard container log input | 93 | 14 | 9 | [LOG-002](../../rules/checks/log_002/) |
-| MON-020 Requested and materialized backend | 81 | 13 | 9 | [MON-020](../../rules/checks/mon_020/) |
+| MON-020 Requested and materialized backend | 81 | 13 | 9 | [MON-020](https://github.com/Netcracker/qubership-observability/tree/f327465c72f09d391b22d1ea4248b6590e5d63ae/fleet-manager/rules/checks/mon_020) |
 | MON-010 Monitoring operator self-monitor | 104 | 16 | 9 | [MON-010](../../rules/checks/mon_010/) |
 | Shared libraries | 109 | 5 property tests, 4 on read outcomes | all | [Rule libraries](../../rules/lib/) |
 | Label selector helper | 49 | 17 | none | [Rule libraries](../../rules/lib/) |

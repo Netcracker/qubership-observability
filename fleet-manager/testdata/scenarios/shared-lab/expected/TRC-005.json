@@ -1,0 +1,44 @@
+{
+  "status": "problem",
+  "value": "invalid fraction",
+  "workloads": [
+    {
+      "namespace": "fm-health",
+      "kind": "Deployment",
+      "name": "crashing",
+      "status": "not_applicable",
+      "value": "not applicable"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-diag",
+      "status": "recorded",
+      "value": "fraction recorded",
+      "reason": "http: fraction recorded (Sampling fraction: 0.1)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-invalid",
+      "status": "problem",
+      "value": "invalid fraction",
+      "reason": "http: invalid fraction (Sampling fraction must be a number from 0.01 to 1)"
+    },
+    {
+      "namespace": "fm-sample",
+      "kind": "Deployment",
+      "name": "sample-otel",
+      "status": "recorded",
+      "value": "fraction recorded",
+      "reason": "http: fraction recorded (Sampling fraction: 0.1)"
+    },
+    {
+      "namespace": "ingress-system",
+      "kind": "Deployment",
+      "name": "traefik",
+      "status": "not_applicable",
+      "value": "not applicable"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "value": "present",
+  "evidence": [
+    {
+      "resource": "apps/v1/statefulsets",
+      "namespace": "profiler",
+      "name": "profiler-backend-collector",
+      "field": "spec.template.spec.containers[].image",
+      "value": {
+        "image": "fleet-manager/profiler-backend:aaa3b97",
+        "layout": "profiler-backend StatefulSet",
+        "version": "aaa3b97"
+      }
+    }
+  ]
+}

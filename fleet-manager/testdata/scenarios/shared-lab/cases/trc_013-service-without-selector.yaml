@@ -1,0 +1,15 @@
+change: Make the Jaeger collector Service selectorless.
+why: Kubernetes allows selectorless Services whose backends must be supplied separately.
+edits:
+  - object:
+      resource: v1/services
+      namespace: jaeger
+      name: jaeger-collector
+    patch:
+      - op: remove
+        path: /spec/selector
+expect:
+  TRC-013:
+    status: problem
+    value: service misconfigured
+    reasonContains: Service does not select the collector Pod template

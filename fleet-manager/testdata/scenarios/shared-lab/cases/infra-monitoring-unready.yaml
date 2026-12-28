@@ -1,0 +1,97 @@
+change: The monitoring workloads are scaled to zero.
+why: Operators can scale workloads to zero for maintenance while monitoring is requested.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: zookeeper
+      name: zookeeper-monitoring
+    patch:
+      - op: replace
+        path: /spec/replicas
+        value: 0
+      - op: replace
+        path: /status
+        value:
+          observedGeneration: 100
+          replicas: 0
+  - object:
+      resource: apps/v1/deployments
+      namespace: redis
+      name: redis-monitoring-agent
+    patch:
+      - op: replace
+        path: /spec/replicas
+        value: 0
+      - op: replace
+        path: /status
+        value:
+          observedGeneration: 100
+          replicas: 0
+  - object:
+      resource: apps/v1/deployments
+      namespace: mongodb
+      name: mongodb-prometheus-exporter
+    patch:
+      - op: replace
+        path: /spec/replicas
+        value: 0
+      - op: replace
+        path: /status
+        value:
+          observedGeneration: 100
+          replicas: 0
+  - object:
+      resource: apps/v1/statefulsets
+      namespace: cassandra
+      name: cassandra0
+    patch:
+      - op: replace
+        path: /spec/replicas
+        value: 0
+      - op: replace
+        path: /status
+        value:
+          observedGeneration: 100
+          replicas: 0
+          collisionCount: 0
+expect:
+  MON-054:
+    status: problem
+    value: workload not ready
+    services:
+      - namespace: zookeeper
+        name: zookeeper
+        monitor: zookeeper/zookeeper-service-monitor
+        status: problem
+        value: workload not ready
+        reasonContains: scaled to zero
+  MON-055:
+    status: problem
+    value: workload not ready
+    services:
+      - namespace: redis
+        name: dbaas-redis-service
+        monitor: redis/redis-prometheus-exporter-service-monitor
+        status: problem
+        value: workload not ready
+        reasonContains: scaled to zero
+  MON-056:
+    status: problem
+    value: workload not ready
+    services:
+      - namespace: mongodb
+        name: mongodb-services-operator
+        monitor: mongodb/mongodb-prometheus-exporter-service-monitor
+        status: problem
+        value: workload not ready
+        reasonContains: scaled to zero
+  MON-057:
+    status: problem
+    value: workload not ready
+    services:
+      - namespace: cassandra
+        name: cassandra-services
+        monitor: cassandra/cassandra-exporter-service-monitor
+        status: problem
+        value: workload not ready
+        reasonContains: scaled to zero

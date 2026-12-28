@@ -1,0 +1,2308 @@
+{
+  "schemaVersion": "0.3.0",
+  "report": {
+    "rendererVersion": "v0.0.0-report-fixture",
+    "generatedAt": "2026-12-17T09:00:00Z",
+    "collectionStart": "2026-12-17T08:00:00Z",
+    "collectionEnd": "2026-12-17T08:11:00Z"
+  },
+  "catalog": {
+    "schemaVersion": "0.3.0",
+    "catalog": {
+      "id": "tree-fixture",
+      "date": "2026-12-17"
+    },
+    "nodes": [
+      {
+        "id": "monitoring",
+        "parent": null,
+        "name": "Monitoring"
+      },
+      {
+        "id": "logging",
+        "parent": null,
+        "name": "Logging"
+      },
+      {
+        "id": "profiling",
+        "parent": null,
+        "name": "Profiling"
+      },
+      {
+        "id": "tracing",
+        "parent": null,
+        "name": "Tracing"
+      },
+      {
+        "id": "applications",
+        "parent": null,
+        "name": "Applications"
+      },
+      {
+        "id": "monitoring.health",
+        "parent": "monitoring",
+        "name": "Health",
+        "draft": true
+      },
+      {
+        "id": "logging.health",
+        "parent": "logging",
+        "name": "Health",
+        "draft": true
+      },
+      {
+        "id": "profiling.health",
+        "parent": "profiling",
+        "name": "Health",
+        "draft": true
+      },
+      {
+        "id": "tracing.health",
+        "parent": "tracing",
+        "name": "Health",
+        "draft": true
+      },
+      {
+        "id": "monitoring.health.workloads",
+        "parent": "monitoring.health",
+        "name": "Workloads",
+        "draft": true
+      },
+      {
+        "id": "logging.health.workloads",
+        "parent": "logging.health",
+        "name": "Workloads",
+        "draft": true
+      },
+      {
+        "id": "profiling.health.workloads",
+        "parent": "profiling.health",
+        "name": "Workloads",
+        "draft": true
+      },
+      {
+        "id": "tracing.health.workloads",
+        "parent": "tracing.health",
+        "name": "Workloads",
+        "draft": true
+      },
+      {
+        "id": "monitoring.operators",
+        "parent": "monitoring",
+        "name": "Operators and exporters"
+      },
+      {
+        "id": "monitoring.operators.monitoring-operator",
+        "parent": "monitoring.operators",
+        "name": "Monitoring Operator"
+      },
+      {
+        "id": "logging.logging",
+        "parent": "logging",
+        "name": "Logging"
+      },
+      {
+        "id": "logging.logging.collectors",
+        "parent": "logging.logging",
+        "name": "Collectors"
+      },
+      {
+        "id": "applications.metrics",
+        "parent": "applications",
+        "name": "Metrics"
+      },
+      {
+        "id": "applications.infrastructure",
+        "parent": "applications",
+        "name": "Infrastructure components"
+      },
+      {
+        "id": "applications.metrics.scrape-wiring",
+        "parent": "applications.metrics",
+        "name": "Scrape wiring"
+      },
+      {
+        "id": "applications.infrastructure.postgresql",
+        "parent": "applications.infrastructure",
+        "name": "PostgreSQL",
+        "component": true
+      },
+      {
+        "id": "applications.infrastructure.kafka",
+        "parent": "applications.infrastructure",
+        "name": "Kafka",
+        "component": true
+      }
+    ],
+    "checks": [
+      {
+        "id": "MON-001",
+        "node": "monitoring.health.workloads",
+        "title": "Workloads ready",
+        "scope": "workload",
+        "draft": true,
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether every workload of the monitoring stack has its desired number of ready replicas."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the objects",
+            "command": "kubectl --context <context> -n monitoring get deployments.apps,statefulsets.apps,daemonsets.apps",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per workload with its ready and desired replicas."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read the pods",
+            "command": "kubectl --context <context> -n <namespace> get pods",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per pod with its status and restarts."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "ready",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload's row of step 1 has all its desired replicas ready."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload runs."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "CrashLoopBackOff",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A container of the workload's pods in step 2 waits with the reason CrashLoopBackOff."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload keeps restarting. The details give the restart count."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "ImagePullBackOff",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A container of the workload's pods in step 2 waits with the reason ImagePullBackOff."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The node cannot pull the workload's image."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A step is denied, or the resource type does not exist."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell whether the workloads run. The reason names the cause."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists no workload."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The signal is not installed."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Readiness only; the check does not establish that data arrives."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/mon_001/rule.rego",
+          "source": "package checks.mon_001\n"
+        },
+        "sources": [
+          {
+            "text": "Fixture documentation",
+            "url": "https://example.invalid/tree"
+          }
+        ]
+      },
+      {
+        "id": "LOG-010",
+        "node": "logging.health.workloads",
+        "title": "Workloads ready",
+        "scope": "workload",
+        "draft": true,
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether every workload of the logging stack has its desired number of ready replicas."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the objects",
+            "command": "kubectl --context <context> -n logging get deployments.apps,statefulsets.apps,daemonsets.apps",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per workload with its ready and desired replicas."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read the pods",
+            "command": "kubectl --context <context> -n <namespace> get pods",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per pod with its status and restarts."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "ready",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload's row of step 1 has all its desired replicas ready."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload runs."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "CrashLoopBackOff",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A container of the workload's pods in step 2 waits with the reason CrashLoopBackOff."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload keeps restarting. The details give the restart count."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "ImagePullBackOff",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A container of the workload's pods in step 2 waits with the reason ImagePullBackOff."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The node cannot pull the workload's image."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A step is denied, or the resource type does not exist."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell whether the workloads run. The reason names the cause."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists no workload."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The signal is not installed."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Readiness only; the check does not establish that data arrives."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/log_010/rule.rego",
+          "source": "package checks.log_010\n"
+        },
+        "sources": [
+          {
+            "text": "Fixture documentation",
+            "url": "https://example.invalid/tree"
+          }
+        ]
+      },
+      {
+        "id": "PRF-001",
+        "node": "profiling.health.workloads",
+        "title": "Workloads ready",
+        "scope": "workload",
+        "draft": true,
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether every workload of the profiling stack has its desired number of ready replicas."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the objects",
+            "command": "kubectl --context <context> -n profiler get deployments.apps,statefulsets.apps,daemonsets.apps",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per workload with its ready and desired replicas."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read the pods",
+            "command": "kubectl --context <context> -n <namespace> get pods",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per pod with its status and restarts."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "ready",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload's row of step 1 has all its desired replicas ready."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload runs."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "CrashLoopBackOff",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A container of the workload's pods in step 2 waits with the reason CrashLoopBackOff."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload keeps restarting. The details give the restart count."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "ImagePullBackOff",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A container of the workload's pods in step 2 waits with the reason ImagePullBackOff."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The node cannot pull the workload's image."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A step is denied, or the resource type does not exist."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell whether the workloads run. The reason names the cause."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists no workload."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The signal is not installed."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Readiness only; the check does not establish that data arrives."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/prf_001/rule.rego",
+          "source": "package checks.prf_001\n"
+        },
+        "sources": [
+          {
+            "text": "Fixture documentation",
+            "url": "https://example.invalid/tree"
+          }
+        ]
+      },
+      {
+        "id": "TRC-001",
+        "node": "tracing.health.workloads",
+        "title": "Workloads ready",
+        "scope": "workload",
+        "draft": true,
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether every workload of the tracing stack has its desired number of ready replicas."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the objects",
+            "command": "kubectl --context <context> -n tracing get deployments.apps,statefulsets.apps,daemonsets.apps",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per workload with its ready and desired replicas."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Read the pods",
+            "command": "kubectl --context <context> -n <namespace> get pods",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per pod with its status and restarts."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "ready",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload's row of step 1 has all its desired replicas ready."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload runs."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "CrashLoopBackOff",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A container of the workload's pods in step 2 waits with the reason CrashLoopBackOff."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The workload keeps restarting. The details give the restart count."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "ImagePullBackOff",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A container of the workload's pods in step 2 waits with the reason ImagePullBackOff."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The node cannot pull the workload's image."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A step is denied, or the resource type does not exist."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell whether the workloads run. The reason names the cause."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not applicable",
+            "status": "not_applicable",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists no workload."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The signal is not installed."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Readiness only; the check does not establish that data arrives."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/trc_001/rule.rego",
+          "source": "package checks.trc_001\n"
+        },
+        "sources": [
+          {
+            "text": "Fixture documentation",
+            "url": "https://example.invalid/tree"
+          }
+        ]
+      },
+      {
+        "id": "MON-010",
+        "node": "monitoring.operators.monitoring-operator",
+        "title": "Monitoring operator self-monitor",
+        "scope": "cluster",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether a PodMonitor scrapes the monitoring operator's own metrics."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the objects",
+            "command": "kubectl --context <context> -n <namespace> get podmonitors.monitoring.coreos.com <name>",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The PodMonitor, or NotFound."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "present",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 shows the PodMonitor."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The operator's metrics are scraped."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "missing",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 says NotFound."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A stuck operator is not visible in the metrics."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The check cannot establish scrape success."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/mon_010/rule.rego",
+          "source": "package checks.mon_010\n"
+        },
+        "sources": [
+          {
+            "text": "Fixture documentation",
+            "url": "https://example.invalid/tree"
+          }
+        ]
+      },
+      {
+        "id": "LOG-001",
+        "node": "logging.logging.collectors",
+        "title": "Installed collectors",
+        "scope": "cluster",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Which log collectors the LoggingService asks the operator to install."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the objects",
+            "command": "kubectl --context <context> get loggingservices.logging.netcracker.com -A",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per LoggingService."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "FluentBit",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 installs Fluent Bit."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Fluent Bit collects the logs."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "none",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 installs no collector."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "No logs are collected."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Configuration only."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/log_001/rule.rego",
+          "source": "package checks.log_001\n"
+        },
+        "sources": [
+          {
+            "text": "Fixture documentation",
+            "url": "https://example.invalid/tree"
+          }
+        ]
+      },
+      {
+        "id": "MON-050",
+        "node": "applications.metrics.scrape-wiring",
+        "title": "ServiceMonitor wiring",
+        "scope": "service",
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether the backend builds scrape targets from each application ServiceMonitor."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the objects",
+            "command": "kubectl --context <context> get servicemonitors.monitoring.coreos.com -A",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per ServiceMonitor."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "selected and structurally wired",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend selects the monitor and its Service is ready."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend has what it needs."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "monitor unselected",
+            "status": "problem",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The backend does not select the monitor."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The Service is not scraped."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "The check cannot establish scrape success."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/mon_050/rule.rego",
+          "source": "package checks.mon_050\n"
+        },
+        "sources": [
+          {
+            "text": "Fixture documentation",
+            "url": "https://example.invalid/tree"
+          }
+        ]
+      },
+      {
+        "id": "INF-001",
+        "node": "applications.infrastructure.postgresql",
+        "title": "PostgreSQL metrics",
+        "scope": "cluster",
+        "presence": true,
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether PostgreSQL exposes metrics that the monitoring stack scrapes."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the objects",
+            "command": "kubectl --context <context> get servicemonitors.monitoring.coreos.com -A -l app.kubernetes.io/name=postgres-exporter",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per ServiceMonitor of the component."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "scraped",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists a ServiceMonitor."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The component's metrics are scraped."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not installed",
+            "status": "disabled",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists nothing."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The component is not installed."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reads the ServiceMonitor only."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/inf_001/rule.rego",
+          "source": "package checks.inf_001\n"
+        },
+        "sources": [
+          {
+            "text": "Fixture documentation",
+            "url": "https://example.invalid/tree"
+          }
+        ]
+      },
+      {
+        "id": "INF-002",
+        "node": "applications.infrastructure.kafka",
+        "title": "Kafka metrics",
+        "scope": "cluster",
+        "presence": true,
+        "summary": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Whether Kafka exposes metrics that the monitoring stack scrapes."
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "title": "Read the objects",
+            "command": "kubectl --context <context> get servicemonitors.monitoring.coreos.com -A -l app.kubernetes.io/name=kafka-exporter",
+            "shows": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "One row per ServiceMonitor of the component."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "values": [
+          {
+            "value": "scraped",
+            "status": "ok",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists a ServiceMonitor."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The component's metrics are scraped."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "not installed",
+            "status": "disabled",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 lists nothing."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The component is not installed."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": "unknown",
+            "status": "limitation",
+            "when": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Step 1 is denied."
+                  }
+                ]
+              }
+            ],
+            "meaning": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The check cannot tell."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reads the ServiceMonitor only."
+              }
+            ]
+          }
+        ],
+        "rule": {
+          "file": "checks/inf_002/rule.rego",
+          "source": "package checks.inf_002\n"
+        },
+        "sources": [
+          {
+            "text": "Fixture documentation",
+            "url": "https://example.invalid/tree"
+          }
+        ]
+      }
+    ]
+  },
+  "clusters": [
+    {
+      "schemaVersion": "0.3.0",
+      "catalog": {
+        "id": "tree-fixture",
+        "date": "2026-12-17"
+      },
+      "cluster": {
+        "name": "east-01",
+        "context": "east-01"
+      },
+      "services": [
+        {
+          "namespace": "billing",
+          "name": "invoices"
+        },
+        {
+          "namespace": "billing",
+          "name": "payments"
+        }
+      ],
+      "tools": [],
+      "runs": [
+        {
+          "id": "east-01-a",
+          "collectorVersion": "v0.0.0-scenario",
+          "outcome": "completed",
+          "started": "2026-12-17T08:00:00Z",
+          "observed": "2026-12-17T08:01:00Z",
+          "limitations": [],
+          "results": {
+            "MON-001": {
+              "status": "problem",
+              "value": "CrashLoopBackOff",
+              "workloads": [
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "vmagent",
+                  "status": "problem",
+                  "value": "CrashLoopBackOff",
+                  "reason": "37 restarts",
+                  "evidence": [
+                    {
+                      "resource": "v1/pods",
+                      "namespace": "monitoring",
+                      "name": "vmagent-k8s-6d9f7c5b8-x2xkq",
+                      "field": "status.containerStatuses[].state.waiting.reason",
+                      "value": "CrashLoopBackOff"
+                    },
+                    {
+                      "resource": "v1/pods",
+                      "namespace": "monitoring",
+                      "name": "vmagent-k8s-6d9f7c5b8-x2xkq",
+                      "field": "status.containerStatuses[].restartCount",
+                      "value": 37
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "monitoring-operator",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "monitoring-operator",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "victoriametrics-operator",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "victoriametrics-operator",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "vmsingle",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "vmsingle",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "vmalert",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "vmalert",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "StatefulSet",
+                  "name": "vmalertmanager",
+                  "status": "problem",
+                  "value": "ImagePullBackOff",
+                  "reason": "0 restarts",
+                  "evidence": [
+                    {
+                      "resource": "v1/pods",
+                      "namespace": "monitoring",
+                      "name": "vmalertmanager-0",
+                      "field": "status.containerStatuses[].state.waiting.reason",
+                      "value": "ImagePullBackOff"
+                    },
+                    {
+                      "resource": "v1/pods",
+                      "namespace": "monitoring",
+                      "name": "vmalertmanager-0",
+                      "field": "status.containerStatuses[].restartCount",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "vmauth",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "vmauth",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "grafana",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "grafana",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "grafana-operator",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "grafana-operator",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "kube-state-metrics",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "kube-state-metrics",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "DaemonSet",
+                  "name": "node-exporter",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/daemonsets",
+                      "namespace": "monitoring",
+                      "name": "node-exporter",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "blackbox-exporter",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "blackbox-exporter",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "cert-exporter",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "cert-exporter",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Pod",
+                  "name": "version-exporter",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "v1/pods",
+                      "namespace": "monitoring",
+                      "name": "version-exporter",
+                      "field": "status.phase",
+                      "value": "Running"
+                    }
+                  ]
+                }
+              ]
+            },
+            "LOG-010": {
+              "status": "ok",
+              "value": "ready",
+              "workloads": [
+                {
+                  "namespace": "logging",
+                  "kind": "Deployment",
+                  "name": "logging-operator",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "logging",
+                      "name": "logging-operator",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "logging",
+                  "kind": "DaemonSet",
+                  "name": "fluent-bit",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/daemonsets",
+                      "namespace": "logging",
+                      "name": "fluent-bit",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "logging",
+                  "kind": "StatefulSet",
+                  "name": "fluentd",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/statefulsets",
+                      "namespace": "logging",
+                      "name": "fluentd",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "PRF-001": {
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "listing deployments.apps in profiler is forbidden"
+            },
+            "TRC-001": {
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            "MON-010": {
+              "status": "ok",
+              "value": "present"
+            },
+            "LOG-001": {
+              "status": "ok",
+              "value": "FluentBit"
+            },
+            "MON-050": {
+              "status": "problem",
+              "value": "monitor unselected",
+              "services": [
+                {
+                  "namespace": "billing",
+                  "name": "invoices",
+                  "monitor": "billing/invoices",
+                  "status": "problem",
+                  "value": "monitor unselected"
+                },
+                {
+                  "namespace": "billing",
+                  "name": "payments",
+                  "monitor": "billing/payments",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                }
+              ]
+            },
+            "INF-001": {
+              "status": "ok",
+              "value": "scraped"
+            },
+            "INF-002": {
+              "status": "limitation",
+              "value": "unknown",
+              "reason": "listing servicemonitors.monitoring.coreos.com is forbidden"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "0.3.0",
+      "catalog": {
+        "id": "tree-fixture",
+        "date": "2026-12-17"
+      },
+      "cluster": {
+        "name": "west-02",
+        "context": "west-02"
+      },
+      "services": [
+        {
+          "namespace": "shop",
+          "name": "cart"
+        }
+      ],
+      "tools": [],
+      "runs": [
+        {
+          "id": "west-02-a",
+          "collectorVersion": "v0.0.0-scenario",
+          "outcome": "completed",
+          "started": "2026-12-17T08:11:00Z",
+          "observed": "2026-12-17T08:11:00Z",
+          "limitations": [],
+          "results": {
+            "MON-001": {
+              "status": "ok",
+              "value": "ready",
+              "workloads": [
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "monitoring-operator",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "monitoring-operator",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "vmagent",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "vmagent",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "vmsingle",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "vmsingle",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "DaemonSet",
+                  "name": "node-exporter",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/daemonsets",
+                      "namespace": "monitoring",
+                      "name": "node-exporter",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "monitoring",
+                  "kind": "Deployment",
+                  "name": "kube-state-metrics",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "monitoring",
+                      "name": "kube-state-metrics",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "LOG-010": {
+              "status": "problem",
+              "value": "ImagePullBackOff",
+              "workloads": [
+                {
+                  "namespace": "logging",
+                  "kind": "DaemonSet",
+                  "name": "fluent-bit",
+                  "status": "problem",
+                  "value": "ImagePullBackOff",
+                  "reason": "0 restarts",
+                  "evidence": [
+                    {
+                      "resource": "v1/pods",
+                      "namespace": "logging",
+                      "name": "fluent-bit-7hxcz",
+                      "field": "status.containerStatuses[].state.waiting.reason",
+                      "value": "ImagePullBackOff"
+                    },
+                    {
+                      "resource": "v1/pods",
+                      "namespace": "logging",
+                      "name": "fluent-bit-7hxcz",
+                      "field": "status.containerStatuses[].restartCount",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "namespace": "logging",
+                  "kind": "Deployment",
+                  "name": "logging-operator",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "logging",
+                      "name": "logging-operator",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "logging",
+                  "kind": "StatefulSet",
+                  "name": "fluentd",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/statefulsets",
+                      "namespace": "logging",
+                      "name": "fluentd",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "logging",
+                  "kind": "Deployment",
+                  "name": "events-reader",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "logging",
+                      "name": "events-reader",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "logging",
+                  "kind": "StatefulSet",
+                  "name": "graylog",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/statefulsets",
+                      "namespace": "logging",
+                      "name": "graylog",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "logging",
+                  "kind": "StatefulSet",
+                  "name": "fluent-bit-aggregator",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/statefulsets",
+                      "namespace": "logging",
+                      "name": "fluent-bit-aggregator",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "PRF-001": {
+              "status": "not_applicable",
+              "value": "not applicable"
+            },
+            "TRC-001": {
+              "status": "ok",
+              "value": "ready",
+              "workloads": [
+                {
+                  "namespace": "tracing",
+                  "kind": "Deployment",
+                  "name": "jaeger-collector",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "tracing",
+                      "name": "jaeger-collector",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "namespace": "tracing",
+                  "kind": "Deployment",
+                  "name": "jaeger-query",
+                  "status": "ok",
+                  "value": "ready",
+                  "evidence": [
+                    {
+                      "resource": "apps/v1/deployments",
+                      "namespace": "tracing",
+                      "name": "jaeger-query",
+                      "field": "status.readyReplicas",
+                      "value": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "MON-010": {
+              "status": "problem",
+              "value": "missing"
+            },
+            "LOG-001": {
+              "status": "problem",
+              "value": "none"
+            },
+            "MON-050": {
+              "status": "ok",
+              "value": "selected and structurally wired",
+              "services": [
+                {
+                  "namespace": "shop",
+                  "name": "cart",
+                  "monitor": "shop/cart",
+                  "status": "ok",
+                  "value": "selected and structurally wired"
+                }
+              ]
+            },
+            "INF-001": {
+              "status": "disabled",
+              "value": "not installed"
+            },
+            "INF-002": {
+              "status": "ok",
+              "value": "scraped"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

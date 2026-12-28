@@ -69,6 +69,30 @@ func TestCoverageCountsObjectsWithinEachAnchor(t *testing.T) {
 	}
 }
 
+func TestCoverageReportsWaivedScopeDespiteAnotherCheckCoveringResource(t *testing.T) {
+	root := t.TempDir()
+	dir := installCoverageIndex(t, root, "recorded", testManifest+configmapWaiver,
+		`{"v1/configmaps":[{"scope":"cluster","crd":"built-in","captureScope":"cluster","objectCount":0},
+		{"scope":"anchor:v1/services","absent":"uncovered"}],
+		"v1/services":[{"scope":"cluster","crd":"built-in","captureScope":"cluster","objectCount":0}]}`)
+	for _, resource := range []string{configmaps, services} {
+		writeCoverageList(t, dir, resource, `{"apiVersion":"v1","kind":"List","items":[]}`)
+	}
+	needs := map[string][]snapshot.Need{
+		"TEST-CLUSTER": {{Resource: configmaps}},
+		"TEST-ANCHORED": {
+			{Resource: services},
+			{Resource: configmaps, Scope: snapshot.Scope{Anchor: services}},
+		},
+	}
+	got := CoverageErrors(root, needs)
+	if len(got) != 1 {
+		t.Errorf("CoverageErrors() = %v, want one aggregate diagnostic", got)
+	}
+	requireCoverageDiagnostic(t, got, "no scenario covers", "check TEST-ANCHORED",
+		"v1/configmaps (anchor:v1/services)", "scenario recorded (uncovered)")
+}
+
 func TestCoverageReportsNewlyDeclaredNeed(t *testing.T) {
 	root := t.TempDir()
 	installCoverageIndex(t, root, "old", testManifest, `{}`)

@@ -68,3 +68,40 @@ expect:
         name: qubership-open-telemetry-collector
         monitor: otel/qubership-open-telemetry-collector-service-monitor
         removed: true
+  HLT-005:
+    status: limitation
+    value: unknown
+    reasonContains: 'access denied (HTTP 403) when listing v1/services'
+  MON-011:
+    status: limitation
+    value: unknown
+  MON-033:
+    status: limitation
+    value: unknown
+  TRC-013:
+    status: limitation
+    value: unknown
+    reasonContains: HTTP 403
+  MON-032:
+    status: limitation
+    value: unknown
+  MON-030:
+    status: limitation
+    value: unknown
+  MON-047:
+    status: limitation
+    value: unknown
+  MON-053:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        status: limitation
+        value: unknown
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        status: limitation
+        value: unknown

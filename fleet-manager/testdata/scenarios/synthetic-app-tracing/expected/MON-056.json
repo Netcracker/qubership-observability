@@ -1,0 +1,33 @@
+{
+  "status": "recorded",
+  "value": "monitoring not enabled",
+  "reason": "Prometheus exporter: the custom resource does not request this metrics endpoint",
+  "evidence": [
+    {
+      "resource": "netcracker.com/v1alpha1/mongodbsupplservices",
+      "namespace": "postgres",
+      "name": "mongodbsupplservice",
+      "field": "spec.prometheusExporter.install",
+      "value": "not set"
+    }
+  ],
+  "services": [
+    {
+      "namespace": "postgres",
+      "name": "mongodbsupplservice",
+      "monitor": "postgres/mongodb-prometheus-exporter-service-monitor",
+      "status": "recorded",
+      "value": "monitoring not enabled",
+      "reason": "Prometheus exporter: the custom resource does not request this metrics endpoint",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v1alpha1/mongodbsupplservices",
+          "namespace": "postgres",
+          "name": "mongodbsupplservice",
+          "field": "spec.prometheusExporter.install",
+          "value": "not set"
+        }
+      ]
+    }
+  ]
+}

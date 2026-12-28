@@ -1,0 +1,24 @@
+change: Point the Grafana Ingress to a port the Service does not expose.
+why: The API admits Ingress backend port references without checking the Service ports.
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/victoriametrics/vmSingle/ingress/install
+        value: false
+  - object:
+      resource: networking.k8s.io/v1/ingresses
+      namespace: monitoring
+      name: monitoring-grafana
+    patch:
+      - op: replace
+        path: /spec/rules/0/http/paths/0/backend/service/port/number
+        value: 3001
+expect:
+  HLT-005:
+    status: problem
+    value: route broken
+    reasonContains: 'Service monitoring/grafana-service has no matching TCP port (3001)'

@@ -1,0 +1,1839 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "generation": 3,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "nc-diagnostic-agent",
+          "app.kubernetes.io/part-of": "esc",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "nc-diagnostic-agent",
+        "namespace": "fm-sample",
+        "uid": "c1e7da9b-fc7d-49ce-9707-f7f1fc39b7ca"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "nc-diagnostic-agent"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/name": "nc-diagnostic-agent",
+              "app.kubernetes.io/part-of": "esc",
+              "app.kubernetes.io/version": ""
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "env": [
+                  {
+                    "name": "JAEGER_NS",
+                    "value": "jaeger"
+                  }
+                ],
+                "image": "ghcr.io/netcracker/diag-proxy:1.5.0",
+                "name": "nc-diagnostic-agent",
+                "ports": [
+                  {
+                    "containerPort": 1715,
+                    "name": "cdt-tcp",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8080,
+                    "name": "cdt-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9411,
+                    "name": "zipkin",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4317,
+                    "name": "otel-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4318,
+                    "name": "otel-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14250,
+                    "name": "jaeger-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14267,
+                    "name": "jgrtrftagent",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14268,
+                    "name": "jaeger-thrift",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8888,
+                    "name": "probes",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {},
+                "name": "tmp"
+              },
+              {
+                "emptyDir": {},
+                "name": "config"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:44:44Z",
+            "lastUpdateTime": "2026-12-17T13:44:44Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "lastUpdateTime": "2026-12-17T13:44:44Z",
+            "message": "ReplicaSet \"nc-diagnostic-agent-596554fb6\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 3,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "sample-diag",
+        "namespace": "fm-sample",
+        "uid": "f5ac735c-0b1d-4e06-9a9d-45699d2c06d9"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "sample-diag"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "sample-diag",
+              "app.kubernetes.io/technology": "python"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "env": [
+                  {
+                    "name": "TRACING_ENABLED",
+                    "value": "true"
+                  },
+                  {
+                    "name": "TRACING_SAMPLER_PROBABILISTIC",
+                    "value": "0.1"
+                  }
+                ],
+                "image": "python:3.13.5-alpine",
+                "name": "http",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "sample-server"
+                },
+                "name": "server"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:41:57Z",
+            "lastUpdateTime": "2026-12-17T13:41:57Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "lastUpdateTime": "2026-12-17T13:41:57Z",
+            "message": "ReplicaSet \"sample-diag-845b456c7d\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "sample-invalid",
+        "namespace": "fm-sample",
+        "uid": "fbe8048c-4d40-47b8-af59-52979099f57d"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "sample-invalid"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "sample-invalid",
+              "app.kubernetes.io/technology": "python"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "env": [
+                  {
+                    "name": "TRACING_ENABLED",
+                    "valueFrom": {
+                      "configMapKeyRef": {
+                        "key": "TRACING_ENABLED",
+                        "name": "invalid-sampling-env"
+                      }
+                    }
+                  },
+                  {
+                    "name": "TRACING_SAMPLER_PROBABILISTIC",
+                    "valueFrom": {
+                      "configMapKeyRef": {
+                        "key": "TRACING_SAMPLER_PROBABILISTIC",
+                        "name": "invalid-sampling-env"
+                      }
+                    }
+                  },
+                  {
+                    "name": "TRACING_HOST",
+                    "valueFrom": {
+                      "configMapKeyRef": {
+                        "key": "TRACING_HOST",
+                        "name": "invalid-sampling-env"
+                      }
+                    }
+                  }
+                ],
+                "image": "python:3.13.5-alpine",
+                "name": "http",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "sample-server"
+                },
+                "name": "server"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:41:58Z",
+            "lastUpdateTime": "2026-12-17T13:41:58Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "lastUpdateTime": "2026-12-17T13:41:58Z",
+            "message": "ReplicaSet \"sample-invalid-7776fd984d\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "sample-otel",
+        "namespace": "fm-sample",
+        "uid": "29752d54-45b6-449b-ad56-08555d901ec0"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "sample-otel"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "sample-otel",
+              "app.kubernetes.io/technology": "python"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "otel-env"
+                    }
+                  }
+                ],
+                "image": "python:3.13.5-alpine",
+                "name": "http",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "sample-server"
+                },
+                "name": "server"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:41:58Z",
+            "lastUpdateTime": "2026-12-17T13:41:58Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T13:40:41Z",
+            "lastUpdateTime": "2026-12-17T13:41:58Z",
+            "message": "ReplicaSet \"sample-otel-fb9f4449f\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/instance": "jaeger-collector-jaeger",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector",
+          "app.kubernetes.io/part-of": "jaeger",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "2.13.0",
+          "name": "jaeger-collector"
+        },
+        "name": "jaeger-collector",
+        "namespace": "jaeger",
+        "uid": "508f7c96-3468-4611-b472-64ecc4927d8a"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "collector",
+            "app.kubernetes.io/name": "jaeger-collector"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "jaeger",
+              "app.kubernetes.io/component": "collector",
+              "app.kubernetes.io/instance": "jaeger-collector-jaeger",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "jaeger-collector",
+              "app.kubernetes.io/part-of": "jaeger",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "2.13.0",
+              "name": "jaeger-collector"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "jaegertracing/jaeger:2.13.0",
+                "name": "collector",
+                "ports": [
+                  {
+                    "containerPort": 9411,
+                    "name": "zipkin",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 13133,
+                    "name": "healthcheck",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14250,
+                    "name": "thrift-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14268,
+                    "name": "thrift-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4317,
+                    "name": "otlp-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4318,
+                    "name": "otlp-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 5778,
+                    "name": "sampling-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 5779,
+                    "name": "sampling-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8888,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "sampling",
+                      "path": "sampling.json"
+                    }
+                  ],
+                  "name": "jaeger-sampling-configuration"
+                },
+                "name": "sampling-config"
+              },
+              {
+                "name": "collector-runtime-config",
+                "secret": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "config.yaml",
+                      "path": "config.yaml"
+                    }
+                  ],
+                  "secretName": "jaeger-collector-configuration"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:42:28Z",
+            "lastUpdateTime": "2026-12-17T13:42:28Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T13:41:27Z",
+            "lastUpdateTime": "2026-12-17T13:42:28Z",
+            "message": "ReplicaSet \"jaeger-collector-6c8d55d669\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/instance": "jaeger-query-jaeger",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-query",
+          "app.kubernetes.io/part-of": "jaeger",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "2.13.0",
+          "name": "jaeger-query"
+        },
+        "name": "jaeger-query",
+        "namespace": "jaeger",
+        "uid": "bc4dcf1b-470d-462d-96f3-3de9ed34dca8"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "query",
+            "app.kubernetes.io/name": "jaeger-query"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "jaeger",
+              "app.kubernetes.io/component": "query",
+              "app.kubernetes.io/instance": "jaeger-query-jaeger",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "jaeger-query",
+              "app.kubernetes.io/part-of": "jaeger",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "2.13.0",
+              "name": "jaeger-query"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "env": [
+                  {
+                    "name": "OTEL_TRACES_SAMPLER",
+                    "value": "always_off"
+                  }
+                ],
+                "image": "jaegertracing/jaeger:2.13.0",
+                "name": "query",
+                "ports": [
+                  {
+                    "containerPort": 8888,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 13133,
+                    "name": "healthcheck",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 16685,
+                    "name": "query-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 16686,
+                    "name": "query-http",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "jaeger-ui-configuration"
+                },
+                "name": "ui-config"
+              },
+              {
+                "name": "query-runtime-config",
+                "secret": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "config.yaml",
+                      "path": "config.yaml"
+                    }
+                  ],
+                  "secretName": "jaeger-query-configuration"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:42:29Z",
+            "lastUpdateTime": "2026-12-17T13:42:29Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T13:41:27Z",
+            "lastUpdateTime": "2026-12-17T13:42:29Z",
+            "message": "ReplicaSet \"jaeger-query-6cfc84748c\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-1-kafka",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "name": "kafka-1",
+          "velero.io/exclude-from-backup": "true"
+        },
+        "name": "kafka-1",
+        "namespace": "kafka",
+        "uid": "0d2159ae-45e0-4d8c-89dd-61655e084a2b"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 3600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "clusterName": "kafka",
+            "component": "kafka",
+            "name": "kafka-1"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "kafka-1-kafka",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "kafka-operator",
+              "app.kubernetes.io/name": "kafka",
+              "app.kubernetes.io/part-of": "kafka",
+              "app.kubernetes.io/technology": "java-others",
+              "app.kubernetes.io/version": "",
+              "clusterName": "kafka",
+              "component": "kafka",
+              "name": "kafka-1",
+              "velero.io/exclude-from-backup": "true"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-docker-kafka-4:2.8.8",
+                "name": "kafka",
+                "ports": [
+                  {
+                    "containerPort": 9092,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9093,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9094,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9095,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9087,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8080,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9096,
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "pvc-kafka-1"
+                }
+              },
+              {
+                "emptyDir": {},
+                "name": "log"
+              },
+              {
+                "name": "trusted-certs",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "kafka-trusted-certs"
+                }
+              },
+              {
+                "name": "public-certs",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "kafka-public-certs"
+                }
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "32Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "name": "kafka-secrets",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "kafka-secret"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:38:39Z",
+            "lastUpdateTime": "2026-12-17T17:38:39Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T17:37:03Z",
+            "lastUpdateTime": "2026-12-17T17:38:39Z",
+            "message": "ReplicaSet \"kafka-1-564d69576c\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-monitoring-kafka",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-service-operator",
+          "app.kubernetes.io/name": "kafka-monitoring",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/technology": "python",
+          "app.kubernetes.io/version": "",
+          "component": "kafka-monitoring",
+          "name": "kafka-monitoring"
+        },
+        "name": "kafka-monitoring",
+        "namespace": "kafka",
+        "uid": "4b4498f9-65d4-4530-a279-50dd4f02a910"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "component": "kafka-monitoring",
+            "name": "kafka-monitoring"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "kafka-monitoring-kafka",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "kafka-service-operator",
+              "app.kubernetes.io/name": "kafka-monitoring",
+              "app.kubernetes.io/part-of": "kafka-services",
+              "app.kubernetes.io/technology": "python",
+              "app.kubernetes.io/version": "",
+              "component": "kafka-monitoring",
+              "name": "kafka-monitoring"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8",
+                "name": "kafka-monitoring",
+                "ports": [
+                  {
+                    "containerPort": 8125,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8094,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8092,
+                    "protocol": "UDP"
+                  },
+                  {
+                    "containerPort": 8096,
+                    "name": "prometheus-cli",
+                    "protocol": "TCP"
+                  }
+                ]
+              },
+              {
+                "image": "ghcr.io/netcracker/qubership-docker-kafka-lag-exporter:2.8.8",
+                "name": "kafka-lag-exporter",
+                "ports": [
+                  {
+                    "containerPort": 8000,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "config",
+                      "path": "telegraf.conf"
+                    }
+                  ],
+                  "name": "kafka-monitoring-configuration"
+                },
+                "name": "config"
+              },
+              {
+                "name": "monitoring-pod-secrets",
+                "projected": {
+                  "defaultMode": 420,
+                  "sources": [
+                    {
+                      "secret": {
+                        "items": [
+                          {
+                            "key": "client-username",
+                            "path": "client_username"
+                          },
+                          {
+                            "key": "client-password",
+                            "path": "client_password"
+                          }
+                        ],
+                        "name": "kafka-services-secret"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "kafka-lag-exporter-configmap"
+                },
+                "name": "config-volume"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "32Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:40:23Z",
+            "lastUpdateTime": "2026-12-17T17:40:23Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T17:39:10Z",
+            "lastUpdateTime": "2026-12-17T17:40:23Z",
+            "message": "ReplicaSet \"kafka-monitoring-6c8b65c4bd\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-operator-kafka",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-operator",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "kafka-operator"
+        },
+        "name": "kafka-operator",
+        "namespace": "kafka",
+        "uid": "cc91d46c-011e-455b-9ae6-160190e2e1fd"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "name": "kafka-operator"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "kafka-operator",
+              "app.kubernetes.io/part-of": "kafka",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "",
+              "name": "kafka-operator"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-kafka-operator:2.8.8",
+                "name": "kafka-operator"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:37:50Z",
+            "lastUpdateTime": "2026-12-17T17:37:50Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T17:36:56Z",
+            "lastUpdateTime": "2026-12-17T17:37:50Z",
+            "message": "ReplicaSet \"kafka-operator-67b9c8c646\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-service-operator-kafka",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-service-operator",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "kafka-service-operator"
+        },
+        "name": "kafka-service-operator",
+        "namespace": "kafka",
+        "uid": "bd9be395-bec8-478e-94ec-94442f2341f0"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "name": "kafka-service-operator"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "kafka-service-operator",
+              "app.kubernetes.io/part-of": "kafka-services",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "",
+              "name": "kafka-service-operator"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-kafka-service-operator:2.8.8",
+                "name": "kafka-service-operator"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:39:57Z",
+            "lastUpdateTime": "2026-12-17T17:39:57Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T17:37:40Z",
+            "lastUpdateTime": "2026-12-17T17:39:57Z",
+            "message": "ReplicaSet \"kafka-service-operator-8f5447cc7\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 3,
+        "labels": {
+          "app": "open-telemetry-collector",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "qubership-open-telemetry-collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-open-telemetry-collector",
+          "app.kubernetes.io/part-of": "open-telemetry-collector",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "qubership-open-telemetry-collector"
+        },
+        "name": "qubership-open-telemetry-collector",
+        "namespace": "otel",
+        "uid": "fa10c0d2-459c-47fe-894a-3e57d71fa9cb"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "open-telemetry-collector"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "open-telemetry-collector",
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "qubership-open-telemetry-collector",
+              "app.kubernetes.io/managed-by": "saasDeployer",
+              "app.kubernetes.io/name": "qubership-open-telemetry-collector",
+              "app.kubernetes.io/part-of": "open-telemetry-collector",
+              "app.kubernetes.io/version": "",
+              "name": "qubership-open-telemetry-collector"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-open-telemetry-collector:v1.4.0",
+                "name": "opentelemetry-collector",
+                "ports": [
+                  {
+                    "containerPort": 6831,
+                    "name": "jaeger-compact",
+                    "protocol": "UDP"
+                  },
+                  {
+                    "containerPort": 14250,
+                    "name": "jaeger-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14267,
+                    "name": "c-tchan-trft",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14268,
+                    "name": "jaeger-thrift",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4317,
+                    "name": "otlp",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4318,
+                    "name": "otlp-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9411,
+                    "name": "zipkin",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8889,
+                    "name": "exporter-prom",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8080,
+                    "name": "sentry-receiver",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 1777,
+                    "name": "pprof",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8888,
+                    "name": "self-telemetry",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "opentelemetry-collector-config"
+                },
+                "name": "opentelemetry-collector-vol"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:39:34Z",
+            "lastUpdateTime": "2026-12-17T13:39:34Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T13:38:54Z",
+            "lastUpdateTime": "2026-12-17T13:47:12Z",
+            "message": "ReplicaSet \"qubership-open-telemetry-collector-85dfddbc4c\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 3,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 4,
+        "labels": {
+          "app": "monitoring-collector",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "monitoring-collector",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "postgres-operator",
+          "app.kubernetes.io/name": "monitoring-collector",
+          "app.kubernetes.io/part-of": "postgres-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "name": "monitoring-collector"
+        },
+        "name": "monitoring-collector",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PatroniServices",
+            "name": "patroni-services",
+            "uid": "ea917d8d-f706-4530-8b23-8e162dcf4bf3"
+          }
+        ],
+        "uid": "a147d62f-ad16-4d2f-bb3a-8315175c7343"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "monitoring-collector"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "monitoring-collector"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/pgskipper-docker-monitoring-agent:1.55.6",
+                "name": "monitoring-collector"
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "telegraf-configmap"
+                },
+                "name": "telegraf-config-volume"
+              },
+              {
+                "name": "monitoring-user-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "monitoring-credentials"
+                }
+              },
+              {
+                "name": "influx-db-admin-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "influx-db-admin-credentials"
+                }
+              },
+              {
+                "name": "postgres-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "postgres-credentials"
+                }
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:39:46Z",
+            "lastUpdateTime": "2026-12-17T17:39:46Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T17:37:46Z",
+            "lastUpdateTime": "2026-12-17T17:39:46Z",
+            "message": "ReplicaSet \"monitoring-collector-8cdfdcf6b\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 4,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 2,
+        "labels": {
+          "app.kubernetes.io/component": "operator",
+          "app.kubernetes.io/instance": "patroni-core",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "patroni-core",
+          "app.kubernetes.io/part-of": "postgres",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "patroni-core-operator"
+        },
+        "name": "patroni-core-operator",
+        "namespace": "postgres",
+        "uid": "5e14d7f8-e835-4127-988e-adda031c3651"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "name": "patroni-core-operator"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "operator",
+              "app.kubernetes.io/instance": "patroni-core",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "patroni-core",
+              "app.kubernetes.io/part-of": "postgres",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "",
+              "name": "patroni-core-operator"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/pgskipper-operator:1.55.6",
+                "name": "patroni-core-operator"
+              }
+            ],
+            "volumes": [
+              {
+                "name": "postgres-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "postgres-credentials"
+                }
+              },
+              {
+                "name": "replicator-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "replicator-credentials"
+                }
+              },
+              {
+                "name": "patroni-rest-api-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "patroni-rest-api-credentials"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:42:03Z",
+            "lastUpdateTime": "2026-12-17T17:42:03Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T17:36:23Z",
+            "lastUpdateTime": "2026-12-17T17:42:03Z",
+            "message": "ReplicaSet \"patroni-core-operator-7cf6d475f9\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 2,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "pgbackrest-exporter",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "pgbackrest-exporter",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "postgres-operator",
+          "app.kubernetes.io/name": "pgbackrest-exporter",
+          "app.kubernetes.io/part-of": "postgres-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "name": "pgbackrest-exporter"
+        },
+        "name": "pgbackrest-exporter",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PatroniServices",
+            "name": "patroni-services",
+            "uid": "ea917d8d-f706-4530-8b23-8e162dcf4bf3"
+          }
+        ],
+        "uid": "4fa504fc-1975-4abe-9393-60882886b2ab"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "pgbackrest-exporter",
+            "name": "pgbackrest-exporter"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "pgbackrest-exporter",
+              "name": "pgbackrest-exporter"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/woblerr/pgbackrest_exporter:v0.25.0-alpine@sha256:aee70583e30ad3091d857537aa1eb4873d78ef9087dd945fcf768b587c2c663c",
+                "name": "pgbackrest-exporter",
+                "ports": [
+                  {
+                    "containerPort": 9854,
+                    "name": "brexporter",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "pgbackrest-conf"
+                },
+                "name": "pgbackrest-conf"
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:43:13Z",
+            "lastUpdateTime": "2026-12-17T17:43:13Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T17:43:06Z",
+            "lastUpdateTime": "2026-12-17T17:43:13Z",
+            "message": "ReplicaSet \"pgbackrest-exporter-6bf4f7b846\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "postgres-operator",
+          "app.kubernetes.io/instance": "patroni-services",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "patroni-services",
+          "app.kubernetes.io/part-of": "postgres-operator",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "name": "patroni-core-operator"
+        },
+        "name": "postgres-operator",
+        "namespace": "postgres",
+        "uid": "0f5e1d13-c9ed-41a6-9d2b-9ae37df69ada"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "name": "postgres-operator"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "postgres-operator",
+              "app.kubernetes.io/instance": "patroni-services",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "patroni-services",
+              "app.kubernetes.io/part-of": "postgres-operator",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "1.16.0",
+              "name": "postgres-operator"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/pgskipper-operator:1.55.6",
+                "name": "patroni-services"
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "name": "replicator-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "replicator-credentials"
+                }
+              },
+              {
+                "name": "patroni-rest-api-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "patroni-rest-api-credentials"
+                }
+              },
+              {
+                "name": "postgres-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "postgres-credentials"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:37:55Z",
+            "lastUpdateTime": "2026-12-17T17:37:55Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T17:37:42Z",
+            "lastUpdateTime": "2026-12-17T17:37:55Z",
+            "message": "ReplicaSet \"postgres-operator-56bfbf6b4f\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "query-exporter",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "query-exporter",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "postgres-operator",
+          "app.kubernetes.io/name": "query-exporter",
+          "app.kubernetes.io/part-of": "postgres-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "1.16.0",
+          "name": "query-exporter"
+        },
+        "name": "query-exporter",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PatroniServices",
+            "name": "patroni-services",
+            "uid": "ea917d8d-f706-4530-8b23-8e162dcf4bf3"
+          }
+        ],
+        "uid": "656fa3fd-bf94-4c59-8918-324325a15eac"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "query-exporter",
+            "name": "query-exporter"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "query-exporter",
+              "name": "query-exporter"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-docker-query-exporter:1.55.6",
+                "name": "query-exporter",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "web",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "query-exporter-config"
+                },
+                "name": "config-volume"
+              },
+              {
+                "name": "postgres-credentials",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "postgres-credentials"
+                }
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:43:48Z",
+            "lastUpdateTime": "2026-12-17T17:43:48Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-17T17:43:06Z",
+            "lastUpdateTime": "2026-12-17T17:43:48Z",
+            "message": "ReplicaSet \"query-exporter-8f74c6855\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    }
+  ],
+  "kind": "List"
+}

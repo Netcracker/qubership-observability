@@ -1,0 +1,18 @@
+change: Use a custom image repository for the Jaeger collector container.
+why: The Jaeger chart's collector.image value replaces the default image while the container keeps the name collector.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: jaeger
+      name: jaeger-collector
+    patch:
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: registry.example.com/tracing/ingest:2.13.0
+      - op: add
+        path: /status/observedGeneration
+        value: 100
+expect:
+  TRC-013:
+    status: ok
+    value: installed

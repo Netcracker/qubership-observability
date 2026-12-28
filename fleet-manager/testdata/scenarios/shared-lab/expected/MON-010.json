@@ -1,0 +1,40 @@
+{
+  "status": "ok",
+  "value": "present",
+  "evidence": [
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    },
+    {
+      "resource": "apps/v1/deployments",
+      "namespace": "monitoring",
+      "name": "monitoring-operator",
+      "field": "metadata.name",
+      "value": "monitoring-operator"
+    },
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-operator",
+      "field": "spec.selector",
+      "value": {
+        "matchLabels": {
+          "app.kubernetes.io/name": "monitoring-operator"
+        }
+      }
+    },
+    {
+      "resource": "monitoring.coreos.com/v1/podmonitors",
+      "namespace": "monitoring",
+      "name": "monitoring-operator",
+      "field": "spec.podMetricsEndpoints[].port, portNumber, targetPort",
+      "value": [
+        "http"
+      ]
+    }
+  ]
+}

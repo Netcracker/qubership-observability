@@ -1,17 +1,13 @@
 package catalog_test
 
 import (
-	"bytes"
 	"encoding/json"
 	"reflect"
 	"strings"
 	"testing"
 	"testing/fstest"
 
-	"k8s.io/client-go/util/jsonpath"
-
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/catalog"
-	"github.com/Netcracker/qubership-observability/fleet-manager/rules"
 )
 
 const descriptionPath = "checks/log_001/check.md"
@@ -121,6 +117,21 @@ func TestBuild(t *testing.T) {
 	}
 }
 
+func TestBuildAcceptsEachScope(t *testing.T) {
+	for _, scope := range []string{"cluster", "service", "workload"} {
+		t.Run(scope, func(t *testing.T) {
+			check := strings.Replace(description, "scope: cluster", "scope: "+scope, 1)
+			pack, err := catalog.Build(rulePack(check, nodes), identity)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := pack.Checks[0].Scope; got != scope {
+				t.Errorf("check scope = %q, want %q", got, scope)
+			}
+		})
+	}
+}
+
 func TestBuildKeepsSiblingOrder(t *testing.T) {
 	files := rulePack(description, nodes)
 	files["checks/log_002/check.md"] = &fstest.MapFile{
@@ -182,6 +193,7 @@ func TestBuildRejectsMalformedDescriptions(t *testing.T) {
 		want           string
 	}{
 		{"unknown front matter key", "scope: cluster", "typo: cluster", "4", "unknown field"},
+		{"unknown scope", "scope: cluster", "scope: pod", "4", `scope must be cluster, service, or workload, got "pod"`},
 		{"absent title", "title: Installed collectors\n", "", "2", "missing field"},
 		{"duplicate key", "scope: cluster", "scope: cluster\nscope: service", "5", "duplicate field"},
 		{"wrong scalar type", "presence: false", "presence: never", "5", "must be bool"},
@@ -278,6 +290,7 @@ func TestBuildRejectsInvalidNodeTree(t *testing.T) {
 		{"missing check node", strings.Replace(nodes, "logging.logging.collectors", "logging.logging.other", 1), "unknown node"},
 		{"missing parent field", strings.Replace(nodes, " parent: null,", "", 1), "missing field \"parent\""},
 		{"check names non-leaf node", nodes + "  - {id: logging.logging.collectors.other, parent: logging.logging.collectors, name: Other}\n", "must name a leaf"},
+		{"area the schema does not fix, with no check", nodes + "  - {id: logging.zones, parent: logging, name: Zones}\n", `nodes.yaml:8: node "logging.zones"`},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			_, err := catalog.Build(rulePack(description, test.tree), identity)
@@ -360,67 +373,6 @@ func TestBuildRejectsAFilledPlaceholderInsideQuotes(t *testing.T) {
 			want := descriptionPath + ":28: " + test.want
 			if check == description || err == nil || !strings.Contains(err.Error(), want) {
 				t.Errorf("Build with command %q = %v, want an error containing %q", test.command, err, want)
-			}
-		})
-	}
-}
-
-func TestBackendVerificationPrintsOnlyInstallFlags(t *testing.T) {
-	pack, err := catalog.Build(rules.Embedded(), catalog.Identity{ID: rules.CatalogID, Date: rules.CatalogDate})
-	if err != nil {
-		t.Fatal(err)
-	}
-	var command string
-	for _, check := range pack.Checks {
-		if check.ID == "MON-020" {
-			for _, step := range check.Steps {
-				if step.Title == "See which backend it asks for" {
-					command = step.Command
-				}
-			}
-		}
-	}
-	_, projection, found := strings.Cut(command, " -o jsonpath='")
-	if !found || !strings.HasSuffix(projection, "'") {
-		t.Fatalf("MON-020 install command = %q, want a single-quoted JSONPath", command)
-	}
-	parser := jsonpath.New("MON-020 install flags").AllowMissingKeys(true)
-	if err := parser.Parse(strings.TrimSuffix(projection, "'")); err != nil {
-		t.Fatal(err)
-	}
-
-	for _, tc := range []struct {
-		name  string
-		input string
-		want  string
-	}{
-		{
-			name:  "Prometheus unset",
-			input: `{"victoriametrics":{"vmAgent":{"install":true,"remoteWrite":[{"headers":["Authorization: test-header"]}]},"vmSingle":{"install":false}}}`,
-			want:  "VMAgent=true\nVMSingle=false\nPrometheus=\n",
-		},
-		{
-			name:  "VMAgent unset",
-			input: `{"victoriametrics":{"vmOperator":{"install":true},"vmSingle":{"install":true}},"prometheus":{"install":false}}`,
-			want:  "VMAgent=\nVMSingle=true\nPrometheus=false\n",
-		},
-		{
-			name:  "VMSingle unset",
-			input: `{"victoriametrics":{"vmAgent":{"install":false}},"prometheus":{"install":true}}`,
-			want:  "VMAgent=false\nVMSingle=\nPrometheus=true\n",
-		},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			var spec any
-			if err := json.Unmarshal([]byte(tc.input), &spec); err != nil {
-				t.Fatal(err)
-			}
-			var output bytes.Buffer
-			if err := parser.Execute(&output, map[string]any{"spec": spec}); err != nil {
-				t.Fatal(err)
-			}
-			if got := output.String(); got != tc.want {
-				t.Errorf("MON-020 install command output = %q, want %q", got, tc.want)
 			}
 		})
 	}

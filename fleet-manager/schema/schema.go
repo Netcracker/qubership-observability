@@ -21,6 +21,7 @@ var reportSchema []byte
 type validators struct {
 	report        *jsonschema.Schema
 	catalog       *jsonschema.Schema
+	node          *jsonschema.Schema
 	clusterResult *jsonschema.Schema
 	result        *jsonschema.Schema
 }
@@ -45,6 +46,16 @@ func ValidateCatalog(data []byte) error {
 		return err
 	}
 	return validate(data, schemas.catalog)
+}
+
+// ValidateNode validates data as one node of a catalog's tree, where a root or an area must be one the schema fixes.
+// Schema violations include the JSON Pointer to the failing value and the reason it is invalid.
+func ValidateNode(data []byte) error {
+	schemas, err := compiledValidators()
+	if err != nil {
+		return err
+	}
+	return validate(data, schemas.node)
 }
 
 // ValidateClusterResult validates data as a single Fleet Manager cluster result.
@@ -90,11 +101,15 @@ func compileValidators() (validators, error) {
 	if err != nil {
 		return validators{}, fmt.Errorf("compile Fleet Manager catalog schema: %w", err)
 	}
+	node, err := compiler.Compile(schemaID + "#/$defs/node")
+	if err != nil {
+		return validators{}, fmt.Errorf("compile Fleet Manager catalog node schema: %w", err)
+	}
 	result, err := compiler.Compile(schemaID + "#/$defs/result")
 	if err != nil {
 		return validators{}, fmt.Errorf("compile Fleet Manager check result schema: %w", err)
 	}
-	return validators{report: report, catalog: catalog, clusterResult: clusterResult, result: result}, nil
+	return validators{report: report, catalog: catalog, node: node, clusterResult: clusterResult, result: result}, nil
 }
 
 func validate(data []byte, schema *jsonschema.Schema) error {

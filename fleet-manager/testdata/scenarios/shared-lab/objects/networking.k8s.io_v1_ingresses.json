@@ -1,0 +1,309 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-query",
+          "app.kubernetes.io/part-of": "jaeger",
+          "deployment.netcracker.com/ingress-audience-type": "ops-user",
+          "deployment.netcracker.com/ingress-type": "private-network",
+          "name": "jaeger-query"
+        },
+        "name": "jaeger-query",
+        "namespace": "jaeger"
+      },
+      "spec": {
+        "ingressClassName": "traefik",
+        "rules": [
+          {
+            "host": "jaeger.fleet-manager.test",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "jaeger-query",
+                      "port": {
+                        "name": "http-query"
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victorialogs",
+        "namespace": "logging"
+      },
+      "spec": {
+        "ingressClassName": "traefik",
+        "rules": [
+          {
+            "host": "victorialogs.fleet-manager.test",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "victorialogs",
+                      "port": {
+                        "number": 9428
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "grafana",
+          "app.kubernetes.io/instance": "monitoring-grafana-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-grafana",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "12.4.3",
+          "name": "monitoring-grafana",
+          "platform.monitoring.app": "grafana"
+        },
+        "name": "monitoring-grafana",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ]
+      },
+      "spec": {
+        "rules": [
+          {
+            "host": "grafana.fleet-manager.test",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "grafana-service",
+                      "port": {
+                        "number": 3000
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics",
+          "app.kubernetes.io/instance": "monitoring-vmalert-k8s-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-vmalert-k8s",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v1.140.0",
+          "name": "monitoring-vmalert-k8s",
+          "platform.monitoring.app": "vmalert"
+        },
+        "name": "monitoring-vmalert-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ]
+      },
+      "spec": {
+        "rules": [
+          {
+            "host": "vmalert.fleet-manager.test",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "vmauth-k8s",
+                      "port": {
+                        "number": 8427
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics",
+          "app.kubernetes.io/instance": "monitoring-vmalertmanager-k8s-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-vmalertmanager-k8s",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.32.0",
+          "name": "monitoring-vmalertmanager-k8s",
+          "platform.monitoring.app": "vmalertmanager"
+        },
+        "name": "monitoring-vmalertmanager-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ]
+      },
+      "spec": {
+        "rules": [
+          {
+            "host": "vmalertmanager.fleet-manager.test",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "vmalertmanager-k8s",
+                      "port": {
+                        "number": 9093
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "victoriametrics",
+          "app.kubernetes.io/instance": "monitoring-vmauth-k8s-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-vmauth-k8s",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v1.140.0",
+          "name": "monitoring-vmauth-k8s"
+        },
+        "name": "monitoring-vmauth-k8s",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "PlatformMonitoring",
+            "name": "platformmonitoring",
+            "uid": "a827601b-6cc5-4730-9cbd-5f0155b83c73"
+          }
+        ]
+      },
+      "spec": {
+        "rules": [
+          {
+            "host": "vmauth.fleet-manager.test",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "vmauth-k8s",
+                      "port": {
+                        "number": 8427
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/instance": "profiler-backend",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "profiler-backend",
+          "app.kubernetes.io/version": "1.0.0",
+          "helm.sh/chart": "profiler-backend-0.1.0"
+        },
+        "name": "profiler-backend-query",
+        "namespace": "profiler"
+      },
+      "spec": {
+        "ingressClassName": "traefik",
+        "rules": [
+          {
+            "host": "profiler.fleet-manager.test",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "profiler-backend-query",
+                      "port": {
+                        "name": "external"
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "List"
+}

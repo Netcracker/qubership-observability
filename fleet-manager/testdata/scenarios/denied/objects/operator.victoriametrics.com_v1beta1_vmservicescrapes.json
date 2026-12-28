@@ -1463,6 +1463,78 @@
       "kind": "VMServiceScrape",
       "metadata": {
         "labels": {
+          "app.kubernetes.io/component": "victoriametrics-operator",
+          "app.kubernetes.io/instance": "monitoring-victoriametrics-operator-monitoring",
+          "app.kubernetes.io/managed-by": "monitoring-operator",
+          "app.kubernetes.io/name": "monitoring-victoriametrics-operator",
+          "app.kubernetes.io/part-of": "monitoring",
+          "app.kubernetes.io/version": "v0.68.4",
+          "name": "monitoring-victoriametrics-operator"
+        },
+        "name": "monitoring-victoriametrics-operator",
+        "namespace": "monitoring",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ServiceMonitor",
+            "name": "monitoring-victoriametrics-operator",
+            "uid": "6fcdb180-f88f-4cef-b9b1-5a2aff4c0498"
+          }
+        ],
+        "uid": "d21a3878-801e-4eba-856f-f9b4dde535e9"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "endpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "http",
+            "scheme": "http",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "vmoperator",
+        "namespaceSelector": {
+          "matchNames": [
+            "monitoring"
+          ]
+        },
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "app.kubernetes.io/name",
+              "operator": "In",
+              "values": [
+                "victoriametrics-operator"
+              ]
+            }
+          ]
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:51:21Z",
+            "lastUpdateTime": "2026-11-30T12:51:21Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMServiceScrape",
+      "metadata": {
+        "labels": {
           "app.kubernetes.io/component": "monitoring",
           "app.kubernetes.io/instance": "k8s",
           "app.kubernetes.io/name": "vmagent",

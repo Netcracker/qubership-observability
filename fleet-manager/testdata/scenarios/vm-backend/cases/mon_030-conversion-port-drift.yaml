@@ -1,0 +1,16 @@
+change: Move an endpoint of the kube-state-metrics ServiceMonitor to another existing Service port.
+why: The generated VMServiceScrape can retain the previous endpoint port until its controller reconciles the change.
+edits:
+  - object:
+      resource: monitoring.coreos.com/v1/servicemonitors
+      namespace: monitoring
+      name: monitoring-kube-state-metrics
+    patch:
+      - op: replace
+        path: /spec/endpoints/0/port
+        value: telemetry
+expect:
+  MON-030:
+    status: problem
+    value: monitor not wired
+    reasonContains: VMServiceScrape endpoint ports differ

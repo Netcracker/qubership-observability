@@ -1,0 +1,36 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "metadata": {
+        "name": "victorialogs",
+        "namespace": "logging"
+      },
+      "spec": {
+        "ingressClassName": "istio",
+        "rules": [
+          {
+            "host": "victorialogs.localhost.localdomain",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "victorialogs",
+                      "port": {
+                        "name": "http"
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "List"
+}

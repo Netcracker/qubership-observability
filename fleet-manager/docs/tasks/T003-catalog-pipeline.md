@@ -155,7 +155,7 @@ It ran on two inputs, with Kubernetes 1.35.0 from `setup-envtest`, the version o
 | Scenario-sized: `testdata/captured/vm-backend`, trimmed by `tools/trim_snapshot.py` | 14 | 161 | the 8 that serve those reads |
 
 The scenario-sized input has the reads of the four research rules, which include `ServiceMonitor` and `VMServiceScrape`
-for MON-050 and TRC-009, but not all ten resources of the MVP `ClusterRole` in [Design](../Design.md) section 7: it has
+for MON-050 and TRC-009, but not all ten resources of the MVP access profile at the time: it has
 no `DaemonSet` and no `StatefulSet` read. It has no Secrets either.
 
 **Time and memory.** On a VM with 4 vCPUs and 15 GiB, six runs or more of each input with the service range of the

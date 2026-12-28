@@ -2,6 +2,7 @@ package scenario
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -82,5 +83,61 @@ func stripDescriptions(schema map[string]any) {
 				stripDescriptions(nested)
 			}
 		}
+	}
+}
+
+// The replay schema validates the retained fields. Required fields removed by
+// the capture projection cannot be required when replay creates the object.
+func adaptProjectedCRD(crd map[string]any, resource string, original, projected map[string]any) {
+	gv, _ := splitResource(resource)
+	_, version, _ := strings.Cut(gv, "/")
+	spec, _ := crd["spec"].(map[string]any)
+	versions, _ := spec["versions"].([]any)
+	for _, item := range versions {
+		fields, _ := item.(map[string]any)
+		if fields["name"] != version {
+			continue
+		}
+		validation, _ := fields["schema"].(map[string]any)
+		schema, _ := validation["openAPIV3Schema"].(map[string]any)
+		relaxProjectedRequirements(schema, original, projected)
+	}
+}
+
+func relaxProjectedRequirements(schema map[string]any, source, retained any) {
+	if schema == nil {
+		return
+	}
+	if items, ok := retained.([]any); ok {
+		original, _ := source.([]any)
+		child, _ := schema["items"].(map[string]any)
+		// The projection preserves list positions, including empty elements.
+		for i := range min(len(original), len(items)) {
+			relaxProjectedRequirements(child, original[i], items[i])
+		}
+		return
+	}
+	original, _ := source.(map[string]any)
+	projected, _ := retained.(map[string]any)
+	if original == nil || projected == nil {
+		return
+	}
+	if required, ok := schema["required"].([]any); ok {
+		required = slices.DeleteFunc(required, func(item any) bool {
+			field, _ := item.(string)
+			_, wasPresent := original[field]
+			_, kept := projected[field]
+			return wasPresent && !kept
+		})
+		if len(required) == 0 {
+			delete(schema, "required")
+		} else {
+			schema["required"] = required
+		}
+	}
+	properties, _ := schema["properties"].(map[string]any)
+	for field, value := range projected {
+		child, _ := properties[field].(map[string]any)
+		relaxProjectedRequirements(child, original[field], value)
 	}
 }

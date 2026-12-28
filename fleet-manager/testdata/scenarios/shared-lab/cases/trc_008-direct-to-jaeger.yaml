@@ -1,0 +1,42 @@
+change: Remove the cluster-level OpenTelemetry Collector Deployment.
+why: The diagnostic proxy in each application namespace can export directly to Jaeger.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: otel
+      name: qubership-open-telemetry-collector
+    delete: true
+expect:
+  HLT-003:
+    status: ok
+    value: healthy
+    workloads:
+      - namespace: otel
+        kind: Deployment
+        name: qubership-open-telemetry-collector
+        removed: true
+      - namespace: otel
+        kind: Pod
+        name: qubership-open-telemetry-collector-85dfddbc4c-ncj5n
+        status: ok
+        value: healthy
+  TRC-004:
+    status: limitation
+    value: unknown
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: limitation
+        value: unknown
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: limitation
+        value: unknown
+  TRC-008:
+    status: not_applicable
+    value: not installed
+  TRC-012:
+    status: not_applicable
+    value: not installed

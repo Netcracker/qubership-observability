@@ -1,0 +1,120 @@
+change: The component installation has been removed.
+why: Uninstalling the component chart removes its installation resource while the CRD can remain.
+edits:
+  - object:
+      resource: netcracker.com/v7/kafkaservices
+      namespace: kafka
+      name: kafka
+    delete: true
+expect:
+  MON-053:
+    status: not_applicable
+    value: not installed
+    services:
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor
+        removed: true
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-service-monitor-jmx-exporter
+        removed: true
+      - namespace: kafka
+        name: kafka
+        monitor: kafka/kafka-lag-exporter-service-monitor
+        removed: true
+  TRC-001:
+    status: recorded
+    value: not set
+    workloads:
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-1
+        status: recorded
+        value: not set
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-operator
+        status: recorded
+        value: not set
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-service-operator
+        status: recorded
+        value: not set
+  TRC-004:
+    status: ok
+    value: diag proxy to Jaeger
+    workloads:
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-1
+        status: not_applicable
+        value: not applicable
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-operator
+        status: not_applicable
+        value: not applicable
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-service-operator
+        status: not_applicable
+        value: not applicable
+  TRC-005:
+    status: problem
+    value: invalid fraction
+    workloads:
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-1
+        status: not_applicable
+        value: not applicable
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-operator
+        status: not_applicable
+        value: not applicable
+      - namespace: kafka
+        kind: Deployment
+        name: kafka-service-operator
+        status: not_applicable
+        value: not applicable
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+      - kind: Deployment
+        name: kafka-1
+        namespace: kafka
+        status: recorded
+        value: not set
+      - kind: Deployment
+        name: kafka-operator
+        namespace: kafka
+        status: not_applicable
+        value: not applicable
+      - kind: Deployment
+        name: kafka-service-operator
+        namespace: kafka
+        status: not_applicable
+        value: not applicable
+  PRF-QUB-004:
+    status: not_applicable
+    value: not applicable
+    workloads:
+      - kind: Deployment
+        name: kafka-1
+        namespace: kafka
+        status: not_applicable
+        value: not applicable
+      - kind: Deployment
+        name: kafka-operator
+        namespace: kafka
+        status: not_applicable
+        value: not applicable
+      - kind: Deployment
+        name: kafka-service-operator
+        namespace: kafka
+        status: not_applicable
+        value: not applicable

@@ -3,6 +3,7 @@ package collect
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -10,6 +11,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/target"
@@ -28,8 +30,9 @@ var ErrDiscoveryUnavailable = errors.New("cannot reach or authenticate to the Ku
 //
 // Run returns [ErrDiscoveryUnavailable] with the snapshot when discovery receives only HTTP 401
 // responses or no responses. If the context has ended, the error also wraps ctx.Err().
-// Other discovery and list failures appear in the snapshot. An invalid client configuration
-// or an anchored need on a served cluster-scoped resource returns an error with no snapshot.
+// Other discovery and list failures appear in the snapshot. An invalid client configuration,
+// an anchored need on a served cluster-scoped resource, or a direct named get need
+// returns an error with no snapshot. Registered extractors perform their own named reads.
 //
 // Run configures exec credential plugins to run without stdin. Client-go runs credential acquisition
 // and refresh outside the request context.
@@ -56,9 +59,24 @@ func RunTargetWithStatus(ctx context.Context, connection target.Target, rules ma
 	if _, ok := ctx.Deadline(); !ok {
 		return snapshot.Snapshot{}, false, errors.New("collection from Kubernetes requires a context with a deadline")
 	}
+	startedAt := time.Now().UTC()
 	snap = snapshot.Snapshot{
+		StartedAt:       &startedAt,
 		SnapshotVersion: snapshot.Version,
 		Kubernetes:      make(map[string]snapshot.Entry),
+	}
+	defer func() {
+		if snap.Kubernetes != nil {
+			observedAt := time.Now().UTC()
+			snap.ObservedAt = &observedAt
+		}
+	}()
+	for _, id := range slices.Sorted(maps.Keys(rules)) {
+		for _, need := range rules[id] {
+			if len(need.Names) > 0 {
+				return snapshot.Snapshot{}, false, fmt.Errorf("rule %q needs a named get of %q, which this collector does not support", id, need.Resource)
+			}
+		}
 	}
 	credentials := connection.Credentials()
 	if len(rules) == 0 {
@@ -77,8 +95,26 @@ func RunTargetWithStatus(ctx context.Context, connection target.Target, rules ma
 
 	ruleIDs := slices.Sorted(maps.Keys(rules))
 	groups := make(map[string]groupDiscovery)
+	wantScrapeJobs, wantLoggingConfig, wantLoggingForwarder := false, false, false
+	wantMongoDBAuth := false
+
+	wantConsulMonitorSecrets := false
+	profilingKeys := map[string]bool{}
 	for _, needs := range rules {
 		for _, need := range needs {
+			if need.Derived != nil {
+				wantScrapeJobs = wantScrapeJobs || need.Resource == snapshot.ScrapeJobs
+				wantMongoDBAuth = wantMongoDBAuth || need.Resource == snapshot.MongoDBAuth
+				wantLoggingConfig = wantLoggingConfig || need.Resource == snapshot.LoggingConfig
+				wantLoggingForwarder = wantLoggingForwarder || need.Resource == snapshot.LoggingForwarderConfig
+				wantConsulMonitorSecrets = wantConsulMonitorSecrets || need.Resource == snapshot.ConsulMonitorSecrets
+				if need.Resource == snapshot.ProfilingConfigs {
+					for _, key := range need.Projection.Keys {
+						profilingKeys[key] = true
+					}
+				}
+				continue
+			}
 			group, _ := splitResource(need.Resource)
 			groups[group] = groupDiscovery{}
 		}
@@ -100,6 +136,9 @@ func RunTargetWithStatus(ctx context.Context, connection target.Target, rules ma
 	perRule := make([][]snapshot.Need, 0, len(rules))
 	for _, ruleID := range ruleIDs {
 		for _, need := range rules[ruleID] {
+			if need.Derived != nil {
+				continue
+			}
 			group, resource := splitResource(need.Resource)
 			api, served := groups[group].resources[resource]
 			if need.Scope.Anchor != "" && served && !api.Namespaced {
@@ -126,27 +165,152 @@ func RunTargetWithStatus(ctx context.Context, connection target.Target, rules ma
 			segments = append(segments, "namespaces", namespace)
 		}
 		segments = append(segments, resource)
-		return client.list(ctx, segments, key == "v1/secrets", pageSize)
+		return client.list(ctx, segments, key == "v1/secrets", pageSize, plan[key])
 	}
 
 	for _, key := range keys {
-		if len(plan[key].Anchors) == 0 {
+		if key != "v1/configmaps" && len(plan[key].Anchors) == 0 {
 			snap.Kubernetes[key] = snapshot.Entry{Scope: snapshot.Cluster, Cluster: read(key, "")}
+		}
+	}
+	if planned, found := plan["v1/configmaps"]; found {
+		planned = planned.WithEnvironmentReferences(snap)
+		plan["v1/configmaps"] = planned
+		if len(planned.Anchors) == 0 {
+			snap.Kubernetes["v1/configmaps"] = snapshot.Entry{Scope: snapshot.Cluster, Cluster: read("v1/configmaps", "")}
 		}
 	}
 	for _, key := range keys {
 		planned := plan[key]
+		entry := snap.Kubernetes[key]
+		if entry.Cluster.Outcome == snapshot.Forbidden || entry.Cluster.Outcome == snapshot.Failed {
+			planned.Anchors = planned.FallbackAnchors
+		}
 		if len(planned.Anchors) > 0 {
 			reads := make(map[string]snapshot.Read)
 			for _, namespace := range planned.Namespaces(snap) {
 				reads[namespace] = read(key, namespace)
 			}
-			snap.Kubernetes[key] = snapshot.Entry{Scope: snapshot.Namespaces, Namespaces: reads}
+			if entry.Scope == "" {
+				entry.Scope = snapshot.Namespaces
+			}
+			entry.Namespaces = reads
+			snap.Kubernetes[key] = entry
+		}
+	}
+	if wantScrapeJobs {
+		snap.Derived = map[string]snapshot.Read{
+			snapshot.ScrapeJobs: ScrapeJobFacts(snap, func(namespace, name string) (int, []byte) {
+				var secret struct {
+					Data struct {
+						Config []byte `json:"vmagent.yaml.gz"`
+					} `json:"data"`
+				}
+				status, message := client.getJSON(ctx, []string{"api", "v1", "namespaces", namespace, "secrets", name},
+					nil, "application/json", &secret, maxSecretResponseBytes)
+				if message != "" && status == http.StatusOK {
+					return status, nil
+				}
+				return status, secret.Data.Config
+			}),
+		}
+	}
+	if wantMongoDBAuth {
+		if snap.Derived == nil {
+			snap.Derived = make(map[string]snapshot.Read)
+		}
+		snap.Derived[snapshot.MongoDBAuth] = MongoDBAuthFacts(snap, func(namespace, name string) (int, map[string]json.RawMessage) {
+			var secret struct {
+				Data map[string]json.RawMessage `json:"data"`
+			}
+			status, message := client.getJSON(ctx, []string{"api", "v1", "namespaces", namespace, "secrets", name},
+				nil, "application/json", &secret, maxSecretResponseBytes)
+			if message != "" {
+				return status, nil
+			}
+			if status == http.StatusOK && secret.Data == nil {
+				return status, map[string]json.RawMessage{}
+			}
+			return status, secret.Data
+		})
+	}
+	if wantLoggingConfig || wantLoggingForwarder {
+		if snap.Derived == nil {
+			snap.Derived = make(map[string]snapshot.Read)
+		}
+		read := func(namespace, name string, forwarder bool) (int, map[string][]byte) {
+			if forwarder {
+				var configMap struct {
+					Data map[string]string `json:"data"`
+				}
+				status, message := client.getJSON(ctx, []string{"api", "v1", "namespaces", namespace, "configmaps", name},
+					nil, "application/json", &configMap, maxSecretResponseBytes)
+				if status != http.StatusOK || message != "" {
+					return status, nil
+				}
+				return status, loggingConfigMapFiles(configMap.Data)
+			}
+			var secret struct {
+				Data map[string][]byte `json:"data"`
+			}
+			status, message := client.getJSON(ctx, []string{"api", "v1", "namespaces", namespace, "secrets", name},
+				nil, "application/json", &secret, maxSecretResponseBytes)
+			if status != http.StatusOK || message != "" {
+				return status, nil
+			}
+			return status, secret.Data
+		}
+		if wantLoggingConfig {
+			snap.Derived[snapshot.LoggingConfig] = LoggingConfigFacts(snap, false, read)
+		}
+		if wantLoggingForwarder {
+			snap.Derived[snapshot.LoggingForwarderConfig] = LoggingConfigFacts(snap, true, read)
+		}
+	}
+	if len(profilingKeys) > 0 {
+		if snap.Derived == nil {
+			snap.Derived = make(map[string]snapshot.Read)
+		}
+		snap.Derived[snapshot.ProfilingConfigs] = ProfilingConfigFacts(snap, profilingKeys, func(namespace, name string) (int, map[string]string) {
+			var config struct {
+				Data map[string]string `json:"data"`
+			}
+			status, message := client.getJSON(ctx, []string{"api", "v1", "namespaces", namespace, "configmaps", name},
+				nil, "application/json", &config, maxSecretResponseBytes)
+			if message != "" && status == http.StatusOK {
+				return 0, nil
+			}
+			return status, config.Data
+		})
+	}
+	if wantConsulMonitorSecrets {
+		facts := ConsulMonitorSecretFacts(snap, func(namespace, name string) int {
+			const accept = "application/json;as=PartialObjectMetadata;g=meta.k8s.io;v=v1"
+			var metadata struct {
+				APIVersion string `json:"apiVersion"`
+				Kind       string `json:"kind"`
+			}
+			status, message := client.getJSON(ctx, []string{"api", "v1", "namespaces", namespace, "secrets", name},
+				nil, accept, &metadata, maxSecretResponseBytes)
+			if status == http.StatusOK && (message != "" || metadata.APIVersion != "meta.k8s.io/v1" ||
+				metadata.Kind != "PartialObjectMetadata") {
+				return 0
+			}
+			return status
+		})
+		if len(facts.Items) > 0 {
+			if snap.Derived == nil {
+				snap.Derived = make(map[string]snapshot.Read)
+			}
+			snap.Derived[snapshot.ConsulMonitorSecrets] = facts
 		}
 	}
 	ctxErr := ctx.Err()
 	deadlineReached = errors.Is(ctxErr, context.DeadlineExceeded) || client.rateLimitDeadline
 	if logger != nil {
+		if client.forbidden {
+			logger.WarnContext(ctx, "Kubernetes denied reads (HTTP 403). Ask an administrator to review fleet-manager rbac and the collector's role bindings")
+		}
 		logger.DebugContext(ctx, "Kubernetes collection finished", "cluster", snap.Cluster,
 			"resources", len(snap.Kubernetes), "interrupted", ctxErr != nil || deadlineReached)
 	}

@@ -1,0 +1,113 @@
+{
+  "status": "ok",
+  "value": "scraped",
+  "reason": "Cluster-state monitor: mode prometheus; the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+  "evidence": [
+    {
+      "resource": "netcracker.com/v1/zookeeperservices",
+      "namespace": "zookeeper",
+      "name": "zookeeper",
+      "field": "spec.monitoring.monitoringType",
+      "value": "prometheus"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/zookeeper/zookeeper-service-monitor/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ],
+  "services": [
+    {
+      "namespace": "zookeeper",
+      "name": "zookeeper",
+      "monitor": "zookeeper/zookeeper-service-monitor",
+      "status": "ok",
+      "value": "scraped",
+      "reason": "Cluster-state monitor: mode prometheus; the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v1/zookeeperservices",
+          "namespace": "zookeeper",
+          "name": "zookeeper",
+          "field": "spec.monitoring.monitoringType",
+          "value": "prometheus"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/zookeeper/zookeeper-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "zookeeper",
+      "name": "zookeeper",
+      "monitor": "zookeeper/zookeeper-service-monitor-jmx-exporter",
+      "status": "ok",
+      "value": "scraped",
+      "reason": "JMX exporter monitor: mode prometheus; the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v1/zookeeperservices",
+          "namespace": "zookeeper",
+          "name": "zookeeper",
+          "field": "spec.monitoring.monitoringType",
+          "value": "prometheus"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/zookeeper/zookeeper-service-monitor-jmx-exporter/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    }
+  ]
+}

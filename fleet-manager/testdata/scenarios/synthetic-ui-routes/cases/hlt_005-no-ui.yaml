@@ -1,0 +1,17 @@
+change: Remove the Jaeger query Service and its route.
+why: The Jaeger Helm chart supports a collector-only installation with query.install set to false.
+edits:
+  - object:
+      resource: route.openshift.io/v1/routes
+      namespace: jaeger
+      name: jaeger-query
+    delete: true
+  - object:
+      resource: v1/services
+      namespace: jaeger
+      name: jaeger-query
+    delete: true
+expect:
+  HLT-005:
+    status: not_applicable
+    value: not applicable

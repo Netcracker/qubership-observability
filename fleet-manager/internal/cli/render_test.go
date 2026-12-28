@@ -17,7 +17,10 @@ func TestRenderWritesReport(t *testing.T) {
 	path := vmBackendResult(t, dir)
 	t.Chdir(dir)
 
-	runCLI(t, 0, "render", filepath.Base(path))
+	stdout, stderr := runCLI(t, 0, "render", filepath.Base(path))
+	if len(stdout) != 0 || !bytes.Contains(stderr, []byte("Open this file in a browser")) || !bytes.Contains(stderr, []byte("path=report.html")) || bytes.Contains(stderr, []byte("No results found")) {
+		t.Errorf("render stdout length = %d, stderr = %s, want only a report.html opening hint on stderr", len(stdout), stderr)
+	}
 	html := readFile(t, "report.html")
 	marker := []byte(`<script id="report-data" type="application/json">`)
 	if got := bytes.Count(html, marker); got != 1 {
@@ -118,4 +121,40 @@ func vmBackendResult(t *testing.T, dir string) string {
 		t.Fatal(err)
 	}
 	return writeFile(t, dir, "vm-backend.json", report.Clusters[0])
+}
+
+func TestRenderWritesOnlyHTMLToStdout(t *testing.T) {
+	dir := t.TempDir()
+	path := vmBackendResult(t, dir)
+	t.Chdir(dir)
+	empty := t.TempDir()
+	for _, tc := range []struct{ name, input string }{
+		{"result", path},
+		{"empty directory", empty},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := tc.input
+			stdout, stderr := runCLI(t, 0, "render", input, "-o", "-")
+			if !bytes.HasPrefix(stdout, []byte("<!doctype html>")) || !bytes.HasSuffix(bytes.TrimSpace(stdout), []byte("</html>")) ||
+				!bytes.Contains(stdout, []byte(`<script id="report-data" type="application/json">{`)) {
+				t.Errorf("render %q wrote %d bytes to stdout, want only a complete HTML report", input, len(stdout))
+			}
+			if bytes.Contains(stderr, []byte("Report saved")) || bytes.Contains(stderr, []byte("No results found")) != (input == empty) {
+				t.Errorf("render %q stderr = %s, want only a warning for empty input", input, stderr)
+			}
+			assertAbsent(t, "-")
+		})
+	}
+}
+
+func TestRenderStdoutPreservesDashFile(t *testing.T) {
+	dir := t.TempDir()
+	path := vmBackendResult(t, dir)
+	t.Chdir(dir)
+	marker := []byte("keep this file")
+	writeFile(t, dir, "-", marker)
+	runCLI(t, 0, "render", path, "-o", "-")
+	if got := readFile(t, "-"); !bytes.Equal(got, marker) {
+		t.Errorf("render -o - changed the existing file named -: got %q, want %q", got, marker)
+	}
 }

@@ -1,0 +1,221 @@
+change: Compare standalone collector settings with their mounted custom keys.
+why: During a settings rollout, a mounted key can be empty, absent, or retained from the previous configuration.
+edits:
+  - object:
+      resource: logging.netcracker.com/v1/loggingservices
+      namespace: logging
+      name: logging
+    patch:
+      - op: add
+        path: /spec/fluentd/customInputConf
+        value: "# declared input"
+      - op: add
+        path: /spec/fluentd/customOutputConf
+        value: "# FluentD output"
+      - op: add
+        path: /spec/fluentbit/customInputConf
+        value: "# Fluent Bit input"
+      - op: add
+        path: /spec/fluentbit/customFilterConf
+        value: "# Fluent Bit filter"
+      - op: add
+        path: /spec/fluentbit/customOutputConf
+        value: "# declared output"
+      - op: add
+        path: /spec/fluentbit/customLuaScriptConf
+        value:
+          parsers.conf: "-- override"
+          transform: "-- extensionless script"
+          pending.lua: "-- pending"
+          filter-validate.conf: "-- pending replacement"
+          output-custom.conf: "-- shadowed script"
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentd
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentd
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluentd/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: apps/v1/daemonsets
+      namespace: logging
+      name: logging-fluentbit
+    patch:
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: config
+            secret:
+              secretName: logging-fluentbit
+          - name: tmp
+            emptyDir: {}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value: [{ name: config, mountPath: /fluent-bit/etc }]
+      - op: replace
+        path: /metadata/generation
+        value: 2
+      - op: replace
+        path: /status/observedGeneration
+        value: 2
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentd }
+      stringData:
+        input-custom.conf: ""
+        filter-custom.conf: "# mounted filter"
+        output-custom.conf: "# FluentD output"
+        input-k8s-container.conf: |-
+          <source>
+           @type tail
+           path /var/log/pods/*/*/*.log
+           exclude_path ["/var/log/pods/logging_events-reader-*_*/events-reader/*.log"]
+          </source>
+        input-os-messages.conf: |-
+          <source>
+           @type tail
+           path /var/log/messages
+          </source>
+        input-os-audit.conf: |-
+          <source>
+           @type tail
+           path /var/log/audit/audit.log
+          </source>
+        input-k8s-audit.conf: |-
+          <source>
+           @type tail
+           path /var/log/kubernetes/audit/audit.log
+          </source>
+        input-k8s-apiserver-audit.conf: |-
+          <source>
+           @type tail
+           path /var/log/kube-apiserver/audit.log
+          </source>
+        fluent.conf: |-
+          @include /fluentd/etc/input-k8s-container.conf
+          @include /fluentd/etc/input-os-messages.conf
+          @include /fluentd/etc/input-os-audit.conf
+          @include /fluentd/etc/input-k8s-audit.conf
+          @include /fluentd/etc/input-k8s-apiserver-audit.conf
+          <match **>
+           @type http
+           endpoint http://collector-a.example.org:9428/write
+          </match>
+  - object:
+      resource: v1/secrets
+    add:
+      apiVersion: v1
+      kind: Secret
+      metadata: { namespace: logging, name: logging-fluentbit }
+      stringData:
+        parsers.conf: "-- override"
+        transform: "-- extensionless script"
+        input-custom.conf: "# Fluent Bit input"
+        filter-custom.conf: "# Fluent Bit filter"
+        output-custom.conf: "# Fluent Bit output"
+        stale.lua: "-- retained script"
+        parse_key_value.lua: "-- built-in script"
+        fluent-bit.conf: |-
+          [INPUT]
+           Name tail
+           Path /var/log/pods/*/*/*.log
+           Exclude_Path /var/log/pods/logging_logging-fluentbit-*_*/logging-fluentbit/*.log,/var/log/pods/nomatch_*/*/*.log
+          [OUTPUT]
+           Name http
+           Host collector-b.example.org
+           Port 9428
+expect:
+  LOG-006:
+    status: recorded
+    value: custom parts recorded
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: custom parts recorded
+        reasonContains: |-
+          customFilterConf filter-custom.conf: mounted, non-empty (unset in LoggingService)
+          customInputConf input-custom.conf: mounted, empty (set in LoggingService)
+          customOutputConf output-custom.conf: mounted, non-empty (set in LoggingService)
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: custom parts recorded
+        reasonContains: |-
+          customFilterConf filter-custom.conf: mounted, non-empty (set in LoggingService)
+          customInputConf input-custom.conf: mounted, non-empty (set in LoggingService)
+          customLuaScriptConf filter-validate.conf: missing from mounted configuration (set in LoggingService); Lua key overrides a generated configuration key when applied
+          customLuaScriptConf output-custom.conf: mounted, non-empty (set in LoggingService); customOutputConf takes precedence over the Lua key in standalone mode
+          customLuaScriptConf parsers.conf: mounted, non-empty (set in LoggingService); Lua key overrides a generated configuration key when applied
+          customLuaScriptConf pending.lua: missing from mounted configuration (set in LoggingService)
+          customLuaScriptConf stale.lua: mounted, non-empty (unset in LoggingService)
+          customLuaScriptConf transform: mounted, non-empty (set in LoggingService)
+          customOutputConf output-custom.conf: mounted, non-empty (set in LoggingService)
+  LOG-003:
+    status: recorded
+    value: exclusions recorded
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: exclusions recorded
+        reasonContains: "logging/events-reader-74bf9df7bd-g254b"
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: exclusions recorded
+        reasonContains: "logging/logging-fluentbit-4pzkp"
+  LOG-005:
+    status: recorded
+    value: sources not collected
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: ok
+        value: all sources collected
+        reasonContains: "systemAuditLogging: collected"
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: sources not collected
+        reasonContains: "systemAuditLogging: not collected"
+  LOG-007:
+    status: recorded
+    value: destinations recorded
+    workloads:
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentd
+        status: recorded
+        value: destinations recorded
+        reasonContains: "http collector-a.example.org:9428"
+      - namespace: logging
+        kind: DaemonSet
+        name: logging-fluentbit
+        status: recorded
+        value: destinations recorded
+        reasonContains: "http collector-b.example.org:9428"

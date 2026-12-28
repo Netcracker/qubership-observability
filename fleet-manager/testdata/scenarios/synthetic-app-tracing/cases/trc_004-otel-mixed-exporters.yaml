@@ -1,0 +1,43 @@
+change: Export traces from the OpenTelemetry Collector to both in-cluster Jaeger and a remote receiver.
+why: A migration can send traces to the old and new backends during a transition.
+edits:
+  - object:
+      resource: v1/configmaps
+      namespace: otel
+      name: opentelemetry-collector-config
+    patch:
+      - op: replace
+        path: /data/otel.yaml
+        value: |
+          receivers:
+            otlp:
+              protocols:
+                grpc:
+                  endpoint: ":4317"
+          exporters:
+            otlp/local:
+              endpoint: "jaeger-collector.jaeger.svc:4317"
+            otlp/remote:
+              endpoint: "collector.observability.example:4317"
+          service:
+            pipelines:
+              traces:
+                receivers: [otlp]
+                exporters: [otlp/local, otlp/remote]
+expect:
+  TRC-004:
+    status: recorded
+    value: external destination
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-invalid
+        status: recorded
+        value: external destination
+        reasonContains: "collector.observability.example:4317; jaeger/jaeger-collector"
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-otel
+        status: recorded
+        value: external destination
+        reasonContains: "collector.observability.example:4317; jaeger/jaeger-collector"

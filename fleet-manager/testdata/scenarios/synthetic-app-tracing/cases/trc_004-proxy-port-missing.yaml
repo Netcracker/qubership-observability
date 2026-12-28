@@ -1,0 +1,22 @@
+change: Point the diag proxy at an unexposed Jaeger TCP port.
+why: An application can retain an OTLP port override from a different collector release.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: fm-sample
+      name: nc-diagnostic-agent
+    patch:
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{ "name": "JAEGER_COLLECTOR_HOST", "value": "jaeger-collector.jaeger.svc:8437" }]
+expect:
+  TRC-004:
+    status: problem
+    value: destination port not found
+    workloads:
+      - namespace: fm-sample
+        kind: Deployment
+        name: sample-diag
+        status: problem
+        value: destination port not found
+        reasonContains: "jaeger-collector.jaeger.svc:8437"

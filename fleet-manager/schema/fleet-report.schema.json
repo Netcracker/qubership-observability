@@ -53,7 +53,7 @@
     },
 
     "catalog": {
-      "description": "What to check and where each check sits in the report tree. The tree is free below the fixed signal and area levels.",
+      "description": "What to check and where each check sits in the report tree. The tree is free below the fixed root and area levels.",
       "type": "object",
       "required": ["schemaVersion", "catalog", "nodes", "checks"],
       "additionalProperties": false,
@@ -101,22 +101,34 @@
       },
       "allOf": [
         {
-          "description": "Level 1: the four signals.",
+          "description": "Level 1: the roots. They are the four signals and Applications, which holds the checks of how applications and infrastructure components expose their telemetry.",
           "if": { "properties": { "parent": { "type": "null" } } },
           "then": {
             "properties": {
               "id": {
-                "enum": ["monitoring", "logging", "profiling", "tracing"]
+                "enum": [
+                  "monitoring",
+                  "logging",
+                  "profiling",
+                  "tracing",
+                  "applications"
+                ]
               }
             }
           }
         },
         {
-          "description": "Level 2: the fixed areas of each signal.",
+          "description": "Level 2: the fixed areas of each root. Each signal has a Health area.",
           "if": {
             "properties": {
               "parent": {
-                "enum": ["monitoring", "logging", "profiling", "tracing"]
+                "enum": [
+                  "monitoring",
+                  "logging",
+                  "profiling",
+                  "tracing",
+                  "applications"
+                ]
               }
             },
             "required": ["parent"]
@@ -125,12 +137,19 @@
             "properties": {
               "id": {
                 "enum": [
+                  "monitoring.health",
                   "monitoring.operators",
-                  "monitoring.infrastructure",
+                  "logging.health",
                   "logging.logging",
+                  "profiling.health",
                   "profiling.qubership",
                   "profiling.ebpf",
-                  "tracing.tracing"
+                  "tracing.health",
+                  "tracing.tracing",
+                  "applications.metrics",
+                  "applications.infrastructure",
+                  "applications.tracing",
+                  "applications.profiling"
                 ]
               }
             }
@@ -156,11 +175,11 @@
       "properties": {
         "id": { "$ref": "#/$defs/checkId" },
         "node": {
-          "description": "The tree node the check belongs to. It sits below an area, never on a signal or an area itself.",
+          "description": "The tree node the check belongs to. It sits below an area, never on a root or an area itself.",
           "$ref": "#/$defs/nodeId"
         },
         "title": { "type": "string", "minLength": 1 },
-        "scope": { "enum": ["cluster", "service"] },
+        "scope": { "enum": ["cluster", "service", "workload"] },
         "presence": {
           "description": "This check establishes whether its component node is installed.",
           "type": "boolean"
@@ -496,22 +515,6 @@
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/checkId" },
           "additionalProperties": { "$ref": "#/$defs/result" }
-        },
-        "workloads": {
-          "description": "Observed workload readiness, kept apart from configuration results.",
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["namespace", "kind", "name", "ready", "desired"],
-            "additionalProperties": false,
-            "properties": {
-              "namespace": { "type": "string" },
-              "kind": { "type": "string" },
-              "name": { "type": "string" },
-              "ready": { "type": "integer", "minimum": 0 },
-              "desired": { "type": "integer", "minimum": 0 }
-            }
-          }
         }
       }
     },
@@ -519,9 +522,17 @@
       "type": "object",
       "required": ["status", "value"],
       "additionalProperties": false,
+      "not": {
+        "description": "A result has service entries or workload entries, not both.",
+        "required": ["services", "workloads"]
+      },
       "properties": {
         "status": { "$ref": "#/$defs/status" },
         "value": { "type": "string" },
+        "installed": {
+          "description": "Whether a component workload was observed. Omit when discovery is inconclusive.",
+          "type": "boolean"
+        },
         "reason": {
           "description": "Why the result is a limitation or was not evaluated.",
           "type": "string"
@@ -545,6 +556,30 @@
                 "type": "string",
                 "pattern": "^[^/]+/[^/]+$"
               },
+              "status": { "$ref": "#/$defs/status" },
+              "value": { "type": "string" },
+              "reason": { "type": "string" },
+              "evidence": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/evidence" }
+              }
+            }
+          }
+        },
+        "workloads": {
+          "description": "Per-workload results of a workload-scoped check. The evaluator allows one entry per namespace, kind, and name.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["namespace", "kind", "name", "status", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "namespace": { "type": "string", "minLength": 1 },
+              "kind": {
+                "description": "The workload's controller kind, or Pod for a pod that no Deployment, StatefulSet, or DaemonSet owns.",
+                "enum": ["Deployment", "StatefulSet", "DaemonSet", "Pod"]
+              },
+              "name": { "type": "string", "minLength": 1 },
               "status": { "$ref": "#/$defs/status" },
               "value": { "type": "string" },
               "reason": { "type": "string" },

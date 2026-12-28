@@ -1,0 +1,5 @@
+{
+  "status": "problem",
+  "value": "route broken",
+  "reason": "Grafana (monitoring/platformmonitoring): monitoring-grafana: Service monitoring/grafana-service has ready endpoints (port 3000)\nJaeger query (jaeger/jaeger-query): jaeger-query: Service jaeger/jaeger-query has ready endpoints (port http-query)\nVMAlert (monitoring/platformmonitoring): monitoring-vmalert-k8s: Service monitoring/vmauth-k8s has ready endpoints (port 8427)\nVMAlertmanager (monitoring/platformmonitoring): monitoring-vmalertmanager-k8s: Service monitoring/vmalertmanager-k8s has ready endpoints (port 9093)\nVMAuth (monitoring/platformmonitoring): monitoring-vmauth-k8s: Service monitoring/vmauth-k8s has ready endpoints (port 8427)\nVMSingle (monitoring/platformmonitoring): monitoring-vmsingle-k8s: Ingress not created while VMAuth is installed; use the VMAuth route"
+}

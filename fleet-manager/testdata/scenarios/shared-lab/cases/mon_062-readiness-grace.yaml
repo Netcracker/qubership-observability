@@ -1,0 +1,33 @@
+change: A replacement Consul server Pod is running and has been unready for five minutes.
+why: A server can start before its readiness probe succeeds while joining the existing Consul cluster.
+edits:
+  - object:
+      resource: apps/v1/statefulsets
+      namespace: consul
+      name: consul-server
+    patch:
+      - op: remove
+        path: /status/readyReplicas
+      - op: remove
+        path: /status/availableReplicas
+  - object:
+      resource: v1/pods
+      namespace: consul
+      name: consul-server-0
+    patch:
+      - op: replace
+        path: /status/conditions/2/status
+        value: 'False'
+      - op: replace
+        path: /status/conditions/2/lastTransitionTime
+        value: '2026-12-18T09:10:23Z'
+expect:
+  MON-062:
+    status: limitation
+    value: unknown
+    services:
+      - namespace: consul
+        name: consul
+        monitor: consul/consul-server-service-monitor
+        status: limitation
+        value: unknown

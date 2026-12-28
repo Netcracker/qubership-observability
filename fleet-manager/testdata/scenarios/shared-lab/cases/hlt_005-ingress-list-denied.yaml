@@ -1,0 +1,18 @@
+change: Deny the Ingress list.
+why: A cluster reader can have permission to list PlatformMonitoring but lack the permission to list Ingresses.
+deny:
+  - networking.k8s.io/v1/ingresses
+edits:
+  - object:
+      resource: monitoring.netcracker.com/v1/platformmonitorings
+      namespace: monitoring
+      name: platformmonitoring
+    patch:
+      - op: replace
+        path: /spec/victoriametrics/vmSingle/ingress/install
+        value: false
+expect:
+  HLT-005:
+    status: limitation
+    value: unknown
+    reasonContains: 'access denied (HTTP 403) when listing networking.k8s.io/v1/ingresses'

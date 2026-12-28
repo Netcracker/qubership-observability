@@ -3,11 +3,1748 @@
   "items": [
     {
       "metadata": {
-        "annotations": {
-          "deployment.kubernetes.io/revision": "1",
-          "meta.helm.sh/release-name": "monitoring-operator",
-          "meta.helm.sh/release-namespace": "monitoring"
+        "generation": 1,
+        "labels": {
+          "app": "cert-manager",
+          "app.kubernetes.io/component": "controller",
+          "app.kubernetes.io/instance": "cert-manager",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cert-manager",
+          "app.kubernetes.io/version": "v1.16.2",
+          "helm.sh/chart": "cert-manager-v1.16.2"
         },
+        "name": "cert-manager",
+        "namespace": "cert-manager",
+        "uid": "1f5b482b-af55-4f18-ba8d-83001b562a92"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "controller",
+            "app.kubernetes.io/instance": "cert-manager",
+            "app.kubernetes.io/name": "cert-manager"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "cert-manager",
+              "app.kubernetes.io/component": "controller",
+              "app.kubernetes.io/instance": "cert-manager",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "cert-manager",
+              "app.kubernetes.io/version": "v1.16.2",
+              "helm.sh/chart": "cert-manager-v1.16.2"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "quay.io/jetstack/cert-manager-controller:v1.16.2",
+                "name": "cert-manager-controller",
+                "ports": [
+                  {
+                    "containerPort": 9402,
+                    "name": "http-metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9403,
+                    "name": "http-healthz",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:40:42Z",
+            "lastUpdateTime": "2026-11-30T12:40:42Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:40:29Z",
+            "lastUpdateTime": "2026-11-30T12:40:42Z",
+            "message": "ReplicaSet \"cert-manager-76d9876496\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "cainjector",
+          "app.kubernetes.io/component": "cainjector",
+          "app.kubernetes.io/instance": "cert-manager",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "cainjector",
+          "app.kubernetes.io/version": "v1.16.2",
+          "helm.sh/chart": "cert-manager-v1.16.2"
+        },
+        "name": "cert-manager-cainjector",
+        "namespace": "cert-manager",
+        "uid": "f834d7a2-e5c3-4725-9425-d3f010612377"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "cainjector",
+            "app.kubernetes.io/instance": "cert-manager",
+            "app.kubernetes.io/name": "cainjector"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "cainjector",
+              "app.kubernetes.io/component": "cainjector",
+              "app.kubernetes.io/instance": "cert-manager",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "cainjector",
+              "app.kubernetes.io/version": "v1.16.2",
+              "helm.sh/chart": "cert-manager-v1.16.2"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "quay.io/jetstack/cert-manager-cainjector:v1.16.2",
+                "name": "cert-manager-cainjector",
+                "ports": [
+                  {
+                    "containerPort": 9402,
+                    "name": "http-metrics",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:41:08Z",
+            "lastUpdateTime": "2026-11-30T12:41:08Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:40:29Z",
+            "lastUpdateTime": "2026-11-30T12:41:08Z",
+            "message": "ReplicaSet \"cert-manager-cainjector-9f76b67db\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "webhook",
+          "app.kubernetes.io/component": "webhook",
+          "app.kubernetes.io/instance": "cert-manager",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "webhook",
+          "app.kubernetes.io/version": "v1.16.2",
+          "helm.sh/chart": "cert-manager-v1.16.2"
+        },
+        "name": "cert-manager-webhook",
+        "namespace": "cert-manager",
+        "uid": "743c2156-7201-4709-81fc-6fc82a8089f7"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "webhook",
+            "app.kubernetes.io/instance": "cert-manager",
+            "app.kubernetes.io/name": "webhook"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "webhook",
+              "app.kubernetes.io/component": "webhook",
+              "app.kubernetes.io/instance": "cert-manager",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "webhook",
+              "app.kubernetes.io/version": "v1.16.2",
+              "helm.sh/chart": "cert-manager-v1.16.2"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "quay.io/jetstack/cert-manager-webhook:v1.16.2",
+                "name": "cert-manager-webhook",
+                "ports": [
+                  {
+                    "containerPort": 10250,
+                    "name": "https",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 6080,
+                    "name": "healthcheck",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9402,
+                    "name": "http-metrics",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:41:28Z",
+            "lastUpdateTime": "2026-11-30T12:41:28Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:40:29Z",
+            "lastUpdateTime": "2026-11-30T12:41:28Z",
+            "message": "ReplicaSet \"cert-manager-webhook-7699796787\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "name": "demo",
+        "namespace": "demo-app",
+        "uid": "ce00d1ab-a529-48f1-9fd7-a54c4d60e6a2"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "demo"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "demo"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/stefanprodan/podinfo:6.7.1",
+                "name": "demo",
+                "ports": [
+                  {
+                    "containerPort": 9898,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T13:01:15Z",
+            "lastUpdateTime": "2026-11-30T13:01:15Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T13:01:09Z",
+            "lastUpdateTime": "2026-11-30T13:01:15Z",
+            "message": "ReplicaSet \"demo-cbd975bfb\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "gateway.istio.io/managed": "istio.io-gateway-controller",
+          "gateway.networking.k8s.io/gateway-name": "gateway",
+          "istio": "gateway-istio",
+          "istio.io/gateway-name": "gateway"
+        },
+        "name": "gateway-istio",
+        "namespace": "istio-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "gateway.networking.k8s.io/v1beta1",
+            "kind": "Gateway",
+            "name": "gateway",
+            "uid": "938130a6-574c-48c0-9614-1659740d755b"
+          }
+        ],
+        "uid": "1f72df5e-d637-4c8c-a056-9172c89db878"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "gateway.networking.k8s.io/gateway-name": "gateway"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "gateway.networking.k8s.io/gateway-name": "gateway",
+              "istio": "gateway-istio",
+              "istio.io/gateway-name": "gateway",
+              "service.istio.io/canonical-name": "gateway-istio",
+              "service.istio.io/canonical-revision": "latest",
+              "sidecar.istio.io/inject": "false"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/istio/proxyv2:1.23.3",
+                "name": "istio-proxy",
+                "ports": [
+                  {
+                    "containerPort": 15020,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 15021,
+                    "name": "status-port",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 15090,
+                    "name": "http-envoy-prom",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {},
+                "name": "workload-socket"
+              },
+              {
+                "emptyDir": {},
+                "name": "credential-socket"
+              },
+              {
+                "emptyDir": {},
+                "name": "workload-certs"
+              },
+              {
+                "emptyDir": {
+                  "medium": "Memory"
+                },
+                "name": "istio-envoy"
+              },
+              {
+                "emptyDir": {},
+                "name": "istio-data"
+              },
+              {
+                "downwardAPI": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "fieldRef": {
+                        "apiVersion": "v1",
+                        "fieldPath": "metadata.labels"
+                      },
+                      "path": "labels"
+                    },
+                    {
+                      "fieldRef": {
+                        "apiVersion": "v1",
+                        "fieldPath": "metadata.annotations"
+                      },
+                      "path": "annotations"
+                    }
+                  ]
+                },
+                "name": "istio-podinfo"
+              },
+              {
+                "name": "istio-token",
+                "projected": {
+                  "defaultMode": 420,
+                  "sources": [
+                    {
+                      "serviceAccountToken": {
+                        "audience": "istio-ca",
+                        "expirationSeconds": 43200,
+                        "path": "istio-token"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "istio-ca-root-cert"
+                },
+                "name": "istiod-ca-cert"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:42:19Z",
+            "lastUpdateTime": "2026-11-30T12:42:19Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:42:05Z",
+            "lastUpdateTime": "2026-11-30T12:42:19Z",
+            "message": "ReplicaSet \"gateway-istio-7849b9cff9\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app": "istiod",
+          "app.kubernetes.io/managed-by": "Helm",
+          "install.operator.istio.io/owning-resource": "unknown",
+          "istio": "pilot",
+          "istio.io/rev": "default",
+          "operator.istio.io/component": "Pilot",
+          "release": "istiod"
+        },
+        "name": "istiod",
+        "namespace": "istio-system",
+        "uid": "b25795a4-6994-4be4-89c8-93f7495ce8ae"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "istio": "pilot"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "istiod",
+              "install.operator.istio.io/owning-resource": "unknown",
+              "istio": "pilot",
+              "istio.io/dataplane-mode": "none",
+              "istio.io/rev": "default",
+              "operator.istio.io/component": "Pilot",
+              "sidecar.istio.io/inject": "false"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/istio/pilot:1.23.3",
+                "name": "discovery",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 15010,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 15017,
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {
+                  "medium": "Memory"
+                },
+                "name": "local-certs"
+              },
+              {
+                "name": "istio-token",
+                "projected": {
+                  "defaultMode": 420,
+                  "sources": [
+                    {
+                      "serviceAccountToken": {
+                        "audience": "istio-ca",
+                        "expirationSeconds": 43200,
+                        "path": "istio-token"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "cacerts",
+                "secret": {
+                  "defaultMode": 420,
+                  "optional": true,
+                  "secretName": "cacerts"
+                }
+              },
+              {
+                "name": "istio-kubeconfig",
+                "secret": {
+                  "defaultMode": 420,
+                  "optional": true,
+                  "secretName": "istio-kubeconfig"
+                }
+              },
+              {
+                "name": "istio-csr-dns-cert",
+                "secret": {
+                  "defaultMode": 420,
+                  "optional": true,
+                  "secretName": "istiod-tls"
+                }
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "istio-ca-root-cert",
+                  "optional": true
+                },
+                "name": "istio-csr-ca-configmap"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:42:02Z",
+            "lastUpdateTime": "2026-11-30T12:42:02Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:41:48Z",
+            "lastUpdateTime": "2026-11-30T12:42:02Z",
+            "message": "ReplicaSet \"istiod-6b4df59d4b\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 2,
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "collector",
+          "app.kubernetes.io/instance": "jaeger-collector-jaeger",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-collector",
+          "app.kubernetes.io/part-of": "jaeger",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "2.13.0",
+          "name": "jaeger-collector"
+        },
+        "name": "jaeger-collector",
+        "namespace": "jaeger",
+        "uid": "7293bdbe-13ea-4e0c-87d1-6b703d48eac1"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "collector",
+            "app.kubernetes.io/name": "jaeger-collector"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "jaeger",
+              "app.kubernetes.io/component": "collector",
+              "app.kubernetes.io/instance": "jaeger-collector-jaeger",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "jaeger-collector",
+              "app.kubernetes.io/part-of": "jaeger",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "2.13.0",
+              "name": "jaeger-collector"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "jaegertracing/jaeger:2.13.0",
+                "name": "collector",
+                "ports": [
+                  {
+                    "containerPort": 9411,
+                    "name": "zipkin",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 13133,
+                    "name": "healthcheck",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14250,
+                    "name": "thrift-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14268,
+                    "name": "thrift-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4317,
+                    "name": "otlp-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4318,
+                    "name": "otlp-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 5778,
+                    "name": "sampling-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 5779,
+                    "name": "sampling-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8888,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "sampling",
+                      "path": "sampling.json"
+                    }
+                  ],
+                  "name": "jaeger-sampling-configuration"
+                },
+                "name": "sampling-config"
+              },
+              {
+                "name": "collector-runtime-config",
+                "secret": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "config.yaml",
+                      "path": "config.yaml"
+                    }
+                  ],
+                  "secretName": "jaeger-collector-configuration"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T13:01:33Z",
+            "lastUpdateTime": "2026-11-30T13:01:33Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:56:24Z",
+            "lastUpdateTime": "2026-11-30T13:01:33Z",
+            "message": "ReplicaSet \"jaeger-collector-6c8d55d669\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T13:03:02Z",
+            "lastUpdateTime": null,
+            "message": "All components are in ready status.",
+            "reason": "IntegrationTestsExecutionStatus",
+            "status": "True",
+            "type": "Successful"
+          }
+        ],
+        "observedGeneration": 2,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 2,
+        "labels": {
+          "app": "jaeger",
+          "app.kubernetes.io/component": "query",
+          "app.kubernetes.io/instance": "jaeger-query-jaeger",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "jaeger-query",
+          "app.kubernetes.io/part-of": "jaeger",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "2.13.0",
+          "name": "jaeger-query"
+        },
+        "name": "jaeger-query",
+        "namespace": "jaeger",
+        "uid": "8209ef65-7ff7-49f7-8eaa-0eb521838c1f"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "query",
+            "app.kubernetes.io/name": "jaeger-query"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "jaeger",
+              "app.kubernetes.io/component": "query",
+              "app.kubernetes.io/instance": "jaeger-query-jaeger",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "jaeger-query",
+              "app.kubernetes.io/part-of": "jaeger",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "2.13.0",
+              "name": "jaeger-query"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "jaegertracing/jaeger:2.13.0",
+                "name": "query",
+                "ports": [
+                  {
+                    "containerPort": 8888,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 13133,
+                    "name": "healthcheck",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 16685,
+                    "name": "query-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 16686,
+                    "name": "query-http",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "jaeger-ui-configuration"
+                },
+                "name": "ui-config"
+              },
+              {
+                "name": "query-runtime-config",
+                "secret": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "config.yaml",
+                      "path": "config.yaml"
+                    }
+                  ],
+                  "secretName": "jaeger-query-configuration"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T13:01:34Z",
+            "lastUpdateTime": "2026-11-30T13:01:34Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:56:24Z",
+            "lastUpdateTime": "2026-11-30T13:01:34Z",
+            "message": "ReplicaSet \"jaeger-query-6cfc84748c\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 2,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-1-kafka",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-operator",
+          "app.kubernetes.io/name": "kafka",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "java-others",
+          "app.kubernetes.io/version": "",
+          "clusterName": "kafka",
+          "component": "kafka",
+          "name": "kafka-1",
+          "velero.io/exclude-from-backup": "true"
+        },
+        "name": "kafka-1",
+        "namespace": "kafka",
+        "uid": "4a5b64bc-9fa9-499e-a709-2f05b8e5b1e0"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 3600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "clusterName": "kafka",
+            "component": "kafka",
+            "name": "kafka-1"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "kafka-1-kafka",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "kafka-operator",
+              "app.kubernetes.io/name": "kafka",
+              "app.kubernetes.io/part-of": "kafka",
+              "app.kubernetes.io/technology": "java-others",
+              "app.kubernetes.io/version": "",
+              "clusterName": "kafka",
+              "component": "kafka",
+              "name": "kafka-1",
+              "velero.io/exclude-from-backup": "true"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-docker-kafka-4:2.8.8",
+                "name": "kafka",
+                "ports": [
+                  {
+                    "containerPort": 9092,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9093,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9094,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9095,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9087,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8080,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9096,
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "pvc-kafka-1"
+                }
+              },
+              {
+                "emptyDir": {},
+                "name": "log"
+              },
+              {
+                "name": "trusted-certs",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "kafka-trusted-certs"
+                }
+              },
+              {
+                "name": "public-certs",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "kafka-public-certs"
+                }
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "32Mi"
+                },
+                "name": "tmp"
+              },
+              {
+                "name": "kafka-secrets",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "kafka-secret"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:59:59Z",
+            "lastUpdateTime": "2026-11-30T12:59:59Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:58:27Z",
+            "lastUpdateTime": "2026-11-30T12:59:59Z",
+            "message": "ReplicaSet \"kafka-1-789bc9fff6\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-monitoring-kafka",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "kafka-service-operator",
+          "app.kubernetes.io/name": "kafka-monitoring",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/technology": "python",
+          "app.kubernetes.io/version": "",
+          "component": "kafka-monitoring",
+          "name": "kafka-monitoring"
+        },
+        "name": "kafka-monitoring",
+        "namespace": "kafka",
+        "uid": "0ae56073-a360-4840-8a91-4b642f6f9b74"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "component": "kafka-monitoring",
+            "name": "kafka-monitoring"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "kafka-monitoring-kafka",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "kafka-service-operator",
+              "app.kubernetes.io/name": "kafka-monitoring",
+              "app.kubernetes.io/part-of": "kafka-services",
+              "app.kubernetes.io/technology": "python",
+              "app.kubernetes.io/version": "",
+              "component": "kafka-monitoring",
+              "name": "kafka-monitoring"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-kafka-monitoring:2.8.8",
+                "name": "kafka-monitoring",
+                "ports": [
+                  {
+                    "containerPort": 8125,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8094,
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8092,
+                    "protocol": "UDP"
+                  },
+                  {
+                    "containerPort": 8096,
+                    "name": "prometheus-cli",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "config",
+                      "path": "telegraf.conf"
+                    }
+                  ],
+                  "name": "kafka-monitoring-configuration"
+                },
+                "name": "config"
+              },
+              {
+                "name": "monitoring-pod-secrets",
+                "projected": {
+                  "defaultMode": 420,
+                  "sources": [
+                    {
+                      "secret": {
+                        "items": [
+                          {
+                            "key": "client-username",
+                            "path": "client_username"
+                          },
+                          {
+                            "key": "client-password",
+                            "path": "client_password"
+                          }
+                        ],
+                        "name": "kafka-services-secret"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "emptyDir": {
+                  "sizeLimit": "32Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T13:01:30Z",
+            "lastUpdateTime": "2026-11-30T13:01:30Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T13:00:32Z",
+            "lastUpdateTime": "2026-11-30T13:01:30Z",
+            "message": "ReplicaSet \"kafka-monitoring-b495b65fd\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-operator-kafka",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-operator",
+          "app.kubernetes.io/part-of": "kafka",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "kafka-operator"
+        },
+        "name": "kafka-operator",
+        "namespace": "kafka",
+        "uid": "d936b8c9-ff6c-4e2d-acea-6070b2a446e3"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "name": "kafka-operator"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "kafka-operator",
+              "app.kubernetes.io/part-of": "kafka",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "",
+              "name": "kafka-operator"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-kafka-operator:2.8.8",
+                "name": "kafka-operator"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:59:12Z",
+            "lastUpdateTime": "2026-11-30T12:59:12Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:58:20Z",
+            "lastUpdateTime": "2026-11-30T12:59:12Z",
+            "message": "ReplicaSet \"kafka-operator-c55dddd6d\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "kafka-service-operator-kafka",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-service-operator",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "kafka-service-operator"
+        },
+        "name": "kafka-service-operator",
+        "namespace": "kafka",
+        "uid": "09dee886-bd6c-4b58-a967-9088802f395f"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "name": "kafka-service-operator"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "kafka-service-operator",
+              "app.kubernetes.io/part-of": "kafka-services",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "",
+              "name": "kafka-service-operator"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-kafka-service-operator:2.8.8",
+                "name": "kafka-service-operator"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T13:01:18Z",
+            "lastUpdateTime": "2026-11-30T13:01:18Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T13:00:25Z",
+            "lastUpdateTime": "2026-11-30T13:01:18Z",
+            "message": "ReplicaSet \"kafka-service-operator-854566bff7\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "k8s-app": "kube-dns"
+        },
+        "name": "coredns",
+        "namespace": "kube-system",
+        "uid": "92d6507e-1601-4fa3-8851-4e8828ac5685"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 2,
+        "selector": {
+          "matchLabels": {
+            "k8s-app": "kube-dns"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "k8s-app": "kube-dns"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "registry.k8s.io/coredns/coredns:v1.13.1",
+                "name": "coredns",
+                "ports": [
+                  {
+                    "containerPort": 53,
+                    "name": "dns",
+                    "protocol": "UDP"
+                  },
+                  {
+                    "containerPort": 53,
+                    "name": "dns-tcp",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9153,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8080,
+                    "name": "liveness-probe",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8181,
+                    "name": "readiness-probe",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "items": [
+                    {
+                      "key": "Corefile",
+                      "path": "Corefile"
+                    }
+                  ],
+                  "name": "coredns"
+                },
+                "name": "config-volume"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 2,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:40:25Z",
+            "lastUpdateTime": "2026-11-30T12:40:25Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:40:11Z",
+            "lastUpdateTime": "2026-11-30T12:40:25Z",
+            "message": "ReplicaSet \"coredns-7d764666f9\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 2,
+        "replicas": 2,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 2
+      }
+    },
+    {
+      "metadata": {
+        "generation": 3,
+        "name": "local-path-provisioner",
+        "namespace": "local-path-storage",
+        "uid": "2098e7b2-939f-456d-a593-7d32120cb5b7"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "local-path-provisioner"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "local-path-provisioner"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "docker.io/kindest/local-path-provisioner:v20251212-v0.29.0-alpha-105-g20ccfc88",
+                "name": "local-path-provisioner"
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "local-path-config"
+                },
+                "name": "config-volume"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:40:25Z",
+            "lastUpdateTime": "2026-11-30T12:40:25Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:40:11Z",
+            "lastUpdateTime": "2026-11-30T12:46:25Z",
+            "message": "ReplicaSet \"local-path-provisioner-5fbd46bc6d\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 3,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "events-reader-logging",
+          "app.kubernetes.io/managed-by": "operator",
+          "app.kubernetes.io/managed-by-operator": "logging-operator",
+          "app.kubernetes.io/name": "events-reader",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "2.10.0",
+          "name": "events-reader"
+        },
+        "name": "events-reader",
+        "namespace": "logging",
+        "ownerReferences": [
+          {
+            "apiVersion": "logging.netcracker.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "LoggingService",
+            "name": "logging",
+            "uid": "c7f63ee2-a486-45a2-801a-e1bfd5699fc3"
+          }
+        ],
+        "uid": "32eb2bee-fa55-485d-97a3-3d9d846fcd95"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "name": "events-reader"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "events-reader-logging",
+              "app.kubernetes.io/managed-by": "operator",
+              "app.kubernetes.io/managed-by-operator": "logging-operator",
+              "app.kubernetes.io/name": "events-reader",
+              "app.kubernetes.io/part-of": "logging-service",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "2.10.0",
+              "name": "events-reader"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-kube-events-reader:2.10.0",
+                "name": "events-reader",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:54:25Z",
+            "lastUpdateTime": "2026-11-30T12:54:25Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:54:25Z",
+            "lastUpdateTime": "2026-11-30T12:55:10Z",
+            "message": "ReplicaSet \"events-reader-74bf9df7bd\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 2,
+        "labels": {
+          "app.kubernetes.io/component": "operator",
+          "app.kubernetes.io/instance": "logging-operator-logging",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "logging-operator",
+          "app.kubernetes.io/part-of": "logging-service",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "14.33.0",
+          "name": "logging-operator"
+        },
+        "name": "logging-operator",
+        "namespace": "logging",
+        "uid": "61ac88be-1933-4f42-bac0-294a5d05c7d5"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "name": "logging-operator"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "operator",
+              "app.kubernetes.io/instance": "logging-operator-logging",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "logging-operator",
+              "app.kubernetes.io/part-of": "logging-service",
+              "app.kubernetes.io/technology": "go",
+              "app.kubernetes.io/version": "14.33.0",
+              "name": "logging-operator"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-logging-operator:14.33.0",
+                "name": "operator",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8081,
+                    "name": "http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9180,
+                    "name": "pprof",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "emptyDir": {
+                  "sizeLimit": "100Mi"
+                },
+                "name": "tmp"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:54:36Z",
+            "lastUpdateTime": "2026-11-30T12:54:36Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:52:25Z",
+            "lastUpdateTime": "2026-11-30T12:54:36Z",
+            "message": "ReplicaSet \"logging-operator-8f4c99447\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 2,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
         "labels": {
           "app.kubernetes.io/component": "certExporter",
           "app.kubernetes.io/instance": "monitoring-cert-exporter",
@@ -25,18 +1762,10 @@
       "spec": {
         "progressDeadlineSeconds": 600,
         "replicas": 1,
-        "revisionHistoryLimit": 10,
         "selector": {
           "matchLabels": {
             "app": "cert-exporter"
           }
-        },
-        "strategy": {
-          "rollingUpdate": {
-            "maxSurge": "25%",
-            "maxUnavailable": "25%"
-          },
-          "type": "RollingUpdate"
         },
         "template": {
           "metadata": {
@@ -53,19 +1782,9 @@
             }
           },
           "spec": {
-            "affinity": {},
             "containers": [
               {
-                "args": [
-                  "--secrets-include-glob=*.crt",
-                  "--logtostderr",
-                  "--polling-period=1h0m0s"
-                ],
-                "command": [
-                  "./app"
-                ],
                 "image": "docker.io/joeelliott/cert-exporter:v2.14.0",
-                "imagePullPolicy": "IfNotPresent",
                 "name": "cert-exporter",
                 "ports": [
                   {
@@ -73,31 +1792,9 @@
                     "name": "metrics",
                     "protocol": "TCP"
                   }
-                ],
-                "resources": {
-                  "limits": {
-                    "cpu": "100m",
-                    "memory": "256Mi"
-                  },
-                  "requests": {
-                    "cpu": "30m",
-                    "memory": "64Mi"
-                  }
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "File"
+                ]
               }
-            ],
-            "dnsPolicy": "ClusterFirst",
-            "restartPolicy": "Always",
-            "schedulerName": "default-scheduler",
-            "securityContext": {
-              "fsGroup": 2000,
-              "runAsUser": 2000
-            },
-            "serviceAccount": "cert-exporter",
-            "serviceAccountName": "cert-exporter",
-            "terminationGracePeriodSeconds": 30
+            ]
           }
         }
       },
@@ -130,9 +1827,7 @@
     },
     {
       "metadata": {
-        "annotations": {
-          "deployment.kubernetes.io/revision": "1"
-        },
+        "generation": 1,
         "labels": {
           "app.kubernetes.io/component": "kube-state-metrics",
           "app.kubernetes.io/instance": "kube-state-metrics-monitoring",
@@ -160,18 +1855,10 @@
       "spec": {
         "progressDeadlineSeconds": 600,
         "replicas": 1,
-        "revisionHistoryLimit": 10,
         "selector": {
           "matchLabels": {
             "platform.monitoring.app": "kube-state-metrics"
           }
-        },
-        "strategy": {
-          "rollingUpdate": {
-            "maxSurge": "25%",
-            "maxUnavailable": "25%"
-          },
-          "type": "RollingUpdate"
         },
         "template": {
           "metadata": {
@@ -189,12 +1876,7 @@
           "spec": {
             "containers": [
               {
-                "args": [
-                  "--resources=configmaps,cronjobs,daemonsets,deployments,endpointslices,jobs,limitranges,persistentvolumeclaims,poddisruptionbudgets,namespaces,nodes,pods,persistentvolumes,replicasets,replicationcontrollers,resourcequotas,services,statefulsets,secrets,storageclasses,horizontalpodautoscalers,ingresses,networkpolicies",
-                  "--metric-labels-allowlist=nodes=[*],pods=[*],namespaces=[*],deployments=[*],statefulsets=[*],daemonsets=[*],cronjobs=[*],jobs=[*],ingresses=[*],services=[*]"
-                ],
                 "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0",
-                "imagePullPolicy": "IfNotPresent",
                 "name": "kube-state-metrics",
                 "ports": [
                   {
@@ -207,43 +1889,9 @@
                     "name": "telemetry",
                     "protocol": "TCP"
                   }
-                ],
-                "readinessProbe": {
-                  "failureThreshold": 3,
-                  "httpGet": {
-                    "path": "/healthz",
-                    "port": 8080,
-                    "scheme": "HTTP"
-                  },
-                  "initialDelaySeconds": 5,
-                  "periodSeconds": 10,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 5
-                },
-                "resources": {
-                  "limits": {
-                    "cpu": "100m",
-                    "memory": "100Mi"
-                  },
-                  "requests": {
-                    "cpu": "50m",
-                    "memory": "50Mi"
-                  }
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "File"
+                ]
               }
-            ],
-            "dnsPolicy": "ClusterFirst",
-            "restartPolicy": "Always",
-            "schedulerName": "default-scheduler",
-            "securityContext": {
-              "fsGroup": 2000,
-              "runAsUser": 2000
-            },
-            "serviceAccount": "monitoring-kube-state-metrics",
-            "serviceAccountName": "monitoring-kube-state-metrics",
-            "terminationGracePeriodSeconds": 30
+            ]
           }
         }
       },
@@ -276,11 +1924,7 @@
     },
     {
       "metadata": {
-        "annotations": {
-          "deployment.kubernetes.io/revision": "1",
-          "meta.helm.sh/release-name": "monitoring-operator",
-          "meta.helm.sh/release-namespace": "monitoring"
-        },
+        "generation": 1,
         "labels": {
           "app.kubernetes.io/component": "qubership-monitoring-operator",
           "app.kubernetes.io/instance": "monitoring-monitoring-operator",
@@ -298,18 +1942,10 @@
       "spec": {
         "progressDeadlineSeconds": 600,
         "replicas": 1,
-        "revisionHistoryLimit": 10,
         "selector": {
           "matchLabels": {
             "name": "monitoring-operator"
           }
-        },
-        "strategy": {
-          "rollingUpdate": {
-            "maxSurge": "25%",
-            "maxUnavailable": "25%"
-          },
-          "type": "RollingUpdate"
         },
         "template": {
           "metadata": {
@@ -325,39 +1961,9 @@
             }
           },
           "spec": {
-            "affinity": {},
             "containers": [
               {
-                "args": [
-                  "--privilegedRights=true",
-                  "--pprof-enable=true",
-                  "--pprof-address=:9180"
-                ],
-                "command": [
-                  "/manager"
-                ],
-                "env": [
-                  {
-                    "name": "WATCH_NAMESPACE",
-                    "valueFrom": {
-                      "fieldRef": {
-                        "apiVersion": "v1",
-                        "fieldPath": "metadata.namespace"
-                      }
-                    }
-                  },
-                  {
-                    "name": "POD_NAME",
-                    "valueFrom": {
-                      "fieldRef": {
-                        "apiVersion": "v1",
-                        "fieldPath": "metadata.name"
-                      }
-                    }
-                  }
-                ],
                 "image": "ghcr.io/netcracker/qubership-monitoring-operator:0.88.1",
-                "imagePullPolicy": "IfNotPresent",
                 "name": "monitoring-operator",
                 "ports": [
                   {
@@ -370,40 +1976,9 @@
                     "name": "pprof",
                     "protocol": "TCP"
                   }
-                ],
-                "resources": {
-                  "limits": {
-                    "cpu": "70m",
-                    "memory": "256Mi"
-                  },
-                  "requests": {
-                    "cpu": "50m",
-                    "memory": "64Mi"
-                  }
-                },
-                "securityContext": {
-                  "allowPrivilegeEscalation": false,
-                  "capabilities": {
-                    "drop": [
-                      "ALL"
-                    ]
-                  },
-                  "readOnlyRootFilesystem": true
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "File"
+                ]
               }
-            ],
-            "dnsPolicy": "ClusterFirst",
-            "restartPolicy": "Always",
-            "schedulerName": "default-scheduler",
-            "securityContext": {
-              "fsGroup": 2000,
-              "runAsUser": 2000
-            },
-            "serviceAccount": "monitoring-operator",
-            "serviceAccountName": "monitoring-operator",
-            "terminationGracePeriodSeconds": 30
+            ]
           }
         }
       },
@@ -436,9 +2011,7 @@
     },
     {
       "metadata": {
-        "annotations": {
-          "deployment.kubernetes.io/revision": "1"
-        },
+        "generation": 1,
         "labels": {
           "app.kubernetes.io/component": "victoriametrics",
           "app.kubernetes.io/instance": "vm-operator",
@@ -466,19 +2039,11 @@
       "spec": {
         "progressDeadlineSeconds": 600,
         "replicas": 1,
-        "revisionHistoryLimit": 10,
         "selector": {
           "matchLabels": {
             "app.kubernetes.io/instance": "vm-operator",
             "app.kubernetes.io/name": "victoriametrics-operator"
           }
-        },
-        "strategy": {
-          "rollingUpdate": {
-            "maxSurge": "25%",
-            "maxUnavailable": "25%"
-          },
-          "type": "RollingUpdate"
         },
         "template": {
           "metadata": {
@@ -495,67 +2060,7 @@
           "spec": {
             "containers": [
               {
-                "args": [
-                  "--zap-log-level=info",
-                  "--leader-elect"
-                ],
-                "env": [
-                  {
-                    "name": "POD_NAME",
-                    "valueFrom": {
-                      "fieldRef": {
-                        "apiVersion": "v1",
-                        "fieldPath": "metadata.name"
-                      }
-                    }
-                  },
-                  {
-                    "name": "OPERATOR_NAME",
-                    "value": "victoriametrics-operator"
-                  },
-                  {
-                    "name": "VM_PSPAUTOCREATEENABLED",
-                    "value": "false"
-                  },
-                  {
-                    "name": "VM_ENABLEDPROMETHEUSCONVERTEROWNERREFERENCES",
-                    "value": "true"
-                  },
-                  {
-                    "name": "VM_VMALERTDEFAULT_CONFIGRELOADERMEMORY",
-                    "value": "50Mi"
-                  },
-                  {
-                    "name": "VM_VMAGENTDEFAULT_CONFIGRELOADERMEMORY",
-                    "value": "50Mi"
-                  },
-                  {
-                    "name": "VM_VMALERTMANAGER_CONFIGRELOADERMEMORY",
-                    "value": "50Mi"
-                  },
-                  {
-                    "name": "VM_CUSTOMCONFIGRELOADERIMAGE",
-                    "value": "docker.io/victoriametrics/operator:config-reloader-v0.68.4"
-                  },
-                  {
-                    "name": "VM_VMALERTMANAGER_CONFIGRELOADERIMAGE",
-                    "value": "docker.io/victoriametrics/operator:config-reloader-v0.68.4"
-                  },
-                  {
-                    "name": "VM_VMALERTDEFAULT_CONFIGRELOADIMAGE",
-                    "value": "docker.io/victoriametrics/operator:config-reloader-v0.68.4"
-                  },
-                  {
-                    "name": "VM_VMAGENTDEFAULT_CONFIGRELOADIMAGE",
-                    "value": "docker.io/victoriametrics/operator:config-reloader-v0.68.4"
-                  },
-                  {
-                    "name": "VM_VMAUTHDEFAULT_CONFIGRELOADIMAGE",
-                    "value": "docker.io/victoriametrics/operator:config-reloader-v0.68.4"
-                  }
-                ],
                 "image": "docker.io/victoriametrics/operator:v0.68.4",
-                "imagePullPolicy": "IfNotPresent",
                 "name": "victoriametrics-operator",
                 "ports": [
                   {
@@ -568,35 +2073,9 @@
                     "name": "webhook",
                     "protocol": "TCP"
                   }
-                ],
-                "resources": {
-                  "limits": {
-                    "cpu": "100m",
-                    "memory": "200Mi"
-                  },
-                  "requests": {
-                    "cpu": "50m",
-                    "memory": "100Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsGroup": 2000,
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "File"
+                ]
               }
-            ],
-            "dnsPolicy": "ClusterFirst",
-            "restartPolicy": "Always",
-            "schedulerName": "default-scheduler",
-            "securityContext": {
-              "fsGroup": 2000,
-              "runAsUser": 2000
-            },
-            "serviceAccount": "monitoring-victoriametrics-operator",
-            "serviceAccountName": "monitoring-victoriametrics-operator",
-            "terminationGracePeriodSeconds": 30
+            ]
           }
         }
       },
@@ -629,9 +2108,7 @@
     },
     {
       "metadata": {
-        "annotations": {
-          "deployment.kubernetes.io/revision": "1"
-        },
+        "generation": 1,
         "labels": {
           "app.kubernetes.io/component": "monitoring",
           "app.kubernetes.io/instance": "k8s",
@@ -655,7 +2132,6 @@
       "spec": {
         "progressDeadlineSeconds": 600,
         "replicas": 1,
-        "revisionHistoryLimit": 10,
         "selector": {
           "matchLabels": {
             "app.kubernetes.io/component": "monitoring",
@@ -663,13 +2139,6 @@
             "app.kubernetes.io/name": "vmagent",
             "managed-by": "vm-operator"
           }
-        },
-        "strategy": {
-          "rollingUpdate": {
-            "maxSurge": "25%",
-            "maxUnavailable": "25%"
-          },
-          "type": "RollingUpdate"
         },
         "template": {
           "metadata": {
@@ -687,28 +2156,7 @@
           "spec": {
             "containers": [
               {
-                "args": [
-                  "-httpListenAddr=:8429",
-                  "-promscrape.config=/etc/vmagent/config_out/vmagent.yaml",
-                  "-promscrape.maxScrapeSize=256MiB",
-                  "-promscrape.streamParse=true",
-                  "-remoteWrite.maxDiskUsagePerURL=1073741824",
-                  "-remoteWrite.tmpDataPath=/tmp/vmagent-remotewrite-data",
-                  "-remoteWrite.url=http://vmsingle-k8s.monitoring.svc:8428/api/v1/write"
-                ],
                 "image": "docker.io/victoriametrics/vmagent:v1.140.0",
-                "imagePullPolicy": "IfNotPresent",
-                "livenessProbe": {
-                  "failureThreshold": 10,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8429,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 5,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 5
-                },
                 "name": "vmagent",
                 "ports": [
                   {
@@ -716,81 +2164,10 @@
                     "name": "http",
                     "protocol": "TCP"
                   }
-                ],
-                "readinessProbe": {
-                  "failureThreshold": 10,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8429,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 5,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 5
-                },
-                "resources": {
-                  "limits": {
-                    "cpu": "500m",
-                    "memory": "512Mi"
-                  },
-                  "requests": {
-                    "cpu": "100m",
-                    "memory": "256Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "FallbackToLogsOnError",
-                "volumeMounts": [
-                  {
-                    "mountPath": "/tmp/vmagent-remotewrite-data",
-                    "name": "persistent-queue-data"
-                  },
-                  {
-                    "mountPath": "/etc/vmagent/config_out",
-                    "name": "config-out",
-                    "readOnly": true
-                  },
-                  {
-                    "mountPath": "/etc/vmagent-tls/certs",
-                    "name": "tls-assets",
-                    "readOnly": true
-                  },
-                  {
-                    "mountPath": "/etc/vmagent/config",
-                    "name": "config",
-                    "readOnly": true
-                  },
-                  {
-                    "mountPath": "/etc/vm/secrets/kube-etcd-client-certs",
-                    "name": "secret-kube-etcd-client-certs",
-                    "readOnly": true
-                  }
                 ]
               },
               {
-                "args": [
-                  "--config-envsubst-file=/etc/vmagent/config_out/vmagent.yaml",
-                  "--config-secret-key=vmagent.yaml.gz",
-                  "--config-secret-name=monitoring/vmagent-k8s",
-                  "--reload-url=http://127.0.0.1:8429/-/reload",
-                  "--webhook-method=POST"
-                ],
                 "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
-                "imagePullPolicy": "IfNotPresent",
-                "livenessProbe": {
-                  "failureThreshold": 3,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8435,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 10,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 1
-                },
                 "name": "config-reloader",
                 "ports": [
                   {
@@ -798,80 +2175,15 @@
                     "name": "reloader-http",
                     "protocol": "TCP"
                   }
-                ],
-                "readinessProbe": {
-                  "failureThreshold": 3,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8435,
-                    "scheme": "HTTP"
-                  },
-                  "initialDelaySeconds": 5,
-                  "periodSeconds": 10,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 1
-                },
-                "resources": {
-                  "requests": {
-                    "cpu": "10m",
-                    "memory": "25Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "FallbackToLogsOnError",
-                "volumeMounts": [
-                  {
-                    "mountPath": "/etc/vmagent/config_out",
-                    "name": "config-out"
-                  }
                 ]
               }
             ],
-            "dnsPolicy": "ClusterFirst",
             "initContainers": [
               {
-                "args": [
-                  "--config-envsubst-file=/etc/vmagent/config_out/vmagent.yaml",
-                  "--config-secret-key=vmagent.yaml.gz",
-                  "--config-secret-name=monitoring/vmagent-k8s",
-                  "--only-init-config",
-                  "--reload-url=http://127.0.0.1:8429/-/reload",
-                  "--webhook-method=POST"
-                ],
                 "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
-                "imagePullPolicy": "IfNotPresent",
-                "name": "config-init",
-                "resources": {
-                  "requests": {
-                    "cpu": "10m",
-                    "memory": "25Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "File",
-                "volumeMounts": [
-                  {
-                    "mountPath": "/etc/vmagent/config_out",
-                    "name": "config-out"
-                  }
-                ]
+                "name": "config-init"
               }
             ],
-            "restartPolicy": "Always",
-            "schedulerName": "default-scheduler",
-            "securityContext": {
-              "fsGroup": 2000,
-              "runAsUser": 2000
-            },
-            "serviceAccount": "monitoring-vmagent",
-            "serviceAccountName": "monitoring-vmagent",
-            "terminationGracePeriodSeconds": 30,
             "volumes": [
               {
                 "emptyDir": {},
@@ -935,9 +2247,7 @@
     },
     {
       "metadata": {
-        "annotations": {
-          "deployment.kubernetes.io/revision": "1"
-        },
+        "generation": 1,
         "labels": {
           "app.kubernetes.io/component": "monitoring",
           "app.kubernetes.io/instance": "k8s",
@@ -961,7 +2271,6 @@
       "spec": {
         "progressDeadlineSeconds": 600,
         "replicas": 1,
-        "revisionHistoryLimit": 10,
         "selector": {
           "matchLabels": {
             "app.kubernetes.io/component": "monitoring",
@@ -969,13 +2278,6 @@
             "app.kubernetes.io/name": "vmalert",
             "managed-by": "vm-operator"
           }
-        },
-        "strategy": {
-          "rollingUpdate": {
-            "maxSurge": "25%",
-            "maxUnavailable": "25%"
-          },
-          "type": "RollingUpdate"
         },
         "template": {
           "metadata": {
@@ -993,27 +2295,7 @@
           "spec": {
             "containers": [
               {
-                "args": [
-                  "-datasource.url=http://vmsingle-k8s.monitoring.svc:8428",
-                  "-evaluationInterval=30s",
-                  "-httpListenAddr=:8080",
-                  "-notifier.url=http://vmalertmanager-k8s.monitoring.svc:9093",
-                  "-remoteWrite.url=http://vmsingle-k8s.monitoring.svc:8428",
-                  "-rule=\"/etc/vmalert/config/vm-k8s-rulefiles-0/*.yaml\""
-                ],
                 "image": "docker.io/victoriametrics/vmalert:v1.140.0",
-                "imagePullPolicy": "IfNotPresent",
-                "livenessProbe": {
-                  "failureThreshold": 10,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8080,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 5,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 5
-                },
                 "name": "vmalert",
                 "ports": [
                   {
@@ -1021,69 +2303,10 @@
                     "name": "http",
                     "protocol": "TCP"
                   }
-                ],
-                "readinessProbe": {
-                  "failureThreshold": 10,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8080,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 5,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 5
-                },
-                "resources": {
-                  "limits": {
-                    "cpu": "100m",
-                    "memory": "200Mi"
-                  },
-                  "requests": {
-                    "cpu": "50m",
-                    "memory": "150Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "FallbackToLogsOnError",
-                "volumeMounts": [
-                  {
-                    "mountPath": "/etc/vmalert/remote_secrets",
-                    "name": "config",
-                    "readOnly": true
-                  },
-                  {
-                    "mountPath": "/etc/vmalert-tls/certs",
-                    "name": "tls-assets",
-                    "readOnly": true
-                  },
-                  {
-                    "mountPath": "/etc/vmalert/config/vm-k8s-rulefiles-0",
-                    "name": "vm-k8s-rulefiles-0"
-                  }
                 ]
               },
               {
-                "args": [
-                  "--reload-url=http://127.0.0.1:8080/-/reload",
-                  "--watched-dir=/etc/vmalert/config/vm-k8s-rulefiles-0",
-                  "--webhook-method=POST"
-                ],
                 "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
-                "imagePullPolicy": "IfNotPresent",
-                "livenessProbe": {
-                  "failureThreshold": 3,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8435,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 10,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 1
-                },
                 "name": "config-reloader",
                 "ports": [
                   {
@@ -1091,48 +2314,9 @@
                     "name": "reloader-http",
                     "protocol": "TCP"
                   }
-                ],
-                "readinessProbe": {
-                  "failureThreshold": 3,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8435,
-                    "scheme": "HTTP"
-                  },
-                  "initialDelaySeconds": 5,
-                  "periodSeconds": 10,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 1
-                },
-                "resources": {
-                  "requests": {
-                    "cpu": "10m",
-                    "memory": "25Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "FallbackToLogsOnError",
-                "volumeMounts": [
-                  {
-                    "mountPath": "/etc/vmalert/config/vm-k8s-rulefiles-0",
-                    "name": "vm-k8s-rulefiles-0"
-                  }
                 ]
               }
             ],
-            "dnsPolicy": "ClusterFirst",
-            "restartPolicy": "Always",
-            "schedulerName": "default-scheduler",
-            "securityContext": {
-              "fsGroup": 2000,
-              "runAsUser": 2000
-            },
-            "serviceAccount": "monitoring-vmalert",
-            "serviceAccountName": "monitoring-vmalert",
-            "terminationGracePeriodSeconds": 30,
             "volumes": [
               {
                 "name": "config",
@@ -1188,9 +2372,7 @@
     },
     {
       "metadata": {
-        "annotations": {
-          "deployment.kubernetes.io/revision": "1"
-        },
+        "generation": 1,
         "labels": {
           "app.kubernetes.io/component": "monitoring",
           "app.kubernetes.io/instance": "k8s",
@@ -1214,7 +2396,6 @@
       "spec": {
         "progressDeadlineSeconds": 600,
         "replicas": 1,
-        "revisionHistoryLimit": 10,
         "selector": {
           "matchLabels": {
             "app.kubernetes.io/component": "monitoring",
@@ -1222,13 +2403,6 @@
             "app.kubernetes.io/name": "vmauth",
             "managed-by": "vm-operator"
           }
-        },
-        "strategy": {
-          "rollingUpdate": {
-            "maxSurge": "25%",
-            "maxUnavailable": "25%"
-          },
-          "type": "RollingUpdate"
         },
         "template": {
           "metadata": {
@@ -1246,23 +2420,7 @@
           "spec": {
             "containers": [
               {
-                "args": [
-                  "-auth.config=/opt/vmauth/config.yaml",
-                  "-httpListenAddr=:8427"
-                ],
                 "image": "docker.io/victoriametrics/vmauth:v1.140.0",
-                "imagePullPolicy": "IfNotPresent",
-                "livenessProbe": {
-                  "failureThreshold": 10,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8427,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 5,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 5
-                },
                 "name": "vmauth",
                 "ports": [
                   {
@@ -1270,62 +2428,10 @@
                     "name": "http",
                     "protocol": "TCP"
                   }
-                ],
-                "readinessProbe": {
-                  "failureThreshold": 10,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8427,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 5,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 5
-                },
-                "resources": {
-                  "limits": {
-                    "cpu": "100m",
-                    "memory": "200Mi"
-                  },
-                  "requests": {
-                    "cpu": "50m",
-                    "memory": "100Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsGroup": 2000,
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "FallbackToLogsOnError",
-                "volumeMounts": [
-                  {
-                    "mountPath": "/opt/vmauth",
-                    "name": "config-out"
-                  }
                 ]
               },
               {
-                "args": [
-                  "--config-envsubst-file=/opt/vmauth/config.yaml",
-                  "--config-secret-key=config.yaml.gz",
-                  "--config-secret-name=monitoring/vmauth-config-k8s",
-                  "--reload-url=http://127.0.0.1:8427/-/reload",
-                  "--webhook-method=POST"
-                ],
                 "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
-                "imagePullPolicy": "IfNotPresent",
-                "livenessProbe": {
-                  "failureThreshold": 3,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8435,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 10,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 1
-                },
                 "name": "config-reloader",
                 "ports": [
                   {
@@ -1333,83 +2439,15 @@
                     "name": "reloader-http",
                     "protocol": "TCP"
                   }
-                ],
-                "readinessProbe": {
-                  "failureThreshold": 3,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8435,
-                    "scheme": "HTTP"
-                  },
-                  "initialDelaySeconds": 5,
-                  "periodSeconds": 10,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 1
-                },
-                "resources": {
-                  "requests": {
-                    "cpu": "10m",
-                    "memory": "25Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsGroup": 2000,
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "FallbackToLogsOnError",
-                "volumeMounts": [
-                  {
-                    "mountPath": "/opt/vmauth",
-                    "name": "config-out"
-                  }
                 ]
               }
             ],
-            "dnsPolicy": "ClusterFirst",
             "initContainers": [
               {
-                "args": [
-                  "--config-envsubst-file=/opt/vmauth/config.yaml",
-                  "--config-secret-key=config.yaml.gz",
-                  "--config-secret-name=monitoring/vmauth-config-k8s",
-                  "--only-init-config",
-                  "--reload-url=http://127.0.0.1:8427/-/reload",
-                  "--webhook-method=POST"
-                ],
                 "image": "docker.io/victoriametrics/operator:config-reloader-v0.68.4",
-                "imagePullPolicy": "IfNotPresent",
-                "name": "config-init",
-                "resources": {
-                  "requests": {
-                    "cpu": "10m",
-                    "memory": "25Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsGroup": 2000,
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "File",
-                "volumeMounts": [
-                  {
-                    "mountPath": "/opt/vmauth",
-                    "name": "config-out"
-                  }
-                ]
+                "name": "config-init"
               }
             ],
-            "restartPolicy": "Always",
-            "schedulerName": "default-scheduler",
-            "securityContext": {
-              "fsGroup": 2000,
-              "runAsGroup": 2000,
-              "runAsUser": 2000
-            },
-            "serviceAccount": "monitoring-vmauth",
-            "serviceAccountName": "monitoring-vmauth",
-            "terminationGracePeriodSeconds": 30,
             "volumes": [
               {
                 "emptyDir": {},
@@ -1448,9 +2486,7 @@
     },
     {
       "metadata": {
-        "annotations": {
-          "deployment.kubernetes.io/revision": "1"
-        },
+        "generation": 1,
         "labels": {
           "app.kubernetes.io/component": "monitoring",
           "app.kubernetes.io/instance": "k8s",
@@ -1474,7 +2510,6 @@
       "spec": {
         "progressDeadlineSeconds": 600,
         "replicas": 1,
-        "revisionHistoryLimit": 10,
         "selector": {
           "matchLabels": {
             "app.kubernetes.io/component": "monitoring",
@@ -1482,9 +2517,6 @@
             "app.kubernetes.io/name": "vmsingle",
             "managed-by": "vm-operator"
           }
-        },
-        "strategy": {
-          "type": "Recreate"
         },
         "template": {
           "metadata": {
@@ -1502,16 +2534,7 @@
           "spec": {
             "containers": [
               {
-                "args": [
-                  "-httpListenAddr=:8429",
-                  "-maxLabelsPerTimeseries=40",
-                  "-retentionPeriod=1d",
-                  "-search.maxPointsPerTimeseries=150000",
-                  "-storageDataPath=/victoria-metrics-data",
-                  "-vmalert.proxyURL=http://vmalert-k8s.monitoring.svc:8080"
-                ],
                 "image": "docker.io/victoriametrics/victoria-metrics:v1.140.0",
-                "imagePullPolicy": "IfNotPresent",
                 "name": "vmsingle",
                 "ports": [
                   {
@@ -1519,53 +2542,9 @@
                     "name": "http",
                     "protocol": "TCP"
                   }
-                ],
-                "readinessProbe": {
-                  "failureThreshold": 10,
-                  "httpGet": {
-                    "path": "/health",
-                    "port": 8429,
-                    "scheme": "HTTP"
-                  },
-                  "periodSeconds": 5,
-                  "successThreshold": 1,
-                  "timeoutSeconds": 5
-                },
-                "resources": {
-                  "limits": {
-                    "cpu": "600m",
-                    "memory": "1500Mi"
-                  },
-                  "requests": {
-                    "cpu": "300m",
-                    "memory": "1000Mi"
-                  }
-                },
-                "securityContext": {
-                  "runAsGroup": 2000,
-                  "runAsUser": 2000
-                },
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "FallbackToLogsOnError",
-                "volumeMounts": [
-                  {
-                    "mountPath": "/victoria-metrics-data",
-                    "name": "data"
-                  }
                 ]
               }
             ],
-            "dnsPolicy": "ClusterFirst",
-            "restartPolicy": "Always",
-            "schedulerName": "default-scheduler",
-            "securityContext": {
-              "fsGroup": 2000,
-              "runAsGroup": 2000,
-              "runAsUser": 2000
-            },
-            "serviceAccount": "monitoring-vmsingle",
-            "serviceAccountName": "monitoring-vmsingle",
-            "terminationGracePeriodSeconds": 30,
             "volumes": [
               {
                 "name": "data",
@@ -1598,6 +2577,243 @@
           }
         ],
         "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "controller-manager",
+          "app.kubernetes.io/instance": "opentelemetry-operator",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "opentelemetry-operator",
+          "app.kubernetes.io/part-of": "opentelemetry-operator",
+          "app.kubernetes.io/version": "0.162.0",
+          "helm.sh/chart": "opentelemetry-operator-0.129.3"
+        },
+        "name": "opentelemetry-operator",
+        "namespace": "opentelemetry-operator-system",
+        "uid": "a64d2f21-1b5f-42fc-b3cb-ab1f8ebe30dc"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "controller-manager",
+            "app.kubernetes.io/name": "opentelemetry-operator"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "controller-manager",
+              "app.kubernetes.io/instance": "opentelemetry-operator",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "opentelemetry-operator",
+              "app.kubernetes.io/part-of": "opentelemetry-operator",
+              "app.kubernetes.io/version": "0.162.0",
+              "helm.sh/chart": "opentelemetry-operator-0.129.3"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.162.0",
+                "name": "manager",
+                "ports": [
+                  {
+                    "containerPort": 8443,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9443,
+                    "name": "webhook-server",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "cert",
+                "secret": {
+                  "defaultMode": 420,
+                  "secretName": "opentelemetry-operator-controller-manager-service-cert"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T12:58:29Z",
+            "lastUpdateTime": "2026-11-30T12:58:29Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:58:10Z",
+            "lastUpdateTime": "2026-11-30T12:58:29Z",
+            "message": "ReplicaSet \"opentelemetry-operator-7f48f7dd9b\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "generation": 2,
+        "labels": {
+          "app": "open-telemetry-collector",
+          "app.kubernetes.io/component": "backend",
+          "app.kubernetes.io/instance": "qubership-open-telemetry-collector",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-open-telemetry-collector",
+          "app.kubernetes.io/part-of": "open-telemetry-collector",
+          "app.kubernetes.io/technology": "go",
+          "app.kubernetes.io/version": "",
+          "name": "qubership-open-telemetry-collector"
+        },
+        "name": "qubership-open-telemetry-collector",
+        "namespace": "otel",
+        "uid": "ebe135c2-fba0-4306-9861-9c59d37b2a2b"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "open-telemetry-collector"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "open-telemetry-collector",
+              "app.kubernetes.io/component": "backend",
+              "app.kubernetes.io/instance": "qubership-open-telemetry-collector",
+              "app.kubernetes.io/managed-by": "saasDeployer",
+              "app.kubernetes.io/name": "qubership-open-telemetry-collector",
+              "app.kubernetes.io/part-of": "open-telemetry-collector",
+              "app.kubernetes.io/version": "",
+              "name": "qubership-open-telemetry-collector"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "image": "ghcr.io/netcracker/qubership-open-telemetry-collector:v1.4.0",
+                "name": "opentelemetry-collector",
+                "ports": [
+                  {
+                    "containerPort": 6831,
+                    "name": "jaeger-compact",
+                    "protocol": "UDP"
+                  },
+                  {
+                    "containerPort": 14250,
+                    "name": "jaeger-grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14267,
+                    "name": "c-tchan-trft",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 14268,
+                    "name": "jaeger-thrift",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4317,
+                    "name": "otlp",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 4318,
+                    "name": "otlp-http",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9411,
+                    "name": "zipkin",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8889,
+                    "name": "exporter-prom",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8080,
+                    "name": "sentry-receiver",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 1777,
+                    "name": "pprof",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 8888,
+                    "name": "self-telemetry",
+                    "protocol": "TCP"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "configMap": {
+                  "defaultMode": 420,
+                  "name": "opentelemetry-collector-config"
+                },
+                "name": "opentelemetry-collector-vol"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-11-30T13:03:22Z",
+            "lastUpdateTime": "2026-11-30T13:03:22Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T12:58:29Z",
+            "lastUpdateTime": "2026-11-30T13:03:22Z",
+            "message": "ReplicaSet \"qubership-open-telemetry-collector-c5d6467c\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 2,
         "readyReplicas": 1,
         "replicas": 1,
         "terminatingReplicas": 0,

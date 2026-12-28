@@ -1,0 +1,19 @@
+change: Set the desired pod count of blackbox-exporter to zero.
+why: Maintenance scaling or DaemonSet scheduling constraints can leave the controller with zero desired pods.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: blackbox-exporter
+    patch:
+      - op: add
+        path: /spec/replicas
+        value: 0
+      - op: add
+        path: /status
+        value:
+          observedGeneration: 100
+expect:
+  MON-040:
+    status: disabled
+    value: workload scaled to zero

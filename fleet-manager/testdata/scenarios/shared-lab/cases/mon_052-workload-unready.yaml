@@ -1,0 +1,24 @@
+change: Kubernetes reports that the metrics workload exceeded its rollout deadline.
+why: A Deployment can exceed its progress deadline when the replacement container cannot start.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: postgres
+      name: monitoring-collector
+    patch:
+      - op: replace
+        path: /status/conditions/1/reason
+        value: ProgressDeadlineExceeded
+      - op: replace
+        path: /status/conditions/1/status
+        value: 'False'
+expect:
+  MON-052:
+    status: problem
+    value: workload not ready
+    services:
+      - namespace: postgres
+        name: patroni-services
+        monitor: postgres/postgres-service-monitor
+        status: problem
+        value: workload not ready

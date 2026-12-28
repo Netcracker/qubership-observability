@@ -1,0 +1,41 @@
+change: Point the profiler Service port at the proxy metrics listener.
+why: A copied targetPort can leave the frontend listener intact while misrouting profiler traffic.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /spec/template/spec/containers/0/env/-
+    value:
+      name: NC_DIAGNOSTIC_MODE
+      value: prod
+- object:
+    resource: v1/services
+    namespace: fm-sample
+    name: nc-diagnostic-agent
+  patch:
+  - op: add
+    path: /spec/ports/0/targetPort
+    value: 8888
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: ok
+      value: enabled
+  PRF-QUB-004:
+    status: problem
+    value: broken path
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: problem
+      value: broken path
+      reasonContains: TCP listener does not target the profiler proxy port

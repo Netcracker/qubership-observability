@@ -1,0 +1,151 @@
+{
+  "status": "ok",
+  "value": "scraped",
+  "reason": "Metric collector: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+  "evidence": [
+    {
+      "resource": "netcracker.com/v1/patroniservices",
+      "namespace": "postgres",
+      "name": "patroni-services",
+      "field": "spec.metricCollector.image",
+      "value": "ghcr.io/netcracker/pgskipper-docker-monitoring-agent:1.55.6"
+    },
+    {
+      "resource": "v1/secrets",
+      "namespace": "monitoring",
+      "name": "vmagent-k8s",
+      "field": "scrape_configs[].job_name",
+      "value": "serviceScrape/postgres/postgres-service-monitor/0"
+    },
+    {
+      "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+      "namespace": "monitoring",
+      "name": "k8s",
+      "field": "metadata.name",
+      "value": "k8s"
+    },
+    {
+      "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+      "namespace": "monitoring",
+      "name": "platformmonitoring",
+      "field": "metadata.name",
+      "value": "platformmonitoring"
+    }
+  ],
+  "services": [
+    {
+      "namespace": "postgres",
+      "name": "patroni-services",
+      "monitor": "postgres/postgres-service-monitor",
+      "status": "ok",
+      "value": "scraped",
+      "reason": "Metric collector: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v1/patroniservices",
+          "namespace": "postgres",
+          "name": "patroni-services",
+          "field": "spec.metricCollector.image",
+          "value": "ghcr.io/netcracker/pgskipper-docker-monitoring-agent:1.55.6"
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/postgres/postgres-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "postgres",
+      "name": "patroni-services",
+      "monitor": "postgres/query-exporter-service-monitor",
+      "status": "ok",
+      "value": "scraped",
+      "reason": "Query exporter: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v1/patroniservices",
+          "namespace": "postgres",
+          "name": "patroni-services",
+          "field": "spec.queryExporter.install",
+          "value": true
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/postgres/query-exporter-service-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    },
+    {
+      "namespace": "postgres",
+      "name": "patroni-services",
+      "monitor": "postgres/backrest-exporter-monitor",
+      "status": "ok",
+      "value": "scraped",
+      "reason": "pgBackRest exporter: the monitoring workload is healthy and its ServiceMonitor has generated scrape jobs",
+      "evidence": [
+        {
+          "resource": "netcracker.com/v1/patroniservices",
+          "namespace": "postgres",
+          "name": "patroni-services",
+          "field": "spec.pgBackRestExporter.install",
+          "value": true
+        },
+        {
+          "resource": "v1/secrets",
+          "namespace": "monitoring",
+          "name": "vmagent-k8s",
+          "field": "scrape_configs[].job_name",
+          "value": "serviceScrape/postgres/backrest-exporter-monitor/0"
+        },
+        {
+          "resource": "operator.victoriametrics.com/v1beta1/vmagents",
+          "namespace": "monitoring",
+          "name": "k8s",
+          "field": "metadata.name",
+          "value": "k8s"
+        },
+        {
+          "resource": "monitoring.netcracker.com/v1/platformmonitorings",
+          "namespace": "monitoring",
+          "name": "platformmonitoring",
+          "field": "metadata.name",
+          "value": "platformmonitoring"
+        }
+      ]
+    }
+  ]
+}

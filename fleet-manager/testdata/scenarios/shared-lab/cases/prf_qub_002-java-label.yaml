@@ -1,0 +1,23 @@
+change: Label the workload as java-springboot and omit the diagnostic mode.
+why: The application technology label can be supplied independently of the application image.
+edits:
+- object:
+    resource: apps/v1/deployments
+    namespace: fm-sample
+    name: sample-diag
+  patch:
+  - op: add
+    path: /metadata/labels
+    value:
+      app.kubernetes.io/technology: java-springboot
+expect:
+  PRF-QUB-002:
+    status: recorded
+    value: not set
+    workloads:
+    - kind: Deployment
+      name: sample-diag
+      namespace: fm-sample
+      status: recorded
+      value: not set
+      reasonContains: 'technology: java-springboot'

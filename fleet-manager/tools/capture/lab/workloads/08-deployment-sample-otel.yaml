@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-otel
+  namespace: fm-sample
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-otel
+  template:
+    metadata:
+      labels:
+        app: sample-otel
+        app.kubernetes.io/technology: python
+    spec:
+      containers:
+      - name: http
+        image: python:3.13.5-alpine
+        command:
+        - python
+        - /app/server.py
+        ports:
+        - name: http
+          containerPort: 8080
+        volumeMounts:
+        - name: server
+          mountPath: /app
+          readOnly: true
+        envFrom:
+        - configMapRef:
+            name: otel-env
+      volumes:
+      - name: server
+        configMap:
+          name: sample-server

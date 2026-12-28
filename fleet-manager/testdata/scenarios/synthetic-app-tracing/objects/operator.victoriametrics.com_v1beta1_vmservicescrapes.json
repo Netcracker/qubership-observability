@@ -1,0 +1,531 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMServiceScrape",
+      "metadata": {
+        "name": "sample-diag",
+        "namespace": "fm-sample",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ServiceMonitor",
+            "name": "sample-diag",
+            "uid": "8b5a7533-9874-4991-be89-67bdf5de957d"
+          }
+        ],
+        "uid": "8c3ca35c-2844-4253-9fa0-9a3f7c5f4a3d"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "endpoints": [
+          {
+            "attach_metadata": {},
+            "path": "/metrics",
+            "port": "http"
+          }
+        ],
+        "namespaceSelector": {},
+        "selector": {
+          "matchLabels": {
+            "app": "sample-diag"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:41:35Z",
+            "lastUpdateTime": "2026-12-17T18:06:03Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMServiceScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "kafka-service",
+          "meta.helm.sh/release-namespace": "kafka"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-lag-exporter-service-monitor",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "kafka-lag-exporter-service-monitor",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ServiceMonitor",
+            "name": "kafka-lag-exporter-service-monitor",
+            "uid": "0d2bed02-f101-49f5-9342-2330ee9d19a7"
+          }
+        ],
+        "uid": "15e07547-7a77-472f-a25f-f66faff6d4f0"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "endpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "60s",
+            "path": "/metrics",
+            "port": "http",
+            "scrapeTimeout": "50s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kafka"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "kafka-monitoring",
+            "name": "kafka-monitoring"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:37:41Z",
+            "lastUpdateTime": "2026-12-17T17:37:41Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMServiceScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "kafka-service",
+          "meta.helm.sh/release-namespace": "kafka"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-service-monitor",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "kafka-service-monitor",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ServiceMonitor",
+            "name": "kafka-service-monitor",
+            "uid": "734108a3-389e-46ff-a5c1-168cd57489c8"
+          }
+        ],
+        "uid": "afa4eede-6cbd-428e-9be1-448f9fd19211"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "endpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "60s",
+            "port": "prometheus-cli",
+            "scheme": "http",
+            "scrapeTimeout": "30s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kafka"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "component": "kafka-monitoring",
+            "name": "kafka-monitoring"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:37:41Z",
+            "lastUpdateTime": "2026-12-17T17:37:41Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMServiceScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "kafka-service",
+          "meta.helm.sh/release-namespace": "kafka"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "kafka-service-monitor-jmx-exporter",
+          "app.kubernetes.io/part-of": "kafka-services",
+          "app.kubernetes.io/version": ""
+        },
+        "name": "kafka-service-monitor-jmx-exporter",
+        "namespace": "kafka",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ServiceMonitor",
+            "name": "kafka-service-monitor-jmx-exporter",
+            "uid": "6919d36f-515f-49bc-8ee6-b7a68501c3e1"
+          }
+        ],
+        "uid": "2174f4ef-5436-4ef6-aafe-d95d4157d67c"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "endpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "60s",
+            "port": "prometheus-http",
+            "scheme": "http",
+            "scrapeTimeout": "50s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "kafka"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "clusterName": "kafka",
+            "component": "kafka"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:37:41Z",
+            "lastUpdateTime": "2026-12-17T17:37:41Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMServiceScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "otel",
+          "meta.helm.sh/release-namespace": "otel"
+        },
+        "labels": {
+          "app": "open-telemetry-collector",
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "qubership-open-telemetry-collector"
+        },
+        "name": "qubership-open-telemetry-collector-service-monitor",
+        "namespace": "otel",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ServiceMonitor",
+            "name": "qubership-open-telemetry-collector-service-monitor",
+            "uid": "cf063176-3406-49a9-acab-6eb4ffc41f7e"
+          }
+        ],
+        "uid": "a9528deb-e259-4566-a1b0-5a0335d62964"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "endpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "exporter-prom",
+            "scheme": "http"
+          },
+          {
+            "attach_metadata": {},
+            "interval": "30s",
+            "path": "/metrics",
+            "port": "self-telemetry",
+            "scheme": "http"
+          }
+        ],
+        "namespaceSelector": {},
+        "selector": {
+          "matchLabels": {
+            "app": "open-telemetry-collector"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T13:40:14Z",
+            "lastUpdateTime": "2026-12-17T17:58:51Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMServiceScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "patroni-services",
+          "meta.helm.sh/release-namespace": "postgres"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "backrest-exporter-monitor",
+          "app.kubernetes.io/part-of": "platform-monitoring",
+          "k8s-app": "backrest-exporter-monitor",
+          "name": "backrest-exporter-monitor"
+        },
+        "name": "backrest-exporter-monitor",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ServiceMonitor",
+            "name": "backrest-exporter-monitor",
+            "uid": "3f4aaf62-fc5d-491c-b180-7e4df6fdacd1"
+          }
+        ],
+        "uid": "2d489512-52e8-4875-bec7-7d6162a3d188"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "endpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "60s",
+            "port": "brexporter",
+            "scheme": "http",
+            "scrapeTimeout": "20s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "postgres"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "pgbackrest-exporter"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:37:44Z",
+            "lastUpdateTime": "2026-12-17T17:37:44Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMServiceScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "patroni-services",
+          "meta.helm.sh/release-namespace": "postgres"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "postgres-service-monitor",
+          "app.kubernetes.io/part-of": "platform-monitoring",
+          "k8s-app": "postgres-service-monitor",
+          "name": "postgres-service-monitor"
+        },
+        "name": "postgres-service-monitor",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ServiceMonitor",
+            "name": "postgres-service-monitor",
+            "uid": "2e010b43-19f4-4cea-a26e-474ba30d65b1"
+          }
+        ],
+        "uid": "9288fbd8-3995-41ab-9f10-a1c26520ee4f"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "endpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "60s",
+            "port": "prometheus-port",
+            "scheme": "http",
+            "scrapeTimeout": "20s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "postgres"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "monitoring-collector"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:37:44Z",
+            "lastUpdateTime": "2026-12-17T17:37:44Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1beta1",
+      "kind": "VMServiceScrape",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "patroni-services",
+          "meta.helm.sh/release-namespace": "postgres"
+        },
+        "labels": {
+          "app.kubernetes.io/component": "monitoring",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "query-exporter-service-monitor",
+          "app.kubernetes.io/part-of": "platform-monitoring",
+          "k8s-app": "query-exporter-service-monitor",
+          "name": "query-exporter-service-monitor"
+        },
+        "name": "query-exporter-service-monitor",
+        "namespace": "postgres",
+        "ownerReferences": [
+          {
+            "apiVersion": "monitoring.coreos.com/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ServiceMonitor",
+            "name": "query-exporter-service-monitor",
+            "uid": "c0e52174-9529-4b66-8d2f-738ae6196325"
+          }
+        ],
+        "uid": "ad7e2b43-420d-4e32-a557-caf4661e8df4"
+      },
+      "spec": {
+        "attach_metadata": {},
+        "endpoints": [
+          {
+            "attach_metadata": {},
+            "interval": "60s",
+            "port": "web",
+            "scheme": "http",
+            "scrapeTimeout": "10s"
+          }
+        ],
+        "jobLabel": "k8s-app",
+        "namespaceSelector": {
+          "matchNames": [
+            "postgres"
+          ]
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "query-exporter"
+          }
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-17T17:37:45Z",
+            "lastUpdateTime": "2026-12-17T17:37:45Z",
+            "observedGeneration": 1,
+            "reason": "ConfigParsedAndApplied",
+            "status": "True",
+            "type": "k8s.monitoring.vmagent.victoriametrics.com/Applied"
+          }
+        ],
+        "observedGeneration": 1,
+        "updateStatus": "operational"
+      }
+    }
+  ],
+  "kind": "List"
+}

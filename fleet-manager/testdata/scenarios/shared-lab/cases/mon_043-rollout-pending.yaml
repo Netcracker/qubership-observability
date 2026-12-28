@@ -1,0 +1,15 @@
+change: The version-exporter controller has yet to observe an update.
+why: After applying an exporter upgrade, the controller can still report the previous generation.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: monitoring
+      name: version-exporter
+    patch:
+      - op: add
+        path: /status/observedGeneration
+        value: 0
+expect:
+  MON-043:
+    status: recorded
+    value: workload starting or rolling out

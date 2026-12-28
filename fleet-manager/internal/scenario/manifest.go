@@ -5,27 +5,28 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/Netcracker/qubership-observability/fleet-manager/internal/snapshot"
-	"github.com/open-policy-agent/opa/v1/ast"
 	"go.yaml.in/yaml/v4"
 	"k8s.io/apimachinery/pkg/util/validation"
 )
 
 // Versions describes a scenario's source, component versions, and replay settings.
 type Versions struct {
-	Source     Source            `yaml:"source"`
-	Kubernetes string            `yaml:"kubernetes"`
-	Components map[string]string `yaml:"components"`
-	CRDs       string            `yaml:"crds"`
-	OmitCRDs   []string          `yaml:"omitCRDs"`
-	Identity   Identity          `yaml:"identity"`
-	Edits      []Edit            `yaml:"edits"`
-	Uncovered  []Waiver          `yaml:"uncovered"`
+	Source           Source            `yaml:"source"`
+	ObservedAt       *time.Time        `yaml:"observedAt"`
+	Kubernetes       string            `yaml:"kubernetes"`
+	Components       map[string]string `yaml:"components"`
+	CRDs             string            `yaml:"crds"`
+	ProjectCRDSchema bool              `yaml:"projectCRDSchema"`
+	OmitCRDs         []string          `yaml:"omitCRDs"`
+	Identity         Identity          `yaml:"identity"`
+	Edits            []Edit            `yaml:"edits"`
+	Uncovered        []Waiver          `yaml:"uncovered"`
 }
 
 // Source identifies the recording directories within the capture root and the archive they came from.
@@ -149,35 +150,6 @@ func LoadNeeds(dir string) (Needs, error) {
 		return nil, fmt.Errorf("%s: %w", file, err)
 	}
 	return needs, nil
-}
-
-// RuleNeeds reads the shipped needs annotations from a rule pack filesystem by check ID.
-func RuleNeeds(pack fs.FS) (map[string][]snapshot.Need, error) {
-	paths, err := fs.Glob(pack, "checks/*/rule.rego")
-	if err != nil {
-		return nil, err
-	}
-	if len(paths) == 0 {
-		return nil, fmt.Errorf("rule pack has no checks/*/rule.rego files")
-	}
-	out := make(map[string][]snapshot.Need, len(paths))
-	for _, path := range paths {
-		body, err := fs.ReadFile(pack, path)
-		if err != nil {
-			return nil, err
-		}
-		module, err := ast.ParseModuleWithOpts(path, string(body), ast.ParserOptions{ProcessAnnotation: true})
-		if err != nil {
-			return nil, err
-		}
-		id := strings.ToUpper(strings.ReplaceAll(strings.Split(path, "/")[1], "_", "-"))
-		needs, err := snapshot.ParseNeeds(module)
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", id, err)
-		}
-		out[id] = needs
-	}
-	return out, nil
 }
 
 func scopeName(scope snapshot.Scope) string {

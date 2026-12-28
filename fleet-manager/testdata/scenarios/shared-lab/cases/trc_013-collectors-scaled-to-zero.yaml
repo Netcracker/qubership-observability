@@ -1,0 +1,42 @@
+change: Scale the OpenTelemetry Collector and Jaeger collector Deployments to zero.
+why: An operator can scale either Deployment to zero during maintenance while keeping its configuration.
+edits:
+  - object:
+      resource: apps/v1/deployments
+      namespace: otel
+      name: qubership-open-telemetry-collector
+    patch:
+      - op: add
+        path: /spec/replicas
+        value: 0
+      - op: add
+        path: /status/observedGeneration
+        value: 100
+  - object:
+      resource: apps/v1/deployments
+      namespace: jaeger
+      name: jaeger-collector
+    patch:
+      - op: add
+        path: /spec/replicas
+        value: 0
+      - op: add
+        path: /status/observedGeneration
+        value: 100
+expect:
+  HLT-003:
+    status: problem
+    value: unhealthy
+    workloads:
+      - namespace: jaeger
+        kind: Deployment
+        name: jaeger-collector
+        status: problem
+        value: unhealthy
+        reasonContains: 1 pods for 0 desired
+      - namespace: otel
+        kind: Deployment
+        name: qubership-open-telemetry-collector
+        status: problem
+        value: unhealthy
+        reasonContains: 1 pods for 0 desired
