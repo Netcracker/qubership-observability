@@ -113,7 +113,7 @@ services:
         condition: service_healthy
 
   qubership-apihub-agents-backend:
-    image: ghcr.io/netcracker/qubership-apihub-agents-backend:dev@sha256:d5c2ee9c5cdb93dbca2b2ffe2cad24d99209437068e4d012d9e81a8481d192b6
+    image: ghcr.io/netcracker/qubership-apihub-agents-backend:dev@sha256:b97aaad146184e25987e04c914c6f08d0a40b5492e9ce09f0fba1b8011849782
     container_name: qubership-apihub-agents-backend
     ports:
     - "8092:8080"
