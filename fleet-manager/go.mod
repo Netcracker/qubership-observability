@@ -1,12 +1,12 @@
 module github.com/Netcracker/qubership-observability/fleet-manager
 
-go 1.27
+go 1.27.5
 
 require (
 	github.com/evanphx/json-patch/v5 v5.9.11
 	github.com/go-logr/logr v1.4.4
 	github.com/gobwas/glob v1.1.0
-	github.com/grafana/alloy/syntax v0.1.2
+	github.com/grafana/alloy/syntax v0.1.4
 	github.com/open-policy-agent/opa v1.23.3
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/spf13/cobra v1.10.2
